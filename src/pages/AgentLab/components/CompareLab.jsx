@@ -4,6 +4,8 @@ import { useI18n } from '@i18n/index.js'
 import StreamChannelDemo from './demos/StreamChannelDemo.jsx'
 import RenderModeDemo from './demos/RenderModeDemo.jsx'
 import ThinkingDemo from './demos/ThinkingDemo.jsx'
+import SmoothDemo from './demos/SmoothDemo.jsx'
+import RetryDemo from './demos/RetryDemo.jsx'
 
 /**
  * 对比实验室：同一能力 × 多种主流实现方式的并排真机演示。
@@ -15,7 +17,9 @@ function CompareLab() {
   const items = [
     { key: 'stream', label: t('agent.demoStream'), children: <StreamChannelDemo /> },
     { key: 'render', label: t('agent.demoRender'), children: <RenderModeDemo /> },
+    { key: 'smooth', label: t('agent.demoSmooth'), children: <SmoothDemo /> },
     { key: 'thinking', label: t('agent.demoThinking'), children: <ThinkingDemo /> },
+    { key: 'retry', label: t('agent.demoRetry'), children: <RetryDemo /> },
   ]
 
   return (

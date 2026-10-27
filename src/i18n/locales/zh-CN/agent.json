@@ -136,5 +136,21 @@
   "think-pulse": "脉冲思考点",
   "think-timeline": "时间线",
   "labPickLabel": "前端技能",
-  "labPickAll": "全选"
+  "labPickAll": "全选",
+  "demoSmooth": "输出平滑策略",
+  "labHintSmooth": "真实网络下 token 是一坨一坨到达的：同一份抖动到达计划（三面板逐块一致），并排看逐 chunk 直渲染与两种平滑策略的节奏差；下方迷你速率条记录每次实际输出的字符数。",
+  "smooth-direct": "逐 chunk 直渲染",
+  "smooth-raf": "缓冲 + rAF 平滑",
+  "smooth-tick": "固定节拍输出",
+  "smoothBurst": "输出节奏待运行",
+  "demoRetry": "断线重连策略",
+  "labHintRetry": "模拟不稳定的流式连接（同一份故障时间表：前两次必失败、第三次成功），并排看失败即停 / 固定间隔重试 / 指数退避三种恢复策略的耗时与日志。",
+  "retry-none": "失败即停",
+  "retry-fixed": "固定间隔重试",
+  "retry-backoff": "指数退避",
+  "retryIdle": "未开始",
+  "retryConnecting": "连接中…",
+  "retryAttempt": "第 {n} 次尝试",
+  "retryFail": "连接失败",
+  "retryOk": "连接成功"
 }

@@ -136,5 +136,21 @@
   "think-pulse": "Pulse indicator",
   "think-timeline": "Timeline",
   "labPickLabel": "Frontend skills",
-  "labPickAll": "Select all"
+  "labPickAll": "Select all",
+  "demoSmooth": "Output Smoothing",
+  "labHintSmooth": "Real networks deliver tokens in bursts: all three panels receive the identical jittered chunk schedule, side by side you can compare raw per-chunk rendering against two smoothing strategies; the mini rate strip below logs the characters emitted per tick.",
+  "smooth-direct": "Per-chunk direct",
+  "smooth-raf": "Buffer + rAF",
+  "smooth-tick": "Fixed cadence",
+  "smoothBurst": "Run to see output rhythm",
+  "demoRetry": "Reconnect Strategy",
+  "labHintRetry": "Simulates an unstable streaming connection on one shared failure schedule (first two attempts fail, the third succeeds): compare fail-fast, fixed-interval retry and exponential backoff by recovery time and logs.",
+  "retry-none": "Fail fast",
+  "retry-fixed": "Fixed-interval retry",
+  "retry-backoff": "Exponential backoff",
+  "retryIdle": "Idle",
+  "retryConnecting": "Connecting…",
+  "retryAttempt": "Attempt {n}",
+  "retryFail": "Connection failed",
+  "retryOk": "Connected"
 }
