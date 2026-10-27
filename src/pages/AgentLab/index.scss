@@ -536,6 +536,161 @@
   font-size: 0.78rem;
 }
 
+/* ---- 上下文裁剪：消息去留色带 + 图例 ---- */
+.agent-lab__ctx-strip {
+  display: flex;
+  gap: 3px;
+  height: 18px;
+  margin-bottom: 8px;
+}
+
+.agent-lab__ctx-seg {
+  display: inline-block;
+  min-width: 10px;
+  height: 18px;
+  border-radius: 3px;
+
+  &.is-kept {
+    background: var(--c-primary, #1677ff);
+    opacity: 0.75;
+  }
+
+  &.is-drop {
+    background: var(--c-text-3, rgba(0, 0, 0, 0.45));
+    opacity: 0.5;
+  }
+
+  &.is-sum {
+    background: repeating-linear-gradient(45deg, var(--c-success, #389e0d), var(--c-success, #389e0d) 4px, transparent 4px, transparent 8px);
+    border: 1px solid var(--c-success, #389e0d);
+  }
+}
+
+.agent-lab__ctx-legend {
+  display: flex;
+  gap: 14px;
+  font-size: 0.75rem;
+  color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  i.agent-lab__ctx-seg {
+    min-width: 14px;
+    height: 10px;
+  }
+}
+
+/* ---- 工具调用流式解析：原始帧 + 字段 chip ---- */
+.agent-lab__tool-label {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  color: var(--c-text-3, rgba(0, 0, 0, 0.45));
+}
+
+.agent-lab__tool-raw {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  min-height: 34px;
+  max-height: 72px;
+  overflow: auto;
+  border: 1px solid var(--c-border, rgba(0, 0, 0, 0.1));
+  border-radius: 6px;
+  background: var(--c-bg-soft, rgba(0, 0, 0, 0.02));
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+
+  &.is-dim {
+    color: var(--c-text-3, rgba(0, 0, 0, 0.45));
+  }
+}
+
+.agent-lab__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.agent-lab__chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+
+  &.is-wait {
+    border: 1px dashed var(--c-border, rgba(0, 0, 0, 0.2));
+    color: var(--c-text-3, rgba(0, 0, 0, 0.45));
+  }
+
+  &.is-done {
+    border: 1px solid var(--c-primary, #1677ff);
+    color: var(--c-primary, #1677ff);
+    font-weight: 600;
+  }
+}
+
+/* ---- 乐观更新：消息行 ---- */
+.agent-lab__opt-list {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 6px;
+
+    &.is-failed,
+    &.is-rolled {
+      background: color-mix(in srgb, var(--c-danger, #cf1322) 8%, transparent);
+    }
+
+    &.is-confirmed {
+      background: color-mix(in srgb, var(--c-success, #389e0d) 8%, transparent);
+    }
+  }
+}
+
+.agent-lab__opt-text {
+  font-size: 0.78rem;
+  color: var(--c-text-1, rgba(0, 0, 0, 0.88));
+}
+
+.agent-lab__opt-paused {
+  color: var(--c-danger, #cf1322);
+}
+
+/* ---- 防抖节流 / 缓存：统计条 ---- */
+.agent-lab__db-stats {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 8px;
+  font-size: 0.75rem;
+  color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+
+  b {
+    font-size: 0.86rem;
+    color: var(--c-text-1, rgba(0, 0, 0, 0.88));
+  }
+
+  .is-bad b {
+    color: var(--c-danger, #cf1322);
+  }
+
+  .is-good b {
+    color: var(--c-success, #389e0d);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .agent-lab__cursor,
   .agent-lab__pulse-dot {

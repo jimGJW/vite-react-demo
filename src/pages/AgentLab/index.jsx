@@ -72,7 +72,7 @@ export default function AgentLab() {
         </Col>
         <Col xs={24} xl={11}>
           <Card size="small" className="agent-lab__panel">
-            <Tabs items={tabItems} size="small" destroyInactiveTabPane />
+            <Tabs items={tabItems} size="small" destroyOnHidden />
           </Card>
         </Col>
       </Row>
