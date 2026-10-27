@@ -225,6 +225,89 @@
   }
 }
 
+/* —— 演示六：长会话渲染优化 —— 列表盒 / 消息行 —— */
+.agent-lab__listbox {
+  overflow: auto;
+  border: 1px solid var(--c-border, rgba(0, 0, 0, 0.1));
+  border-radius: 6px;
+  background: var(--c-bg-soft, rgba(0, 0, 0, 0.02));
+  padding: 6px;
+}
+
+.agent-lab__list-hint {
+  margin: 0;
+  color: var(--c-text-3, rgba(0, 0, 0, 0.45));
+  text-align: center;
+  font-size: 0.78rem;
+}
+
+.agent-lab__msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--c-bg-soft, rgba(0, 0, 0, 0.02));
+  border: 1px solid var(--c-border-soft, rgba(0, 0, 0, 0.06));
+  font-size: 0.78rem;
+
+  &--bot {
+    background: var(--c-primary-soft, rgba(22, 119, 255, 0.08));
+  }
+
+  &--bad {
+    border-style: dashed;
+  }
+}
+
+.agent-lab__msg-role {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--c-border-soft, rgba(0, 0, 0, 0.06));
+  color: var(--c-text-3, rgba(0, 0, 0, 0.45));
+  font-size: 0.7rem;
+}
+
+.agent-lab__msg-badge {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--c-danger, #cf1322);
+  background: var(--c-danger-soft, rgba(207, 19, 34, 0.08));
+  font-size: 0.7rem;
+}
+
+/* —— 演示七：错误隔离粒度 —— 触发条 / 降级占位 —— */
+.agent-lab__err-trigger {
+  margin-bottom: 10px;
+}
+
+.agent-lab__err-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 120px;
+}
+
+.agent-lab__err-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px dashed var(--c-danger, #cf1322);
+  border-radius: 8px;
+  background: var(--c-danger-soft, rgba(207, 19, 34, 0.06));
+  color: var(--c-danger, #cf1322);
+  font-size: 0.78rem;
+
+  p {
+    margin: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .agent-lab__card {
     transition: none;

@@ -6,6 +6,8 @@ import RenderModeDemo from './demos/RenderModeDemo.jsx'
 import ThinkingDemo from './demos/ThinkingDemo.jsx'
 import SmoothDemo from './demos/SmoothDemo.jsx'
 import RetryDemo from './demos/RetryDemo.jsx'
+import LongListDemo from './demos/LongListDemo.jsx'
+import ErrorIsolationDemo from './demos/ErrorIsolationDemo.jsx'
 
 /**
  * 对比实验室：同一能力 × 多种主流实现方式的并排真机演示。
@@ -20,6 +22,8 @@ function CompareLab() {
     { key: 'smooth', label: t('agent.demoSmooth'), children: <SmoothDemo /> },
     { key: 'thinking', label: t('agent.demoThinking'), children: <ThinkingDemo /> },
     { key: 'retry', label: t('agent.demoRetry'), children: <RetryDemo /> },
+    { key: 'longlist', label: t('agent.demoLongList'), children: <LongListDemo /> },
+    { key: 'erriso', label: t('agent.demoErrIso'), children: <ErrorIsolationDemo /> },
   ]
 
   return (
