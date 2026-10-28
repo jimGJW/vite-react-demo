@@ -15,9 +15,10 @@ const HAS_CJK = /[一-鿿]/
 
 export default [
   ['批次数量与顺序正确', () => {
-    length(RELEASES, 8)
+    length(RELEASES, 9)
     eq(RELEASES[0].id, 'r1')
     eq(RELEASES[7].id, 'r8')
+    eq(RELEASES[8].id, 'r9')
   }],
   ['getRelease 按 id 查找 / 缺失返回 null', () => {
     eq(pickText(getRelease('r2').title, 'zh-CN'), '核心 API 演示 + 验证体系')
@@ -95,7 +96,8 @@ export default [
     eq(ROUTE_LATEST['/stars'], 'r7')
     /* r8（10/27 合并批）ChatBot 思考态体验 + 全项目性能优化 + AI Agent 实验室 */
     eq(ROUTE_LATEST['/chatbot'], 'r8')
-    eq(ROUTE_LATEST['/agent-lab'], 'r8')
+    /* r9（10/28 批）前端 AI 开发指南归档 + 页面指南入口 */
+    eq(ROUTE_LATEST['/agent-lab'], 'r9')
     eq(ROUTE_LATEST['/home-missing'] === undefined, true)
   }],
   ['ROUTE_RELEASES 路由归属全部批次（/utils 在 r1、r3）', () => {
@@ -105,10 +107,10 @@ export default [
     deepEq(ROUTE_RELEASES['/orbit'], ['r4'])
     eq(ROUTE_RELEASES['/home-missing'] === undefined, true)
   }],
-  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11=47）', () => {
+  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11+2=49）', () => {
     const sum = RELEASES.reduce((n, r) => n + r.changes.length, 0)
     eq(sum, TOTAL_CHANGES)
-    eq(TOTAL_CHANGES, 47)
+    eq(TOTAL_CHANGES, 49)
   }],
   ['每条改动都有必填字段', () => {
     for (const r of RELEASES) {

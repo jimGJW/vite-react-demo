@@ -691,6 +691,77 @@
   }
 }
 
+/* ---- 前端 AI 指南弹窗 ---- */
+.agent-lab__guide-sec {
+  margin-bottom: 14px;
+
+  h4 {
+    margin: 0 0 6px;
+    font-size: 0.9rem;
+    color: var(--c-text-1, rgba(0, 0, 0, 0.88));
+  }
+}
+
+.agent-lab__guide-list,
+.agent-lab__guide-layers {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.8rem;
+  color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+
+  li {
+    margin-bottom: 3px;
+  }
+}
+
+.agent-lab__guide-layers {
+  list-style: none;
+  padding-left: 0;
+
+  li {
+    padding: 4px 10px;
+    margin-bottom: 4px;
+    border-left: 3px solid var(--c-primary, #1677ff);
+    border-radius: 0 4px 4px 0;
+    background: var(--c-primary-softer, rgba(22, 119, 255, 0.03));
+  }
+}
+
+.agent-lab__guide-picks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px dashed var(--c-border-soft, #f0f0f0);
+    font-size: 0.8rem;
+  }
+}
+
+.agent-lab__guide-scene {
+  flex: 0 0 34%;
+  color: var(--c-text-1, rgba(0, 0, 0, 0.88));
+  font-weight: 600;
+}
+
+.agent-lab__guide-arrow {
+  color: var(--c-text-3, rgba(0, 0, 0, 0.45));
+}
+
+.agent-lab__guide-plan {
+  color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+}
+
+.agent-lab__guide-meta {
+  margin: 0 0 4px;
+  font-size: 0.78rem;
+  color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .agent-lab__cursor,
   .agent-lab__pulse-dot {

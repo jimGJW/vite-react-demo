@@ -18,6 +18,7 @@
  *   r6  2026-10-22  15e51cc           海洋看板接入中央气象台台风
  *   r7  2026-10-23  085de61 + 9c42e8c 时空档案大更新 + 洪荒三阵与全站外壳（同日两批合并）
  *   r8  2026-10-27  8696d6b + 663983d ChatBot 思考态体验 + 全项目性能优化（同日两批合并）
+ *   r9  2026-10-28  20a09d0             前端 AI 开发指南归档 + 页面指南入口
  *
  * 「新」标红窗口：FRESH_DAYS（7 天）内有改动的批次，PeriodTag / NewMark /
  * 时间轴抽屉统一红标展示，过窗自动恢复批次原色。
@@ -164,6 +165,19 @@ export const RELEASES = [
       { route: '/agent-lab', title: { 'zh-CN': '新演示：输出平滑策略 + 断线重连策略', en: 'New demos: output smoothing + reconnect strategies' }, desc: { 'zh-CN': '对比实验室扩到五组演示：① 输出平滑策略——同一份抖动 chunk 计划（固定随机种子、三面板逐块一致）并排对比逐 chunk 直渲染 / 缓冲+rAF 平滑 / 固定节拍输出，迷你速率条直观测锯齿与平滑；② 断线重连策略——同一份故障时间表对比失败即停 / 固定间隔重试 / 指数退避的恢复耗时与重试日志；均带技能勾选条与开始/停止/重置', en: 'The Compare Lab grows to five demos: ① output smoothing — three panels receive the identical jittered chunk schedule (fixed random seed) to compare per-chunk direct rendering vs buffer+rAF smoothing vs fixed cadence, with a mini rate strip showing jagged vs smooth rhythm; ② reconnect strategies — one shared failure schedule compares fail-fast, fixed-interval retry and exponential backoff by recovery time and logs; both ship with skill checkboxes and start/stop/reset controls' }, changedAt: '2026-10-27' },
       { route: '/agent-lab', title: { 'zh-CN': '新演示：长会话渲染优化 + 错误隔离粒度', en: 'New demos: long-thread rendering + error isolation' }, desc: { 'zh-CN': '对比实验室扩到七组：① 长会话渲染优化——一次生成 400 条消息，并排实测全量直渲染 / 最近 60 条+加载更多 / 窗口化虚拟滚动的真实 DOM 行节点数与构建耗时（虚拟滚动行数再多 DOM 恒定）；② 错误隔离粒度——直接复用项目 ErrorBoundary 模块，同一条消息渲染崩溃后对比页级 / 分组级 / 消息级三种边界圈法的降级范围，降级 UI 一键修复重试', en: 'The Compare Lab grows to seven demos: ① long-thread rendering — builds 400 messages at once and measures real DOM row counts and build time for render-everything vs latest-60-with-load-more vs windowed virtual scrolling (constant DOM however long the thread); ② error isolation — reusing the project ErrorBoundary module, a message that crashes during render shows how page-level, group-level and message-level boundaries scope the damage, with one-click repair in every fallback' }, changedAt: '2026-10-27' },
       { route: '/agent-lab', title: { 'zh-CN': '新演示：六组前端 AI 工程技能案例', en: 'New demos: six frontend AI engineering skills' }, desc: { 'zh-CN': '对比实验室扩到十三组，新增六类主流前端 AI 技能：① 上下文窗口裁剪——同一份 18 条会话在 480 字预算下对比保留最近 / 首尾保留中段截断（middle-out）/ 中段摘要压缩，色带展示每条消息去留；② 请求取消与超时——手动取消 / 超时自动中断 / 切换会话取消旧请求，进度条看中断时已输出字数；③ 乐观更新与回滚——等服务确认 / 乐观上屏失败回滚 / 排队串行发送（第 2 条必失败），对比首字上屏与失败处置；④ 工具调用流式解析——原始 JSON 直显 / 增量解析字段回填 / 校验+自动执行出结果卡；⑤ 输入联想防抖与节流——每击键直发 / 400ms 防抖 / 400ms 节流，对比请求数与浪费请求；⑥ 请求去重与缓存——每次都发 / in-flight 去重 / TTL 缓存，六步脚本实测网络请求与命中数；均带技能勾选条与开始/重置', en: 'The Compare Lab grows to thirteen demos with six more mainstream frontend AI skills: ① context trimming — the same 18-message thread under a 480-char budget comparing keep-recent, middle-out and middle-summary with a fate color strip; ② cancel & timeout — manual stop, auto timeout and cancel-on-session-switch, with a progress bar of chars emitted at the cut; ③ optimistic UI & rollback — wait-for-ack vs optimistic-paint-with-rollback vs serial queue (message #2 always fails); ④ streaming tool-call parsing — raw JSON passthrough, incremental field fill-in and validate + auto-run with a result card; ⑤ typeahead debounce & throttle — per-keystroke vs 400ms debounce vs 400ms throttle by request count; ⑥ dedup & caching — always-request vs in-flight dedup vs 5s TTL cache over a six-step script; all with skill checkboxes and start/reset' }, changedAt: '2026-10-27' },
+    ],
+  },
+  {
+    id: 'r9',
+    short: '10/28',
+    label: '2026-10-28',
+    date: '2026-10-28',
+    color: '#cf1322',
+    commit: '20a09d0',
+    title: { 'zh-CN': '前端 AI 开发指南归档（学习·使用·归档）', en: 'Frontend AI Development Guide Archived' },
+    changes: [
+      { route: '/agent-lab', title: { 'zh-CN': '前端 AI 开发指南（学习·使用·归档）', en: 'Frontend AI development guide (learn / use / archive)' }, desc: { 'zh-CN': '归档 docs/FRONTEND-AI-GUIDE.md：把「前端怎么把 AI 能力做成产品」拆成六层能力地图（接入/交互/数据/上下文/工程/评估），按层整理 18 个要点（每条含「前端要做什么 + 常见坑 + 本仓库真实实现路径」），另附 14 个可复用模式表、场景→方案选型速查、协议速查（行 JSON 流帧 / SSE / MCP JSON-RPC / 卡片 contentType 契约）、九条反模式清单与「能力→演示→源码→测试」归档索引', en: 'Archives docs/FRONTEND-AI-GUIDE.md: how to turn AI capability into a frontend product, laid out as a six-layer capability map (transport, interaction, data, context, engineering, evaluation) with 18 points — each carrying what the frontend must do, the classic pitfall and a real path in this repo — plus 14 reusable patterns, a scenario-to-approach quick-pick table, protocol cheatsheets (line-JSON frames, SSE, MCP JSON-RPC, card contentType contract), nine anti-patterns and a capability-to-demo-to-source-to-test index' }, changedAt: '2026-10-28' },
+      { route: '/agent-lab', title: { 'zh-CN': '页面新增「前端 AI 指南」入口弹窗', en: 'New "Frontend AI Guide" entry modal on the page' }, desc: { 'zh-CN': '页面头部新增「📘 前端 AI 指南」按钮，弹窗内给出三条使用路径（学习/使用/归档）、六层能力地图、8 条场景→方案选型速查与归档信息（版本、日期、文档路径）；样式走 --c-* 主题变量，i18n 28 键 ×10 语种', en: 'A "Frontend AI Guide" button in the page header opens a modal with the three usage paths (learn / use / archive), the six-layer capability map, eight scenario-to-approach quick picks and the archive info (version, date, doc path); styles use --c-* theme tokens, 28 i18n keys across ten languages' }, changedAt: '2026-10-28' },
     ],
   },
 ]

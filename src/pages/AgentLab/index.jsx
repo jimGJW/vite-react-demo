@@ -6,6 +6,7 @@ import { NewMark } from '@components/Changelog/NewMark.jsx'
 import { useI18n } from '@i18n/index.js'
 import CompareLab from './components/CompareLab.jsx'
 import FrameworkTab from './components/FrameworkTab.jsx'
+import GuideModal from './components/GuideModal.jsx'
 import KnowledgeTab from './components/KnowledgeTab.jsx'
 import PromptTab from './components/PromptTab.jsx'
 import { FRAMEWORKS, KNOWLEDGE, PROMPTS } from './agentData.js'
@@ -57,6 +58,7 @@ export default function AgentLab() {
           {kpis.map((k) => (
             <Tag key={k.label} color="geekblue">{`${k.label} · ${k.n}`}</Tag>
           ))}
+          <GuideModal />
         </Space>
       </div>
 
