@@ -18,6 +18,7 @@ const loadScanDemo = () => import('./pages/ScanDemo/index.jsx')
 const loadEmbed = () => import('./pages/Embed/index.jsx')
 const loadAgent = () => import('./pages/Agent/index.jsx')
 const loadAgentLab = () => import('./pages/AgentLab/index.jsx')
+const loadAiGuide = () => import('./pages/AiGuide/index.jsx')
 const loadVoiceAssistant = () => import('./pages/VoiceAssistant/index.jsx')
 const loadFormBuilderDemo = () => import('./pages/FormBuilderDemo/index.jsx')
 const loadThemeDemo = () => import('./pages/ThemeDemo/index.jsx')
@@ -71,6 +72,7 @@ const ScanDemo = lazy(loadScanDemo)
 const Embed = lazy(loadEmbed)
 const Agent = lazy(loadAgent)
 const AgentLab = lazy(loadAgentLab)
+const AiGuide = lazy(loadAiGuide)
 const VoiceAssistant = lazy(loadVoiceAssistant)
 const FormBuilderDemo = lazy(loadFormBuilderDemo)
 const ThemeDemo = lazy(loadThemeDemo)
@@ -122,6 +124,7 @@ const CompareRef = lazy(loadCompareRef)
 const allLoaders = [
   loadHome, loadAbout, loadDashboard, loadScanDemo, loadEmbed, loadAgent,
   loadAgentLab,
+  loadAiGuide,
   loadVoiceAssistant, loadFormBuilderDemo, loadThemeDemo, loadChartsDemo,
   loadEChartsDemo, loadAntdDemo, loadChatBotDemo, loadChatBotShare,
   loadKitDemo, loadStudioDemo, loadTemplatesDemo, loadUtilsDemo,
@@ -189,6 +192,7 @@ function App() {
           <Route path="embed" element={<Embed />} />
           <Route path="agent" element={<Agent onAgentExecute={handleAgentExecute} />} />
           <Route path="agent-lab" element={<AgentLab />} />
+          <Route path="ai-guide" element={<AiGuide />} />
           <Route path="voice" element={<VoiceAssistant />} />
           <Route path="form-builder" element={<FormBuilderDemo />} />
           <Route path="theme" element={<ThemeDemo />} />

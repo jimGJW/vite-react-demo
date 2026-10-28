@@ -54,7 +54,7 @@
 | 分组 | 页面（路由） |
 | --- | --- |
 | 首页 | 周天星辰大阵 `/` · 关于 `/about` · 控制台 `/dashboard` |
-| AI 助手 | ChatBot `/chatbot` · 分享 `/share` · 语音 `/voice` · Agent `/agent` · <span style="color:#e64545">Agent 实验室 `/agent-lab`</span> |
+| AI 助手 | ChatBot `/chatbot` · 分享 `/share` · 语音 `/voice` · Agent `/agent` · <span style="color:#e64545">Agent 实验室 `/agent-lab`</span> · <span style="color:#e64545">AI 指南 `/ai-guide`</span> |
 | 工具箱 | Kit `/kit` · Studio `/studio` · Templates `/templates` · Utils `/utils` · React 核心 API `/react-hooks` · 扫码 `/scan` · 嵌套预览 `/embed` · 配置表单 `/form-builder` · 主题 `/theme` · SVG 图表 `/charts` · ECharts `/echarts` · 命令面板 `/command-palette` · 通知 `/notify` · 高级表格 `/data-table` · 快捷助手 `/assistant-demo` |
 | 组件对比中心 | AntD 组件库 `/antd` + 6 个对比专题 `/compare-*` |
 | 进阶案例 | 性能实验室 `/perf-lab` · 错误边界 `/error-boundary` · 状态机 `/state-machine` · 浏览器原生能力 `/web-api` |
@@ -102,7 +102,19 @@
 - **知识点库**：22 个市场主流知识点（前端 6 / 后端 6 / 协议 3 / 框架 7），分类筛选 + 全文搜索 + 详情弹窗，数据在 `agentData.js`（双语 `{ 'zh-CN', en }`）
 - **框架对比**：LangGraph / OpenAI Agents SDK / AutoGen / CrewAI / Dify / Vercel AI SDK 六框架横向表
 - **提示词模板**：ReAct / 工具调用 / RAG 引用 / 多智能体角色 / 结构化输出 5 套模板一键复制
-- **<span style="color:#e64545">对比实验室（r8 新增，13 组）</span>**：多方案并排真机演示——① 流式三通道（SSE / fetch ReadableStream / WebSocket 模拟）同文案并排跑 + 五维特性矩阵；② 回答渲染三形态（整段 / 逐字 / 逐词打字机）+ 速度档位；③ 输出平滑策略（同一份抖动 chunk 计划对比逐 chunk 直渲染 / 缓冲+rAF 平滑 / 固定节拍，迷你速率条可视化节奏）；④ 思考链三形态（ThinkingStrip 步骤条 / 脉冲思考点 / 时间线）；⑤ 断线重连策略（同一份故障时间表对比失败即停 / 固定间隔重试 / 指数退避）；⑥ 长会话渲染优化（400 条消息实测全量直渲染 / 最近 60 条+加载更多 / 窗口化虚拟滚动的 DOM 行数与耗时）；⑦ 错误隔离粒度（复用 `ErrorBoundary` 模块，同一渲染崩溃对比页级 / 分组级 / 消息级边界的降级范围与一键修复）；<span style="color:#e64545">⑧ 上下文窗口裁剪（18 条会话 × 480 字预算对比保留最近 / middle-out 中段截断 / 中段摘要压缩，色带展示每条消息去留）；⑨ 请求取消与超时（手动取消 / 超时自动中断 / 切换会话取消旧请求，进度条看中断时已输出字数）；⑩ 乐观更新与回滚（等服务确认 / 乐观上屏失败回滚 / 排队串行发送，对比首字上屏与失败处置）；⑪ 工具调用流式解析（原始 JSON 直显 / 增量解析字段回填 / 校验+自动执行出结果卡）；⑫ 输入联想防抖与节流（每击键直发 / 400ms 防抖 / 400ms 节流，对比请求数与浪费请求）；⑬ 请求去重与缓存（每次都发 / in-flight 去重 / TTL 缓存，六步脚本实测网络请求与命中数）</span>。**每组顶部有「前端技能」勾选条**（共享 `SkillPicker`，全选/半选）：默认全选，取消勾选即移除对应面板（流式矩阵同步去列），卸载即停内部定时器。页签销毁式切换（`destroyInactiveTabPane`）停表省资源，演示定时器卸载自动清理；<span style="color:#e64545">新组演示统一使用 `components/common/` 共享原语（DemoPanel 面板骨架 / DemoBadge 状态胶囊 / DemoLog 事件流 / DemoStats 统计条），维护指南见 `src/pages/AgentLab/README.md`</span>；<span style="color:#e64545">页面头部新增「📘 前端 AI 指南」入口（`GuideModal.jsx`）：弹窗内含六层能力地图、场景→方案选型速查、归档信息，完整正文归档在 `docs/FRONTEND-AI-GUIDE.md`（学习/使用/归档三合一，18 要点 + 14 模式 + 反模式清单 + 能力→实现→验证索引表）</span>
+- **<span style="color:#e64545">对比实验室（r8 新增，13 组）</span>**：多方案并排真机演示——① 流式三通道（SSE / fetch ReadableStream / WebSocket 模拟）同文案并排跑 + 五维特性矩阵；② 回答渲染三形态（整段 / 逐字 / 逐词打字机）+ 速度档位；③ 输出平滑策略（同一份抖动 chunk 计划对比逐 chunk 直渲染 / 缓冲+rAF 平滑 / 固定节拍，迷你速率条可视化节奏）；④ 思考链三形态（ThinkingStrip 步骤条 / 脉冲思考点 / 时间线）；⑤ 断线重连策略（同一份故障时间表对比失败即停 / 固定间隔重试 / 指数退避）；⑥ 长会话渲染优化（400 条消息实测全量直渲染 / 最近 60 条+加载更多 / 窗口化虚拟滚动的 DOM 行数与耗时）；⑦ 错误隔离粒度（复用 `ErrorBoundary` 模块，同一渲染崩溃对比页级 / 分组级 / 消息级边界的降级范围与一键修复）；<span style="color:#e64545">⑧ 上下文窗口裁剪（18 条会话 × 480 字预算对比保留最近 / middle-out 中段截断 / 中段摘要压缩，色带展示每条消息去留）；⑨ 请求取消与超时（手动取消 / 超时自动中断 / 切换会话取消旧请求，进度条看中断时已输出字数）；⑩ 乐观更新与回滚（等服务确认 / 乐观上屏失败回滚 / 排队串行发送，对比首字上屏与失败处置）；⑪ 工具调用流式解析（原始 JSON 直显 / 增量解析字段回填 / 校验+自动执行出结果卡）；⑫ 输入联想防抖与节流（每击键直发 / 400ms 防抖 / 400ms 节流，对比请求数与浪费请求）；⑬ 请求去重与缓存（每次都发 / in-flight 去重 / TTL 缓存，六步脚本实测网络请求与命中数）</span>。**每组顶部有「前端技能」勾选条**（共享 `SkillPicker`，全选/半选）：默认全选，取消勾选即移除对应面板（流式矩阵同步去列），卸载即停内部定时器。页签销毁式切换（`destroyOnHidden`）停表省资源，演示定时器卸载自动清理；<span style="color:#e64545">新组演示统一使用 `components/common/` 共享原语（DemoPanel 面板骨架 / DemoBadge 状态胶囊 / DemoLog 事件流 / DemoStats 统计条），维护指南见 `src/pages/AgentLab/README.md`</span>；<span style="color:#e64545">页面头部新增「📘 前端 AI 指南」入口（`GuideModal.jsx`）：弹窗内含六层能力地图、场景→方案选型速查、归档信息，完整正文归档在 `docs/FRONTEND-AI-GUIDE.md`（学习/使用/归档三合一，18 要点 + 14 模式 + 反模式清单 + 能力→实现→验证索引表）</span>
+
+---
+
+### 3.6 <span style="color:#e64545">前端 AI 开发指南（`/ai-guide` → `src/pages/AiGuide/`，r9 · 10/28 新增）</span>
+
+把归档文档 `docs/FRONTEND-AI-GUIDE.md` 变成**可分类检索的活页面**——文档是唯一真源，页面自动跟随，改文档不用改代码：
+
+- **真源直读**：Vite `?raw` 导入归档 Markdown（`@root/docs/FRONTEND-AI-GUIDE.md?raw`），`react-markdown` + `remark-gfm` 渲染（GFM 表格、代码块、引用块全支持，样式走 `--c-*` 主题变量）
+- **自动分章**：`src/lib/markdownSections.js` 纯函数按二级标题切分 → 页签（前言 + 8 章 = 10 个），章节标签多语（`aiGuide.sec*`），文档新增章节页面自动多一个页签
+- **块级检索**：搜索框命中才显示对应块，页签标题同步显示各章命中数；命中块保留上下文（标题行一并显示）
+- **归档联动**：页面标注归档路径 + 云端知识库副本入口；KPI 实时统计章节数 / 表格行 / 列表项
+- **配套**：`tests/unit/ai-guide.test.mjs`（7 项：文档结构、章节切分、块过滤、slug、KPI 统计、路由注册、10 语种键齐备）
 
 ---
 

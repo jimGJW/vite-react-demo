@@ -21,6 +21,7 @@ import {
   HighlightOutlined, StarOutlined, HeatMapOutlined, CompassOutlined, BlockOutlined,
   VideoCameraOutlined, GlobalOutlined, EnvironmentOutlined, RadarChartOutlined,
   HistoryOutlined, CheckOutlined, MenuOutlined,
+  ReadOutlined,
 } from '@ant-design/icons'
 import { useAuth } from '../contexts/useAuth.js'
 import Assistants from '../components/Assistants/index.jsx'
@@ -55,6 +56,7 @@ function buildNavItems(t) {
         { key: '/voice', icon: <AudioOutlined />, label: t('nav.voice') },
         { key: '/agent', icon: <AimOutlined />, label: t('nav.agent') },
         { key: '/agent-lab', icon: <ApiOutlined />, label: t('nav.agentLab') },
+        { key: '/ai-guide', icon: <ReadOutlined />, label: t('nav.aiGuide') },
       ],
     },
     {
