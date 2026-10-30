@@ -23,6 +23,11 @@ const ballistic = {
     { key: 'fan', label: '齐射一遍' },
     { key: 'clear', label: '清空' },
   ],
+  /**
+   * 构建弹道与空气阻力 demo 实例：初始化参数与弹丸集合，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -32,10 +37,13 @@ const ballistic = {
     let shots = []
 
     const G = 220
+    // 炮口（发射点）x 坐标
     const originX = () => w * 0.11
+    // 炮口（发射点）y 坐标
     const originY = () => h * 0.86
     const SCALE = 0.9
 
+    /** 以给定角度与色相发射一发弹丸，超量则丢弃最旧的 */
     const fire = (deg, hue) => {
       const a = (deg * Math.PI) / 180
       const v = speed * SCALE
@@ -63,6 +71,7 @@ const ballistic = {
     const inner = makeStepper(1 / 240, (dt) => { for (const s of shots) advance(s, dt) })
 
     return {
+      /** 画布尺寸变化：更新宽高并清空弹丸与画布 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -70,6 +79,7 @@ const ballistic = {
         ctx.fillStyle = '#03060e'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧推进弹丸物理、绘制地面/轨迹/炮口并刷新参数文字 */
       frame(ts, dt) {
         inner(Math.min(dt, 0.05))
 
@@ -121,6 +131,7 @@ const ballistic = {
         ctx.fillText(`发射角 ${angle}°`, 18, 26)
         ctx.fillText(`阻力 k = ${drag.toFixed(2)}`, 18, 44)
       },
+      /** 指针交互：在点击或移动处朝指针方向设定发射角 */
       pointer(kind, x, y) {
         if (kind !== 'down' && kind !== 'move') return
         /* 指针位置决定发射角：直接朝指针方向射 */
@@ -128,11 +139,13 @@ const ballistic = {
         const dy = y - originY()
         angle = clamp(Math.round((-Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI), -80, 80)
       },
+      /** 更新运行参数：初速度、空气阻力、发射角 */
       setParam(key, v) {
         if (key === 'speed') speed = v
         if (key === 'drag') drag = v
         if (key === 'angle') angle = v
       },
+      /** 执行动作：fan 全角度齐射，clear 清空弹丸 */
       action(key) {
         if (key === 'fan') {
           shots = []
@@ -141,6 +154,7 @@ const ballistic = {
         }
         if (key === 'clear') shots = []
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

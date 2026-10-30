@@ -23,9 +23,11 @@ export function OniChart({ history, latest, state }) {
   const W = 640
   const H = 220
   const PAD = { l: 44, r: 14, t: 14, b: 26 }
+  // 把 ONI 数值映射到 SVG 的 y 坐标（值域 -2.5 ~ +2.5）
   const y = (v) => PAD.t + (1 - (v + 2.5) / 5) * (H - PAD.t - PAD.b) // 值域 -2.5 ~ +2.5
   const zero = y(0)
   const bw = (W - PAD.l - PAD.r) / history.length
+  // 按 ONI 距平分档取柱色：正距平红色系、负距平蓝色系，弱档为灰色
   const colorAt = (v) => {
     if (v >= 2) return '#dc2626'
     if (v >= 1.5) return '#ef4444'

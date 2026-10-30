@@ -18,15 +18,18 @@ export default function CardCarousel3D({ items = [], autoPlay = false, interval 
   const originRef = useRef(null)
   const containerRef = useRef(null)
 
+  // 自动轮播：定时推进索引，卸载时清理定时器
   useEffect(() => {
     if (!autoPlay || items.length === 0) return undefined
     const t = setInterval(() => setIndex((i) => (i + 1) % items.length), interval)
     return () => clearInterval(t)
   }, [autoPlay, interval, items.length])
 
+  // 记录拖拽起点
   const onDown = (e) => {
     originRef.current = { x: e.clientX, y: e.clientY }
   }
+  // 拖拽中：横向位移占比大才跟随，纵向则让位给页面滚动
   const onMove = (e) => {
     const o = originRef.current
     if (!o) return
@@ -37,6 +40,7 @@ export default function CardCarousel3D({ items = [], autoPlay = false, interval 
       setOffset(dx)
     }
   }
+  // 松手：位移超阈值则翻页，并复位 touchAction
   const onUp = (e) => {
     const o = originRef.current
     if (!o) return

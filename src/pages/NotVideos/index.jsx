@@ -121,6 +121,7 @@ export default function NotVideos() {
   useEffect(() => {
     if (mode === 'none') return undefined
     let stopped = false
+    // 单次扫描：按当前通道读取目录内容，目录未变（304）则保持原 state 不动
     const tick = async () => {
       try {
         if (mode === 'picker') {
@@ -157,6 +158,7 @@ export default function NotVideos() {
 
   /* ---------- 页面可见性：后台暂停轮询（省 CPU），切回可见立刻补一轮 ---------- */
   useEffect(() => {
+    // 可见性变化回调：后台标签页暂停轮询、切回可见立即补扫
     const onVis = () => {
       hiddenRef.current = document.hidden
       // 切回可见立即补扫：否则要等下一个轮询周期（最长 8s）数据才是新的

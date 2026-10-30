@@ -26,6 +26,11 @@ const pointCloud = {
     { key: 'fov', label: '焦距', min: 320, max: 1600, step: 20, value: 780 },
   ],
   actions: [],
+  /**
+   * 创建 3D 点云环面结演示实例：预采样环面点并返回生命周期方法。
+   * @param {CanvasRenderingContext2D} ctx 画布 2D 上下文，由薄壳注入
+   * @returns {{resize:Function,frame:Function,pointer:Function,setParam:Function,action:Function,destroy:Function}} 演示生命周期方法集合
+   */
   create(ctx) {
     const N = 1200
     let w = 800
@@ -35,15 +40,18 @@ const pointCloud = {
     let ax = 0.35
     let ay = 0
 
+    // 预采样 (p, q) = (2, 3) 环面结上的 N 个三维点
     const pts = Array.from({ length: N }, (_, i) => {
       const u = (i / N) * TAU * 2 // 绕两圈，画出 (2,3) 结的双重缠绕
       const r = Math.cos(3 * u) + 2
       return { x: r * Math.cos(2 * u), y: r * Math.sin(2 * u), z: -Math.sin(3 * u) }
     })
 
+    // 按归一化深度 n（0=远 1=近）取颜色，越近越亮越暖
     const shape = (n) => `hsl(${190 + n * 90}, 88%, ${52 + n * 16}%)`
 
     return {
+      // 画布尺寸变化：记录新尺寸并铺一次背景底色
       resize(nw, nh) {
         w = nw
         h = nh
@@ -51,6 +59,7 @@ const pointCloud = {
         ctx.fillStyle = '#05060e'
         ctx.fillRect(0, 0, w, h)
       },
+      // 每帧：旋转点云、手写透视投影并连成线
       frame(ts, dt) {
         ay += dt * spin
         ctx.fillStyle = 'rgba(5, 6, 14, 0.3)'
@@ -93,12 +102,16 @@ const pointCloud = {
         }
         ctx.globalAlpha = 1
       },
+      // 本演示无指针交互
       pointer() {},
+      // 参数变更：设置自转速度与透视焦距
       setParam(k, v) {
         if (k === 'spin') spin = v
         if (k === 'fov') fov = v
       },
+      // 本演示无动作按钮
       action() {},
+      // 无需清理资源
       destroy() {},
     }
   },

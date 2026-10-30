@@ -30,6 +30,13 @@ const circlePacking = {
     { key: 'restart', label: '重排' },
     { key: 'dump', label: '一口气填满' },
   ],
+  /**
+   * 创建 demo 实例：初始化候选圆的数量上限与坐标缓冲区，
+   * 返回薄壳契约要求的 { resize, frame, pointer, setParam, action, destroy }。
+   *
+   * @param {CanvasRenderingContext2D} ctx 画布上下文（薄壳已按 dpr 设好 transform，按 CSS px 绘制）
+   * @returns {object} 契约接口对象
+   */
   create(ctx) {
     const MAXC = 1400
     let w = 800
@@ -42,6 +49,13 @@ const circlePacking = {
     const cr = new Float32Array(MAXC)
     let n = 0
 
+    /**
+     * 求某点能容纳的最大圆半径：取「到画布边界」与「到所有已放圆」的距离最小值。
+     *
+     * @param {number} x 候选点横坐标
+     * @param {number} y 候选点纵坐标
+     * @returns {number} 最大可用半径（已被 maxR 截断）
+     */
     const radiusAt = (x, y) => {
       let r = Math.min(x, y, w - x, h - y) - 3
       for (let i = 0; i < n; i += 1) {
@@ -53,6 +67,11 @@ const circlePacking = {
       return Math.min(r, maxR)
     }
 
+    /**
+     * 贪心放置一个圆：随机撒 tries 个候选点，取其中能放下最大圆的那个落子。
+     *
+     * @returns {boolean} 是否成功放置（半径过小或已满时返回 false）
+     */
     const placeOne = () => {
       if (n >= MAXC) return false
       let bx = 0
@@ -73,6 +92,7 @@ const circlePacking = {
       return true
     }
 
+    /** 清空所有圆并重绘背景 */
     const clear = () => {
       n = 0
       ctx.fillStyle = '#04060d'
@@ -80,11 +100,15 @@ const circlePacking = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并清空已有圆 */
       resize(nw, nh) {
         w = nw
         h = nh
         clear()
       },
+      /**
+       * 逐帧放置并绘制：每帧放 rate 个圆，只重绘新增的那几个（老圆不重画）。
+       */
       frame() {
         let placed = 0
         for (let k = 0; k < rate; k += 1) if (placeOne()) placed += 1
@@ -106,6 +130,7 @@ const circlePacking = {
         ctx.font = '13px ui-monospace, monospace'
         ctx.fillText(`圆 ${n} 个`, 16, 25)
       },
+      // 点击画布：在该点强制放入一个能放下的最大圆（手动指定种子）
       pointer(kind, x, y) {
         if (kind !== 'down') return
         /* 点哪儿就强制在那儿放一个最大圆 —— 手动指定一个种子 */
@@ -117,11 +142,13 @@ const circlePacking = {
         cr[n] = r
         n += 1
       },
+      // 面板参数变更：每轮候选数、每帧放置数与半径上限
       setParam(key, v) {
         if (key === 'tries') tries = v
         if (key === 'rate') rate = v
         if (key === 'maxR') maxR = v
       },
+      // 操作按钮：restart 清空重排；dump 一口气填满以显示幂律大小分布
       action(key) {
         if (key === 'restart') clear()
         if (key === 'dump') {
@@ -138,6 +165,7 @@ const circlePacking = {
           }
         }
       },
+      // 无需释放资源
       destroy() {},
     }
   },

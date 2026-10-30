@@ -31,6 +31,11 @@ const logisticMap = {
     { key: 'redraw', label: '重画' },
     { key: 'zoom', label: '放大混沌区' },
   ],
+  /**
+   * 构建逻辑斯蒂映射分叉图 demo 实例：初始化参数与绘制状态，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -43,6 +48,7 @@ const logisticMap = {
     const COL = 1
     const STRIDE = 4
 
+    /** 重置绘制游标并清空画布 */
     const reset = () => {
       cursor = 0
       hold = 0
@@ -50,6 +56,7 @@ const logisticMap = {
       ctx.fillRect(0, 0, w, h)
     }
 
+    /** 对给定 r 做预热迭代并把吸引子落点画成一列 */
     const drawColumn = (r) => {
       const x = ((r - rMin) / Math.max(1e-6, rMax - rMin)) * w
       let xv = 0.4
@@ -64,11 +71,13 @@ const logisticMap = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并重置绘制 */
       resize(nw, nh) {
         w = nw
         h = nh
         reset()
       },
+      /** 每帧按速度绘制若干列分叉图，并刷新进度文字 */
       frame(ts, dt) {
         if (hold > 0) { hold -= dt; return }
         const span = Math.max(1e-6, rMax - rMin)
@@ -89,6 +98,7 @@ const logisticMap = {
         ctx.fillText(`r ∈ [${rMin.toFixed(2)}, ${rMax.toFixed(2)}]  预热 ${warmup} 步`, 12, 22)
         ctx.fillText(`进度 ${Math.min(100, Math.round((cursor / cols) * 100))}%`, 12, 40)
       },
+      /** 指针交互：点击以该 r 为中点放大细看分叉结构 */
       pointer(kind, x) {
         if (kind !== 'down') return
         /* 点哪儿就以哪儿的 r 为新区间中点，放大细看分叉结构 */
@@ -99,6 +109,7 @@ const logisticMap = {
         if (rMax - rMin < 0.002) rMax = rMin + 0.002
         reset()
       },
+      /** 更新运行参数：r 区间、预热步数、绘制速度（变更后重画） */
       setParam(key, v) {
         if (key === 'rMin') rMin = Math.min(v, rMax - 0.02)
         if (key === 'rMax') rMax = Math.max(v, rMin + 0.02)
@@ -106,11 +117,13 @@ const logisticMap = {
         if (key === 'speed') speed = v
         reset()
       },
+      /** 执行动作：redraw 重画，zoom 放大混沌窗口 */
       action(key) {
         if (key === 'redraw') reset()
         if (key === 'zoom') { rMin = 3.55; rMax = 3.6; reset() }
         hold = 0
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

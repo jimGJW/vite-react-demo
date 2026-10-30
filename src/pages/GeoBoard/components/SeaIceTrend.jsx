@@ -29,9 +29,11 @@ export function SeaIceTrend({ history, latest, avg1980s, avg2010s, declinePct, z
   const min = 0
   const max = Math.ceil(Math.max(...history.map((h) => h.extent)) + 0.5)
   const bw = (W - PAD.l - PAD.r) / history.length
+  // 海冰范围 v → 画布 y 坐标（min=0 在底部）
   const y = (v) => PAD.t + (1 - (v - min) / (max - min)) * (H - PAD.t - PAD.b)
   // 颜色按年份插值：早年冷蓝 → 近年暖红，直观呈现缩减
   const frac = (year) => (year - history[0].year) / (history[history.length - 1].year - history[0].year)
+  // 按进度 f 在冷蓝↔暖红之间线性插值得到柱色
   const colorAt = (f) => {
     const c1 = [96, 165, 250]
     const c2 = [239, 68, 68]

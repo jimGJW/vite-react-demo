@@ -63,6 +63,7 @@ function readStoredTheme() {
  * @returns {import('react').ReactElement}
  */
 function ThemeProvider({ children, defaultTheme = 'light' }) {
+  // 初始主题：优先用持久化记录，没有则用 defaultTheme
   const [theme, setThemeState] = useState(() => readStoredTheme() ?? defaultTheme)
   const [systemTheme, setSystemTheme] = useState(getSystemTheme)
 
@@ -79,6 +80,7 @@ function ThemeProvider({ children, defaultTheme = 'light' }) {
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return undefined
     const mql = window.matchMedia(DARK_MEDIA)
+    // 系统主题偏好变化时同步到 state（仅 auto 模式会用到它）
     const handler = (e) => setSystemTheme(e.matches ? 'dark' : 'light')
     mql.addEventListener('change', handler)
     return () => mql.removeEventListener('change', handler)

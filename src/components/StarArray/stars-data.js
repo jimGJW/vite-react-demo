@@ -93,6 +93,7 @@ const COLOR_BUCKETS = [
   { color: '#f87171', desc: '红色' },
 ]
 
+// 生成 [min, max) 区间内的随机数
 function rand(min, max) {
   return Math.random() * (max - min) + min
 }

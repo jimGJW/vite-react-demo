@@ -88,7 +88,9 @@ export default function ModuleView() {
   const { t } = useI18n()
   const [picks, setPicks] = useState([])
 
+  // 移除一个已选模块
   const removePick = (v) => setPicks(picks.filter((x) => x !== v))
+  // 清空全部已选模块
   const clearAll = () => setPicks([])
 
   return (

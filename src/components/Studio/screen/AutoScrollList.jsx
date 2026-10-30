@@ -74,6 +74,7 @@ export default function AutoScrollList({
     }
   }, [speed])
 
+  // 挂载即量取滚动距离，并用 ResizeObserver 跟踪内容/容器尺寸变化
   useEffect(() => {
     const wrap = wrapRef.current
     const inner = innerRef.current

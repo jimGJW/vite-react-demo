@@ -56,17 +56,20 @@ export default function OrbitLab() {
 
   /* ---------- 控件 ---------- */
 
+  // 切换轨道缩放模式（线性 / 平方根等），同时写 simRef 与 state
   const onScaleMode = useCallback((key) => {
     simRef.current.scaleMode = key
     setScaleMode(key)
   }, [])
 
+  // 调整视角倾角（度）
   const onTilt = useCallback((e) => {
     const v = Number(e.target.value)
     simRef.current.tilt = v
     setTilt(v)
   }, [])
 
+  // 调整倍速（指数），换挡时先吃一个 dt=0 的帧避免进度跳变
   const onSpeed = useCallback((e) => {
     const v = Number(e.target.value)
     simRef.current.speedExp = v
@@ -74,12 +77,14 @@ export default function OrbitLab() {
     setSpeedExp(v)
   }, [])
 
+  // 暂停 / 继续模拟时钟
   const togglePause = useCallback(() => {
     const v = !simRef.current.paused
     simRef.current.paused = v
     setPaused(v)
   }, [])
 
+  // 切换轨道 / 拖尾 / 标签的显隐；关掉拖尾时顺带清空已有拖尾
   const toggle = useCallback((which) => {
     const key = { orbits: 'showOrbits', trails: 'showTrails', labels: 'showLabels' }[which]
     const v = !simRef.current[key]
@@ -90,12 +95,14 @@ export default function OrbitLab() {
     if (which === 'labels') setShowLabels(v)
   }, [])
 
+  // 把模拟时钟归零（历元重置）
   const resetEpoch = useCallback(() => {
     apiRef.current.resetEpoch()
   }, [])
 
   /* ---------- 交互 ---------- */
 
+  // 指针移动：命中测试选出天体，并同步光标样式与悬停态
   const onPointerMove = useCallback((e) => {
     const i = hitTest(stageRef.current, screenRef.current, e)
     if (stageRef.current) stageRef.current.style.cursor = i >= 0 ? 'pointer' : 'default'
@@ -103,11 +110,13 @@ export default function OrbitLab() {
     simRef.current.hover = i
   }, [])
 
+  // 指针离开画布：清除悬停态
   const onPointerLeave = useCallback(() => {
     setHoverIndex(-1)
     simRef.current.hover = -1
   }, [])
 
+  // 点击画布：把选中的天体固定下来（重复点击同一颗则忽略）
   const onStageClick = useCallback((e) => {
     const i = hitTest(stageRef.current, screenRef.current, e)
     if (i < 0 || simRef.current.picked === i) return
@@ -136,11 +145,28 @@ export default function OrbitLab() {
     /** 逐帧读写的面板节点，一次性抓齐 */
     const live = {}
 
+    /**
+     * 三维坐标 → 屏幕坐标的投影（绕 X 轴按倾角旋转后再乘缩放系数）。
+     * @param {number} x 三维 x
+     * @param {number} y 三维 y
+     * @param {number} z 三维 z
+     * @param {number} k 缩放系数
+     * @param {number} tiltRad 倾角（弧度）
+     * @param {number} cx 画布中心 x
+     * @param {number} cy 画布中心 y
+     * @returns {{x:number, y:number}} 屏幕坐标
+     */
     const project = (x, y, z, k, tiltRad, cx, cy) => ({
       x: cx + x * k,
       y: cy + (y * Math.cos(tiltRad) - z * Math.sin(tiltRad)) * k,
     })
 
+    /**
+     * 按画布尺寸重设 canvas 像素比、重新播撒星空并作废轨道缓存。
+     * @param {number} w CSS 像素宽
+     * @param {number} h CSS 像素高
+     * @returns {void}
+     */
     const setup = (w, h) => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       el.width = w * dpr
@@ -157,6 +183,13 @@ export default function OrbitLab() {
       cacheKey = ''
     }
 
+    /**
+     * 绘制星空背景：径向渐变底色 + 按归一化坐标摆放并闪烁的星点。
+     * @param {number} w 画布宽
+     * @param {number} h 画布高
+     * @param {number} ts 帧时间戳（毫秒），用于星点闪烁相位
+     * @returns {void}
+     */
     const drawBackground = (w, h, ts) => {
       const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.max(w, h) * 0.7)
       g.addColorStop(0, '#0e1830')
@@ -201,6 +234,11 @@ export default function OrbitLab() {
       })
     }
 
+    /**
+     * 绘制第 index 号天体的轨道折线（用缓存好的投影结果）。
+     * @param {number} index 天体在 BODIES 中的下标
+     * @returns {void}
+     */
     const drawOrbits = (index) => {
       const body = BODIES[index]
       const pts = paths[index]
@@ -216,6 +254,13 @@ export default function OrbitLab() {
       ctx.stroke()
     }
 
+    /**
+     * 绘制太阳：脉动的径向光晕 + 实心核心。
+     * @param {number} cx 画布中心 x
+     * @param {number} cy 画布中心 y
+     * @param {number} ts 帧时间戳（毫秒），用于脉动相位
+     * @returns {void}
+     */
     const drawSun = (cx, cy, ts) => {
       const pulse = 1 + 0.07 * Math.sin(ts / 620)
       const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 30 * pulse)
@@ -233,6 +278,16 @@ export default function OrbitLab() {
       ctx.fill()
     }
 
+    /**
+     * 绘制一颗天体：拖尾、光环、选中环、球体渐变、卫星与名称标签。
+     * @param {object} body 天体数据（BODIES 的一项）
+     * @param {number} index 天体在 BODIES 中的下标
+     * @param {number} cx 画布中心 x
+     * @param {number} cy 画布中心 y
+     * @param {number} k 径向压缩后的屏幕缩放系数
+     * @param {number} tiltRad 倾角（弧度）
+     * @returns {{x:number, y:number}} 该天体的屏幕坐标（供命中测试用）
+     */
     const drawBody = (body, index, cx, cy, k, tiltRad) => {
       const sim = simRef.current
       const phase = sim.days / body.periodDays
@@ -318,6 +373,11 @@ export default function OrbitLab() {
       return { x, y }
     }
 
+    /**
+     * 动画主循环：推进模拟时钟、刷新轨道缓存、绘制背景与天体，并把读数直写 DOM。
+     * @param {number} ts rAF 时间戳（毫秒）
+     * @returns {void}
+     */
     const frame = (ts) => {
       const w = el.clientWidth
       const h = el.clientHeight
@@ -377,11 +437,13 @@ export default function OrbitLab() {
       live[node.dataset.live] = node
     })
 
+    // 历元归零：时间回到起点并清空所有拖尾
     apiRef.current.resetEpoch = () => {
       simRef.current.days = 0
       simRef.current.lastTs = 0
       trails.forEach((t) => { t.length = 0 })
     }
+    // 只清拖尾，时间继续走
     apiRef.current.clearTrails = () => {
       trails.forEach((t) => { t.length = 0 })
     }

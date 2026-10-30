@@ -37,7 +37,9 @@ export default function RadarChart({
   if (!data.length) return <div className={`chart chart-radar ${className}`}>{header}<ChartEmpty text={emptyText} /></div>
 
   const cx = size / 2, cy = size / 2, R = size * 0.36, n = data.length
+  // 第 i 个维度的角度（度，12 点方向为 -90°）
   const angleOf = (i) => -90 + (i * 360) / n
+  // 第 i 个维度在 ratio 比例处的极坐标点
   const vertex = (i, ratio) => polar(cx, cy, R * ratio, angleOf(i))
   const rings = [0.25, 0.5, 0.75, 1]
   const ringPolys = rings.map((f) =>

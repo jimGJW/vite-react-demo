@@ -41,9 +41,11 @@ const SEV_LABEL = {
  */
 export default function ScanReport({ report, className = '' }) {
   const { t } = useI18n()
+  // 归一化报告中的 findings 列表（缺失时回退空数组）
   const findings = useMemo(() => report?.findings || [], [report])
   const [severity, setSeverity] = useState('all')
 
+  // 统计各严重度的数量分布
   const counts = useMemo(() => {
     const c = {}
     ALL.forEach((s) => (c[s] = 0))

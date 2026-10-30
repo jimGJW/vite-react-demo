@@ -28,6 +28,12 @@ const terrain = {
     { key: 'speed', label: '视差速度', min: 0, max: 120, step: 4, value: 34 },
   ],
   actions: [{ key: 'reset', label: '换一座山' }],
+  /**
+   * 中文说明：创建「分形山脉」演示实例。
+   * 内部用中点位移法生成多层首尾相接的高度剖面，每帧按不同速度滚动叠出视差。
+   * @param {CanvasRenderingContext2D} ctx - 画布 2D 上下文，由薄壳注入
+   * @returns {{resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function}} 演示契约对象
+   */
   create(ctx) {
     const N = 256
     const MAXL = 6
@@ -44,6 +50,11 @@ const terrain = {
       a: Math.random() * 0.6 + 0.25,
     }))
 
+    /**
+     * 中文说明：生成多层山脉剖面 —— 每层用中点位移法反复细分（幅度按粗糙度衰减），
+     * 首尾取同值保证无缝循环，最后归一化到 0~1。
+     * @returns {void}
+     */
     const build = () => {
       hs = []
       for (let L = 0; L < MAXL; L += 1) {
@@ -72,12 +83,24 @@ const terrain = {
     build()
 
     return {
+      /**
+       * 中文说明：画布尺寸变化时更新宽高并重铺背景（星空用归一化坐标，无需重排）。
+       * @param {number} nw - 新画布宽度（像素）
+       * @param {number} nh - 新画布高度（像素）
+       * @returns {void}
+       */
       resize(nw, nh) {
         w = nw
         h = nh
         ctx.fillStyle = '#0a0f1e'
         ctx.fillRect(0, 0, w, h)
       },
+      /**
+       * 中文说明：绘制一帧 —— 铺夜空渐变与星空，画带呼吸光晕的月亮，
+       * 再从远到近叠各层山脉剖面（基线、振幅、滚动速度均按层递增/递减）。
+       * @param {number} ts - requestAnimationFrame 时间戳（毫秒），用于驱动滚动与月亮呼吸
+       * @returns {void}
+       */
       frame(ts) {
         const g = ctx.createLinearGradient(0, 0, 0, h)
         g.addColorStop(0, '#0a0f1e')
@@ -135,15 +158,19 @@ const terrain = {
           ctx.stroke()
         }
       },
+      // 占位：本演示不响应指针交互
       pointer() {},
+      // 改粗糙度需重建剖面；层数与视差速度直接生效
       setParam(key, v) {
         if (key === 'rough') { rough = v; build() }
         if (key === 'layers') nLayers = v
         if (key === 'speed') speed = v
       },
+      // 「换一座山」重新生成所有层的剖面
       action(key) {
         if (key === 'reset') build()
       },
+      // 占位：没有需要释放的资源
       destroy() {},
     }
   },

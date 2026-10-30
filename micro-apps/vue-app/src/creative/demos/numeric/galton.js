@@ -30,6 +30,7 @@ const galton = {
     { key: 'clear', label: '清空直方图' },
     { key: 'burst', label: '投一大把' },
   ],
+  // 创建演示实例：初始化小球缓冲与直方图，返回生命周期方法
   create(ctx) {
     const MAXB = 900
     let w = 800
@@ -46,10 +47,14 @@ const galton = {
     let slots = new Int32Array(64)
     let total = 0
 
+    // 钉子区顶部纵坐标
     const boardTop = () => h * 0.1
+    // 钉子区底部纵坐标（落槽起点）
     const boardBot = () => h * 0.68
+    // 相邻两层钉子之间的纵向间距
     const pegStep = () => (boardBot() - boardTop()) / Math.max(1, rows)
 
+    // 把第 i 号小球重置到顶部并随机化初始偏移与左右偏置
     const dropBall = (i) => {
       bx[i] = w / 2 + rand(-3, 3)
       by[i] = boardTop() - rand(0, 12)
@@ -59,6 +64,7 @@ const galton = {
     }
 
     return {
+      // 画布尺寸变化：更新宽高并重建直方图、重撒所有小球
       resize(nw, nh) {
         w = nw
         h = nh
@@ -68,6 +74,7 @@ const galton = {
         ctx.fillStyle = '#04060d'
         ctx.fillRect(0, 0, w, h)
       },
+      // 每帧：投球、推进下落、绘制钉子/小球/直方图与正态拟合
       frame(ts, dt) {
         const step = pegStep()
         const top = boardTop()
@@ -154,12 +161,15 @@ const galton = {
         ctx.font = '13px ui-monospace, monospace'
         ctx.fillText(`投球 ${total} · 层数 ${rows}`, 12, 22)
       },
+      // 本演示无指针交互
       pointer() {},
+      // 参数变更：更新层数 / 投球速率 / 下落速度
       setParam(key, v) {
         if (key === 'rows') { rows = v; slots = new Int32Array(rows + 1); total = 0 }
         if (key === 'rate') rate = v
         if (key === 'speed') speed = v
       },
+      // 动作按钮：清空直方图或按二项分布直接灌一批
       action(key) {
         if (key === 'clear') { slots.fill(0); total = 0 }
         if (key === 'burst') {
@@ -172,6 +182,7 @@ const galton = {
           }
         }
       },
+      // 无需清理资源
       destroy() {},
     }
   },

@@ -42,11 +42,13 @@ function useOptPlayer({ mode }) {
   const timersRef = useRef([])
   const retriedRef = useRef(false)
 
+  // 清空所有定时器
   const clearAll = useCallback(() => {
     timersRef.current.forEach(clearTimeout)
     timersRef.current = []
   }, [])
 
+  // 在 ms 后入队一个定时器回调（统一收进 timersRef）
   const at = useCallback((ms, fn) => timersRef.current.push(setTimeout(fn, ms)), [])
 
   const setStateOf = useCallback((i, s) => {

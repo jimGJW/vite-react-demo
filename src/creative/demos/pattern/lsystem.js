@@ -30,6 +30,12 @@ const lsystem = {
     { key: 'restart', label: '重新生长' },
     { key: 'full', label: '直接长满' },
   ],
+  /**
+   * 中文说明：创建「林登迈尔系统」演示实例。
+   * 内部维护由字符串重写+龟形解释得到的线段表，并按生长进度逐帧把树画出来。
+   * @param {CanvasRenderingContext2D} ctx - 画布 2D 上下文，由薄壳注入
+   * @returns {{resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function}} 演示契约对象
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -109,6 +115,10 @@ const lsystem = {
       progress = 0
     }
 
+    /**
+     * 中文说明：重置生长进度并清空画布，让树从头开始长。
+     * @returns {void}
+     */
     const restart = () => {
       progress = 0
       hold = 0
@@ -117,12 +127,25 @@ const lsystem = {
     }
 
     return {
+      /**
+       * 中文说明：画布尺寸变化时更新宽高、重新编译线段表并重置生长进度。
+       * @param {number} nw - 新画布宽度（像素）
+       * @param {number} nh - 新画布高度（像素）
+       * @returns {void}
+       */
       resize(nw, nh) {
         w = nw
         h = nh
         compile()
         restart()
       },
+      /**
+       * 中文说明：绘制一帧 —— 按生长速度推进进度，把已长出的部分整棵重画（分 16 个颜色桶描边）。
+       * 详见函数体内关于「为何必须整棵重画」的说明。
+       * @param {number} ts - requestAnimationFrame 时间戳（毫秒）
+       * @param {number} dt - 距上一帧的间隔（毫秒），用于按帧时长推进生长与消耗 hold
+       * @returns {void}
+       */
       frame(ts, dt) {
         /*
          * ⚠️ 这里必须**每帧把已经长出来的部分整棵重画**，不能像最初那样「只画新增段 + 靠画面残留」。
@@ -167,17 +190,21 @@ const lsystem = {
           ctx.stroke()
         }
       },
+      // 占位：本演示不响应指针交互
       pointer() {},
+      // 切换规则集/迭代层数/分叉角需重新编译；生长速度直接生效
       setParam(key, v) {
         if (key === 'rule') { ruleIdx = v; compile() }
         if (key === 'iter') { iter = v; compile() }
         if (key === 'angle') { angle = v; compile() }
         if (key === 'grow') grow = v
       },
+      // 「重新生长」从头长起；「直接长满」把进度一次推到末尾并短暂停留
       action(key) {
         if (key === 'restart') restart()
         if (key === 'full') { progress = totalLen; hold = 1.3 }
       },
+      // 占位：没有需要释放的资源
       destroy() {},
     }
   },

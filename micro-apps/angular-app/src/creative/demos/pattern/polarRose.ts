@@ -32,6 +32,11 @@ const polarRose = {
     { key: 'snap', label: '取整 k' },
     { key: 'clear', label: '清空' },
   ],
+  /**
+   * 创建演示实例：初始化 k / 层数 / 漂移速度等参数，返回六个生命周期方法。
+   * @param {CanvasRenderingContext2D} ctx 画布 2D 上下文（薄壳传入）
+   * @returns {{resize:Function, frame:Function, pointer:Function, setParam:Function, action:Function, destroy:Function}} 生命周期方法集合
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -42,12 +47,14 @@ const polarRose = {
     let kk = k
 
     return {
+      // 画布尺寸变化：更新宽高并清屏
       resize(nw, nh) {
         w = nw
         h = nh
         ctx.fillStyle = '#04060e'
         ctx.fillRect(0, 0, w, h)
       },
+      // 每帧：k 缓慢漂移，画出多层相位错开的玫瑰线
       frame(ts, dt) {
         kk += drift * dt
         if (kk > 9) kk -= 8.9
@@ -80,13 +87,16 @@ const polarRose = {
         ctx.font = '13px ui-monospace, monospace'
         ctx.fillText(`k = ${kk.toFixed(3)}`, 14, 24)
       },
+      // 本演示无指针交互
       pointer() {},
+      // 参数变更：更新 k / 层数 / 漂移速度 / 轨迹保留
       setParam(key, v) {
         if (key === 'k') { k = v; kk = v }
         if (key === 'layers') layers = v
         if (key === 'drift') drift = v
         if (key === 'fade') fade = v
       },
+      // 动作按钮：k 取整 / 清空画面
       action(key) {
         if (key === 'snap') kk = Math.round(kk)
         if (key === 'clear') {
@@ -94,6 +104,7 @@ const polarRose = {
           ctx.fillRect(0, 0, w, h)
         }
       },
+      // 无需清理资源
       destroy() {},
     }
   },

@@ -33,16 +33,19 @@ export default function AutoScrollText({
   const innerRef = useRef(null)
   const [shift, setShift] = useState(0)
 
+  // 测量内容是否超宽：超出则把位移量设为「超出宽度 + 间隔」，否则为 0（静态不滚动）
   useEffect(() => {
     const wrap = wrapRef.current
     const inner = innerRef.current
     if (!wrap || !inner) return undefined
 
     let raf = 0
+    // 实际测量：比较内容与容器宽度，超出 4px 才算需要滚动
     const measure = () => {
       const overflow = inner.scrollWidth - wrap.clientWidth
       setShift(overflow > 4 ? overflow + gap : 0)
     }
+    // 用 rAF 合并多次尺寸变化，避免连续触发时反复测量
     const schedule = () => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(measure)

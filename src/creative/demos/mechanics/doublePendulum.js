@@ -22,6 +22,11 @@ const doublePendulum = {
     { key: 'kick', label: '推一下' },
     { key: 'reset', label: '重置' },
   ],
+  /**
+   * 构建双摆混沌 demo 实例：初始化参数与双摆状态，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -35,6 +40,7 @@ const doublePendulum = {
     let av2 = 0
     const trace = []
 
+    /** 复位双摆角度/角速度、连杆长度与轨迹 */
     const reset = () => {
       l1 = Math.min(w, h) * 0.24
       l2 = l1 * 0.86
@@ -55,6 +61,7 @@ const doublePendulum = {
       const num2 = 2 * Math.sin(d) * (2 * w1 * w1 * l1 + 2 * g * Math.cos(t1) + w2 * w2 * l2 * Math.cos(d))
       return [w1, w2, num1 / (l1 * den), num2 / (l2 * den)]
     }
+    /** 用经典 RK4 对双摆状态做一步定步长积分（含阻尼） */
     const integrate = (dt) => {
       const s = [a1, a2, av1, av2]
       const k1 = deriv(s)
@@ -73,6 +80,7 @@ const doublePendulum = {
     const advance = makeStepper(1 / 480, integrate)
 
     return {
+      /** 画布尺寸变化：更新宽高并复位双摆 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -80,6 +88,7 @@ const doublePendulum = {
         ctx.fillStyle = '#07080f'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧推进物理并绘制摆杆、摆球与历史轨迹 */
       frame(ts, dt) {
         advance(dt)
         const cx = w / 2
@@ -125,16 +134,20 @@ const doublePendulum = {
         ctx.arc(cx, cy, 3, 0, TAU)
         ctx.fill()
       },
+      /** 指针交互（本 demo 不响应鼠标） */
       pointer() {},
+      /** 更新运行参数：重力与阻尼 */
       setParam(k, v) {
         if (k === 'gravity') g = v
         if (k === 'damping') damping = v
       },
+      /** 执行动作：reset 复位，kick 给角速度加扰动 */
       action(key) {
         if (key === 'reset') reset()
         /* 给角速度加一点点扰动 —— 混沌系统里这一点点会自己放大成完全不同的轨迹 */
         if (key === 'kick') av2 += 2.4
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

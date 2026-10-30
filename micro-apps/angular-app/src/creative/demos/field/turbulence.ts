@@ -32,6 +32,11 @@ const turbulence = {
     { key: 'reset', label: '重播' },
     { key: 'swirl', label: '换个流场' },
   ],
+  /**
+   * 构建湍流丝带 demo 实例：初始化参数与粒子缓冲，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     const MAXC = 900
     let w = 800
@@ -47,12 +52,14 @@ const turbulence = {
     const BUCKETS = 12
     const bx = Array.from({ length: BUCKETS }, () => [])
 
+    /** 把第 i 个粒子随机重新播撒到画布上 */
     const respawn = (i) => {
       px[i] = rand(0, w)
       py[i] = rand(0, h)
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并重新播撒所有粒子 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -60,6 +67,7 @@ const turbulence = {
         ctx.fillStyle = '#03060e'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧：淡出留拖尾，沿多倍频 fbm 场推进粒子并按方向分桶描边 */
       frame(ts, dt) {
         ctx.fillStyle = 'rgba(3, 6, 14, 0.055)'
         ctx.fillRect(0, 0, w, h)
@@ -96,6 +104,7 @@ const turbulence = {
           ctx.stroke()
         }
       },
+      /** 指针交互：在指针附近把粒子推离光标，制造扰动 */
       pointer(kind, x, y) {
         if (kind === 'leave') return
         for (let i = 0; i < MAXC; i += 1) {
@@ -110,12 +119,14 @@ const turbulence = {
           }
         }
       },
+      /** 更新运行参数：丝带数、流速、细节层数、线宽 */
       setParam(key, v) {
         if (key === 'count') count = Math.min(MAXC, v)
         if (key === 'speed') speed = v
         if (key === 'detail') detail = v
         if (key === 'width') lineW = v
       },
+      /** 执行动作：reset 重播，swirl 换个流场 */
       action(key) {
         if (key === 'reset') {
           for (let i = 0; i < MAXC; i += 1) respawn(i)
@@ -124,6 +135,7 @@ const turbulence = {
         }
         if (key === 'swirl') seed += 7.3
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

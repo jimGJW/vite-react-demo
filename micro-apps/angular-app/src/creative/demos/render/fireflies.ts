@@ -30,6 +30,12 @@ const fireflies = {
     { key: 'scatter', label: '打乱相位' },
     { key: 'burst', label: '全部点亮' },
   ],
+  /**
+   * 中文说明：创建「萤火虫同步」演示实例。
+   * 内部维护 N 个自激振荡器（位置、速度、相位、辉光），每帧推进相位并在闪光时按距离耦合邻居相位。
+   * @param {CanvasRenderingContext2D} ctx - 画布 2D 上下文，由薄壳注入
+   * @returns {{resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function}} 演示契约对象
+   */
   create(ctx) {
     const N = 150
     let w = 800
@@ -40,6 +46,10 @@ const fireflies = {
     let order = 0
     let bugs = []
 
+    /**
+     * 中文说明：随机撒布 N 只萤火虫（位置、速度、相位各随机），并按画布尺寸设定耦合半径。
+     * @returns {void}
+     */
     const scatter = () => {
       bugs = Array.from({ length: N }, () => ({
         x: rand(20, w - 20),
@@ -53,6 +63,12 @@ const fireflies = {
     }
 
     return {
+      /**
+       * 中文说明：画布尺寸变化时更新宽高、重新撒布萤火虫并重铺背景。
+       * @param {number} nw - 新画布宽度（像素）
+       * @param {number} nh - 新画布高度（像素）
+       * @returns {void}
+       */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -60,6 +76,13 @@ const fireflies = {
         ctx.fillStyle = '#05080d'
         ctx.fillRect(0, 0, w, h)
       },
+      /**
+       * 中文说明：绘制一帧 —— 推进每只萤火虫的相位与位置，处理闪光时的相位耦合，
+       * 再画辉光与本体，最后计算并展示同步度序参量。
+       * @param {number} ts - requestAnimationFrame 时间戳（毫秒）
+       * @param {number} dt - 距上一帧的间隔（毫秒），用于推进相位与衰减辉光
+       * @returns {void}
+       */
       frame(ts, dt) {
         ctx.fillStyle = 'rgba(5, 8, 13, 0.28)'
         ctx.fillRect(0, 0, w, h)
@@ -122,15 +145,19 @@ const fireflies = {
         ctx.textAlign = 'left'
         ctx.textBaseline = 'alphabetic'
       },
+      // 占位：本演示不响应指针交互
       pointer() {},
+      // 设置耦合强度与闪烁周期
       setParam(k, v) {
         if (k === 'couple') couple = v
         if (k === 'period') period = v
       },
+      // 「打乱相位」重掷所有相位；「全部点亮」让所有个体立刻闪光
       action(key) {
         if (key === 'scatter') for (const b of bugs) b.phase = Math.random()
         if (key === 'burst') for (const b of bugs) { b.phase = 1; b.glow = 1 }
       },
+      // 占位：没有需要释放的资源
       destroy() {},
     }
   },

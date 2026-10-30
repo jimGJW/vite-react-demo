@@ -32,6 +32,7 @@ export function preloadImages(urls = []) {
 /** className 拼接（支持字符串 / 对象 / 数组） */
 export function classNames(...args) {
   const out = []
+  // 递归收集类名：字符串/数字直加，数组展平，对象的真值键入选
   const walk = (v) => {
     if (!v) return
     if (typeof v === 'string' || typeof v === 'number') { out.push(v); return }

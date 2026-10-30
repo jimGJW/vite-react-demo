@@ -32,6 +32,11 @@ const aurora = {
     { key: 'newsly', label: '换一片天' },
     { key: 'star', label: '星空开关' },
   ],
+  /**
+   * 构建极光 demo 实例：初始化参数、星空与幕帘，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -53,12 +58,14 @@ const aurora = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并重置背景 */
       resize(nw, nh) {
         w = nw
         h = nh
         ctx.fillStyle = '#02040a'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧：淡出旧帧、画星空，再用加色混合叠出飘动的极光幕帘 */
       frame(ts) {
         t = ts / 1000
         /* 星空用半透明覆写慢慢淡出，幕帘再叠上来；这样底图不会每帧重画 150 个点 */
@@ -104,17 +111,21 @@ const aurora = {
         ctx.fillStyle = 'rgba(6, 12, 22, 0.9)'
         ctx.fillRect(0, h * 0.94, w, h * 0.06)
       },
+      /** 指针交互（本 demo 不响应鼠标） */
       pointer() {},
+      /** 更新运行参数：幕帘层数、飘速、高度、辉光 */
       setParam(key, v) {
         if (key === 'bands') bands = v
         if (key === 'speed') speed = v
         if (key === 'height') bandH = v
         if (key === 'glow') glow = v
       },
+      /** 执行动作：newsly 换一片天，star 切换星空显示 */
       action(key) {
         if (key === 'newsly') seedPhase += 11.37
         if (key === 'star') showStars = !showStars
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

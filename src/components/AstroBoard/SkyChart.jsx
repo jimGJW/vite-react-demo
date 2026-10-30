@@ -88,6 +88,7 @@ export default function SkyChart({
     }
     return map
   }, [catalog])
+  // 构建星座缩写 → 中文名映射表
   const constName = useMemo(() => {
     const map = new Map()
     for (const [abbr, , zh] of catalog?.constellations || []) map.set(abbr, zh)

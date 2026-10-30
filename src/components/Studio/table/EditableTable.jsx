@@ -17,12 +17,15 @@ export default function EditableTable({ columns = [], data = [], rowKey = 'id' }
   const { t } = useI18n()
   const [rows, setRows] = useState(() => data.map((r) => ({ ...r })))
 
+  // 更新某行某列的值
   const setCell = (key, col, val) =>
     setRows((rs) => rs.map((r) => (r[rowKey] === key ? { ...r, [col]: val } : r)))
 
+  // 进入编辑态：备份原行，供取消时回滚
   const start = (key) =>
     setRows((rs) => rs.map((r) => (r[rowKey] === key ? { ...r, __editing: true, __backup: { ...r } } : r)))
 
+  // 保存：清除编辑标记与备份
   const save = (key) =>
     setRows((rs) =>
       rs.map((r) => {
@@ -34,6 +37,7 @@ export default function EditableTable({ columns = [], data = [], rowKey = 'id' }
       }),
     )
 
+  // 取消：用备份行覆盖，回滚本次编辑
   const cancel = (key) =>
     setRows((rs) => rs.map((r) => (r[rowKey] === key ? { ...r.__backup } : r)))
 

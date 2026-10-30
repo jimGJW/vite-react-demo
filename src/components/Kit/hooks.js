@@ -32,10 +32,12 @@ export function useCountdown(target, { interval = 1000, onEnd } = {}) {
   const onEndRef = useRef(onEnd)
   const firedRef = useRef(false)
 
+  // onEnd 存进 ref：保证倒计时 effect 的依赖数组不必因回调变化而重建
   useEffect(() => {
     onEndRef.current = onEnd
   }, [onEnd])
 
+  // 定时刷新当前时间戳（不在 timer 里自减，避免后台标签页节流造成累积漂移）
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), interval)
     return () => clearInterval(timer)
@@ -43,6 +45,7 @@ export function useCountdown(target, { interval = 1000, onEnd } = {}) {
 
   const remaining = Number.isNaN(endTime) ? 0 : Math.max(0, endTime - now)
 
+  // 倒计时归零时触发一次 onEnd；firedRef 保证只触发一次
   useEffect(() => {
     if (Number.isNaN(endTime)) return
     if (remaining > 0) {
@@ -71,6 +74,7 @@ export function useInView(targetRef, { rootMargin = '0px', threshold = 0, once =
   // 不支持 IntersectionObserver 的环境（老 WebView / SSR）直接视为可见，走降级逻辑
   const [inView, setInView] = useState(() => typeof IntersectionObserver === 'undefined')
 
+  // 观察目标元素是否进入视口；once 模式下命中一次即断开观察
   useEffect(() => {
     const el = targetRef.current
     if (!el || typeof IntersectionObserver === 'undefined') return undefined
@@ -105,16 +109,19 @@ export function useInView(targetRef, { rootMargin = '0px', threshold = 0, once =
 export function useOverflow(targetRef, watchKey = '') {
   const [overflowing, setOverflowing] = useState(false)
 
+  // 首次测量一次，并用 ResizeObserver 监听尺寸变化后重新测量
   useEffect(() => {
     const el = targetRef.current
     if (!el) return undefined
 
     let raf = 0
+    // 量一次真实尺寸并与容器对比，判断内容是否溢出
     const measure = () => {
       // 1px 容差：亚像素布局下 clientHeight 可能比 scrollHeight 小 0.5
       const next = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1
       setOverflowing(next)
     }
+    // 用 rAF 合帧后再测量，避免 ResizeObserver 回调里连续触发布局抖动
     const schedule = () => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(measure)

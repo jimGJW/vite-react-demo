@@ -28,6 +28,7 @@ export function useCountUp(target, { duration = 1200, decimals = 0, start = true
   useEffect(() => {
     if (!start || reduced) return undefined
     const t0 = performance.now()
+    // 每帧按 easeOutCubic 推进一次进度并写入当前值
     const tick = (now) => {
       const p = Math.min(1, (now - t0) / duration)
       const eased = 1 - Math.pow(1 - p, 3) // easeOutCubic

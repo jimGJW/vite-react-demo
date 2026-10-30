@@ -24,6 +24,11 @@ const physarum = {
     { key: 'reset', label: '重来' },
     { key: 'blob', label: '中间抹一把' },
   ],
+  /**
+   * 构建黏菌网络 demo 实例：初始化缓冲、参数与智能体，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -41,6 +46,7 @@ const physarum = {
     const ay = new Float32Array(MAXA)
     const aa = new Float32Array(MAXA)
 
+    /** 把所有智能体随机散布并清空信息素轨迹 */
     const scatter = () => {
       for (let i = 0; i < MAXA; i += 1) {
         ax[i] = Math.random() * gw
@@ -50,6 +56,7 @@ const physarum = {
       trail.fill(0)
     }
 
+    /** 分配信息素缓冲并散布智能体 */
     const alloc = () => {
       buf.resize(w, h)
       gw = buf.width
@@ -59,6 +66,7 @@ const physarum = {
       scatter()
     }
 
+    /** 在网格上以环形边界采样某点的信息素浓度 */
     const sample = (x, y) => {
       const gx = ((x | 0) % gw + gw) % gw
       const gy = ((y | 0) % gh + gh) % gh
@@ -66,6 +74,7 @@ const physarum = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并重新分配网格 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -73,6 +82,7 @@ const physarum = {
         ctx.fillStyle = '#04070d'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧：感知转向、移动并留迹，再扩散蒸发信息素并渲染 */
       frame(ts, dt) {
         const sp = 0.9
         const sd = (sense * Math.PI) / 180
@@ -129,13 +139,16 @@ const physarum = {
         }
         buf.blit(ctx, w, h)
       },
+      /** 指针交互（本 demo 不响应鼠标） */
       pointer() {},
+      /** 更新运行参数：智能体数、感知角、蒸发率、转向速度 */
       setParam(key, v) {
         if (key === 'agents') count = v
         if (key === 'sense') sense = v
         if (key === 'decay') decay = v
         if (key === 'turn') turn = v
       },
+      /** 执行动作：reset 重来，blob 在中间抹去一段轨迹 */
       action(key) {
         if (key === 'reset') scatter()
         /* 中间抹一把：网络会自己重新长出一条绕过空白的通路，最能看出它是「活的」 */
@@ -147,6 +160,7 @@ const physarum = {
           }
         }
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

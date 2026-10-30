@@ -49,6 +49,10 @@ function LayerThree() {
 `
 
 /* ── 第 1 层：应用外壳，消费 stats / theme ── */
+/**
+ * 第 1 层组件：消费 Context 中的 stats / theme，渲染指标卡与主题切换按钮。
+ * @returns {JSX.Element} 外层区块
+ */
 function LayerOne() {
   const { t } = useI18n()
   const { stats, theme, toggleTheme } = useTodos()
@@ -92,6 +96,10 @@ function LayerOne() {
 }
 
 /* ── 第 2 层：纯布局容器 —— 用 memo 包裹，且自己【不】消费 Context ── */
+/**
+ * 第 2 层组件：只做布局转发，不消费 Context，用 memo 包裹以证明无关更新不会击穿下游。
+ * @returns {JSX.Element} 中间层区块
+ */
 const LayerTwo = memo(function LayerTwo() {
   const { t } = useI18n()
   return (
@@ -109,11 +117,16 @@ const LayerTwo = memo(function LayerTwo() {
 })
 
 /* ── 第 3 层：真正的数据消费方 ── */
+/**
+ * 第 3 层组件：真正的数据消费方，读取 todos / filter / stats 并调用增删改方法。
+ * @returns {JSX.Element} 内层待办区块
+ */
 function LayerThree() {
   const { t } = useI18n()
   const { todos, filter, stats, addTodo, toggleTodo, removeTodo, clearDone, changeFilter } = useTodos()
   const [text, setText] = useState('')
 
+  // 提交待办：加入 Context 里的 todos 后清空输入框
   const submit = () => {
     addTodo(text)
     setText('')

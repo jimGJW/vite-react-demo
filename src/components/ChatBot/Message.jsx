@@ -31,6 +31,7 @@ import AnswerWidget from './AnswerWidget.jsx'
 import ThinkingStrip from './ThinkingStrip.jsx'
 import { NEW_CHAT_MARK } from './chatStream.js'
 
+// 复制文本到剪贴板：优先 navigator.clipboard，失败降级到 execCommand
 async function copyText(text) {
   const value = String(text ?? '')
   try {
@@ -110,6 +111,7 @@ export const LeftMessage = memo(function LeftMessage({ data, isLast, roundId, on
   const streamId = data.sessionDetailId || roundId
   const state = data.messageState || ''
 
+  // 复制助手回答文本，成功则短暂提示「已复制」
   const doCopy = async () => {
     const ok = await copyText(data.message)
     if (ok) {
@@ -120,6 +122,7 @@ export const LeftMessage = memo(function LeftMessage({ data, isLast, roundId, on
     }
   }
 
+  // 点赞 / 踩：再点同一次可取消
   const doFeedback = (next) => {
     // 再点一次取消
     updateMessageState?.(streamId, state === next ? '' : next)

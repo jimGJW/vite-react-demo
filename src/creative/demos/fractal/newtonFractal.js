@@ -25,6 +25,11 @@ const newtonFractal = {
     { key: 'shift', label: '挪一下中心' },
     { key: 'reset', label: '回到中心' },
   ],
+  /**
+   * 构建牛顿分形 demo 实例：初始化缓冲、参数与偏移，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     const buf = makeFieldBuffer(6)
     let w = 800
@@ -36,14 +41,17 @@ const newtonFractal = {
     let ox = 0
     let oy = 0
     /* 每个根的色相：p 次单位根均分色环 */
+    /** 按根的序号 k 与方程幂次 p 计算该根对应的色相 */
     const rootHue = (k, p) => (k / Math.max(1, p)) * 360 + 20
 
     return {
+      /** 画布尺寸变化：更新宽高并重建缓冲 */
       resize(nw, nh) {
         w = nw
         h = nh
         buf.resize(w, h)
       },
+      /** 每帧：对所有像素做牛顿迭代，按归属根着色并渲染 */
       frame() {
         const d = buf.data
         const gw = buf.width
@@ -105,6 +113,7 @@ const newtonFractal = {
         ctx.font = '13px ui-monospace, monospace'
         ctx.fillText(`z^${p} = 1 · 迭代上限 ${iters}`, 12, 22)
       },
+      /** 指针交互：在点击或移动处平移复平面中心 */
       pointer(kind, x, y) {
         if (kind !== 'down' && kind !== 'move') return
         const spanY = 2.6 / zoom
@@ -112,16 +121,19 @@ const newtonFractal = {
         ox = ((x / w) - 0.5) * spanY * aspect
         oy = ((y / h) - 0.5) * spanY
       },
+      /** 更新运行参数：方程幂次、迭代上限、松弛系数、缩放 */
       setParam(key, v) {
         if (key === 'power') power = v
         if (key === 'iters') iters = v
         if (key === 'relax') relax = v
         if (key === 'zoom') zoom = v
       },
+      /** 执行动作：shift 随机挪中心，reset 回到中心 */
       action(key) {
         if (key === 'shift') { ox += rand(-0.3, 0.3); oy += rand(-0.3, 0.3) }
         if (key === 'reset') { ox = 0; oy = 0 }
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

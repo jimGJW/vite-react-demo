@@ -43,6 +43,15 @@ import { TAB_KEYS } from '@lib/boards/relations.js'
 import { healthOf } from '@lib/boards/health.js'
 import './index.scss'
 
+/**
+ * 海洋数据看板页面壳：主题切换 + 时钟 + KPI 指标条 + Tab 编排。
+ *
+ * 各 Tab 的具体内容在 ./components/ 下，本文件只负责壳层与数据分发。
+ *
+ * @param {object} props
+ * @param {string} [props.lockedTab=null] 锁定页签（嵌入其它页面时用，锁定后隐藏页签栏）
+ * @returns {JSX.Element} 看板根节点
+ */
 export default function OceanBoard({ lockedTab = null } = {}) {
   const {
     waves, tides, tidePred, globalWaves, oni, cyclones, oscillations, ssta, stationWeather, buoys, marine, typhoons, reloadAll,
@@ -55,6 +64,7 @@ export default function OceanBoard({ lockedTab = null } = {}) {
   const [searchParams, setSearchParams] = useSearchParams()
   const tabParam = searchParams.get('tab')
   const activeTab = TAB_KEYS.ocean.includes(tabParam) ? tabParam : 'waves'
+  // 页签切换：同步到 URL 的 ?tab= 参数（replace，不污染浏览历史）
   const onTabChange = (k) => setSearchParams({ tab: k }, { replace: true })
 
   /** 本看板实时健康度：给「关联数据」底部的三方监控条用 */
@@ -81,6 +91,7 @@ export default function OceanBoard({ lockedTab = null } = {}) {
     const cur = tideData.latest.t
     const nextH = predData.events.find((e) => e.type === 'H' && e.t > cur)
     const nextL = predData.events.find((e) => e.type === 'L' && e.t > cur)
+    // 距「现在」还有几小时（保留一位小数；无值时返回 null）
     const until = (t) =>
       t ? Number(((Date.parse(t) - Date.parse(cur)) / 3600_000).toFixed(1)) : null
     return { nextH, nextL, untilH: until(nextH?.t), untilL: until(nextL?.t) }
@@ -112,6 +123,7 @@ export default function OceanBoard({ lockedTab = null } = {}) {
     [theme],
   )
 
+  // 切换昼夜主题并持久化到 localStorage
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark'
     setTheme(next)

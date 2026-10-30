@@ -20,6 +20,7 @@ function Agent({ onAgentExecute }) {
     const { t } = useI18n()
     const [executeHistory, setExecuteHistory] = useState([])
 
+    // 记录一次任务执行历史并向上层（App.jsx）透传
     const handleAgentExecute = (task, result) => {
         setExecuteHistory((prev) => [
             { task, result, timestamp: new Date().toLocaleTimeString() },

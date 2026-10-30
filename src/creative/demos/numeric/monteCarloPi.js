@@ -21,6 +21,7 @@ const monteCarloPi = {
     { key: 'reset', label: '重来' },
     { key: 'million', label: '灌十万点' },
   ],
+  // 创建演示实例：初始化计数与落点缓冲，返回生命周期方法
   create(ctx) {
     let w = 800
     let h = 360
@@ -32,12 +33,14 @@ const monteCarloPi = {
     const hist = []
     const pts = []
 
+    // 计算正方形落点区域的左上角与边长（居中、按宽高自适应）
     const sq = () => {
       const s = Math.min(w * 0.46, h * 0.84)
       return { x: w * 0.34 - s / 2, y: (h - s) / 2, s }
     }
 
     return {
+      // 画布尺寸变化：更新宽高并清零计数与历史
       resize(nw, nh) {
         w = nw
         h = nh
@@ -49,6 +52,7 @@ const monteCarloPi = {
         ctx.fillStyle = '#04060d'
         ctx.fillRect(0, 0, w, h)
       },
+      // 每帧：随机撒点统计命中率，绘制散点与收敛曲线
       frame(ts, dt) {
         const n = Math.max(1, Math.round(rate * Math.min(dt * 60, 2)))
         for (let i = 0; i < n; i += 1) {
@@ -91,6 +95,7 @@ const monteCarloPi = {
         ctx.fillRect(gx, gy, gwd, ght)
         const lo = Math.PI - 0.9
         const hi = Math.PI + 0.9
+        // 把 π 数值映射到收敛曲线面板的 y 坐标（超出范围时钳到边界）
         const yOf = (v) => gy + ght - ((clamp(v, lo, hi) - lo) / (hi - lo)) * ght
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'
         ctx.beginPath()
@@ -114,11 +119,14 @@ const monteCarloPi = {
         ctx.fillText(`样本 ${total}`, gx + 8, gy + 38)
         ctx.fillText(`真值 π = 3.14159`, gx + 8, gy + 56)
       },
+      // 本演示无指针交互
       pointer() {},
+      // 参数变更：更新每帧撒点速率 / 是否保留落点
       setParam(key, v) {
         if (key === 'rate') rate = v
         if (key === 'keep') { keep = v; if (!v) pts.length = 0 }
       },
+      // 动作按钮：重来或一次性灌十万点
       action(key) {
         if (key === 'reset') {
           inside = 0
@@ -138,6 +146,7 @@ const monteCarloPi = {
           hist.push(est)
         }
       },
+      // 无需清理资源
       destroy() {},
     }
   },

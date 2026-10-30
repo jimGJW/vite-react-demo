@@ -9,6 +9,7 @@
    环境判断（UA）
    ===================================================================== */
 
+// 安全读取 userAgent（无 navigator 环境返回空串）
 const ua = () => (typeof navigator === 'undefined' ? '' : navigator.userAgent || '')
 
 /** 是否移动端 UA */

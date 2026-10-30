@@ -30,10 +30,12 @@ export default function ScanDemo() {
     ].slice(0, 10))
   }
 
+  // 扫码取消：仅记录日志，不改动结果与历史
   const handleCancel = () => {
     console.log('用户关闭扫码弹窗')
   }
 
+  // 扫码异常：打印错误信息
   const handleError = (err) => {
     console.error('扫码异常', err)
   }

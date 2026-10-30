@@ -22,6 +22,11 @@ const depthOfField = {
     { key: 'rearrange', label: '重新布光' },
     { key: 'pulse', label: '呼吸' },
   ],
+  /**
+   * 创建景深与散景光斑演示实例：随机布光并返回生命周期方法。
+   * @param {CanvasRenderingContext2D} ctx 画布 2D 上下文，由薄壳注入
+   * @returns {{resize:Function,frame:Function,pointer:Function,setParam:Function,action:Function,destroy:Function}} 演示生命周期方法集合
+   */
   create(ctx) {
     const MAXL = 200
     let w = 800
@@ -35,6 +40,10 @@ const depthOfField = {
     const lh = new Float32Array(MAXL)
     let pulse = 1
 
+    /**
+     * 随机布置所有灯的位置、深度与色相。
+     * @returns {void}
+     */
     const arrange = () => {
       for (let i = 0; i < MAXL; i += 1) {
         lx[i] = Math.random()
@@ -46,12 +55,14 @@ const depthOfField = {
     arrange()
 
     return {
+      // 画布尺寸变化：记录新尺寸并铺一次背景底色
       resize(nw, nh) {
         w = nw
         h = nh
         ctx.fillStyle = '#04050c'
         ctx.fillRect(0, 0, w, h)
       },
+      // 每帧：按弥散圆大小给每个光点撒采样点并加色叠加，画出散景光斑
       frame() {
         ctx.globalCompositeOperation = 'source-over'
         ctx.fillStyle = '#04050c'
@@ -90,19 +101,23 @@ const depthOfField = {
         ctx.fillText('近', 6, h - 8)
         ctx.fillText('远', w - 22, h - 8)
       },
+      // 指针交互：按下或拖动时把对焦面对齐到指针所在的水平位置
       pointer(kind, x) {
         if (kind !== 'down' && kind !== 'move') return
         focus = clamp(x / w, 0, 1)
       },
+      // 参数变更：设置对焦距离 / 光圈大小 / 灯的数量
       setParam(key, v) {
         if (key === 'focus') focus = v
         if (key === 'aperture') aperture = v
         if (key === 'count') count = Math.min(MAXL, v)
       },
+      // 动作按钮：重新布光或切换亮度呼吸
       action(key) {
         if (key === 'rearrange') arrange()
         if (key === 'pulse') pulse = pulse > 0.9 ? 0.55 : 1
       },
+      // 无需清理资源
       destroy() {},
     }
   },

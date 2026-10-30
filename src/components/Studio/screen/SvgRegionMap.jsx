@@ -76,6 +76,7 @@ export default function SvgRegionMap({
 }) {
   const placed = useMemo(() => layoutNodes(nodes, regions), [nodes, regions])
 
+  // 按节点类型轮换取配色，生成 type → color 映射
   const typeColor = useMemo(() => {
     const map = new Map()
     nodes.forEach((n) => {

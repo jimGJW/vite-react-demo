@@ -26,6 +26,7 @@ const sliceTerrain = {
     { key: 'reseed', label: '换一片地形' },
     { key: 'snap', label: '刀口转 45°' },
   ],
+  // 创建演示实例：初始化地形场缓冲与刀口参数，返回生命周期方法
   create(ctx) {
     const buf = makeFieldBuffer(4)
     const NS = 220
@@ -40,6 +41,7 @@ const sliceTerrain = {
     const seedOff = new Float32Array(2)
 
     const LUT_N = 96
+    // 高度→颜色查找表：深水蓝渐变到雪白（v 为归一化高度）
     const LUT = makeRgbLut(LUT_N, (v) => {
       /* 深水蓝 → 青 → 草绿 → 砂黄 → 雪白 */
       if (v < 0.32) return hsl2rgb(212 - v * 60, 0.55, 0.14 + v * 0.5)
@@ -49,6 +51,7 @@ const sliceTerrain = {
       return hsl2rgb(40, 0.2, 0.86)
     })
 
+    // 采样高度场：fbm 噪声（乘 1.9 摊回 0..1）
     const height = (x, y) => {
       const n = fbm(x * scale + seedOff[0], y * scale * 0.78 + seedOff[1], oct)
       /* fbm 的理论上限不到 1（首项 0.5 起、每层折半），乘 1.9 把它摊回 0..1 */
@@ -62,12 +65,14 @@ const sliceTerrain = {
     }
 
     return {
+      // 画布尺寸变化：更新宽高、重建俯视图缓冲并换地形相位
       resize(nw, nh) {
         w = nw
         h = nh
         buf.resize(w, Math.floor(h * 0.6))
         reseed()
       },
+      // 每帧：旋转刀口、绘制俯视图与沿刀口的剖面曲线
       frame(ts, dt) {
         angle = (angle + spin * dt) % 360
         ctx.fillStyle = '#04060d'
@@ -171,6 +176,7 @@ const sliceTerrain = {
         ctx.fillStyle = '#9db4dd'
         ctx.fillText('下面这条曲线只代表刀口那一条线 —— 转个角度就是另一片地形', 12, h - 8)
       },
+      // 指针交互：点击/拖动俯视图把刀口挪过去
       pointer(kind, x, y) {
         /* 直接点俯视图：把刀口挪过去 */
         if (kind === 'down' || kind === 'move') {
@@ -183,6 +189,7 @@ const sliceTerrain = {
           cut = clamp(0.5 + off / (w * 0.7), 0.1, 0.9)
         }
       },
+      // 参数变更：更新刀口角度 / 地形尺度 / 层数 / 位置 / 自转
       setParam(key, v) {
         if (key === 'angle') angle = v
         if (key === 'scale') scale = v
@@ -190,10 +197,12 @@ const sliceTerrain = {
         if (key === 'cut') cut = v
         if (key === 'spin') spin = v
       },
+      // 动作按钮：换一片地形或刀口转 45°
       action(key) {
         if (key === 'reseed') reseed()
         if (key === 'snap') angle = (Math.round(angle / 45) + 1) * 45 % 360
       },
+      // 无需清理资源
       destroy() {},
     }
   },

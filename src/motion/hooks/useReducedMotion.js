@@ -25,6 +25,7 @@ export function useReducedMotion() {
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return undefined
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    // 媒体查询变化时同步当前偏好值
     const sync = () => setReduced(mq.matches)
     mq.addEventListener?.('change', sync)
     return () => mq.removeEventListener?.('change', sync)

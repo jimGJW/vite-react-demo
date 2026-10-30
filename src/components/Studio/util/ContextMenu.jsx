@@ -14,8 +14,10 @@ import { useEffect, useRef, useState } from 'react'
 export default function ContextMenu({ menu = [], children, className }) {
   const [pos, setPos] = useState(null)
 
+  // 菜单弹出时挂全局关闭监听，任意点击/右键/滚动即收起
   useEffect(() => {
     if (!pos) return undefined
+    // 关闭菜单
     const close = () => setPos(null)
     window.addEventListener('click', close)
     window.addEventListener('contextmenu', close)
@@ -27,6 +29,7 @@ export default function ContextMenu({ menu = [], children, className }) {
     }
   }, [pos])
 
+  // 右键：阻止默认菜单，记录坐标弹出自定义菜单
   const onContext = (e) => {
     e.preventDefault()
     setPos({ x: e.clientX, y: e.clientY })

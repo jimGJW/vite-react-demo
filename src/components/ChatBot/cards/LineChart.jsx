@@ -22,6 +22,15 @@ import { toSeries } from './utils.js'
 
 const PALETTE = ['#1677ff', '#722ed1', '#13c2c2', '#52c41a', '#faad14', '#eb2f96', '#fa541c']
 
+/**
+ * 折线图卡片：把入参归一化成「x 轴标签 + 多序列」模型后交给 echarts 绘制，
+ * 并提供「换个颜色」与「保存图片」两个动作。
+ * @param {object} props
+ * @param {Array} [props.data] 单序列数据：[[时间, 值], ...] / 数值数组 / [{ time, value }]
+ * @param {string} [props.title] 序列名（用于查 i18n 标签）
+ * @param {{x:string[], list:{name:string, values:number[]}[]}} [props.series] 多序列数据
+ * @returns {JSX.Element} 折线图卡片节点
+ */
 export default memo(function LineChart({ data, title, series }) {
   const { t, lang } = useI18n()
   const domRef = useRef(null)
@@ -61,6 +70,7 @@ export default memo(function LineChart({ data, title, series }) {
     chartRef.current = chart
 
     let ro
+    // 容器尺寸变化时让 echarts 跟随重绘
     const onResize = () => chart.resize()
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(onResize)
@@ -111,6 +121,7 @@ export default memo(function LineChart({ data, title, series }) {
 
   if (!hasData) return <div className="cb-empty">{t('chatbot.cards.noChart')}</div>
 
+  // 把图表导出为 PNG 图片并触发浏览器下载
   const saveImage = () => {
     const url = chartRef.current?.getDataURL({ pixelRatio: 2, backgroundColor: '#fff' })
     if (!url) return

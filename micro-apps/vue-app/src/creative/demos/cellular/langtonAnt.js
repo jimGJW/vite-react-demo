@@ -30,6 +30,11 @@ const langtonAnt = {
     { key: 'clear', label: '清空' },
     { key: 'turbo', label: '快进 2 万步' },
   ],
+  /**
+   * 构建兰顿蚂蚁 demo 实例：初始化缓冲、参数与蚂蚁，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -44,6 +49,7 @@ const langtonAnt = {
     let total = 0
     const MAXA = 12
 
+    /** 清空网格并在中心附近放置所有蚂蚁 */
     const clear = () => {
       buf.resize(w, h)
       gw = Math.max(4, Math.floor(w / cell))
@@ -60,6 +66,7 @@ const langtonAnt = {
       total = 0
     }
 
+    /** 让一只蚂蚁执行一步：翻转格子颜色并据规则转向、前进 */
     const stepAnt = (a) => {
       const i = a.y * gw + a.x
       if (i < 0 || i >= grid.length || a.x < 0 || a.y < 0 || a.x >= gw || a.y >= gh) {
@@ -82,6 +89,7 @@ const langtonAnt = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并清空重排 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -89,6 +97,7 @@ const langtonAnt = {
         ctx.fillStyle = '#06070f'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧推进若干步并把格子与蚂蚁绘制到画布 */
       frame() {
         for (let s = 0; s < steps; s += 1) {
           for (let k = 0; k < nAnts; k += 1) stepAnt(ants[k])
@@ -120,12 +129,15 @@ const langtonAnt = {
         ctx.textAlign = 'left'
         ctx.fillText(`步数 ${total.toLocaleString()} · 约 1.1 万步后开始「修高速公路」`, 12, 20)
       },
+      /** 指针交互（本 demo 不响应鼠标） */
       pointer() {},
+      /** 更新运行参数：蚂蚁数、每帧步数、格子边长（边长变更会重排） */
       setParam(key, v) {
         if (key === 'ants') nAnts = v
         if (key === 'steps') steps = v
         if (key === 'cell') { cell = v; clear() }
       },
+      /** 执行动作：clear 清空，turbo 快进 2 万步 */
       action(key) {
         if (key === 'clear') clear()
         if (key === 'turbo') {
@@ -135,6 +147,7 @@ const langtonAnt = {
           total += 20000 * nAnts
         }
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

@@ -25,6 +25,7 @@ const POLL = {
   archive: 12 * 3600_000,
 }
 
+// 通用 JSON 拉取：带 AbortSignal 与 no-store，非 2xx 抛错
 async function getJSON(url, signal) {
   const res = await fetch(url, { signal, cache: 'no-store' })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -41,6 +42,7 @@ function usePolling(path, interval) {
   const [loading, setLoading] = useState(true)
   const aliveRef = useRef(true)
 
+  // 单次拉取：成功写 data；AbortError 视为主动取消不算错误
   const load = useCallback(async () => {
     try {
       const d = await getJSON(path)
@@ -70,6 +72,11 @@ function usePolling(path, interval) {
   return { data, error, loading, reload: load }
 }
 
+/**
+ * 地球看板抓取 Hook：为 13 个数据源各起一个轮询，统一返回各源状态与一键刷新。
+ * 组件只消费 data / error / loading，不感知数据来自哪个源。
+ * @returns {object} 各源的 { data, error, loading, reload } 集合，外加 anyLoading 与 reloadAll
+ */
 export function useGeoData() {
   const quakes = usePolling('/api/geo/quakes', POLL.quakes)
   const epic = usePolling('/api/geo/epic', POLL.epic)

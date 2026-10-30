@@ -8,6 +8,7 @@ import { memo } from 'react'
  */
 const TONE_CLS = { ok: 'is-ok', fail: 'is-fail', payload: 'is-payload', idle: 'is-idle' }
 
+/** 演示日志列表：把 {text, tone} 事件渲染成只读事件流（空态显示占位） */
 function DemoLog({ items }) {
   return (
     <ul className="agent-lab__retry-log">

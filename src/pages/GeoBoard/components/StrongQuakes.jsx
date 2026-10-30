@@ -10,6 +10,18 @@ import { depthClass, fmtBJT } from './ui.jsx'
 import { magBand } from '@lib/earth/glossary.js'
 import { useI18n } from '@i18n/index.js'
 
+/**
+ * 近 30 天全球强震（M5.5+）统计：按天计数柱状图 + 强震列表 + 汇总指标。
+ * 柱状图刻意不补零，仅在有活动的日子画柱，留白即「多数日子 0–2 次」的节奏。
+ * @param {object} props
+ * @param {Array<{day: string, count: number}>} props.byDay - 按天的强震计数（用于补齐日期轴）
+ * @param {Array<object>} props.quakes - 强震列表（表格数据源）
+ * @param {number} props.count - 窗口内强震总数
+ * @param {number} props.perDay - 日均次数
+ * @param {object} [props.strongest] - 窗口内最强震
+ * @param {number} [props.windowDays=30] - 统计窗口天数
+ * @returns {JSX.Element} 强震统计区块
+ */
 export default function StrongQuakes({ byDay, quakes, count, perDay, strongest, windowDays = 30 }) {
   const { t, lang } = useI18n()
   if (!byDay?.length) return <Empty description={t('geo.strong.empty')} />
@@ -25,6 +37,7 @@ export default function StrongQuakes({ byDay, quakes, count, perDay, strongest, 
   const H = 130
   const PAD = { l: 30, r: 12, t: 12, b: 22 }
   const bw = (W - PAD.l - PAD.r) / days.length
+  // 当日计数 v → 柱状图 y 坐标（顶部留给最高值）
   const y = (v) => PAD.t + (1 - v / max) * (H - PAD.t - PAD.b)
 
   return (

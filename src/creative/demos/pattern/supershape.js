@@ -7,6 +7,15 @@
  */
 import { TAU } from '../../utils/math.js'
 
+/**
+ * Gielis 超公式的极径：r = (|cos(mθ/4)|^n2 + |sin(mθ/4)|^n3)^(-1/n1)。
+ * @param {number} theta - 极角（弧度）
+ * @param {number} m - 对称数，决定花瓣个数
+ * @param {number} n1 - 整体形状指数，越小越尖锐
+ * @param {number} n2 - 余弦项指数
+ * @param {number} n3 - 正弦项指数
+ * @returns {number} 该角度上的极径（非法值统一返回 0）
+ */
 const superRadius = (theta, m, n1, n2, n3) => {
   const t1 = Math.abs(Math.cos((m * theta) / 4))
   const t2 = Math.abs(Math.sin((m * theta) / 4))
@@ -38,6 +47,11 @@ const supershape = {
     { key: 'spin', label: '换朝向' },
     { key: 'preset', label: '换预设' },
   ],
+  /**
+   * 创建超公式曲面演示实例：初始化形状参数与点云缓冲，返回生命周期方法。
+   * @param {object} ctx - 运行环境（提供画布等）
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -71,12 +85,18 @@ const supershape = {
     build()
 
     return {
+      // 画布尺寸变化：记录新尺寸并铺底色（点云无需重算）
       resize(nw, nh) {
         w = nw
         h = nh
         ctx.fillStyle = '#05060f'
         ctx.fillRect(0, 0, w, h)
       },
+      /**
+       * 每帧：叠加半透明底色形成残影，再把点云绕 Y 轴旋转并做透视投影绘制。
+       * @param {number} ts - 时间戳（毫秒），用于色相缓慢流动
+       * @param {number} dt - 距上一帧的秒数
+       */
       frame(ts, dt) {
         ay += dt * 0.5
         ctx.fillStyle = 'rgba(5, 6, 15, 0.28)'
@@ -111,13 +131,16 @@ const supershape = {
           ctx.fillRect(px, py, r, r)
         }
       },
+      // 指针交互（本 demo 无交互，空实现）
       pointer() {},
+      // 参数变更：四个形状参数任一改变都要重新采样点云
       setParam(key, v) {
         if (key === 'm') { m = v; build() }
         if (key === 'n1') { n1 = v; build() }
         if (key === 'n2') { n2 = v; build() }
         if (key === 'n3') { n3 = v; build() }
       },
+      // 动作：换朝向 / 换预设形状
       action(key) {
         if (key === 'spin') ay = Math.random() * TAU
         /* 预设：从「圆球」到「尖星」的几组典型参数 */
@@ -131,6 +154,7 @@ const supershape = {
           build()
         }
       },
+      // 清理资源（本 demo 无需额外释放）
       destroy() {},
     }
   },

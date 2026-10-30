@@ -85,6 +85,13 @@ export default function AsyncSelect({
   const valueField = fields.value
   const labelField = fields.label
 
+  /**
+   * 中文说明：执行一次异步取数。
+   * 用递增序号做竞态保护 —— 只有最后一次请求的结果会被采纳，早到的响应直接丢弃；
+   * 卸载时序号也会被推进，让在途请求全部作废。
+   * @param {string} keyword - 搜索关键词
+   * @returns {Promise<void>} 解析完成（结果写入内部 state）
+   */
   const runLoad = useCallback(
     async (keyword) => {
       if (!isAsync) return
@@ -121,6 +128,7 @@ export default function AsyncSelect({
     return () => window.clearTimeout(id)
   }, [autoLoad, isAsync, loaded, runLoad])
 
+  // 统一成 { value, label, raw } 结构，静态与异步两种数据源共用
   const normalized = useMemo(() => {
     const list = isAsync ? asyncOptions : staticOptions || []
     return list.map((item) => ({
@@ -130,6 +138,7 @@ export default function AsyncSelect({
     }))
   }, [isAsync, asyncOptions, staticOptions, valueField, labelField])
 
+  // 转成 antd Select 需要的 options 数组，label 可由 renderOption 自定义
   const selectOptions = useMemo(
     () =>
       normalized.map((item) => ({
@@ -140,11 +149,13 @@ export default function AsyncSelect({
     [normalized, renderOption],
   )
 
+  // 下拉首次展开时惰性拉取一次（已加载过则跳过）
   const handleOpenChange = (open) => {
     if (!open || loadedRef.current) return
     void runLoad('')
   }
 
+  // 输入搜索词后防抖再请求，静置 debounce 毫秒才真正发起
   const handleSearch = (keyword) => {
     if (!isAsync) return
     window.clearTimeout(timerRef.current)

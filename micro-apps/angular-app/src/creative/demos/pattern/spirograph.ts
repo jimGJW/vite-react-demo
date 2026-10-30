@@ -32,6 +32,11 @@ const spirograph = {
     { key: 'again', label: '换参数' },
     { key: 'outer', label: '内摆↔外摆' },
   ],
+  /**
+   * 创建万花尺演示实例：初始化内外摆参数与进度状态，返回薄壳约定的生命周期方法。
+   * @param {CanvasRenderingContext2D} ctx 画布 2D 上下文
+   * @returns {{resize:Function, frame:Function, pointer:Function, setParam:Function, action:Function, destroy:Function}} 生命周期方法集合
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -46,16 +51,26 @@ const spirograph = {
 
     /* 一圈走完的 θ 上限：两轮齿数的最小公倍数决定闭合点 */
     const period = () => {
+      // 递归求最大公约数（决定曲线闭合所需的最小周期）
       const g = (a, b) => (b ? g(b, a % b) : a)
       const rr = Math.max(1, Math.round(small))
       return (TAU * rr) / g(Math.max(1, Math.round(big)), rr)
     }
 
+    /**
+     * 清空画布：铺满背景色。
+     * @returns {void}
+     */
     const clear = () => {
       ctx.fillStyle = '#04060c'
       ctx.fillRect(0, 0, w, h)
     }
 
+    /**
+     * 求笔孔在参数 th 处的坐标（内摆线/外摆线由 outer 开关切换）。
+     * @param {number} th 旋转角（弧度）
+     * @returns {number[]} [x, y] 未做缩放的曲线坐标
+     */
     const at = (th) => {
       const R = big
       const r = small
@@ -69,11 +84,23 @@ const spirograph = {
     }
 
     return {
+      /**
+       * 画布尺寸变化：更新宽高并清空画布。
+       * @param {number} nw 新画布宽度
+       * @param {number} nh 新画布高度
+       * @returns {void}
+       */
       resize(nw, nh) {
         w = nw
         h = nh
         clear()
       },
+      /**
+       * 每帧沿曲线推进并逐段描边；画完一圈后停顿片刻再随机换色重画。
+       * @param {number} ts 帧时间戳（毫秒，本演示未用）
+       * @param {number} dt 距上一帧的时间间隔（秒）
+       * @returns {void}
+       */
       frame(ts, dt) {
         if (hold > 0) {
           hold -= dt
@@ -101,7 +128,14 @@ const spirograph = {
           prev = cur2
         }
       },
+      // 本演示无指针交互
       pointer() {},
+      /**
+       * 参数热更新：改小轮半径时保证其严格小于大轮，随后清屏重画。
+       * @param {string} key 参数名（big / small / offset / speed）
+       * @param {number} v 参数值
+       * @returns {void}
+       */
       setParam(key, v) {
         if (key === 'big') big = v
         if (key === 'small') { small = v; if (small >= big) small = big - 1 }
@@ -111,6 +145,11 @@ const spirograph = {
         t = 0
         hold = 0
       },
+      /**
+       * 动作按钮：again 随机换一组参数，outer 在内摆线与外摆线之间切换。
+       * @param {string} key 动作名
+       * @returns {void}
+       */
       action(key) {
         if (key === 'again') {
           big = 12 + ((Math.random() * 49) | 0)
@@ -122,6 +161,7 @@ const spirograph = {
         }
         if (key === 'outer') { outer = !outer; clear(); t = 0; hold = 0 }
       },
+      // 无需清理资源
       destroy() {},
     }
   },

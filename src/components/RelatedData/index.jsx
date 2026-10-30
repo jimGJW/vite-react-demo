@@ -46,12 +46,15 @@ export default function RelatedData({
     [board, tab, lang],
   )
 
+  // 切换某条关联项的展开/收起
   const toggle = useCallback((key) => {
     setOpen((m) => ({ ...m, [key]: !m[key] }))
   }, [])
 
+  // 跳转到某块看板首页
   const goBoard = useCallback((b) => navigate(metaMap[b].path), [navigate, metaMap])
 
+  // 跳转到某看板的指定页签（带 tab 查询参数）
   const goTab = useCallback(
     (b, t) => navigate(`${metaMap[b].path}?tab=${t}`),
     [navigate, metaMap],

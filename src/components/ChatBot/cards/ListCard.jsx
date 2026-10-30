@@ -11,6 +11,7 @@ import { parseArray } from './utils.js'
 
 export default memo(function ListCard({ data, onAsk, sessionDetailId }) {
   const { t } = useI18n()
+  // 把入参（数组 / JSON 串 / 对象）解析为列表项
   const items = useMemo(() => parseArray(data), [data])
 
   if (!items.length) return <div className="cb-empty">{t('chatbot.cards.noMatch')}</div>

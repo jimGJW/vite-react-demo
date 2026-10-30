@@ -23,6 +23,7 @@ const { Text } = Typography
    React · 全局状态共享（createContext + Provider，简易购物车 Store）
    ===================================================================== */
 const CartCtx = createContext(null)
+// 读取购物车 Context 的自定义 Hook（必须在 CartProvider 内部使用）
 const useCart = () => useContext(CartCtx)
 
 /**
@@ -41,8 +42,10 @@ function CartProvider({ children }) {
   const totalQty  = useMemo(() => items.reduce((s, i) => s + i.qty, 0), [items])
   const totalAmt  = useMemo(() => items.reduce((s, i) => s + i.qty * i.price, 0), [items])
 
+  // 数量 +1
   const inc = useCallback(id =>
     setItems(p => p.map(i => i.id === id ? { ...i, qty: i.qty + 1 } : i)), [])
+  // 数量 -1，减到 0 则整行移除
   const dec = useCallback(id =>
     setItems(p => p.flatMap(i => i.id !== id ? [i]
       : i.qty > 1 ? [{ ...i, qty: i.qty - 1 }] : []))
@@ -50,12 +53,14 @@ function CartProvider({ children }) {
   // 整行删除：与 dec 不同，无论 qty 是多少都直接移除（删除按钮专用）
   const remove = useCallback(id =>
     setItems(p => p.filter(i => i.id !== id)), [])
+  // 新增商品：同名商品则数量 +1，否则追加一行
   const addItem = useCallback((name, price) =>
     setItems(p => {
       const exist = p.find(i => i.name === name)
       if (exist) return p.map(i => i === exist ? { ...i, qty: i.qty + 1 } : i)
       return [...p, { id: Date.now(), name, price, qty: 1 }]
     }), [])
+  // 结账：按总价扣减钱包余额（不足则扣到 0）
   const checkout = useCallback(() =>
     setUser(u => ({ ...u, wallet: Math.max(0, u.wallet - totalAmt) }))
   , [totalAmt])

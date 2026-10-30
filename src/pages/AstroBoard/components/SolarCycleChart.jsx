@@ -12,6 +12,13 @@
  */
 import { useI18n } from '@i18n/index.js'
 
+/**
+ * 太阳活动周期曲线：实测折线 + 预测带 + 「现在」分界线。
+ * @param {object} props
+ * @param {{observed?: Array<{m:number,ss:number,smoothed?:number}>, predicted?: Array<{m:number,ssn:number,high?:number,low?:number}>}} props.data
+ *   观测与预测数据；X 轴是「距今月数」而非真实日期，两段首尾相接共用刻度
+ * @returns {JSX.Element|null} 无任何月份数据时返回 null
+ */
 export function SolarCycleChart({ data }) {
   const { t } = useI18n()
   const W = 720
@@ -36,7 +43,9 @@ export function SolarCycleChart({ data }) {
     ...pred.map((p) => p.high ?? 0),
   ) * 1.1
 
+  // 距今月数 → 画布像素横坐标
   const x = (m) => PAD.l + (idx.get(m) / span) * (W - PAD.l - PAD.r)
+  // 太阳黑子数 → 画布像素纵坐标
   const y = (v) => H - PAD.b - (v / maxV) * (H - PAD.t - PAD.b)
 
   // 预测带：把 high/low 连成上下两条边 + 填充

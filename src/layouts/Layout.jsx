@@ -184,6 +184,7 @@ function buildNavItems(t) {
    精确匹配 → 最长前缀匹配；找不到回退到品牌名。 */
 function findPageTitle(items, pathname) {
   const flat = []
+  // 递归摊平导航树，只收集 key 为路由路径的叶子项
   const walk = (arr) => arr.forEach((it) => {
     if (it.children) walk(it.children)
     else if (typeof it.key === 'string' && it.key.startsWith('/')) flat.push(it)
@@ -243,9 +244,11 @@ const DEFAULT_OPEN_KEYS = NAV_GROUP_KEYS
  * 之后用户自己折叠能正常持久化（早期的做法是每次读取都强行并进去，导致折叠永远不生效）。
  */
 const SEEN_GROUPS_KEY = 'app.layout.seen-groups.v1'
+// 读取「用户已见过的分组」清单（解析失败按空清单处理）
 function readSeenGroups() {
   try { return JSON.parse(localStorage.getItem(SEEN_GROUPS_KEY) || '[]') } catch { return [] }
 }
+// 把当前全部分组写入「已见过」清单，供下次做新增分组的一次性展开迁移
 function writeSeenGroups() {
   try { localStorage.setItem(SEEN_GROUPS_KEY, JSON.stringify(NAV_GROUP_KEYS)) } catch { /* ignore */ }
 }
@@ -253,6 +256,7 @@ function writeSeenGroups() {
 const LS_KEY = 'app.layout.v1'
 const DEFAULT = { sidebarMode: 'expanded', headerVisible: true, openKeys: DEFAULT_OPEN_KEYS }
 
+// 读取布局持久化状态：解析失败时回落到默认值
 function readLayout() {
   try {
     const raw = localStorage.getItem(LS_KEY)
@@ -267,6 +271,7 @@ function readLayout() {
     }
   } catch { return DEFAULT }
 }
+// 写入布局持久化状态（隐私模式等写入失败时静默忽略）
 function writeLayout(v) {
   try { localStorage.setItem(LS_KEY, JSON.stringify(v)) } catch { /* ignore */ }
 }
@@ -309,11 +314,13 @@ export default function Layout() {
     return t('shell.brand')
   }, [navItems, pathname, subApps, t])
 
+  // 首帧从 localStorage 读取布局持久化（侧边栏态 / 顶栏显隐 / 展开分组）
   const initial = useMemo(() => readLayout(), [])
   const [sidebarMode, setSidebarMode] = useState(initial.sidebarMode)
   const [headerVisible, setHeaderVisible] = useState(initial.headerVisible)
   const [openKeys, setOpenKeys] = useState(initial.openKeys)
 
+  // 布局状态变化后写回 localStorage，并登记「已见过分组」清单
   useEffect(() => {
     writeLayout({ sidebarMode, headerVisible, openKeys })
     writeSeenGroups()
@@ -327,11 +334,13 @@ export default function Layout() {
     if (!el) return undefined
     const wrap = el.parentElement
     let raf = 0
+    // 同步滚动进度到外层容器的 --read 变量（供顶部渐变进度条使用）
     const sync = () => {
       raf = 0
       const max = el.scrollHeight - el.clientHeight
       wrap?.style.setProperty('--read', max > 0 ? (el.scrollTop / max).toFixed(3) : '0')
     }
+    // 滚动事件：用 rAF 节流，避免高频事件里反复读布局
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(sync)
     }
@@ -343,6 +352,7 @@ export default function Layout() {
     }
   }, [])
 
+  // 路由变化时把内容区滚回顶部
   useEffect(() => {
     const el = mainRef.current
     if (!el) return
@@ -353,13 +363,16 @@ export default function Layout() {
     el.style.scrollBehavior = prev
   }, [pathname])
 
+  // 侧边栏三态循环：expanded → collapsed → hidden → expanded
   const toggleSidebar = () => setSidebarMode((prev) => {
     if (prev === 'hidden') return 'expanded'
     if (prev === 'expanded') return 'collapsed'
     return 'hidden'
   })
+  // 切换顶栏显隐（隐藏时右下角出现应急浮钮重新唤起）
   const cycleHeader = () => setHeaderVisible((v) => !v)
 
+  // 侧边栏点击：子应用菜单（micro: 前缀）走 update 定位，普通路由直接 navigate
   const onMenuClick = ({ key }) => {
     /* 子应用功能菜单：key 形如 micro:vue:/pattern/state（path 内无冒号，安全拆分） */
     if (key.startsWith('micro:')) {
@@ -384,6 +397,7 @@ export default function Layout() {
         后续要加别的模块链接，只需往 actions 的 items 追加一项，或新增一个 list
         section —— 渲染层（renderPanelSection）自动按配置出面板，无需改动 JSX 结构。 */
   const [menuOpen, setMenuOpen] = useState(false)
+  // 关闭顶栏浮层面板
   const closePanel = () => setMenuOpen(false)
 
   const headerPanelSections = buildHeaderPanelSections({
@@ -464,6 +478,7 @@ export default function Layout() {
     )
   }
 
+  // 渲染顶栏「统一菜单」浮层：把 headerPanelSections 列表映射成面板区块
   const renderHeaderPanel = () => (
     <div className="app-header-panel" role="menu">
       {headerPanelSections.map((section, i) => (
@@ -533,6 +548,7 @@ export default function Layout() {
       .map((k) => `group-micro-${k}`),
     [pathname, subApps],
   )
+  // 合并用户手动展开的分组与子应用自动展开的分组
   const menuOpenKeys = useMemo(
     () => [...new Set([...openKeys, ...microAutoOpenKeys])],
     [openKeys, microAutoOpenKeys],

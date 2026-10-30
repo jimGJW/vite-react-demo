@@ -46,13 +46,16 @@ export default function TimelineChart({
   className = '',
 }) {
   const { t } = useI18n()
+  // 两条线的名称：优先用外部传入，缺省回退到 i18n 文案
   const names = useMemo(
     () => seriesNames ?? [t('kit.timeline.seriesA'), t('kit.timeline.seriesB')],
     [seriesNames, t],
   )
   const elRef = useRef(null)
 
+  // ECharts 配置对象：data / 名称 / 颜色等变化时重新构建
   const option = useMemo(() => {
+    // 生成单条折线的 series 配置
     const build = (index, key) => ({
       name: names[index] || t('kit.timeline.seriesFallback', { index: index + 1 }),
       type: 'line',

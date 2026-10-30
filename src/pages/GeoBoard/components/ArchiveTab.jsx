@@ -25,6 +25,14 @@ function barOf(v, min, max) {
   }
 }
 
+/**
+ * 地球看板「📈 气候档案」页签主组件：单座城市近十年年均温与年降水条形图。
+ * 数据来自 Open-Meteo Archive（ERA5 再分析），服务端已聚合成 10 个点。
+ * @param {object} props
+ * @param {object} props.archive - 请求状态（loading / error）
+ * @param {object} props.archiveData - 服务端返回的城市逐年气候数据
+ * @returns {JSX.Element} 气候档案页签
+ */
 export default function ArchiveTab({ archive, archiveData }) {
   const { t } = useI18n()
   const years = archiveData?.years || []
@@ -73,6 +81,7 @@ export default function ArchiveTab({ archive, archiveData }) {
             <div className="geo-arch-table">
               {years.map((y) => {
                 const bar = barOf(y.tempMean, min, max)
+                // 将当年降水按十年最大降水归一化为百分比宽度
                 const precipBar = (() => {
                   const ps = years.map((v) => v.precip).filter((v) => v != null)
                   const pMax = ps.length ? Math.max(...ps) : 0

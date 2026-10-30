@@ -54,7 +54,9 @@ export default function MultiLineChart({
   const allValues = series.flatMap((s) => s.data.map((d) => d.value))
   const { niceMin, niceMax, step } = niceBounds(Math.min(...allValues), Math.max(...allValues))
   const span = niceMax - niceMin || 1
+  // 把第 i 个数据点的下标换算成 SVG 里的横坐标；只有一个点时居中
   const xAt = (i) => padL + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW)
+  // 把数值换算成 SVG 里的纵坐标（值域由 niceMin~niceMax 铺满绘图区）
   const yAt = (v) => padT + plotH - ((v - niceMin) / span) * plotH
 
   // 每个系列预计算点序列、折线路径、面积路径、线长

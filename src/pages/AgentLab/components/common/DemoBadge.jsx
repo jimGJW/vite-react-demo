@@ -12,6 +12,7 @@ const TONE_CLS = {
   ok: ' agent-lab__retry-badge--ok',
 }
 
+/** 状态徽章：按 tone 渲染不同底色的小胶囊（蓝=进行中 / 红=失败 / 绿=成功） */
 function DemoBadge({ tone, children }) {
   return <span className={`agent-lab__retry-badge${TONE_CLS[tone] || ''}`}>{children}</span>
 }

@@ -30,6 +30,11 @@ const cloth = {
     { key: 'reset', label: '重新悬挂' },
     { key: 'drop', label: '剪断' },
   ],
+  /**
+   * 构建弹簧布料 demo 实例：初始化参数与布料点阵，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -40,6 +45,7 @@ const cloth = {
     let pinned = true
     let drag = null
 
+    /** 按当前列数与重力（重新）构建布料点阵，顶边可钉死 */
     const build = () => {
       spacing = Math.min(20, (w * 0.7) / nCols)
       const rows = Math.max(6, Math.floor((h * 0.7) / spacing))
@@ -60,8 +66,10 @@ const cloth = {
         }
       }
     }
+    // 按行列索引取布料上对应的点
     const at = (r, c) => pts[r * nCols + c]
 
+    /** 一步 Verlet 积分 + 距离约束迭代，并应用拖拽 */
     const verlet = (dt) => {
       const dt2 = dt * dt
       for (const p of pts) {
@@ -99,6 +107,7 @@ const cloth = {
     const advance = makeStepper(1 / 120, verlet)
 
     return {
+      /** 画布尺寸变化：更新宽高并重建布料 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -106,6 +115,7 @@ const cloth = {
         ctx.fillStyle = '#08080f'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧推进物理，绘制受拉/受压的连线并高亮钉点 */
       frame(ts, dt) {
         advance(dt)
         ctx.fillStyle = 'rgba(8, 8, 15, 0.42)'
@@ -140,6 +150,7 @@ const cloth = {
           ctx.stroke()
         }
       },
+      /** 指针交互：按下抓取最近点、移动拖拽、松开/离开释放 */
       pointer(kind, x, y) {
         if (kind === 'down') {
           let best = null
@@ -156,15 +167,18 @@ const cloth = {
           drag = null
         }
       },
+      /** 更新运行参数：列数与重力（列数变更会重建） */
       setParam(k, v) {
         if (k === 'cols') { nCols = v; build() }
         if (k === 'gravity') g = v
       },
+      /** 执行动作：reset 重新悬挂，drop 剪断顶边钉点 */
       action(key) {
         /* 剪断顶边的钉点：整块布会滑下去 —— 顺带演示了约束系统的稳定性 */
         if (key === 'drop') { pinned = false; for (const p of pts) p.fixed = false }
         if (key === 'reset') { pinned = true; build() }
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

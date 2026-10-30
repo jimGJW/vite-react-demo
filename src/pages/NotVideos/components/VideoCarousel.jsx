@@ -36,6 +36,7 @@ function VideoCarouselImpl({ videos }) {
   }, [videos, currentName])
   const current = videos[index] || null
 
+  // 翻页：按当前索引前后移一位（环形取模），定位到目标视频 key
   const step = useCallback(
     (delta) => {
       if (!videos.length) return
@@ -50,6 +51,7 @@ function VideoCarouselImpl({ videos }) {
     if (el) el.muted = muted
   }, [muted, current?.url])
 
+  // 播放/暂停切换：处理浏览器自动播放拦截（play() 被拒则回退到暂停态）
   const togglePlay = useCallback(() => {
     const el = videoRef.current
     if (!el) return

@@ -23,6 +23,7 @@ import { consumeStream } from './chatStream.js'
 /** 默认超时（ms）。设为 0 表示不限时 */
 export const DEFAULT_TIMEOUT = 30_000
 
+// 拼接 baseURL 与 path，处理绝对 URL 与多余斜杠
 function joinUrl(baseURL, path) {
   if (!path) return baseURL || ''
   if (/^https?:\/\//i.test(path)) return path
@@ -31,6 +32,7 @@ function joinUrl(baseURL, path) {
   return `${base}${suffix}`
 }
 
+// 由 params 构造查询字符串，跳过 undefined/null/空串
 function buildQuery(params) {
   if (!params) return ''
   const usp = new URLSearchParams()
@@ -57,6 +59,7 @@ function timeoutSignal(signal, ms) {
     ctrl.abort(err)
   }, ms)
 
+  // 外部 signal 被中止时，同步中止内部 controller
   const onAbort = () => ctrl.abort(signal?.reason)
   if (signal) {
     if (signal.aborted) onAbort()
@@ -126,6 +129,7 @@ export function createHttpApi({
 } = {}) {
   const ep = { ...DEFAULT_ENDPOINTS, ...endpoints }
 
+  // 构造请求头：流式 Accept、Content-Type、鉴权头与额外头
   const buildHeaders = (stream) => ({
     ...(stream ? { Accept: 'text/event-stream' } : {}),
     'Content-Type': 'application/json',
@@ -133,6 +137,7 @@ export function createHttpApi({
     ...(extraHeaders || {}),
   })
 
+  // 通用请求封装：合成超时 signal、解析错误体、解包响应信封
   async function request(method, path, { params, body, signal, timeout: perCall } = {}) {
     const t = timeoutSignal(signal, perCall ?? timeout)
     try {
@@ -189,6 +194,7 @@ export function createHttpApi({
       }
     },
 
+    // 标准 REST 方法封装（基于通用 request）
     get: (path, params, opts) => request('GET', path, { params, ...opts }),
     post: (path, body, opts) => request('POST', path, { body, ...opts }),
     del: (path, params, opts) => request('DELETE', path, { params, ...opts }),

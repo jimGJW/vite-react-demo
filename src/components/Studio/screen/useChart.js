@@ -26,11 +26,13 @@ export function useChart(elRef, option, { onEvents, onReady, notMerge = false } 
   const eventsRef = useRef(onEvents)
   const readyRef = useRef(onReady)
 
+  // 同步最新的事件表与 onReady 回调到 ref，避免重复 init
   useEffect(() => {
     eventsRef.current = onEvents
     readyRef.current = onReady
   })
 
+  // 初始化图表实例：绑定事件、自适应尺寸，卸载时销毁
   useEffect(() => {
     const el = elRef.current
     if (!el) return undefined
@@ -39,6 +41,7 @@ export function useChart(elRef, option, { onEvents, onReady, notMerge = false } 
     chartRef.current = chart
 
     const bound = Object.keys(eventsRef.current || {}).map((name) => {
+      // 事件转发：从 ref 取最新处理函数，避免闭包持有过期回调
       const handler = (params) => eventsRef.current?.[name]?.(params)
       chart.on(name, handler)
       return { name, handler }
@@ -46,6 +49,7 @@ export function useChart(elRef, option, { onEvents, onReady, notMerge = false } 
 
     readyRef.current?.(chart)
 
+    // 容器尺寸变化 → 重算图表尺寸
     const resize = () => chart.resize()
     let observer = null
     if (typeof ResizeObserver !== 'undefined') {
@@ -64,6 +68,7 @@ export function useChart(elRef, option, { onEvents, onReady, notMerge = false } 
     }
   }, [elRef])
 
+  // option 变化时增量更新图表配置
   useEffect(() => {
     chartRef.current?.setOption(option, notMerge)
   }, [option, notMerge])

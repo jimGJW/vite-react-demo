@@ -37,6 +37,7 @@ function useDbPlayer({ mode }) {
   const lastReqAtRef = useRef(-Infinity)
   const dbTimerRef = useRef(0)
 
+  // 清空所有定时器与防抖计时器
   const clearAll = useCallback(() => {
     timersRef.current.forEach(clearTimeout)
     timersRef.current = []
@@ -45,10 +46,12 @@ function useDbPlayer({ mode }) {
 
   const query = t('agent.dbQuery')
 
+  // 记一次联想请求（带递增序号与当前前缀）
   const fire = useCallback((prefix) => {
     setRequests((r) => [...r, { id: r.length + 1, prefix }])
   }, [])
 
+  // 按 150ms/击 节奏逐击排程，按 mode 决定何时真正发请求
   const start = useCallback(() => {
     clearAll()
     setTypedLen(0)
@@ -81,6 +84,7 @@ function useDbPlayer({ mode }) {
     timersRef.current.push(setTimeout(() => setDone(true), total * TYPE_MS + TAIL_MS))
   }, [clearAll, fire, mode, query])
 
+  // 重置打字进度与请求日志
   const reset = useCallback(() => {
     clearAll()
     setTypedLen(0)
@@ -136,6 +140,7 @@ const MemoPanel = memo(DbPanel)
 function DebounceDemo() {
   const { t } = useI18n()
   const [picked, setPicked] = useState(STRATS)
+  // 技能勾选变化（取消勾选即卸载对应面板）
   const onPick = useCallback((vals) => setPicked(vals), [])
   const pickOptions = useMemo(() => STRATS.map((s) => ({ label: t(`agent.db-${s}`), value: s })), [t])
   const active = useMemo(() => STRATS.filter((s) => picked.includes(s)), [picked])

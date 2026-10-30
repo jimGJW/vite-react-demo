@@ -107,6 +107,7 @@ export function FormSection() {
   const { t } = useI18n()
   const [form] = Form.useForm()
   const [msgApi, contextHolder] = message.useMessage()
+  // 表单提交：弹成功提示并把表单值打到控制台
   const onSubmit = (vals) => {
     msgApi.success(t('antd.form.submitSuccess'))
     console.log('表单数据:', vals)

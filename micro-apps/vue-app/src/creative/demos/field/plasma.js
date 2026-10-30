@@ -32,6 +32,11 @@ const plasma = {
     { key: 'phase', label: '打乱相位' },
     { key: 'wave', label: '换波形' },
   ],
+  /**
+   * 构建等离子云 demo 实例：初始化缓冲、参数与查色表，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     const buf = makeFieldBuffer(4)
     let w = 800
@@ -46,16 +51,19 @@ const plasma = {
 
     /* 128 档 RGB 查色表；hue 改变时重建一次，逐像素只做数组索引 */
     let LUT = makeRgbLut(128, (v) => hsl2rgb(hue + v * 300, 0.72 + v * 0.2, 0.26 + v * 0.46))
+    /** 按当前色相重建 128 档 RGB 查色表 */
     const rebuildLut = () => {
       LUT = makeRgbLut(128, (v) => hsl2rgb(hue + v * 300, 0.72 + v * 0.2, 0.26 + v * 0.46))
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并重建缓冲 */
       resize(nw, nh) {
         w = nw
         h = nh
         buf.resize(w, h)
       },
+      /** 每帧：叠加四组正弦波映射到色带并绘制等离子云 */
       frame(ts, dt) {
         t += dt * speed
         const d = buf.data
@@ -87,18 +95,22 @@ const plasma = {
         }
         buf.blit(ctx, w, h)
       },
+      /** 指针交互（本 demo 不响应鼠标） */
       pointer() {},
+      /** 更新运行参数：空间频率、流速、色相（色相变更重建查色表） */
       setParam(key, v) {
         if (key === 'scale') scale = v
         if (key === 'speed') speed = v
         if (key === 'hue') { hue = v; rebuildLut() }
       },
+      /** 执行动作：phase 打乱相位，wave 切换波形 */
       action(key) {
         if (key === 'phase') {
           for (let i = 0; i < 4; i += 1) ph[i] = Math.random() * TAU
         }
         if (key === 'wave') shape = shape ? 0 : 1
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

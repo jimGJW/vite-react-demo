@@ -21,6 +21,7 @@ const getSpeechRecognition = () => {
   return window.SpeechRecognition || window.webkitSpeechRecognition || null
 }
 
+// 根据 User-Agent 字符串识别当前浏览器名称
 const getBrowserName = (t) => {
   if (typeof navigator === 'undefined') return t('voice.unknown')
   const ua = navigator.userAgent
@@ -38,6 +39,7 @@ const STATUS_TONE = {
   idle: 'idle',
 }
 
+// 读取持久化的面板位置（解析失败返回 null）
 function loadPos(key) {
   try {
     const raw = localStorage.getItem(`${PERSIST_PREFIX}.${key}`)
@@ -46,6 +48,7 @@ function loadPos(key) {
   return null
 }
 
+// 将面板位置序列化后持久化到 localStorage（异常静默忽略）
 function savePos(key, pos) {
   try {
     localStorage.setItem(`${PERSIST_PREFIX}.${key}`, JSON.stringify(pos))
@@ -109,6 +112,7 @@ export default function VoiceAssistantPanel({
   // 内嵌模式常驻可见，不再受 open/onClose 控制
   const visible = embedded ? true : open
 
+  // 统一写入开关状态（兼容受控 / 非受控两种模式）
   const setOpenState = useCallback(
     (next) => {
       if (isControlled) {
@@ -143,12 +147,15 @@ export default function VoiceAssistantPanel({
     posRef.current = pos
   }, [pos])
 
+  // 关闭面板
   const close = useCallback(() => setOpenState(false), [setOpenState])
+  // 切换面板开合状态
   const toggle = useCallback(() => setOpenState(!open), [open, setOpenState])
 
   /* —— 快捷键：Ctrl/Cmd+Shift+V —— */
   useEffect(() => {
     if (!enableShortcut) return
+    // 快捷键 Ctrl/Cmd+Shift+V：切换面板开关
     const onKey = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'v') {
         e.preventDefault()
@@ -162,6 +169,7 @@ export default function VoiceAssistantPanel({
   /* —— 面板拖拽（按住标题栏拖动，位置持久化） —— */
   useEffect(() => {
     if (!dragging) return
+    // 拖拽中：实时更新面板坐标并限制在视口内
     const onMove = (e) => {
       const w = panelRef.current?.offsetWidth || width
       const h = panelRef.current?.offsetHeight || 320
@@ -170,6 +178,7 @@ export default function VoiceAssistantPanel({
         y: clamp(e.clientY - dragOffset.current.y, 0, Math.max(0, window.innerHeight - Math.min(h, 80))),
       })
     }
+    // 拖拽结束：退出拖拽并持久化当前位置
     const onUp = () => {
       setDragging(false)
       if (posRef.current) savePos(persistKey, posRef.current)
@@ -182,6 +191,7 @@ export default function VoiceAssistantPanel({
     }
   }, [dragging, persistKey, width])
 
+  // 标题栏按下：记录偏移量并进入拖拽（忽略按钮区点击）
   const onHeaderMouseDown = (e) => {
     if (e.target.closest('.vap-btn-icon')) return
     const rect = panelRef.current?.getBoundingClientRect()
@@ -192,12 +202,14 @@ export default function VoiceAssistantPanel({
     setDragging(true)
   }
 
+  // 单句识别完成：写入历史记录并通知外部回调
   const handleCommit = (chunk) => {
     if (!chunk) return
     setHistory((prev) => [{ text: chunk, time: new Date().toLocaleTimeString() }, ...prev].slice(0, maxHistory))
     onCommit?.(chunk)
   }
 
+  // 复制全部文本到剪贴板，并短暂提示已复制
   const handleCopy = async () => {
     if (!text) return
     try {
@@ -209,6 +221,7 @@ export default function VoiceAssistantPanel({
     }
   }
 
+  // 计算语音识别环境支持情况（在线 / 离线 / 浏览器名）
   const envInfo = useMemo(() => {
     if (typeof window === 'undefined') return { web: false, local: false, browser: '-' }
     return {

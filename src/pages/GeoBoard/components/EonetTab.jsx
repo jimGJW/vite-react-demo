@@ -27,6 +27,7 @@ const CAT_KEYS = {
   floods: 'geo.eonet.cat.floods',
   dustHaze: 'geo.eonet.cat.dustHaze',
 }
+// EONET 分类 id → 落点配色，未收录分类回退灰色
 const catColor = (id) => CAT_COLOR[id] || '#94a3b8'
 
 /** 事件落点地图：复用地震图的等距圆柱投影与配色变量，点色按事件类别 */
@@ -68,6 +69,14 @@ function EonetMap({ events }) {
   )
 }
 
+/**
+ * 地球看板「自然事件」页签主组件：NASA EONET 近 30 天进行中事件（落点图 + 列表）。
+ * 数据由 useGeoData 的 eonet 轮询提供（/api/geo/eonet，1 小时刷新）。
+ * @param {object} props
+ * @param {object} props.eonet - 请求状态（loading / error）
+ * @param {object} props.eonetData - 服务端返回的事件数组（含 events）
+ * @returns {JSX.Element} 自然事件页签
+ */
 export default function EonetTab({ eonet, eonetData }) {
   const { t } = useI18n()
   const events = eonetData?.events

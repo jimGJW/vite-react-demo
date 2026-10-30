@@ -24,6 +24,14 @@ function Cell({ value, unit, digits = 1, color }) {
   )
 }
 
+/**
+ * 海洋看板「🛟 浮标实况」页签主组件：NOAA NDBC 浮标与岸站实测（海浪/风/水温）。
+ * 与海况预报（模式）对照看；缺测保留 — 而非填 0 造出假象。
+ * @param {object} props
+ * @param {object} props.buoys - 请求状态（loading / error）
+ * @param {object} props.buoyData - 服务端返回的浮标/岸站数据（含 regions / sstRange）
+ * @returns {JSX.Element} 浮标实况页签
+ */
 export default function BuoysTab({ buoys, buoyData }) {
   const { t, lang } = useI18n()
   /** 风向度数 → 八方位中文 */

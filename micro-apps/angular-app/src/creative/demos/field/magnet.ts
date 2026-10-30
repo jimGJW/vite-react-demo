@@ -28,6 +28,11 @@ const magnet = {
     { key: 'flow', label: '粒子流速', min: 0.15, max: 3, step: 0.05, value: 1 },
   ],
   actions: [{ key: 'kick', label: '踢一脚' }],
+  /**
+   * 构建偶极场力线 demo 实例：初始化参数与磁极/力线，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -39,6 +44,7 @@ const magnet = {
     let lines = []
     let poles = []
 
+    /** 依据极间距在上下对称位置放置两根磁极 */
     const buildPoles = () => {
       const d = h * sep * 0.5
       /* 归一化坐标：磁场强度只用来定「快慢」，绝对值不重要，所以系数取 1 */
@@ -63,6 +69,7 @@ const magnet = {
       return [bx, by]
     }
 
+    /** 从种子点沿偶极场追踪一条力线并等弧长重采样 */
     const trace = (ux, uy, dir) => {
       const pts = []
       let x = ux
@@ -108,6 +115,7 @@ const magnet = {
       return { lx, ly, lv }
     }
 
+    /** 重建所有力线：绕上极撒种子并补几条外侧长线 */
     const buildLines = () => {
       buildPoles()
       lines = []
@@ -128,6 +136,7 @@ const magnet = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并重建力线 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -135,6 +144,7 @@ const magnet = {
         ctx.fillStyle = '#040610'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧：淡出旧帧，画力线本体并沿弧长推进粒子 */
       frame(ts, dt) {
         ctx.fillStyle = 'rgba(4, 6, 16, 0.2)'
         ctx.fillRect(0, 0, w, h)
@@ -169,16 +179,20 @@ const magnet = {
           }
         }
       },
+      /** 指针交互（本 demo 不响应鼠标） */
       pointer() {},
+      /** 更新运行参数：极间距、力线数、粒子流速（前两者变更会重建） */
       setParam(key, v) {
         if (key === 'sep') { sep = v; buildLines() }
         if (key === 'lines') { nLines = v; buildLines() }
         if (key === 'flow') flow = v
       },
+      /** 执行动作：kick 随机打乱相位以凸显粒子独立性 */
       action(key) {
         /* 踢一脚：把相位随机打乱，看得更清楚粒子是各自独立跑的 */
         if (key === 'kick') phase = Math.random() * TAU
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

@@ -13,8 +13,11 @@ import { useState, useEffect, useRef } from 'react'
 /** 点击元素外部时触发 */
 export function useClickOutside(ref, handler) {
   const handlerRef = useRef(handler)
+  // 把最新 handler 存进 ref，使事件监听只注册一次
   useEffect(() => { handlerRef.current = handler }, [handler])
+  // 在 document 上监听 pointerdown，命中外部才回调
   useEffect(() => {
+    // 指针按下时若落点在元素外，触发回调
     const onPointerDown = (e) => {
       const el = ref?.current
       if (el && !el.contains(e.target)) handlerRef.current?.(e)
@@ -27,8 +30,11 @@ export function useClickOutside(ref, handler) {
 /** 监听按键（e.key，大小写不敏感） */
 export function useKeyPress(key, handler) {
   const handlerRef = useRef(handler)
+  // 把最新 handler 存进 ref，使事件监听只注册一次
   useEffect(() => { handlerRef.current = handler }, [handler])
+  // 在 window 上监听 keydown，按键名匹配才回调
   useEffect(() => {
+    // 键盘事件里比对按键名（大小写不敏感）
     const onKeyDown = (e) => {
       if (String(e.key).toLowerCase() === String(key).toLowerCase()) handlerRef.current?.(e)
     }
@@ -40,6 +46,7 @@ export function useKeyPress(key, handler) {
 /** 元素尺寸（ResizeObserver） */
 export function useSize(ref) {
   const [size, setSize] = useState({ width: 0, height: 0 })
+  // 用 ResizeObserver 监听元素尺寸并写入 state
   useEffect(() => {
     const el = ref?.current
     if (!el || typeof ResizeObserver === 'undefined') return undefined
@@ -56,10 +63,13 @@ export function useSize(ref) {
 /** 元素是否悬停 */
 export function useHover(ref) {
   const [hovered, setHovered] = useState(false)
+  // 监听 pointerenter / pointerleave 维护悬停状态
   useEffect(() => {
     const el = ref?.current
     if (!el) return undefined
+    // 进入元素时标记为悬停
     const on = () => setHovered(true)
+    // 离开元素时取消悬停
     const off = () => setHovered(false)
     el.addEventListener('pointerenter', on)
     el.addEventListener('pointerleave', off)
@@ -74,8 +84,10 @@ export function useHover(ref) {
 /** 窗口滚动位置（rAF 节流） */
 export function useScrollPosition() {
   const [pos, setPos] = useState({ x: 0, y: 0 })
+  // 监听 window 滚动并 rAF 节流，避免滚动过程中高频 setState
   useEffect(() => {
     let raf = 0
+    // 滚动时用 rAF 节流，只取一帧内的最终位置
     const onScroll = () => {
       if (raf) return
       raf = requestAnimationFrame(() => {
@@ -95,6 +107,8 @@ export function useScrollPosition() {
 /** 仅在卸载时执行 */
 export function useUnmount(fn) {
   const fnRef = useRef(fn)
+  // 把最新 fn 存进 ref，使卸载 effect 只注册一次
   useEffect(() => { fnRef.current = fn }, [fn])
+  // 仅在组件卸载时执行一次传入的清理函数
   useEffect(() => () => { fnRef.current?.() }, [])
 }

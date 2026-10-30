@@ -29,6 +29,7 @@ export function useEventListener(target, type, handler, options) {
     const el = (target && typeof target === 'object' && 'current' in target) ? target.current : target
     if (!el || typeof el.addEventListener !== 'function') return undefined
 
+    // 用 ref 中最新的 handler 转发事件，避免因回调变化反复解绑重绑
     const listener = (e) => {
       if (handlerRef.current) handlerRef.current(e)
     }
@@ -50,20 +51,26 @@ export function useUpdate() {
 export function useSet(initial = []) {
   const [set, setSet] = useState(() => new Set(initial))
 
+  // 加入一项
   const add = useCallback((v) => setSet((s) => new Set(s).add(v)), [])
+  // 删除一项
   const remove = useCallback((v) => setSet((s) => {
     const next = new Set(s)
     next.delete(v)
     return next
   }), [])
+  // 有则删、无则加
   const toggle = useCallback((v) => setSet((s) => {
     const next = new Set(s)
     if (next.has(v)) next.delete(v)
     else next.add(v)
     return next
   }), [])
+  // 清空
   const clear = useCallback(() => setSet(new Set()), [])
+  // 是否包含某项
   const has = useCallback((v) => set.has(v), [set])
+  // 转成数组
   const toArray = useMemo(() => Array.from(set), [set])
 
   return { set, has, add, remove, toggle, clear, toArray, size: set.size }

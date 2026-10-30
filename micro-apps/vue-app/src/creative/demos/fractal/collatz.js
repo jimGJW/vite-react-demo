@@ -29,6 +29,11 @@ const collatz = {
     { key: 'redraw', label: '重画' },
     { key: 'peaks', label: '只标最高峰' },
   ],
+  /**
+   * 构建考拉兹序列 demo 实例：初始化参数与绘制状态，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -40,6 +45,7 @@ const collatz = {
     let peaksOnly = false
     let maxSteps = 1
 
+    /** 清空画布并扫描所有起点以找出最大迭代步数（用于 y 轴归一化） */
     const reset = () => {
       drawn = 0
       hold = 0
@@ -59,11 +65,13 @@ const collatz = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并重置绘制 */
       resize(nw, nh) {
         w = nw
         h = nh
         reset()
       },
+      /** 每帧：按速度逐起点迭代并画点，附最长步数统计 */
       frame(ts, dt) {
         if (hold > 0) { hold -= dt; return }
         const stepPx = Math.max(1, Math.round(speed * 60 * Math.min(dt * 60, 2) * 0.4))
@@ -87,16 +95,20 @@ const collatz = {
         ctx.font = '13px ui-monospace, monospace'
         ctx.fillText(`起点 1..${maxN} · 最长 ${maxSteps} 步`, 12, 22)
       },
+      /** 指针交互（本 demo 不响应鼠标） */
       pointer() {},
+      /** 更新运行参数：起点上限、绘制速度、点大小（上限变更会重算） */
       setParam(key, v) {
         if (key === 'maxN') { maxN = v; reset() }
         if (key === 'speed') speed = v
         if (key === 'dot') dot = v
       },
+      /** 执行动作：redraw 重画，peaks 切换只标最高峰 */
       action(key) {
         if (key === 'redraw') reset()
         if (key === 'peaks') { peaksOnly = !peaksOnly; reset() }
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

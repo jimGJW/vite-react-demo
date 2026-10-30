@@ -116,6 +116,7 @@ const MemoPanel = memo(ContextPanel)
 function ContextDemo() {
   const { t } = useI18n()
   const [picked, setPicked] = useState(STRATS)
+  // 技能勾选变化（取消勾选即卸载对应面板）
   const onPick = useCallback((vals) => setPicked(vals), [])
   const pickOptions = useMemo(() => STRATS.map((s) => ({ label: t(`agent.ctx-${s}`), value: s })), [t])
   const active = useMemo(() => STRATS.filter((s) => picked.includes(s)), [picked])

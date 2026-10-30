@@ -11,6 +11,20 @@ import GhgTrend from './GhgTrend.jsx'
 import TempTrend from './TempTrend.jsx'
 import SeaIceTrend from './SeaIceTrend.jsx'
 
+/**
+ * 地球看板「地表与气候」页签主组件：城市环境实况 + 温室气体 + 温度距平 + 南北极海冰。
+ * 各子面板数据由 useGeoData 的 env / ghg / temp / seaIce 轮询分别提供。
+ * @param {object} props
+ * @param {object} props.env - 城市环境请求状态
+ * @param {object} props.envData - 城市环境数据（含 cities）
+ * @param {object} props.ghg - 温室气体请求状态
+ * @param {object} props.ghgData - 温室气体数据
+ * @param {object} props.temp - 温度距平请求状态
+ * @param {object} props.tempData - 温度距平数据
+ * @param {object} props.seaIce - 海冰请求状态
+ * @param {object} props.iceData - 南北极海冰数据
+ * @returns {JSX.Element} 地表与气候页签
+ */
 export default function ClimateTab({ env, envData, ghg, ghgData, temp, tempData, seaIce, iceData }) {
   const { t, lang } = useI18n()
   return (
@@ -39,6 +53,7 @@ export default function ClimateTab({ env, envData, ghg, ghgData, temp, tempData,
                 dataIndex: 'temp',
                 width: 78,
                 align: 'right',
+                // 当前温度单元格：悬浮展示体感温度，缺测显示 —
                 render: (v, r) => (
                   <Tooltip title={r.feels != null ? t('geo.climate.feels', { v: r.feels.toFixed(1) }) : t('geo.climate.feelsUnknown')}>
                     <span className="is-info">{v != null ? `${v.toFixed(1)} °C` : '—'}</span>
@@ -64,6 +79,7 @@ export default function ClimateTab({ env, envData, ghg, ghgData, temp, tempData,
                 dataIndex: 'uv',
                 width: 96,
                 align: 'right',
+                // 紫外线列：按词典等级着色并展示防护建议
                 render: (v) => {
                   const lv = uvLevel(v, lang)
                   return v != null ? (
@@ -80,6 +96,7 @@ export default function ClimateTab({ env, envData, ghg, ghgData, temp, tempData,
                 dataIndex: 'pm25',
                 width: 82,
                 align: 'right',
+                // PM2.5 单元格：按欧标阈值三色（绿≤35 / 黄≤75 / 红）
                 render: (v) => (v != null ? (
                   <span style={{ color: v <= 35 ? '#0e9f6e' : v <= 75 ? '#f59e0b' : '#ef4444' }}>
                     {v.toFixed(1)}
@@ -105,6 +122,7 @@ export default function ClimateTab({ env, envData, ghg, ghgData, temp, tempData,
                 dataIndex: 'aqi',
                 width: 104,
                 align: 'right',
+                // AQI 列：等级着色 + 说明气泡
                 render: (v) => {
                   const lv = aqiLevel(v, lang)
                   return v != null ? (

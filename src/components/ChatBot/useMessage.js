@@ -143,6 +143,7 @@ export function useMessage({
 
   /* ------------------------------------------------------------ 结构更新 */
 
+  // 局部更新某轮的助手消息（仅作用于末条 type=1）
   const patchAssistant = useCallback((roundIdx, patch) => {
     setRounds((prev) =>
       prev.map((round, i) => {
@@ -157,6 +158,7 @@ export function useMessage({
     )
   }, [])
 
+  // 在指定轮末追加一条空助手消息，开始流式渲染
   const appendAssistant = useCallback((roundIdx) => {
     setRounds((prev) =>
       prev.map((round, i) =>
@@ -172,6 +174,19 @@ export function useMessage({
 
   /* ------------------------------------------------------------ 发消息 */
 
+  /**
+   * 发起一轮对话（发送 / 重新生成共用同一入口）。
+   *
+   * 流程：权限校验 → 中断上一轮 → 追加提问轮 → 追加空助手消息 → 调 api.sendChat，
+   * 逐帧消费流式内容（状态条 / 步骤流 / 错误 / 正文），收到 stop 帧时收口正文并回调 onFinish。
+   *
+   * @param {string} rawQuestion 提问文本；重新生成时传空串即可
+   * @param {object} [options]
+   * @param {boolean} [options.regenerate=false] 是否为「重新生成」（用最后一轮的问题重跑）
+   * @param {string} [options.sessionDetailId=''] 服务端会话明细 id
+   * @param {string} [options.continuedId=''] 续写上下文 id
+   * @returns {Promise<void>} 一轮结束（或被中断）后 resolve
+   */
   const postMessage = useCallback(
     async (rawQuestion, options = {}) => {
       const { regenerate = false, sessionDetailId = '', continuedId = '' } = options
@@ -222,6 +237,7 @@ export function useMessage({
       setErrorText('')
 
       let streamed = ''
+      // 局部更新助手消息的快捷方式（绑定当前轮下标）
       const patch = (p) => patchAssistant(roundIdx, p)
 
       try {
@@ -326,6 +342,10 @@ export function useMessage({
 
   /* ------------------------------------------------------------ 停止 / 重生成 */
 
+  /**
+   * 停止当前生成：中断本地请求并通知服务端停止，再复位 fetchState 与状态条。
+   * @returns {Promise<void>} 服务端停止接口返回后 resolve（失败不影响本地中断）
+   */
   const stopFetch = useCallback(async () => {
     abortRef.current?.abort()
     abortRef.current = null
@@ -339,6 +359,7 @@ export function useMessage({
     }
   }, [api])
 
+  // 以最后一轮的问题重新生成回答
   const reloadConversation = useCallback(
     (payload = {}) => postMessage(payload.question ?? '', { regenerate: true, ...payload }),
     [postMessage],
@@ -346,6 +367,10 @@ export function useMessage({
 
   /* ------------------------------------------------------------ 新对话 */
 
+  /**
+   * 开启一个新对话：追加一个空的分隔轮并清空 sessionId。
+   * 再次点击则撤销该分隔轮并恢复原上下文（用于「再点一次退出新对话」）。
+   */
   const creatNewChat = useCallback(() => {
     const list = roundsRef.current
     const last = list[list.length - 1]
@@ -366,6 +391,11 @@ export function useMessage({
 
   /* ------------------------------------------------------------ 赞踩 */
 
+  /**
+   * 赞 / 踩：更新该条助手消息的 messageState，并同步到服务端。
+   * @param {string} detailId 目标消息的 sessionDetailId
+   * @param {string} state 目标状态（如 'like' / 'dislike'）
+   */
   const updateMessageState = useCallback(
     async (detailId, state) => {
       setRounds((prev) =>
@@ -393,6 +423,7 @@ export function useMessage({
 
   /* ------------------------------------------------------------ 分享多选 */
 
+  // 分享多选：加入 / 移除一条消息 id（已存在则不重复加入）
   const setChatIdArray = useCallback(async (type, id) => {
     setChatIdArrayState((prev) =>
       type === 'add' ? (prev.includes(id) ? prev : [...prev, id]) : prev.filter((x) => x !== id),
@@ -402,6 +433,13 @@ export function useMessage({
 
   /* ------------------------------------------------------------ 历史会话 */
 
+  /**
+   * 拉取历史会话列表（分页）。
+   * @param {number} [page=0] 页码，从 0 开始
+   * @param {object} [options]
+   * @param {boolean} [options.append=false] true 时追加到已有列表（翻页），false 时替换
+   * @returns {Promise<Array>} 本页的会话列表
+   */
   const loadHistory = useCallback(
     async (page = 0, { append = false } = {}) => {
       setHistoryLoading(true)
@@ -419,6 +457,11 @@ export function useMessage({
     [api],
   )
 
+  /**
+   * 加载某个历史会话的详情：把服务端记录转成轮次结构并替换当前对话。
+   * @param {string} targetSessionId 目标会话 id
+   * @returns {Promise<void>} 加载完成后 resolve
+   */
   const loadDetail = useCallback(
     async (targetSessionId) => {
       setFetchState('loading')
@@ -435,6 +478,11 @@ export function useMessage({
     [api],
   )
 
+  /**
+   * 删除单个历史会话：调服务端删除接口，并从本地列表移除。
+   * @param {string} targetSessionId 要删除的会话 id
+   * @returns {Promise<void>} 删除完成后 resolve
+   */
   const deleteHistory = useCallback(
     async (targetSessionId) => {
       await api.del(api.endpoints.deleteHistory, { sessionId: targetSessionId })
@@ -444,6 +492,10 @@ export function useMessage({
     [api],
   )
 
+  /**
+   * 清空全部历史会话：逐个调用删除接口（单个失败不影响其余），最后清空本地列表。
+   * @returns {Promise<void>} 全部删除请求结束后 resolve
+   */
   const clearHistory = useCallback(async () => {
     const all = [...history]
     await Promise.all(all.map((s) => deleteHistory(s.sessionId).catch(() => {})))
@@ -467,6 +519,7 @@ export function useMessage({
     setErrorText('')
   }, [])
 
+  // 清除当前错误提示文案
   const clearError = useCallback(() => setErrorText(''), [])
 
   const busy = fetchState !== 'idle'

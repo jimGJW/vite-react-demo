@@ -30,6 +30,11 @@ const ising = {
     { key: 'reset', label: '随机重排' },
     { key: 'quench', label: '急冷到 1.2' },
   ],
+  /**
+   * 构建伊辛模型 demo 实例：初始化缓冲、参数与自旋网格，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -40,6 +45,7 @@ const ising = {
     let gh = 2
     let spin = new Int8Array(4)
 
+    /** 分配自旋网格并随机初始化上/下自旋 */
     const alloc = () => {
       buf.resize(w, h)
       gw = buf.width
@@ -49,6 +55,7 @@ const ising = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高、重建缓冲并重新分配网格 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -56,6 +63,7 @@ const ising = {
         ctx.fillStyle = '#05060e'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧做若干次 Metropolis 翻转并渲染，附磁化强度显示 */
       frame() {
         /* Metropolis：温度越低越倾向「跟邻居一致」，于是就长出大磁畴 */
         for (let k = 0; k < tries; k += 1) {
@@ -99,17 +107,21 @@ const ising = {
         ctx.fillStyle = mag > 0.5 ? '#ff8050' : '#4c9cff'
         ctx.fillRect(12, 26, 150 * mag, 3)
       },
+      /** 指针交互（本 demo 不响应鼠标） */
       pointer() {},
+      /** 更新运行参数：温度与每帧尝试翻转次数 */
       setParam(key, v) {
         if (key === 'temp') temp = v
         if (key === 'tries') tries = v
       },
+      /** 执行动作：reset 随机重排，quench 急冷到 1.2 */
       action(key) {
         if (key === 'reset') {
           for (let i = 0; i < spin.length; i += 1) spin[i] = Math.random() < 0.5 ? 1 : -1
         }
         if (key === 'quench') temp = 1.2
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

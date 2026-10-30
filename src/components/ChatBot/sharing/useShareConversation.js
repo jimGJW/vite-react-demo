@@ -30,6 +30,7 @@ import {
  */
 export function toShareRequest(api) {
   return {
+    // 拆掉 URL 上的 query，改走客户端自己的 params 通道
     get: (url, opts) => {
       const [path, qs] = String(url).split('?')
       const params = qs ? Object.fromEntries(new URLSearchParams(qs)) : undefined
@@ -46,6 +47,7 @@ export function createFetchShareRequest({
   credentials = 'same-origin',
 } = {}) {
   return {
+    // 拼完整地址后发起 GET；非 2xx 直接抛错，成功则拆出 { code, msg, data } 信封里的 data
     async get(url, { signal } = {}) {
       const full = /^https?:\/\//i.test(url)
         ? url
@@ -106,10 +108,12 @@ export default function useShareConversation({
   const idRef = useRef(userShareId)
   const abortRef = useRef(null)
 
+  // 同步最新的 userShareId 到 ref，供 reload 读取
   useEffect(() => {
     idRef.current = userShareId
   }, [userShareId])
 
+  // 每次渲染都把注入项同步到 ref（放 ref 是为了不触发重复请求）
   useEffect(() => {
     requestRef.current = request || (api ? toShareRequest(api) : FALLBACK_REQUEST)
     endpointRef.current =
@@ -120,6 +124,12 @@ export default function useShareConversation({
     onErrorRef.current = onError
   })
 
+  /**
+   * 中文说明：拉取并归一化分享对话数据。
+   * 会先中止上一次在途请求，用新的 AbortController 发起请求；成功后写入 data/sessionId 并回调 onLoaded，
+   * 失败则写入 error 并回调 onError；被中止时一律返回空数组、不算错误。
+   * @returns {Promise<any[]>} 归一化后的消息列表（失败或中止时为空数组）
+   */
   const reload = useCallback(async () => {
     const id = idRef.current
     if (!id) {

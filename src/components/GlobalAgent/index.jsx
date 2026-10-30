@@ -19,6 +19,11 @@ import './index.scss'
 const STORAGE_KEY = 'global-agent-position'
 const TOGGLE_SHORTCUT = { ctrlKey: true, shiftKey: true, key: 'a' }
 
+/**
+ * 中文说明：从 localStorage 读取上一次保存的面板位置。
+ * 解析失败或无记录时返回 null，交给调用方回退到默认位置。
+ * @returns {{x:number,y:number}|null} 已保存的位置，无有效记录时为 null
+ */
 function loadPosition() {
     try {
         const saved = localStorage.getItem(STORAGE_KEY)
@@ -27,6 +32,12 @@ function loadPosition() {
     return null
 }
 
+/**
+ * 中文说明：把面板位置持久化到 localStorage。
+ * 写入失败（如隐私模式、无痕窗口）时静默忽略，不影响交互。
+ * @param {{x:number,y:number}} pos 要保存的面板坐标
+ * @returns {void}
+ */
 function savePosition(pos) {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(pos))
@@ -81,11 +92,18 @@ function GlobalAgent({
     const panelRef = useRef(null)
     const { t } = useI18n()
 
+    /**
+     * 中文说明：统一设置面板开合状态 —— 受控模式下通知父组件（onOpenChange），
+     * 非受控模式下更新内部 state。
+     * @param {boolean} next - 目标开合状态
+     * @returns {void}
+     */
     const setOpenState = useCallback((next) => {
         if (isControlled) onOpenChange?.(next)
         else setInnerOpen(next)
     }, [isControlled, onOpenChange])
 
+    // 未持久化过位置时的默认位置：靠右下偏上
     const defaultPos = () => ({
         x: window.innerWidth - 300,
         y: Math.max(60, Math.floor(window.innerHeight * 0.15)),
@@ -93,17 +111,25 @@ function GlobalAgent({
 
     const currentPos = pos || defaultPos()
 
+    // 切换面板开合，并取消折叠状态
     const toggle = useCallback(() => {
         setOpenState(!open)
         setCollapsed(false)
     }, [open, setOpenState])
 
+    // 关闭面板并取消折叠状态
     const close = useCallback(() => {
         setOpenState(false)
         setCollapsed(false)
     }, [setOpenState])
 
     useEffect(() => {
+        /**
+         * 中文说明：全局键盘处理 —— Escape 关闭面板、Ctrl/Cmd+Shift+A 开关面板；
+         * 焦点在输入框时不拦截滚动与跳转快捷键。
+         * @param {KeyboardEvent} e - 键盘事件
+         * @returns {void}
+         */
         const onKey = (e) => {
             // Escape：关闭面板
             if (e.key === 'Escape' && open) {
@@ -143,11 +169,17 @@ function GlobalAgent({
 
     useEffect(() => {
         if (!dragging) return
+        /**
+         * 中文说明：拖动过程中更新气泡位置 —— 按拖拽偏移换算坐标并夹在视口范围内。
+         * @param {MouseEvent} e - 鼠标移动事件
+         * @returns {void}
+         */
         const onMove = (e) => {
             const x = Math.min(window.innerWidth - 60, Math.max(0, e.clientX - dragOffset.x))
             const y = Math.min(window.innerHeight - 60, Math.max(0, e.clientY - dragOffset.y))
             setPos({ x, y })
         }
+        // 拖动结束：停止拖拽并持久化最终位置
         const onUp = () => {
             setDragging(false)
             if (pos) savePosition(pos)
@@ -160,6 +192,7 @@ function GlobalAgent({
         }
     }, [dragging, dragOffset, pos])
 
+    // 鼠标按下气泡：面板未打开时开始拖拽，记录按下点与气泡左上角的偏移
     const onBubbleMouseDown = (e) => {
         if (!open) {
             const rect = e.currentTarget.getBoundingClientRect()
@@ -168,6 +201,7 @@ function GlobalAgent({
         }
     }
 
+    // 触摸开始：与鼠标按下同义，用触点坐标记录拖拽偏移
     const onBubbleTouchStart = (e) => {
         if (!open) {
             const t = e.touches[0]
@@ -177,6 +211,7 @@ function GlobalAgent({
         }
     }
 
+    // 触摸移动：按触点坐标更新气泡位置
     const onBubbleTouchMove = (e) => {
         if (!dragging) return
         const t = e.touches[0]
@@ -185,11 +220,13 @@ function GlobalAgent({
         setPos({ x, y })
     }
 
+    // 触摸结束：停止拖拽并持久化最终位置
     const onBubbleTouchEnd = () => {
         setDragging(false)
         if (pos) savePosition(pos)
     }
 
+    // 点击遮罩：点在面板外部时关闭面板
     const onBackdropClick = (e) => {
         if (panelRef.current && !panelRef.current.contains(e.target)) {
             close()

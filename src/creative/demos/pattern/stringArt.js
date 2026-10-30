@@ -22,6 +22,11 @@ const stringArt = {
     { key: 'next', label: 'k + 1' },
     { key: 'auto', label: '自动换 k' },
   ],
+  /**
+   * 创建弦艺术演示实例：初始化参数并返回生命周期方法。
+   * @param {CanvasRenderingContext2D} ctx 画布 2D 上下文，由薄壳注入
+   * @returns {{resize:Function,frame:Function,pointer:Function,setParam:Function,action:Function,destroy:Function}} 演示生命周期方法集合
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -32,12 +37,14 @@ const stringArt = {
     let autoT = 0
 
     return {
+      // 画布尺寸变化：记录新尺寸并铺一次背景底色
       resize(nw, nh) {
         w = nw
         h = nh
         ctx.fillStyle = '#04050c'
         ctx.fillRect(0, 0, w, h)
       },
+      // 每帧：按「第 i 点连到 (i×k) mod n 点」的规则绘制弦线，并处理自动换 k
       frame(ts, dt) {
         if (auto) {
           autoT += dt
@@ -69,16 +76,20 @@ const stringArt = {
         ctx.textAlign = 'left'
         ctx.fillText(`n=${n}  k=${k}  ${auto ? '（自动）' : '（手动）'}  弦数 ${n}`, 12, 20)
       },
+      // 本演示无指针交互
       pointer() {},
+      // 参数变更：设置定点数 n / 倍数 k / 色相基准（手动改 k 会关闭自动轮换）
       setParam(key, v) {
         if (key === 'n') n = v
         if (key === 'k') { k = v; auto = false }
         if (key === 'hue') baseHue = v
       },
+      // 动作按钮：k 加一或切换自动轮换
       action(key) {
         if (key === 'next') { k = k >= 80 ? 2 : k + 1; auto = false }
         if (key === 'auto') auto = !auto
       },
+      // 无需清理资源
       destroy() {},
     }
   },

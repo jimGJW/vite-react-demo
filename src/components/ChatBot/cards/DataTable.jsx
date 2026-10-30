@@ -24,6 +24,7 @@ export default memo(function DataTable({ data, title, shareState = false }) {
     () => normalizeRows(data).map((r, i) => ({ ...r, _key: r.id ?? `r-${i}` })),
     [data],
   )
+  // 根据行数据与语言构建表格列（白名单字段用中文列名，其余按 key）
   const columns = useMemo(() => buildColumns(rows, lang), [rows, lang])
   const [view, setView] = useState('table')
 
@@ -45,6 +46,7 @@ export default memo(function DataTable({ data, title, shareState = false }) {
 
   if (!rows.length) return <div className="cb-empty">{t('chatbot.cards.noData')}</div>
 
+  // 导出当前表格为 CSV（BOM + 逗号转义，Excel 直接打开不乱码）
   const exportCSV = () => downloadCSV(`${title || 'data'}.csv`, toCSV(rows, columns))
 
   return (

@@ -12,20 +12,24 @@ import { useCallback, useEffect, useState } from 'react'
 export function useFullscreen(targetRef) {
   const [isFull, setIsFull] = useState(false)
 
+  // 进入全屏：对目标元素调用 requestFullscreen
   const enter = useCallback(() => {
     const el = targetRef.current
     if (el?.requestFullscreen) el.requestFullscreen()
   }, [targetRef])
 
+  // 退出全屏
   const exit = useCallback(() => {
     if (document.fullscreenElement) document.exitFullscreen()
   }, [])
 
+  // 监听 fullscreenchange，同步当前全屏状态
   useEffect(() => {
     const onChange = () => setIsFull(!!document.fullscreenElement)
     document.addEventListener('fullscreenchange', onChange)
     return () => document.removeEventListener('fullscreenchange', onChange)
   }, [])
 
+  // 切换全屏状态：全屏中则退出，否则进入
   return { isFull, enter, exit, toggle: () => (isFull ? exit() : enter()) }
 }

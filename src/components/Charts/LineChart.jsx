@@ -50,7 +50,9 @@ export default function LineChart({
   const values = data.map((d) => d.value)
   const { niceMin, niceMax, step } = niceBounds(Math.min(...values), Math.max(...values))
   const span = niceMax - niceMin || 1
+  // 第 i 个数据点在绘图区内的 x 坐标（单点时居中）
   const xAt = (i) => padL + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW)
+  // 数值 v 映射到的 y 坐标（值越大越靠上）
   const yAt = (v) => padT + plotH - ((v - niceMin) / span) * plotH
   const pts = data.map((d, i) => ({ x: xAt(i), y: yAt(d.value), ...d }))
   const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')

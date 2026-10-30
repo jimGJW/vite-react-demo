@@ -25,7 +25,9 @@ export function Co2Trend({ history, latest, growthPerYear }) {
   const vals = history.map((h) => h.ppm)
   const min = Math.floor(Math.min(...vals) - 1)
   const max = Math.ceil(Math.max(...vals) + 1)
+  // 索引 i → 画布 x 坐标（按序列长度均分可用宽度）
   const x = (i) => PAD.l + (i / (history.length - 1)) * (W - PAD.l - PAD.r)
+  // 浓度值 v → 画布 y 坐标（上下翻转，min 落在底部）
   const y = (v) => PAD.t + (1 - (v - min) / (max - min)) * (H - PAD.t - PAD.b)
   const path = history.map((h, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(h.ppm).toFixed(1)}`).join(' ')
   const areaPath = `${path} L${x(history.length - 1).toFixed(1)},${H - PAD.b} L${PAD.l},${H - PAD.b} Z`

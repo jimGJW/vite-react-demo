@@ -27,6 +27,7 @@ export default function FpsCase() {
     if (!stress) return undefined
     let raf = 0
     let stopped = false
+    // 单帧压力任务：算一次斐波那契后预约下一帧
     const tick = () => {
       if (stopped) return
       fib(24)
@@ -39,10 +40,12 @@ export default function FpsCase() {
     }
   }, [stress])
 
+  // 汇总统计：把帧间隔换算成 FPS 后求均值/最低/95 分位/卡顿数
   const stats = useMemo(
     () => summarizeFrames(history.map((f) => (f > 0 ? 1000 / f : 0))),
     [history],
   )
+  // 折线图点位：把历史帧间隔转成 SVG polyline 的 points 字符串
   const points = useMemo(() => toPolylinePoints(history, BOX, 60), [history])
 
   const level = fps >= 55 ? 'good' : (fps >= 30 ? 'warn' : 'bad')

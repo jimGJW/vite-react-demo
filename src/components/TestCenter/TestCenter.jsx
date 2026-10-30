@@ -42,9 +42,11 @@ function TestCenter({ cases = [], pythonScript = '', runCommand = '', className 
   const [running, setRunning] = useState(false)
   const [copied, setCopied] = useState('')
 
+  // 局部更新某用例的结果状态
   const update = (id, patch) =>
     setResults((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }))
 
+  // 执行单个用例：置 running，按 run() 返回置 pass/fail 并记录详情
   const runOne = useCallback(async (tc) => {
     update(tc.id, { status: 'running', detail: undefined })
     try {
@@ -60,6 +62,7 @@ function TestCenter({ cases = [], pythonScript = '', runCommand = '', className 
     }
   }, [t])
 
+  // 串行执行全部用例，避免用例间状态互相干扰
   const runAll = useCallback(async () => {
     setRunning(true)
     // 串行执行，避免用例间状态互相干扰
@@ -69,6 +72,7 @@ function TestCenter({ cases = [], pythonScript = '', runCommand = '', className 
     setRunning(false)
   }, [cases, runOne])
 
+  // 统计通过/失败/已完成用例数量
   const stats = useMemo(() => {
     let pass = 0
     let fail = 0
@@ -81,6 +85,7 @@ function TestCenter({ cases = [], pythonScript = '', runCommand = '', className 
     return { pass, fail, done, total: cases.length }
   }, [cases, results])
 
+  // 按 groupKey 将用例分组，供分区渲染
   const groups = useMemo(() => {
     const m = new Map()
     for (const c of cases) {
@@ -90,6 +95,7 @@ function TestCenter({ cases = [], pythonScript = '', runCommand = '', className 
     return [...m.entries()]
   }, [cases])
 
+  // 复制文本到剪贴板，并短暂标记「已复制」
   const copyText = async (text, tag) => {
     try {
       await navigator.clipboard.writeText(text)
@@ -100,6 +106,7 @@ function TestCenter({ cases = [], pythonScript = '', runCommand = '', className 
     }
   }
 
+  // 将 Python 脚本导出为 .py 文件并触发下载
   const downloadScript = () => {
     if (!pythonScript) return
     const blob = new Blob([pythonScript], { type: 'text/x-python' })

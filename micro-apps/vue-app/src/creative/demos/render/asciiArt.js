@@ -30,6 +30,13 @@ const asciiArt = {
     { key: 'invert', label: '反色' },
     { key: 'form', label: '换形状' },
   ],
+  /**
+   * 创建 demo 实例：初始化字符栅格参数与字符密度表（RAMPS），
+   * 返回薄壳契约要求的 { resize, frame, pointer, setParam, action, destroy }。
+   *
+   * @param {CanvasRenderingContext2D} ctx 画布上下文（薄壳已按 dpr 设好 transform，按 CSS px 绘制）
+   * @returns {object} 契约接口对象
+   */
   create(ctx) {
     const RAMPS = [' .:-=+*#%@', ' .·˙∙○●◉', ' ._-,;:!?/\\|()[]{}<>']
     let w = 800
@@ -41,6 +48,13 @@ const asciiArt = {
     let t = 0
     let form = 0
 
+    /**
+     * 计算归一化坐标处的亮度值 0..1，决定该格用哪个字符。
+     *
+     * @param {number} u 横向归一化坐标 0..1
+     * @param {number} v 纵向归一化坐标 0..1
+     * @returns {number} 亮度 0..1
+     */
     const bright = (u, v) => {
       /* u/v 是 0..1 的归一化坐标；三种「形状」供切换 */
       const x = (u - 0.5) * 2
@@ -66,12 +80,19 @@ const asciiArt = {
     }
 
     return {
+      /** 画布尺寸变化：记录新宽高并清屏 */
       resize(nw, nh) {
         w = nw
         h = nh
         ctx.fillStyle = '#03060c'
         ctx.fillRect(0, 0, w, h)
       },
+      /**
+       * 逐帧绘制：把画面切成 cols×rows 个字符格，逐格算亮度再选字符与颜色。
+       *
+       * @param {number} ts 毫秒时间戳（薄壳保证第一个形参是 ts）
+       * @param {number} dt 距上一帧的秒数，薄壳已 clamp 到 ≤ 0.05
+       */
       frame(ts, dt) {
         t += dt * speed
         const cw = w / cols
@@ -101,16 +122,20 @@ const asciiArt = {
         ctx.font = '12px ui-monospace, monospace'
         ctx.fillText(`${cols}×${rows} 字符`, 10, 8)
       },
+      // 本 demo 不响应指针交互
       pointer() {},
+      // 面板参数变更：字符数、变化速度与字符密度表索引
       setParam(key, v) {
         if (key === 'cols') cols = v
         if (key === 'speed') speed = v
         if (key === 'ramp') rampIdx = v
       },
+      // 操作按钮：invert 反色，form 切换三种形状
       action(key) {
         if (key === 'invert') invert = !invert
         if (key === 'form') form = (form + 1) % 3
       },
+      // 无需释放资源
       destroy() {},
     }
   },

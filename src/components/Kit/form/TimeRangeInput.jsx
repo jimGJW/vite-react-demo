@@ -66,14 +66,21 @@ export default function TimeRangeInput({
     [value, maxHours, t],
   )
 
+  /**
+   * 更新指定行的字段：合并 patch 后回写整个受控数组。
+   * @param {number} index 目标行下标
+   * @param {object} patch 要覆盖的字段（如 { start: '09:00' }）
+   */
   const update = (index, patch) => {
     onChange?.(value.map((item, i) => (i === index ? { ...item, ...patch } : item)))
   }
 
+  // 追加一行空的时段（带唯一 id 供 React key 使用）
   const addRange = () => {
     onChange?.([...value, { id: uid('range'), start: '', end: '' }])
   }
 
+  // 删除指定行的时段
   const removeRange = (index) => {
     onChange?.(value.filter((_, i) => i !== index))
   }

@@ -7,6 +7,16 @@
  */
 import { useI18n } from '@i18n/index.js'
 
+/**
+ * 全球地表温度距平（NASA GISTEMP）年度柱状图：红暖蓝冷，零线为基准期均值。
+ * @param {object} props
+ * @param {Array<{year: number, anom: number}>} props.annual - 年度温度距平序列
+ * @param {number} [props.latest12] - 近 12 个月距平
+ * @param {object} props.lastYear - 去年距平对象（year / anom）
+ * @param {object} props.warmest - 最暖年对象（year / anom）
+ * @param {string} props.baseline - 基准期说明文案
+ * @returns {JSX.Element|null} 柱状图；annual 为空时返回 null
+ */
 export default function TempTrend({ annual, latest12, lastYear, warmest, baseline }) {
   const { t } = useI18n()
   if (!annual?.length) return null
@@ -17,6 +27,7 @@ export default function TempTrend({ annual, latest12, lastYear, warmest, baselin
   const min = Math.floor(Math.min(...vals) * 2) / 2 - 0.1
   const max = Math.ceil(Math.max(...vals) * 2) / 2 + 0.1
   const bw = (W - PAD.l - PAD.r) / annual.length
+  // 距平值 v → 画布 y 坐标（min 在底部）
   const y = (v) => PAD.t + (1 - (v - min) / (max - min)) * (H - PAD.t - PAD.b)
   const zero = y(0)
   const ticks = [min, 0, max].filter((v, i, arr) => arr.indexOf(v) === i)

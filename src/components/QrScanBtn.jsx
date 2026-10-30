@@ -33,6 +33,7 @@ export default function QrScanBtn({
   const { t } = useI18n()
   const [loading, setLoading] = useState(false)
 
+  // 点击触发扫码：置 loading，成功/取消/错误三路回调后都复位
   const openScan = () => {
     if (loading) return
     setLoading(true)

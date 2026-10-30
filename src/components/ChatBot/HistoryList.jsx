@@ -12,6 +12,7 @@ import { useI18n } from '@i18n/index.js'
 
 const { Text } = Typography
 
+// 把时间戳格式化为「刚刚 / N 分钟前 / N 小时前 / 月日」相对时间文案
 function formatTime(ts, t) {
   if (!ts) return ''
   const d = new Date(ts)

@@ -96,6 +96,7 @@ function PythonRunnerImpl({ pythons, dir, onRefresh }) {
     if (!jobId) return undefined
     let stopped = false
     let timer = 0
+    // 单次轮询：拉一次状态，运行中则递归排下一轮，否则落盘产物交父级重扫
     const tick = async () => {
       try {
         const res = await fetch(`/api/run-python/status?jobId=${encodeURIComponent(jobId)}`, { cache: 'no-store' })
@@ -123,6 +124,7 @@ function PythonRunnerImpl({ pythons, dir, onRefresh }) {
     }
   }, [jobId, onRefresh, t])
 
+  // 取消运行中任务：POST 取消接口（失败忽略，下轮轮询会反映真实状态）
   const cancel = useCallback(async () => {
     if (!jobId) return
     try {
@@ -134,6 +136,7 @@ function PythonRunnerImpl({ pythons, dir, onRefresh }) {
 
   if (!pythons.length) return null
 
+  // 把 rel 拼成 /local-file/ 的带目录参数的下载 url
   const fileUrl = (rel) => `/local-file/${rel.split('/').map(encodeURIComponent).join('/')}?dir=${encodeURIComponent(dir)}`
   const running = !!jobId
   // 行高亮：正在跑的那个 > 列表第一个（与视频区「当前项高亮、其余压暗」同一语义）

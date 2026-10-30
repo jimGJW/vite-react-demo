@@ -115,11 +115,13 @@ export function commit(history, entry) {
   return { entries, cursor: entries.length - 1 }
 }
 
+// 后退一步（游标 -1，已在起点则不移动）
 export function undo(history) {
   if (history.cursor <= 0) return history
   return { entries: history.entries, cursor: history.cursor - 1 }
 }
 
+// 前进一步（游标 +1，已在末尾则不移动）
 export function redo(history) {
   if (history.cursor >= history.entries.length - 1) return history
   return { entries: history.entries, cursor: history.cursor + 1 }
@@ -130,7 +132,9 @@ export function current(history) {
   return history.entries[history.cursor]
 }
 
+// 是否还能后退
 export const canUndo = (history) => history.cursor > 0
+// 是否还能前进
 export const canRedo = (history) => history.cursor < history.entries.length - 1
 
 /**

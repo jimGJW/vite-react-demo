@@ -65,6 +65,7 @@ export default function InteractionTab() {
     })
   }
 
+  // 浮球点击：平滑滚动回主滚动区顶部
   const scrollToTop = () => {
     document.querySelector('.app-main-scroll')?.scrollTo({ top: 0, behavior: 'smooth' })
   }

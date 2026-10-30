@@ -22,6 +22,7 @@ export default function BootSplash({ children }) {
   const { t } = useI18n()
   const [phase, setPhase] = useState('in') // in → leaving → gone
 
+  // 挂载后按节奏自动触发离场/移除；减少动画偏好时缩短停留时间
   useEffect(() => {
     const reduce =
       typeof window.matchMedia === 'function' &&
@@ -32,6 +33,7 @@ export default function BootSplash({ children }) {
     return () => { clearTimeout(t1); clearTimeout(t2) }
   }, [])
 
+  // 点击任意处立即跳过 Splash（仅在入场阶段生效）
   const skip = useCallback(() => {
     setPhase((prev) => {
       if (prev !== 'in') return prev

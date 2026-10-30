@@ -21,6 +21,11 @@ const boids = {
     { key: 'sep', label: '分离', min: 0, max: 5, step: 0.1, value: 2.2 },
   ],
   actions: [{ key: 'burst', label: '惊飞' }],
+  /**
+   * 创建演示实例：初始化个体数组与三条规则的权重，返回六个生命周期方法。
+   * @param {CanvasRenderingContext2D} ctx 画布 2D 上下文（薄壳传入）
+   * @returns {{resize:Function, frame:Function, pointer:Function, setParam:Function, action:Function, destroy:Function}} 生命周期方法集合
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -37,6 +42,7 @@ const boids = {
     const vys = new Float32Array(MAXN)
     const palette = makePalette(5, 82, 64, 0.9)
 
+    // 随机播撒所有个体的位置与初速度（方向随机、速率固定）
     const seed = () => {
       for (let i = 0; i < MAXN; i += 1) {
         const a = Math.random() * TAU
@@ -49,6 +55,7 @@ const boids = {
     seed()
 
     return {
+      // 画布尺寸变化：更新宽高并重新播撒个体
       resize(nw, nh) {
         w = nw
         h = nh
@@ -56,6 +63,7 @@ const boids = {
         ctx.fillStyle = '#060a16'
         ctx.fillRect(0, 0, w, h)
       },
+      // 每帧：按分离 / 对齐 / 聚合三规则更新每个个体的速度与位置，再分桶描线
       frame(ts, dt) {
         const boost = Math.min(dt * 60, 1)
         ctx.fillStyle = 'rgba(6, 10, 22, 0.15)'
@@ -124,13 +132,16 @@ const boids = {
           ctx.stroke()
         }
       },
+      // 本演示无指针交互
       pointer() {},
+      // 参数变更：更新个体数与三条规则的权重
       setParam(k, v) {
         if (k === 'count') { count = v; seed() }
         if (k === 'align') wA = v
         if (k === 'cohere') wC = v
         if (k === 'sep') wS = v
       },
+      // 动作按钮：惊飞（给所有个体一个随机方向的冲量）
       action(key) {
         /* 惊飞：给每个个体一个随机方向的冲量，然后看它多久重新聚成一群 */
         if (key !== 'burst') return
@@ -140,6 +151,7 @@ const boids = {
           vys[i] = Math.sin(a) * SPEED * 3.4
         }
       },
+      // 无需清理资源
       destroy() {},
     }
   },

@@ -12,7 +12,9 @@ function SkillPicker({ options, value, onChange }) {
   const checkedAll = value.length === options.length
   const indeterminate = value.length > 0 && value.length < options.length
 
+  // 全选 / 全不选：勾上时把全部选项塞回去，取消时清空
   const onAll = (e) => onChange(e.target.checked ? options.map((o) => o.value) : [])
+  // 分组勾选变化：直接把 Checkbox.Group 给出的选中值透传给父组件
   const onGroup = (vals) => onChange(vals)
 
   return (

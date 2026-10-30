@@ -9,6 +9,7 @@
    数组 / 对象
    ===================================================================== */
 
+// 把 key（属性名或取值函数）统一成取值函数
 const keyFn = (k) => (typeof k === 'function' ? k : (item) => item?.[k])
 
 /** 数组转对象（存量项目高频：arrayToObject） */
@@ -76,6 +77,7 @@ export function deepClone(value) {
   return JSON.parse(JSON.stringify(value))
 }
 
+// 判断是否为纯对象（排除数组、函数、原始值等）
 const isPlainObj = (v) => Object.prototype.toString.call(v) === '[object Object]'
 
 /** 深合并（不修改 target） */

@@ -34,6 +34,7 @@ export const makePalette = (n, s, l, a) => Array.from(
 export const makeStepper = (step, run) => {
   let acc = 0
   return (dt) => {
+    // 推进器：把本帧的时间间隔拆成若干个固定步长执行（最多 40 步，防止卡死一帧）
     acc += dt
     let guard = 0
     while (acc >= step && guard < 40) {
@@ -57,9 +58,18 @@ export const makeFieldBuffer = (scale) => {
   let bh = 2
   let img = bctx.createImageData(2, 2)
   return {
+    // 当前缓冲宽度（像素），已按 scale 缩放过
     get width() { return bw },
+    // 当前缓冲高度（像素），已按 scale 缩放过
     get height() { return bh },
+    // 缓冲的像素数据（RGBA），逐像素算法直接写这里
     get data() { return img.data },
+    /**
+     * 按新尺寸重建离屏画布与 ImageData。
+     * @param {number} pw 目标像素宽度（主画布宽度）
+     * @param {number} ph 目标像素高度（主画布高度）
+     * @returns {void}
+     */
     resize(pw, ph) {
       bw = Math.max(2, Math.floor(pw / scale))
       bh = Math.max(2, Math.floor(ph / scale))
@@ -67,6 +77,13 @@ export const makeFieldBuffer = (scale) => {
       buf.height = bh
       img = bctx.createImageData(bw, bh)
     },
+    /**
+     * 把缓冲内容放大贴回主画布。
+     * @param {CanvasRenderingContext2D} ctx 主画布上下文
+     * @param {number} pw 贴回的目标宽度
+     * @param {number} ph 贴回的目标高度
+     * @returns {void}
+     */
     blit(ctx, pw, ph) {
       bctx.putImageData(img, 0, 0)
       ctx.imageSmoothingEnabled = true

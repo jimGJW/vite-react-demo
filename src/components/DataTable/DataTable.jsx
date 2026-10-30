@@ -156,6 +156,11 @@ export function DataTable({
   const allPageSelected = pageKeys.length > 0 && pageKeys.every((k) => selectedSet.has(k))
   const somePageSelected = pageKeys.some((k) => selectedSet.has(k))
 
+  /**
+   * 把新的选中集合回传给外部行选择配置。
+   * @param {Set<string|number>} nextSet 变更后的选中 key 集合
+   * @returns {void}
+   */
   const fireSelectionChange = (nextSet) => {
     if (!rowSelection?.onChange) return
     const keys = Array.from(nextSet)
@@ -163,6 +168,7 @@ export function DataTable({
     rowSelection.onChange(keys, rows)
   }
 
+  // 切换单行选中状态
   const toggleRow = (row) => {
     const key = row[rowKey]
     const next = new Set(selectedSet)
@@ -171,6 +177,7 @@ export function DataTable({
     fireSelectionChange(next)
   }
 
+  // 全选/取消全选当前页
   const toggleSelectAll = () => {
     const next = new Set(selectedSet)
     if (allPageSelected) {
@@ -192,6 +199,7 @@ export function DataTable({
     })
   }
 
+  // 更新某一列的筛选关键字
   const onFilter = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }))
   }

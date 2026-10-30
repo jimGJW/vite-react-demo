@@ -36,6 +36,7 @@ export function useFps({ running = true, sampleMs = 500, keep = 60 } = {}) {
     let acc = 0
     let stopped = false
 
+    // 每帧回调：累计帧数与耗时，到达采样间隔时折算 fps 并写入历史
     const tick = (now) => {
       if (stopped) return
       if (last === 0) {                      // 首帧只记基准时间，不算间隔

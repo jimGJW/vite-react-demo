@@ -40,6 +40,7 @@ export async function registerAllMicroApps() {
   if (registered || isInQiankun()) return
   registered = true
   const { registerMicroApps, start } = await import('qiankun')
+  // 生成 qiankun 生命周期日志钩子：打印阶段名与应用名
   const log = (stage) => (app) => {
     console.info(`[qiankun] ${stage} ${app?.name}`)
     return Promise.resolve()

@@ -61,18 +61,22 @@ export function createWorker(fn) {
   const worker = new Worker(url)
 
   return {
+    // 提交一次任务：挂监听，结果/异常回来后 resolve/reject 并回收监听
     run(payload) {
       return new Promise((resolve, reject) => {
+        // worker 成功返回：取回数据并 resolve
         const onMsg = (e) => {
           cleanup()
           const data = e.data || {}
           if (data.ok) resolve(data.value)
           else reject(new Error(data.error || 'Worker 执行失败'))
         }
+        // worker 运行异常：reject 抛出错误
         const onErr = (e) => {
           cleanup()
           reject(new Error(e?.message || 'Worker 异常'))
         }
+        // 移除监听，避免重复触发与泄漏
         const cleanup = () => {
           worker.removeEventListener('message', onMsg)
           worker.removeEventListener('error', onErr)
@@ -82,6 +86,7 @@ export function createWorker(fn) {
         worker.postMessage(payload)
       })
     },
+    // 终止 worker 并释放 Blob URL
     terminate() {
       worker.terminate()
       URL.revokeObjectURL(url)

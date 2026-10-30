@@ -52,6 +52,7 @@ export default function MultiBarChart({
   const allValues = series.flatMap((s) => s.data.map((d) => d.value))
   const { niceMin, niceMax, step } = niceBounds(0, Math.max(...allValues))
   const span = niceMax - niceMin || 1
+  // 数值 → 像素纵坐标的线性映射（纵轴自 0 起）
   const yAt = (v) => padT + plotH - ((v - niceMin) / span) * plotH
 
   // 每个类别一个分组，组内多系列柱并排

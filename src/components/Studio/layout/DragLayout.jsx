@@ -30,9 +30,11 @@ export default function DragLayout({ items = [], editable = true, gap = 8, onLay
     onLayoutRef.current = onLayoutChange
   }, [onLayoutChange])
 
+  // 测量容器尺寸，ResizeObserver 跟踪变化，供拖拽时像素↔百分比换算
   useEffect(() => {
     const el = containerRef.current
     if (!el) return undefined
+    // 读取容器宽高存入 sizeRef
     const measure = () => {
       sizeRef.current = { w: el.clientWidth, h: el.clientHeight }
     }
@@ -42,7 +44,9 @@ export default function DragLayout({ items = [], editable = true, gap = 8, onLay
     return () => ro.disconnect()
   }, [])
 
+  // 全局拖拽监听：移动中换算百分比更新卡片，松手回调整局
   useEffect(() => {
+    // 拖动中：按容器宽高把像素位移换算成百分比并夹取
     const move = (e) => {
       const d = dragRef.current
       if (!d) return
@@ -67,6 +71,7 @@ export default function DragLayout({ items = [], editable = true, gap = 8, onLay
         }),
       )
     }
+    // 松手：清空拖拽状态并回调最新布局
     const up = () => {
       if (dragRef.current) {
         dragRef.current = null
@@ -81,6 +86,7 @@ export default function DragLayout({ items = [], editable = true, gap = 8, onLay
     }
   }, [])
 
+  // 记录拖拽起点与卡片原始坐标，区分移动/缩放模式
   const begin = (e, id, mode) => {
     if (!editable) return
     e.preventDefault()

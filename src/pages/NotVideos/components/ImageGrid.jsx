@@ -35,6 +35,7 @@ function ImageGridImpl({ images }) {
     const scroller = el.closest('.app-main-scroll') || document.scrollingElement
     if (!scroller) return undefined
     let ticking = false
+    // 滚动节流后判断是否接近底部，是则追加一页图片
     const check = () => {
       if (ticking) return
       ticking = true

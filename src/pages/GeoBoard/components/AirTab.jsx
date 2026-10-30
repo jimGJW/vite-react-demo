@@ -42,10 +42,19 @@ function Cell({ v, digits = 1, unit }) {
   )
 }
 
+/**
+ * 地球看板「🌫 空气质量」页签主组件：表格展示各城市 PM2.5 / PM10 / AQI / 紫外线。
+ * 数据来自 Open-Meteo CAMS 模式推算（欧标 AQI），等级分档经 aqiLevel / uvLevel 词典计算。
+ * @param {object} props
+ * @param {object} props.air - 请求状态（loading / error）
+ * @param {object} props.airData - 服务端聚合后的城市空气数据，含 items 数组
+ * @returns {JSX.Element} 空气质量表格页签
+ */
 export default function AirTab({ air, airData }) {
   const { t, lang } = useI18n()
   const items = airData?.items || []
   const worst = items[0]
+  // 计算所有已返回 PM2.5 城市的算术均值（跳过缺测项），无有效数据返回 null
   const avgPm25 = (() => {
     const v = items.filter((c) => c.pm25 != null)
     return v.length ? v.reduce((a, c) => a + c.pm25, 0) / v.length : null
@@ -71,6 +80,7 @@ export default function AirTab({ air, airData }) {
       title: t('geo.air.colUv'),
       dataIndex: 'uv',
       width: 110,
+      // 紫外线列：按词典等级着色并展示防护建议气泡
       render: (v) => {
         const b = uvLevel(v, lang)
         return (

@@ -27,9 +27,12 @@ const PICKS = [
 function GuideModal() {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
+  // 打开指南弹窗
   const onOpen = useCallback(() => setOpen(true), [])
+  // 关闭指南弹窗
   const onClose = useCallback(() => setOpen(false), [])
 
+  // 速查入口文案：学习 / 使用 / 归档 三段
   const how = useMemo(() => [t('agent.guideLearn'), t('agent.guideUse'), t('agent.guideArchive')], [t])
 
   return (

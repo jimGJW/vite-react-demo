@@ -14,12 +14,35 @@ export { clamp }
 
 /* ============================ 本地数学小工具（本页专用，不进公共模块） ============================ */
 
+/**
+ * 中文说明：在两个数之间按比例插值，t 会被夹在 0~1 之间防止越界。
+ * @param {number} a - 起点值
+ * @param {number} b - 终点值
+ * @param {number} t - 插值比例（0 = a，1 = b）
+ * @returns {number} 插值结果
+ */
 export const lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1)
+/**
+ * 中文说明：把 v 从一个区间线性映射到另一个区间；入值会被夹在原区间内，
+ * 区间宽度为 0 时直接返回目标区间的起点。
+ * @param {number} v - 待映射的值
+ * @param {number} inMin - 原区间下界
+ * @param {number} inMax - 原区间上界
+ * @param {number} outMin - 目标区间下界
+ * @param {number} outMax - 目标区间上界
+ * @returns {number} 映射结果
+ */
 export const mapRange = (v, inMin, inMax, outMin, outMax) => (
   inMax === inMin ? outMin : outMin + ((clamp(v, inMin, inMax) - inMin) / (inMax - inMin)) * (outMax - outMin)
 )
 
 export const HEX_RE = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i
+/**
+ * 中文说明：把十六进制颜色转成 RGB 分量。
+ * 支持 3 位与 6 位写法（可省略 # 前缀），非法值返回 null。
+ * @param {string} hex - 十六进制颜色字符串
+ * @returns {{r:number,g:number,b:number}|null} RGB 分量；颜色非法时为 null
+ */
 export const hexToRgb = (hex) => {
   const m = HEX_RE.exec(String(hex ?? '').trim())
   if (!m) return null
@@ -28,6 +51,11 @@ export const hexToRgb = (hex) => {
   const num = parseInt(h, 16)
   return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 }
 }
+/**
+ * 中文说明：把 RGB 分量转回十六进制颜色字符串，各分量会被取整并夹在 0~255。
+ * @param {{r?:number,g?:number,b?:number}} color - RGB 分量，缺省按 0 处理
+ * @returns {string} 形如 #rrggbb 的颜色字符串
+ */
 export const rgbToHex = ({ r = 0, g = 0, b = 0 }) => {
   const to2 = (v) => clamp(Math.round(Number(v) || 0), 0, 255).toString(16).padStart(2, '0')
   return `#${to2(r)}${to2(g)}${to2(b)}`

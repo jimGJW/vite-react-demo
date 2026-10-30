@@ -20,6 +20,7 @@ const getSpeechRecognition = () => {
   return window.SpeechRecognition || window.webkitSpeechRecognition || null
 }
 
+/** 麦克风图标（线性描边 SVG） */
 const MicIcon = () => (
   <svg
     width="16"
@@ -39,12 +40,14 @@ const MicIcon = () => (
   </svg>
 )
 
+/** 停止按钮图标（实心方块 SVG） */
 const StopIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <rect x="6" y="6" width="12" height="12" rx="2" />
   </svg>
 )
 
+/** 芯片图标：代表「本地离线识别」引擎 */
 const ChipIcon = () => (
   <svg
     width="16"
@@ -122,10 +125,12 @@ export default function VoiceInput({
   const hasAnyResultRef = useRef(false)
   const firstStartRef = useRef(null)
 
+  // 把最新语言同步到 ref：供识别启动时读取，避免重建 SpeechRecognition
   useEffect(() => {
     langRef.current = lang
   }, [lang])
 
+  // 把最新文本同步到 ref：识别回调里需要读到当前值来拼接分隔符
   useEffect(() => {
     valueRef.current = value
   }, [value])
@@ -142,6 +147,7 @@ export default function VoiceInput({
     }
   }, [])
 
+  // 写入文本：受控模式走 onChange，非受控模式改内部 state
   const updateValue = (next) => {
     if (isControlled) {
       onChange?.(next)
@@ -152,6 +158,7 @@ export default function VoiceInput({
 
   // ============ 在线识别（Web Speech API） ============
 
+  // 启动在线识别：配置连续 + 中间结果模式，并挂载各类事件回调
   const startWebListening = () => {
     if (!webSupported || disabled || keepGoingRef.current) return
 
@@ -168,12 +175,14 @@ export default function VoiceInput({
     rec.interimResults = true
     rec.maxAlternatives = 1
 
+    // 识别开始：置 listening 状态并清空上次错误
     rec.onstart = () => {
       setListening(true)
       setError(null)
       onStatusChange?.('listening')
     }
 
+    // 识别结果：区分最终文本与中间文本，最终文本追加到正文并回调 onCommit
     rec.onresult = (event) => {
       hasAnyResultRef.current = true
       let finalText = ''
@@ -197,6 +206,7 @@ export default function VoiceInput({
       setInterim(interimText)
     }
 
+    // 识别出错：按错误类型给出对应文案，网络错误时标记在线引擎不可用
     rec.onerror = (event) => {
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
         setError(t('voice.micPermission'))
@@ -210,6 +220,7 @@ export default function VoiceInput({
       }
     }
 
+    // 识别结束：仍在监听则延迟自动续听，否则回到 idle 状态
     rec.onend = () => {
       setListening(false)
       setInterim('')
@@ -237,6 +248,7 @@ export default function VoiceInput({
     }
   }
 
+  // 停止在线识别：关闭续听标志并停止 SpeechRecognition
   const stopWebListening = () => {
     keepGoingRef.current = false
     setListening(false)
@@ -280,6 +292,7 @@ export default function VoiceInput({
     if (local.recognizing) onStatusChange?.('recognizing')
   }, [local.recognizing, onStatusChange])
 
+  // 切换识别引擎：先停掉当前引擎，再重置错误与中间结果状态
   const switchEngine = (next) => {
     // 切换前停止当前引擎
     if (activeEngine === 'web') stopWebListening()
@@ -293,6 +306,7 @@ export default function VoiceInput({
 
   const activeError = activeEngine === 'web' ? error : local.error || error
 
+  // 复制全部文本到剪贴板，成功后短暂显示「已复制」提示
   const handleCopy = async () => {
     if (!value) return
     try {

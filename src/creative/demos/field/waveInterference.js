@@ -24,6 +24,11 @@ const waveInterference = {
     { key: 'random', label: '随机布点' },
     { key: 'pair', label: '双缝模式' },
   ],
+  /**
+   * 构建波的干涉 demo 实例：初始化缓冲、参数与波源，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     const buf = makeFieldBuffer(4)
     let w = 800
@@ -42,6 +47,7 @@ const waveInterference = {
     /* 亮部偏白、暗部偏蓝的双色带 —— 干涉条纹要「明暗」，不需要彩虹 */
     const LUT = makeRgbLut(96, (v) => hsl2rgb(210 + v * 90, 0.55 + v * 0.35, 0.08 + v * 0.72))
 
+    /** 按模式布置波源：pair 双缝两点，其余随机布 8 个点 */
     const layout = (mode) => {
       if (mode === 'pair') {
         nSources = 2
@@ -57,11 +63,13 @@ const waveInterference = {
     layout(0)
 
     return {
+      /** 画布尺寸变化：更新宽高并重建缓冲 */
       resize(nw, nh) {
         w = nw
         h = nh
         buf.resize(w, h)
       },
+      /** 每帧：累加所有波源的 sin 贡献并映射成颜色，再画波源亮点 */
       frame(ts, dt) {
         t += dt * speed
         const d = buf.data
@@ -104,6 +112,7 @@ const waveInterference = {
           ctx.fill()
         }
       },
+      /** 指针交互：点击把最近的波源挪到指针位置 */
       pointer(kind, x, y) {
         if (kind !== 'down') return
         /* 点哪儿就把最近的那个源挪过去 */
@@ -118,15 +127,18 @@ const waveInterference = {
         sx[best] = x / w
         sy[best] = y / h
       },
+      /** 更新运行参数：波源数、波长、频率 */
       setParam(key, v) {
         if (key === 'sources') nSources = v
         if (key === 'wavelength') wavelength = v
         if (key === 'speed') speed = v
       },
+      /** 执行动作：random 随机布点，pair 切换双缝模式 */
       action(key) {
         if (key === 'random') layout(1)
         if (key === 'pair') layout('pair')
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

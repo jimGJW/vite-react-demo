@@ -44,6 +44,10 @@ const VideoPlayer = forwardRef(function VideoPlayer({ title, duration = 120 }, r
   useEffect(() => () => clearInterval(timerRef.current), [])
 
   useImperativeHandle(ref, () => ({
+    /**
+     * 开始播放：起一个 200ms 的 interval 推进进度，播到片尾自动停止。
+     * @returns {void}
+     */
     play() {
       if (playing) return
       setPlaying(true)
@@ -61,16 +65,19 @@ const VideoPlayer = forwardRef(function VideoPlayer({ title, duration = 120 }, r
         }
       }, 200)
     },
+    // 暂停：停掉定时器并复位播放态
     pause() {
       clearInterval(timerRef.current)
       timerRef.current = null
       setPlaying(false)
     },
+    // 跳转：把进度限制在 [0, duration] 后同步写入 ref 与 state
     seek(sec) {
       const v = Math.max(0, Math.min(duration, sec))
       timeRef.current = v
       setTime(v)
     },
+    // 复位：停播并把进度归零
     reset() {
       clearInterval(timerRef.current)
       timerRef.current = null
@@ -78,6 +85,7 @@ const VideoPlayer = forwardRef(function VideoPlayer({ title, duration = 120 }, r
       timeRef.current = 0
       setTime(0)
     },
+    // 读取当前播放状态（供父组件查询）
     getState() { return { playing, time, duration } },
   }), [playing, time, duration])
 
@@ -115,6 +123,7 @@ function ReactDemo() {
   const inputRef   = useRef(null)
   const scrollBox  = useRef(null)
   const [log, setLog] = useState([])
+  // 往日志里插一条记录（新的排在最前，最多保留 8 条）
   const append = (v) => setLog(l => [v, ...l].slice(0, 8))
 
   // 2. 自定义组件命令式引用

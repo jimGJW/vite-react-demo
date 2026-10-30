@@ -59,6 +59,7 @@ function useSmoothPlayer({ plan, mode }) {
 
   const total = useMemo(() => plan.reduce((n, p) => n + Array.from(p.text).length, 0), [plan])
 
+  // 停掉所有定时器与动画帧（重开 / 停止 / 复位时统一调用）
   const clearAll = useCallback(() => {
     timersRef.current.forEach(clearTimeout)
     timersRef.current = []
@@ -66,6 +67,10 @@ function useSmoothPlayer({ plan, mode }) {
     clearInterval(tickRef.current)
   }, [])
 
+  /**
+   * 从缓冲区吐出 n 个字符：追加到输出并记录本次输出量（速率条数据）。
+   * @param {number} nChars 本次要输出的字符数
+   */
   const emit = useCallback((nChars) => {
     const take = Array.from(bufRef.current).slice(0, nChars).join('')
     bufRef.current = Array.from(bufRef.current).slice(nChars).join('')
@@ -75,8 +80,13 @@ function useSmoothPlayer({ plan, mode }) {
     setRates((r) => [...r.slice(-23), Array.from(take).length])
   }, [])
 
+  /**
+   * 启动排空器：raf 模式每帧按积压量 1/6 排空，tick 模式每 30ms 出 2 个字符。
+   * direct 模式无需排空器（到达即直出）。
+   */
   const startDrainer = useCallback(() => {
     if (mode === 'raf') {
+      // rAF 排空循环：每帧按缓冲积压量的 1/6 吐出，网络结束且缓冲清空后停止
       const loop = () => {
         if (bufRef.current) emit(Math.max(1, Math.round(Array.from(bufRef.current).length / 6)))
         else if (netDoneRef.current) return
@@ -90,6 +100,10 @@ function useSmoothPlayer({ plan, mode }) {
     }
   }, [mode, emit])
 
+  /**
+   * 开始播放：按 plan 的 delay 依次模拟网络到达，同时启动排空器。
+   * direct 模式到达即直出；其余模式先进缓冲，由排空器匀速吐出。
+   */
   const start = useCallback(() => {
     clearAll()
     bufRef.current = ''
@@ -128,11 +142,13 @@ function useSmoothPlayer({ plan, mode }) {
     }, t + 60))
   }, [plan, mode, clearAll, startDrainer, emit])
 
+  // 停止播放：清掉定时器与动画帧并置停止态（保留已输出内容）
   const stop = useCallback(() => {
     clearAll()
     setRunning(false)
   }, [clearAll])
 
+  // 复位：停止播放并清空输出、缓冲与速率记录
   const reset = useCallback(() => {
     clearAll()
     bufRef.current = ''
@@ -208,6 +224,7 @@ function SmoothDemo() {
   const [picked, setPicked] = useState(STRATS)
 
   const pickOptions = useMemo(() => STRATS.map((s) => ({ label: t(`agent.smooth-${s}`), value: s })), [t])
+  // 策略多选变化：记录被勾选的策略集合
   const onPick = useCallback((vals) => setPicked(vals), [])
   const activeStrats = useMemo(() => STRATS.filter((s) => picked.includes(s)), [picked])
 

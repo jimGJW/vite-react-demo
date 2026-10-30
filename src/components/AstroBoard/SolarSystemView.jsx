@@ -42,7 +42,9 @@ function orbitPath(r) {
 export default function SolarSystemView({ planets, onSelect, selected }) {
   // 地球在中心，排除掉（它是视角原点）
   const others = useMemo(() => planets.filter((p) => p.key !== 'earth'), [planets])
+  // 取出地球数据（作为视角中心原点）
   const earth = useMemo(() => planets.find((p) => p.key === 'earth'), [planets])
+  // 按最远行星的轨道半径构建对数刻度（避免内行星被压成一点）
   const scale = useMemo(
     () => makeScale(Math.max(...others.map((p) => p.a), 5)),
     [others],

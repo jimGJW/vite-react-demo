@@ -44,12 +44,18 @@ export { MESSAGES }
 
 export const LANGUAGE_CODES = LANGUAGES.map((l) => l.code)
 
+/**
+ * 判断语种代码是否受支持。
+ * @param {string} code 语种代码（如 zh-CN / en）
+ * @returns {boolean} 是否在受支持列表内
+ */
 export function isSupportedLang(code) {
   return LANGUAGE_CODES.includes(code)
 }
 
 export const I18nContext = createContext(null)
 
+// Provider 缺失时的空实现（保证 setLang 调用不报错）
 const NOOP = () => {}
 
 /** 语言状态 Hook：任意组件内 const { t, lang, setLang } = useI18n() */

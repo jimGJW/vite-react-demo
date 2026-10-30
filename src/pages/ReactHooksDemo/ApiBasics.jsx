@@ -32,11 +32,19 @@ const UserContext = createContext({ name: '未登录' })
 
 /* ─────────────────────────── ① createContext ─────────────────────────── */
 
+/**
+ * 读取单位上下文的消费者：没有 Provider 时拿默认值，有 Provider 时拿注入值。
+ * @returns {JSX.Element} 单位文本节点
+ */
 function UnitReader() {
   const unit = useContext(UnitContext)
   return <code className="rh-chip">{unit}</code>
 }
 
+/**
+ * createContext 演示：对照「没有 Provider」与「有 Provider」两种情况下的读取结果。
+ * @returns {JSX.Element} 演示区节点
+ */
 function CreateContextDemo() {
   const { t } = useI18n()
   const [unit, setUnit] = useState('rem（Provider 注入值）')
@@ -83,24 +91,36 @@ function CreateContextDemo() {
 
 /* ─────────────────────────── ② useContext ─────────────────────────── */
 
+/**
+ * 读取用户上下文的消费者：只靠 useContext 拿到 Provider 注入的用户名。
+ * @returns {JSX.Element} 用户名标签
+ */
 function UserBadge() {
   const user = useContext(UserContext)
   return <Tag color="geekblue">{user.name}</Tag>
 }
 
+// 三层嵌套组件：演示 useContext 能跨层级直接读到 Provider 的值
 function DeepThree() {
   return <UserBadge />
 }
+// 第二层嵌套
 function DeepTwo() {
   return <DeepThree />
 }
+// 最外层嵌套
 function DeepOne() {
   return <DeepTwo />
 }
 
+/**
+ * useContext 演示：在 Provider 里注入用户名，让三层嵌套的子组件直接读到。
+ * @returns {JSX.Element} 演示区节点
+ */
 function UseContextDemo() {
   const { t } = useI18n()
   const [name, setName] = useState('Ada')
+  // 注入 Context 的值：用 useMemo 包一层，保证 name 不变时引用恒定
   const value = useMemo(() => ({ name }), [name])
 
   return (
@@ -137,6 +157,10 @@ const MemoConfigChild = memo(function MemoConfigChild({ config, t }) {
   )
 })
 
+/**
+ * useMemo 演示：对比「引用恒定」与「每次渲染都新建对象」两种配置对 memo 子组件的影响。
+ * @returns {JSX.Element} 演示区节点
+ */
 function UseMemoDemo() {
   const { t } = useI18n()
   const [tick, setTick] = useState(0)
@@ -186,15 +210,21 @@ const MemoActionChild = memo(function MemoActionChild({ onAction, note, t }) {
   )
 })
 
+/**
+ * useCallback 演示：对比「引用恒定」与「每次渲染新建」的回调对 memo 子组件的影响。
+ * @returns {JSX.Element} 演示区节点
+ */
 function UseCallbackDemo() {
   const { t } = useI18n()
   const [tick, setTick] = useState(0)
   const [enabled, setEnabled] = useState(true)
 
+  // 引用恒定的回调（useCallback 缓存）：子组件不会因它而重渲染
   const stableAction = useCallback(() => {
     message.success(t('hooks.api.stableCallback'))
   }, [t])
 
+  // 每次渲染都新建的回调：引用每次都变，子组件会被迫重渲染
   const inlineAction = () => {
     message.warning(t('hooks.api.inlineCallback'))
   }
@@ -230,6 +260,11 @@ function UseCallbackDemo() {
 
 /* ─────────────────────────── 讲解骨架 ─────────────────────────── */
 
+/**
+ * 单个 API 的讲解骨架：标题 + 用途说明 + 代码示例 + 演示区 + 要点列表。
+ * @param {{ index: string, name: string, usage: string, children: React.ReactNode }} props 分区信息
+ * @returns {JSX.Element} 讲解区块
+ */
 function ApiSection({ index, name, usage, children }) {
   const { t } = useI18n()
   const k = API_KEYS[name]

@@ -46,11 +46,23 @@ export default function SortableList({
   const [dragIndex, setDragIndex] = useState(-1)
   const [overIndex, setOverIndex] = useState(-1)
 
+  /**
+   * 把列表项从 from 位置移到 to 位置并通知调用方。
+   * @param {number} from 起始下标
+   * @param {number} to 目标下标
+   * @returns {void} 通过 onChange 抛出新数组与移动信息
+   */
   const commit = (from, to) => {
     if (to < 0 || to === from || to >= items.length) return
     onChange?.(arrayMove(items, from, to), { from, to })
   }
 
+  /**
+   * 手柄按下：记录拖拽起点与各行矩形，并接管指针事件。
+   * @param {number} index 被按下的行下标
+   * @param {PointerEvent} event 指针事件
+   * @returns {void} 写入 dragRef / overRef 并更新拖拽态
+   */
   const handlePointerDown = (index, event) => {
     if (disabled) return
     event.preventDefault()
@@ -63,6 +75,11 @@ export default function SortableList({
     event.currentTarget.setPointerCapture?.(event.pointerId)
   }
 
+  /**
+   * 指针移动：按各行矩形命中判定当前悬停的目标行。
+   * @param {PointerEvent} event 指针事件
+   * @returns {void} 只更新 overRef 与高亮态，松手时才真正改顺序
+   */
   const handlePointerMove = (event) => {
     const drag = dragRef.current
     if (!drag || !drag.rects.length) return
@@ -78,6 +95,10 @@ export default function SortableList({
     setOverIndex(target)
   }
 
+  /**
+   * 指针抬起：结束拖拽并把最终顺序提交给调用方。
+   * @returns {void} 通过 commit 抛出新顺序
+   */
   const handlePointerUp = () => {
     const drag = dragRef.current
     if (!drag) return
@@ -90,6 +111,12 @@ export default function SortableList({
     commit(from, to)
   }
 
+  /**
+   * 手柄键盘事件：↑ / ↓ 把当前行上移或下移一位。
+   * @param {number} index 当前行下标
+   * @param {KeyboardEvent} event 键盘事件
+   * @returns {void} 通过 commit 抛出新顺序
+   */
   const handleKeyDown = (index, event) => {
     if (disabled) return
     const offset = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0

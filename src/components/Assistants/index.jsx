@@ -25,6 +25,7 @@ import QuickAssistant from './QuickAssistant.jsx'
 function AssistantHost({ pages, quickItems, voiceProps }) {
   const { active, close, toggle, agentTask, consumeAgentTask, sendToAgent } = useAssistants()
 
+  // Agent 面板开关变化：同步到助手中心上下文
   const handleAgentOpenChange = useCallback(
     (next) => {
       if (next) toggle(TARGET.AGENT)

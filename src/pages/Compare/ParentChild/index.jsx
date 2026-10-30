@@ -89,7 +89,9 @@ function ReactDemo() {
     t('compare.parentChild.item1'),
     t('compare.parentChild.item2'),
   ])
+  // 追加一条待办（子 → 父的典型回调）
   const add = (v) => setItems(prev => [...prev, v])
+  // 按索引删除一条待办
   const remove = (i) => setItems(prev => prev.filter((_, idx) => idx !== i))
 
   return (

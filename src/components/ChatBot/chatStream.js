@@ -144,6 +144,7 @@ export function stripSsePrefix(line) {
 export function createLineJsonParser(onFrame) {
   let buffer = ''
 
+  // 解析单帧并回调 onFrame（忽略非 JSON 行与 [DONE]）
   const emit = (raw) => {
     const text = stripSsePrefix(raw)
     if (!text || text === '[DONE]') return
@@ -155,12 +156,14 @@ export function createLineJsonParser(onFrame) {
   }
 
   return {
+    // 追加一段原始文本：按行切分，尾行留作半包缓冲
     push(chunk) {
       buffer += chunk
       const lines = buffer.split('\n')
       buffer = lines.pop() ?? '' // 尾行可能是半包，留到下一片
       for (const line of lines) emit(line)
     },
+    // 流结束时冲刷残留缓冲区
     flush() {
       const rest = buffer
       buffer = ''

@@ -28,6 +28,13 @@ const galaxy = {
     { key: 'count', label: '恒星数', min: 600, max: 5200, step: 200, value: 3000 },
   ],
   actions: [{ key: 'reset', label: '重新撒星' }],
+  /**
+   * 中文说明：创建「螺旋星系（密度波理论）」演示实例。
+   * 内部维护一张恒星轨道参数表（偏心率、开普勒角速度），每帧按椭圆轨道推进恒星，
+   * 再把椭圆长轴按对数螺线旋转，叠出固定的旋臂拥挤图案。
+   * @param {CanvasRenderingContext2D} ctx - 画布 2D 上下文，由薄壳注入
+   * @returns {{resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function}} 演示契约对象
+   */
   create(ctx) {
     const MAX = 5200
     let w = 800
@@ -38,6 +45,11 @@ const galaxy = {
     let stars = []
     const palette = makePalette(48, 88, 66, 0.9)
 
+    /**
+     * 中文说明：按当前画布尺寸重新撒一遍恒星。
+     * 半径按幂律分布（内密外疏），偏心率随半径增大，开普勒角速度 ω ∝ a^-1.5 让内圈转得更快。
+     * @returns {void}
+     */
     const rebuild = () => {
       const rMax = Math.min(w, h) / 2 - 8
       const rMin = 22
@@ -58,6 +70,12 @@ const galaxy = {
     }
 
     return {
+      /**
+       * 中文说明：画布尺寸变化时更新宽高、重建恒星表并重铺背景。
+       * @param {number} nw - 新画布宽度（像素）
+       * @param {number} nh - 新画布高度（像素）
+       * @returns {void}
+       */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -65,6 +83,12 @@ const galaxy = {
         ctx.fillStyle = '#05060f'
         ctx.fillRect(0, 0, w, h)
       },
+      /**
+       * 中文说明：绘制一帧 —— 半透明底色叠出拖尾，按开普勒角速度推进每颗恒星，
+       * 用椭圆长轴的对数旋转叠出旋臂，最后画出中心核球的暖色光晕。
+       * @param {number} ts - requestAnimationFrame 时间戳（毫秒）
+       * @returns {void}
+       */
       frame(ts) {
         t = ts / 1000
         ctx.fillStyle = 'rgba(5, 6, 15, 0.2)'
@@ -101,12 +125,16 @@ const galaxy = {
         ctx.arc(cx, cy, 26, 0, TAU)
         ctx.fill()
       },
+      // 占位：本演示不响应指针交互
       pointer() {},
+      // 设置旋臂数与恒星数
       setParam(k, v) {
         if (k === 'arms') arms = v
         if (k === 'count') count = v
       },
+      // 「重新撒星」动作：按当前尺寸重撒一遍恒星
       action() { rebuild() },
+      // 占位：没有需要释放的资源
       destroy() {},
     }
   },

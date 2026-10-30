@@ -59,12 +59,21 @@ const OP_LABEL = {
   in: 'studio.comp.opIn',
 }
 
+// 新建一条空白叶子条件（默认字段空、操作符等于、值为空）
 const newLeaf = (field) => ({ field: field?.name ?? '', op: '=', value: '' })
 const emptyGroup = { op: 'AND', conditions: [newLeaf()] }
 
+// 按字段类型取可用操作符，未知类型回退到字符串
 const opsFor = (type) => OPERATORS[type] || OPERATORS.string
 
 /* —— 不可变更新：按 path(下标数组) 找到目标节点并替换 —— */
+/**
+ * 按 path 定位到目标节点，用 updater 产出新节点（不可变更新，不改动原树）。
+ * @param {object} node 当前子树根节点
+ * @param {number[]} path 从根到目标的下标路径
+ * @param {(node:object)=>object} updater 目标节点的新值生成器
+ * @returns {object} 更新后的新子树
+ */
 function updateAt(node, path, updater) {
   if (path.length === 0) return updater(node)
   const [head, ...rest] = path
@@ -73,6 +82,12 @@ function updateAt(node, path, updater) {
   )
   return { ...node, conditions }
 }
+/**
+ * 按 path 定位到目标节点并把它从父节点的 conditions 中删掉。
+ * @param {object} node 当前子树根节点
+ * @param {number[]} path 从根到目标的下标路径
+ * @returns {object} 删除后的新子树
+ */
 function removeAt(node, path) {
   if (path.length === 1) {
     return { ...node, conditions: node.conditions.filter((_, i) => i !== path[0]) }
@@ -82,9 +97,18 @@ function removeAt(node, path) {
 }
 
 /* —— 值编辑器：按字段类型渲染不同输入控件 —— */
+/**
+ * 值编辑器：按字段类型（boolean / enum / number / 其它）渲染对应的输入控件。
+ * @param {{type?:string, options?:string[]}} def 字段定义
+ * @param {{value:any}} value 当前叶子节点
+ * @param {string} op 当前操作符（enum 的 in、number 的 between 需要特殊控件）
+ * @param {(v:any)=>void} onChange 值变化回调
+ * @returns {JSX.Element} 输入控件
+ */
 function ValueEditor({ def, value, op, onChange }) {
   const { t } = useI18n()
   if (!def) return <Input size="small" className="st-rule__value" disabled placeholder={t('studio.comp.selectFieldFirst')} />
+  // 写回：仅更新叶子 value 字段
   const set = (v) => onChange({ ...value, value: v })
 
   if (def.type === 'boolean') {
@@ -147,11 +171,21 @@ function ValueEditor({ def, value, op, onChange }) {
 }
 
 /* —— 一条叶子条件：字段 + 操作符 + 值 —— */
+/**
+ * 一条叶子条件行：字段选择 + 操作符选择 + 值编辑器 + 删除按钮。
+ * @param {Array<{name:string,label?:string,type:string}>} fields 可选字段定义
+ * @param {{type?:string, options?:string[]}} def 当前选中字段的定义
+ * @param {{field:string, op:string, value:any}} value 当前叶子节点
+ * @param {(v:object)=>void} onChange 叶子节点变化回调
+ * @param {()=>void} onRemove 删除本行的回调
+ * @returns {JSX.Element} 条件行
+ */
 function ConditionRow({ fields, def, value, onChange, onRemove }) {
   const { t } = useI18n()
   const ops = opsFor(def?.type)
   const op = ops.find((o) => o.value === value.op) ? value.op : ops[0].value
 
+  // 切换字段：按新字段类型重置操作符与值
   const handleField = (name) => {
     const next = fields.find((f) => f.name === name)
     onChange({
@@ -185,17 +219,31 @@ function ConditionRow({ fields, def, value, onChange, onRemove }) {
 }
 
 /* —— 一个 AND/OR 分组（递归）—— */
+/**
+ * 一个 AND/OR 分组节点：可递归嵌套子分组与叶子条件。
+ * @param {object} node 当前分组节点
+ * @param {number[]} path 从根到本节点的下标路径
+ * @param {Array} fields 可选字段定义
+ * @param {(fn:(root:object)=>object)=>void} onChangeRoot 以「根节点更新函数」形式回传变更
+ * @param {()=>void} [onRemove] 删除本组的回调（根节点不传）
+ * @param {number} [depth=0] 嵌套深度（用于样式类名，最多展示 3 级）
+ * @returns {JSX.Element} 分组节点
+ */
 function GroupNode({ node, path, fields, onChangeRoot, onRemove, depth = 0 }) {
   const { t } = useI18n()
+  // 基于 path 对本组节点做不可变更新
   const updateSelf = useCallback(
     (updater) => onChangeRoot((root) => updateAt(root, path, updater)),
     [onChangeRoot, path],
   )
 
+  // 在本组追加一条空白叶子
   const addLeaf = () =>
     updateSelf((n) => ({ ...n, conditions: [...n.conditions, newLeaf(fields[0])] }))
+  // 在本组追加一个空子组
   const addGroup = () =>
     updateSelf((n) => ({ ...n, conditions: [...n.conditions, { op: 'AND', conditions: [newLeaf(fields[0])] }] }))
+  // 切换本组的 AND/OR 连接符
   const changeOp = (op) => updateSelf((n) => ({ ...n, op }))
 
   return (
@@ -270,6 +318,7 @@ export default function RuleBuilder({ fields = [], value, onChange, className = 
   const [inner, setInner] = useState(value || emptyGroup)
   const current = value ?? inner
 
+  // 统一发出规则树变更：受控时回调 onChange，非受控则更新内部状态
   const emit = useCallback(
     (updater) => {
       const next = typeof updater === 'function' ? updater(current) : updater

@@ -85,6 +85,11 @@ export const LENSES = [
   { key: 'jieqi', label: '八节', pick: (p) => p.jieqi, hint: '卦气说：震春分、离夏至、兑秋分、坎冬至，四维主立与至' },
 ]
 
+/**
+ * 把 RAW（九宫原始表）展开成带卦象详情、盘面坐标与考据文案的完整宫位对象。
+ * 中宫（num=5）无卦无门，卦象字段一律置 null，符号用「五」代替。
+ * @returns {Array<object>} 长度 9 的宫位对象数组
+ */
 export const PALACES = RAW.map(([num, gua, direction, branches, jieqi, gate, luck, wind]) => {
   const t = gua ? TRIGRAMS[gua] : null
   const use = ARRAY_USE[num]
@@ -122,11 +127,14 @@ export const TOUR = [1, 8, 3, 4, 9, 2, 7, 6, 5]
  */
 export const LINES = (() => {
   const nums = GRID.flat()
+  // 取盘面某格的宫数
   const at = (r, c) => GRID[r][c]
+  // 把一组格子包成一条线，并算出这些宫数之和
   const mk = (cells) => {
     const sum = cells.reduce((s, n) => s + at(n.r, n.c), 0)
     return { cells, sum }
   }
+  // 宫数 → 带格位坐标的单元格对象
   const toCell = (n) => ({ ...POS[n], num: n })
   const rows = GRID.map((row) => mk(row.map(toCell)))
   const cols = [0, 1, 2].map((c) => mk(nums.filter((_, i) => i % 3 === c).map(toCell)))

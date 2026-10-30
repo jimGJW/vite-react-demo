@@ -25,6 +25,11 @@ const juliaSet = {
     { key: 'randomc', label: '随机 c' },
     { key: 'tour', label: '沿边界游走' },
   ],
+  /**
+   * 构建朱利亚集合 demo 实例：初始化缓冲、参数与逃逸配色，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     const buf = makeFieldBuffer(6)
     const LUT = makeRgbLut(96, (v) => {
@@ -42,11 +47,13 @@ const juliaSet = {
     let touring = false
 
     return {
+      /** 画布尺寸变化：更新宽高并重建缓冲 */
       resize(nw, nh) {
         w = nw
         h = nh
         buf.resize(w, h)
       },
+      /** 每帧：对所有像素做 z²+c 复迭代并平滑着色渲染 */
       frame(ts, dt) {
         if (touring) {
           t += dt * 0.35
@@ -97,6 +104,7 @@ const juliaSet = {
         ctx.font = '13px ui-monospace, monospace'
         ctx.fillText(`c = ${cRe.toFixed(4)} ${cIm >= 0 ? '+' : '−'} ${Math.abs(cIm).toFixed(4)}i`, 12, 22)
       },
+      /** 指针交互：在点击或移动处直接用坐标指定复参数 c */
       pointer(kind, x, y) {
         if (kind !== 'down' && kind !== 'move') return
         touring = false
@@ -104,12 +112,14 @@ const juliaSet = {
         cRe = ((x / w) - 0.5) * 2.4
         cIm = ((y / h) - 0.5) * 2.4
       },
+      /** 更新运行参数：c 实部/虚部、缩放、迭代上限（改 c 会停止游走） */
       setParam(key, v) {
         if (key === 'cr') { cRe = v; touring = false }
         if (key === 'ci') { cIm = v; touring = false }
         if (key === 'zoom') zoom = v
         if (key === 'iters') iters = v
       },
+      /** 执行动作：randomc 随机取 c，tour 沿边界游走 */
       action(key) {
         if (key === 'randomc') {
           touring = false
@@ -119,6 +129,7 @@ const juliaSet = {
         }
         if (key === 'tour') touring = !touring
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

@@ -53,16 +53,19 @@ const props = defineProps({
 const emit = defineEmits(['add', 'remove'])
 const text = ref('')
 
+/** 待办列表（带序号），序号从 1 开始 */
 const itemsWithIdx = computed(() =>
   props.items.map((t, idx) => ({ idx: idx + 1, text: t }))
 )
 
+/** 提交当前输入：去空格后非空才 emit('add')，并清空输入框 */
 function submit() {
   const v = text.value.trim()
   if (!v) { ElMessage.warning('不能为空'); return }
   emit('add', v)
   text.value = ''
 }
+/** 删除指定序号的待办（序号从 1 开始，emit 时转成 0 基下标） */
 function remove(i) { emit('remove', i) }
 </script>
 

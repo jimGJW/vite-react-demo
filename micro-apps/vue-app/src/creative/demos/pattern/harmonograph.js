@@ -31,6 +31,11 @@ const harmonograph = {
     { key: 'again', label: '换一张' },
     { key: 'fix', label: '定住画面' },
   ],
+  /**
+   * 创建演示实例：初始化参数与落笔状态，返回六个生命周期方法。
+   * @param {CanvasRenderingContext2D} ctx 画布 2D 上下文（薄壳传入）
+   * @returns {{resize:Function, frame:Function, pointer:Function, setParam:Function, action:Function, destroy:Function}} 生命周期方法集合
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -42,11 +47,17 @@ const harmonograph = {
     let drifting = true
     let lastHue = 0
 
+    // 用背景色整屏覆盖，用于清掉已画出的曲线
     const clear = () => {
       ctx.fillStyle = '#05040c'
       ctx.fillRect(0, 0, w, h)
     }
 
+    /**
+     * 计算时刻 tt 的笔尖位置：两个正交方向的阻尼简谐振动叠加。
+     * @param {number} tt 时间（秒）
+     * @returns {number[]} [x, y] 归一化坐标（尚未乘画布缩放）
+     */
     const at = (tt) => {
       const e = Math.exp(-damp * tt * 0.16)
       const x = (Math.sin(tt) * 0.6 + Math.sin(tt * ratio + phase) * 0.4) * e
@@ -55,11 +66,13 @@ const harmonograph = {
     }
 
     return {
+      // 画布尺寸变化：更新宽高并清屏
       resize(nw, nh) {
         w = nw
         h = nh
         clear()
       },
+      // 每帧：按落笔速度推进一小段曲线并描线，振幅衰减到不可见时自动换一张
       frame(ts, dt) {
         if (!drifting) return
         /* 一次画一小段：t 走得越密，曲线越圆滑 */
@@ -89,7 +102,9 @@ const harmonograph = {
           }
         }
       },
+      // 本演示无指针交互
       pointer() {},
+      // 参数变更：更新频率比 / 阻尼 / 相位 / 速度后清屏重画
       setParam(key, v) {
         if (key === 'ratio') ratio = v
         if (key === 'damp') damp = v
@@ -98,10 +113,12 @@ const harmonograph = {
         clear()
         t = 0
       },
+      // 动作按钮：换一张 / 定住画面（暂停落笔）
       action(key) {
         if (key === 'again') { clear(); t = 0; lastHue = Math.random() * 360 }
         if (key === 'fix') drifting = !drifting
       },
+      // 无需清理资源
       destroy() {},
     }
   },

@@ -75,6 +75,16 @@ function StatRow({ items }) {
   )
 }
 
+/**
+ * GeoBoard「🌋 火山与海啸」页签主组件：USGS 火山双分级（航空码+地面警报）+ NOAA 海啸公告。
+ * 等级的中译/颜色/rank 一律由 earth 词典计算，服务端只给 Category 原文。
+ * @param {object} props
+ * @param {object} props.volcanoes - 火山请求状态
+ * @param {object} props.volcanoData - 火山数据（含 volcanoes / count / highest 等）
+ * @param {object} props.tsunami - 海啸请求状态
+ * @param {object} props.tsunamiData - 海啸数据（含 events / centers / count）
+ * @returns {JSX.Element} 火山与海啸页签
+ */
 export default function VolcanoTab({ volcanoes, volcanoData, tsunami, tsunamiData }) {
   const { t, lang } = useI18n()
   const volList = volcanoData?.volcanoes || []

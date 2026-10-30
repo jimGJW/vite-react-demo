@@ -46,21 +46,25 @@ export default function ImageAnnotator({
   const [draftLabel, setDraftLabel] = useState('')
   const dragRef = useRef(null)
 
+  // 滚轮缩放：以 1.12/0.89 步长夹取在 0.4x~6x
   const onWheel = (e) => {
     e.preventDefault()
     const next = clamp(scale * (e.deltaY < 0 ? 1.12 : 0.89), 0.4, 6)
     setScale(next)
   }
 
+  // 进入平移：记录起点并挂全局监听，移动中更新画布偏移
   const startPan = (e) => {
     if (annotateMode) return
     e.preventDefault()
     dragRef.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y }
+    // 平移中：按指针位移实时更新画布偏移
     const move = (ev) => {
       const d = dragRef.current
       if (!d) return
       setOffset({ x: d.ox + (ev.clientX - d.x), y: d.oy + (ev.clientY - d.y) })
     }
+    // 松手：移除监听并清空拖拽状态
     const up = () => {
       dragRef.current = null
       window.removeEventListener('pointermove', move)
@@ -70,6 +74,7 @@ export default function ImageAnnotator({
     window.addEventListener('pointerup', up)
   }
 
+  // 打点：把点击位置换算成 0~1 归一化坐标并回调 onAdd
   const onClickStage = (e) => {
     if (!annotateMode || !editable) return
     const stage = stageRef.current
@@ -89,7 +94,9 @@ export default function ImageAnnotator({
     setDraftLabel('')
   }
 
+  // 以给定倍率缩放并夹取到 0.4x~6x
   const zoomBy = (f) => setScale((s) => clamp(s * f, 0.4, 6))
+  // 复位缩放与平移偏移
   const reset = () => { setScale(1); setOffset({ x: 0, y: 0 }) }
 
   return (

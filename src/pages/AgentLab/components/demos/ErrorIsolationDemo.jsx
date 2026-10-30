@@ -52,8 +52,10 @@ function FallbackBox({ reset, onRepair }) {
 /** 单粒度面板：按 mode 决定 ErrorBoundary 圈多大——页级包全部 / 分组级按轮次分两圈 / 消息级每条一圈 */
 function ScopePanel({ mode, bad, onRepair }) {
   const { t } = useI18n()
+  // 生成各错误边界的降级 UI（fallback）
   const fb = useCallback((b) => <FallbackBox reset={b.reset} onRepair={onRepair} />, [onRepair])
 
+  // 渲染 5 条消息（#3 为坏消息，渲染期抛错充当引爆点）
   const bubbles = useMemo(() => IDS.map((id) => (
     <Bubble key={id} id={id} bad={bad} />
   )), [bad])
@@ -103,8 +105,11 @@ function ErrorIsolationDemo() {
   const [picked, setPicked] = useState(SCOPES)
 
   const pickOptions = useMemo(() => SCOPES.map((s) => ({ label: t(`agent.errScope-${s}`), value: s })), [t])
+  // 技能勾选变化（取消勾选即卸载对应面板）
   const onPick = useCallback((vals) => setPicked(vals), [])
+  // 一键修复：关掉坏消息开关（坏消息恢复正常渲染）
   const onRepair = useCallback(() => setBad(false), [])
+  // 切换坏消息开关（引爆渲染异常 / 恢复正常）
   const onToggle = useCallback(() => setBad((v) => !v), [])
   const activeScopes = useMemo(() => SCOPES.filter((s) => picked.includes(s)), [picked])
 

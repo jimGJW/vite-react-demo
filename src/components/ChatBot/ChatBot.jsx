@@ -107,6 +107,7 @@ export default function ChatBot({
   const showWelcome = rounds.length === 0
   const lastRoundIndex = rounds.length - 1
 
+  // 发送当前输入文本（去空格、非忙碌态），清空输入框并派发
   const send = useCallback(() => {
     const text = input.trim()
     if (!text || busy) return
@@ -114,6 +115,7 @@ export default function ChatBot({
     postMessage(text)
   }, [input, busy, postMessage])
 
+  // 回车发送、Shift+回车换行，且输入法合成中不误触发
   const onKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent?.isComposing) {
       e.preventDefault()
@@ -121,6 +123,7 @@ export default function ChatBot({
     }
   }
 
+  // 推荐问题 / 卡片点击：发送对应文本
   const onAsk = useCallback(
     (text) => {
       if (text) postMessage(String(text))
@@ -139,11 +142,13 @@ export default function ChatBot({
     }
   }, [history.length, loadHistory, t])
 
+  // 加载更多历史记录（分页追加到列表）
   const onLoadMore = useCallback(
     () => loadHistory(historyPage + 1, { append: true }).catch(() => antdMessage.error(t('chatbot.history.moreFailed'))),
     [loadHistory, historyPage, t],
   )
 
+  // 选中某条历史会话并加载其详情，然后关闭抽屉
   const onSelectHistory = useCallback(
     (id) => {
       loadDetail(id).catch(() => antdMessage.error(t('chatbot.history.detailFailed')))
@@ -152,6 +157,7 @@ export default function ChatBot({
     [loadDetail, t],
   )
 
+  // 新建对话并关闭历史抽屉
   const onNewChat = useCallback(() => {
     creatNewChat()
     setHistoryOpen(false)
@@ -166,6 +172,7 @@ export default function ChatBot({
   /* 高频上下文：只被「等待中的气泡」消费 */
   const statusValue = useMemo(() => ({ loading: busy, statusLine }), [busy, statusLine])
 
+  // 默认推荐问题（欢迎页空态时展示）
   const defaultRecommend = useMemo(
     () => [
       t('chatbot.recommend.table'),

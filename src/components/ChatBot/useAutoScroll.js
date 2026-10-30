@@ -53,6 +53,7 @@ export function useAutoScroll(containerRef, signal) {
   useEffect(() => {
     const el = containerRef?.current
     if (!el) return undefined
+    // 滚动时更新吸底状态：距底部 <= NEAR_BOTTOM_PX 视为用户想看最新内容
     const onScroll = () => {
       stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight <= NEAR_BOTTOM_PX
     }

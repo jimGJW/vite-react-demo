@@ -17,6 +17,7 @@
 import { rand } from '../../utils/math'
 import { makeFieldBuffer } from '../../utils/canvas'
 
+/** 预计算 256 级反应扩散结果的颜色渐变查找表 */
 const RD_RAMP = (() => {
   const r = new Uint8Array(256)
   const g = new Uint8Array(256)
@@ -47,6 +48,11 @@ const grayScott = {
     { key: 'seed', label: '重新播种' },
     { key: 'clear', label: '抹平' },
   ],
+  /**
+   * 构建 Gray-Scott 反应扩散 demo 实例：初始化缓冲、参数与浓度场，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -61,6 +67,7 @@ const grayScott = {
     let na = new Float32Array(4)
     let nb = new Float32Array(4)
 
+    /** 分配双缓冲网格并播下初始斑点 */
     const alloc = () => {
       buf.resize(w, h)
       gw = buf.width
@@ -131,6 +138,7 @@ const grayScott = {
       }
     }
 
+    /** 把 B 浓度映射为颜色并绘制到画布 */
     const render = () => {
       const d = buf.data
       const { r, g, b: bl } = RD_RAMP
@@ -150,6 +158,7 @@ const grayScott = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高、重建缓冲并重新分配网格 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -157,22 +166,27 @@ const grayScott = {
         ctx.fillStyle = '#05060d'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧按迭代次数推进若干步反应扩散并渲染 */
       frame(ts, dt) {
         /* 掉帧时不补跑 —— 这类 PDE 少跑几步只是慢一点，补跑反而卡成幻灯片 */
         const n = Math.max(1, Math.min(iters, Math.round(iters * Math.min(dt * 60, 2))))
         for (let i = 0; i < n; i += 1) tickOnce()
         render()
       },
+      /** 指针交互（本 demo 不响应鼠标） */
       pointer() {},
+      /** 更新运行参数：供给率、衰变率、每帧迭代次数 */
       setParam(key, v) {
         if (key === 'feed') f = v
         if (key === 'kill') k = v
         if (key === 'speed') iters = v
       },
+      /** 执行动作：seed 重新播种，clear 抹平为均匀态 */
       action(key) {
         if (key === 'seed') seed()
         if (key === 'clear') { a.fill(1); b.fill(0) }
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

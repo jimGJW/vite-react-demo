@@ -54,12 +54,14 @@ const { cart, inc, dec, addItem } = inject(Symbol.for('cart'))
 const name  = ref('')
 const price = ref(20)
 
+// 提交新商品：校验非空后写入共享购物车状态，并重置输入框
 const submit = () => {
   if (!name.value.trim() || !price.value) return
   addItem(name.value.trim(), Number(price.value))
   name.value = ''
   price.value = 20
 }
+// 删除某件商品：反复减数量直到归零，由共享状态自动移除该项
 const remove = (it) => {
   // 一直减到 qty 为 0，会自动 splice
   let k = it.qty

@@ -82,11 +82,13 @@ export default function FloatingBall({
   className = '',
 }) {
   const { t } = useI18n()
+  // 视口尺寸：SSR 下用兜底值，避免 window 不存在时抛错
   const [viewport, setViewport] = useState(() => ({
     w: typeof window === 'undefined' ? 1280 : window.innerWidth,
     h: typeof window === 'undefined' ? 800 : window.innerHeight,
   }))
 
+  // 初始位置：优先读持久化的比例值，没有则按默认边距算出比例
   const [pos, setPos] = useState(() => {
     const stored = readStored(storageKey)
     if (stored) return stored
@@ -108,6 +110,7 @@ export default function FloatingBall({
   const zRef = useRef(BASE_Z_INDEX)
 
   useEffect(() => {
+    // 监听窗口尺寸变化：比例位置需要按新视口重新换算成像素
     const onResize = () => setViewport({ w: window.innerWidth, h: window.innerHeight })
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
@@ -118,11 +121,13 @@ export default function FloatingBall({
   const left = clamp(pos.rx * maxLeft, 0, maxLeft)
   const top = clamp(pos.ry * maxTop, 0, maxTop)
 
+  // 把悬浮球提到最前层（每次交互自增 z-index）
   const bringToFront = () => {
     zRef.current += 1
     setZIndex(zRef.current)
   }
 
+  // 指针按下：记录起点与初始位置，开始拖拽
   const handlePointerDown = (event) => {
     if (!draggable) return
     event.preventDefault()
@@ -138,6 +143,7 @@ export default function FloatingBall({
     setDragging(true)
   }
 
+  // 指针移动：位移超过阈值才判定为拖拽，并按比例更新位置
   const handlePointerMove = (event) => {
     const drag = dragRef.current
     if (!drag) return
@@ -150,6 +156,7 @@ export default function FloatingBall({
     setPos({ rx: nextLeft / maxLeft, ry: nextTop / maxTop })
   }
 
+  // 指针抬起：未移动视为点击；否则吸附到左右最近边并持久化
   const handlePointerUp = (event) => {
     const drag = dragRef.current
     if (!drag) return
@@ -171,6 +178,7 @@ export default function FloatingBall({
     onPositionChange?.({ left: Math.round(finalLeft), top: Math.round(top) })
   }
 
+  // 键盘可达：回车或空格等同一次点击
   const handleKeyDown = (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()

@@ -54,6 +54,7 @@ export default function WaterWave({
     const target = clamp(Number(percent) || 0, 0, 100) / 100
     let phase = 0
 
+    // 绘制单帧：外圈底 + 圆形裁剪下的正弦波水面
     const drawFrame = () => {
       const level = levelRef.current
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -93,6 +94,7 @@ export default function WaterWave({
     }
 
     let stopped = false
+    // 动画主循环：逐帧缓动逼近目标水位并推进波浪相位
     const tick = () => {
       if (stopped) return
       levelRef.current += (target - levelRef.current) * 0.08

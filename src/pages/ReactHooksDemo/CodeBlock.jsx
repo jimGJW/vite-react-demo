@@ -34,6 +34,7 @@ export default function CodeBlock({
   const { t } = useI18n()
   const [open, setOpen] = useState(defaultOpen)
 
+  // 复制代码到剪贴板：成功/失败/不支持分别给出不同提示
   const copy = () => {
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(code).then(

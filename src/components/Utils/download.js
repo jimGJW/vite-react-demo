@@ -35,6 +35,7 @@ export function downloadUrl(url, filename = 'download') {
   document.body.removeChild(a)
 }
 
+// CSV 单元格转义：含逗号/引号/换行时加引号，内部引号双写
 const csvEscape = (v) => {
   const s = v == null ? '' : String(v)
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s

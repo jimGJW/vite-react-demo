@@ -48,6 +48,7 @@ export default function WorkerCase() {
     })
   }
 
+  /** 在 Worker 线程里跑 crunch 并记录耗时（结束后销毁 worker） */
   const runWorker = async () => {
     setBusy('worker')
     const w = createWorker(crunch)

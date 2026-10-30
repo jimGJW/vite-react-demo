@@ -27,6 +27,7 @@ export function useFullscreen(targetRef) {
   const [isFullscreen, setIsFullscreen] = useState(false)
 
   useEffect(() => {
+    // 监听 fullscreenchange 事件同步全屏状态（Esc 退出也要反映出来）
     const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement))
     document.addEventListener('fullscreenchange', onChange)
     return () => document.removeEventListener('fullscreenchange', onChange)
@@ -35,6 +36,7 @@ export function useFullscreen(targetRef) {
   const supported = typeof document !== 'undefined'
     && typeof document.documentElement.requestFullscreen === 'function'
 
+  /** 切换全屏：已全屏则退出，否则对目标元素（缺省整个文档）进入全屏 */
   const toggle = useCallback(() => {
     if (typeof document === 'undefined') return
     if (document.fullscreenElement) {
@@ -61,6 +63,7 @@ export function useWakeLock() {
 
   const supported = typeof navigator !== 'undefined' && 'wakeLock' in navigator
 
+  /** 申请屏幕常亮锁；不支持或失败时写入 error 并返回 false */
   const request = useCallback(async () => {
     if (!supported) {
       setError('当前浏览器不支持 Screen Wake Lock（Safari 低版本 / 非安全上下文）')
@@ -79,6 +82,7 @@ export function useWakeLock() {
     }
   }, [supported])
 
+  /** 主动释放常亮锁并复位 active 状态 */
   const release = useCallback(() => {
     const sentinel = sentinelRef.current
     if (sentinel && typeof sentinel.release === 'function') sentinel.release()
@@ -102,6 +106,7 @@ export function useGeolocation() {
 
   const supported = typeof navigator !== 'undefined' && 'geolocation' in navigator
 
+  /** 发起一次定位请求，结果写入 state（loading/coords/error） */
   const locate = useCallback(() => {
     if (!supported) {
       setState({ loading: false, coords: null, error: '当前环境不支持地理定位' })
@@ -125,6 +130,7 @@ export function useNotification() {
     supported ? Notification.permission : 'unsupported',
   )
 
+  /** 请求通知权限，返回 'granted' / 'denied' / 'default' / 'unsupported' */
   const request = useCallback(async () => {
     if (!supported) return 'unsupported'
     const result = await Notification.requestPermission()
@@ -132,6 +138,7 @@ export function useNotification() {
     return result
   }, [supported])
 
+  /** 发送系统通知；未授权或不支持时返回 false */
   const notify = useCallback((title, options) => {
     if (!supported || permission !== 'granted') return false
     new Notification(title, options)
@@ -145,6 +152,7 @@ export function useNotification() {
 export function useShare() {
   const supported = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
+  /** 调起系统分享面板；用户取消也会返回 false（不算错误） */
   const share = useCallback(async (data) => {
     if (!supported) return false
     try {
@@ -190,6 +198,7 @@ export function useNetworkInfo() {
     const conn = navigator.connection
     if (!conn || typeof conn.addEventListener !== 'function') return undefined
 
+    // 网络类型变化时重新读取一次连接信息
     const sync = () => setInfo(readConnection())
     conn.addEventListener('change', sync)
     return () => conn.removeEventListener('change', sync)
@@ -201,6 +210,7 @@ export function useNetworkInfo() {
 /** 设备震动 */
 export function useVibrate() {
   const supported = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'
+  /** 触发设备震动；不支持时返回 false */
   const vibrate = useCallback((pattern) => {
     if (!supported) return false
     return navigator.vibrate(pattern)

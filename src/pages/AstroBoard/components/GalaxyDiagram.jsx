@@ -3,6 +3,10 @@ import { GALAXY } from "@lib/astro/orbital.js"
 import { zhGalaxyType } from "@lib/astro/glossary"
 import { useI18n } from '@i18n/index.js'
 
+/**
+ * 银河系示意图：用对数螺线近似四条旋臂，标出银核、太阳位置与基本参数。
+ * @returns {JSX.Element} 银河系 SVG 示意图
+ */
 export function GalaxyDiagram() {
   const { t } = useI18n()
   // 旋臂用对数螺线近似，符合真实旋臂的「越外越松」形态。
@@ -15,6 +19,7 @@ export function GalaxyDiagram() {
   ]
   const CX = 340, CY = 210
   const R = 185
+  // 生成一条旋臂的 SVG 分组：外粗内细双层描边做出辉光感
   const spiral = (phase, color) => {
     const pts = []
     for (let t = 0; t <= 1; t += 0.01) {

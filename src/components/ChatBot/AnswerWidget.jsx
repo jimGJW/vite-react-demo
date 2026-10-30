@@ -30,6 +30,7 @@ import { CONTENT_TYPE } from './config.js'
 /* 插件数组是常量，提到模块级避免每次渲染都新建数组（会让 react-markdown 内部缓存失效） */
 const REMARK_PLUGINS = [remarkGfm]
 
+// 用 useDeferredValue 降低流式文本的 Markdown 解析优先级，保持输入与滚动跟手
 const MarkdownAnswer = memo(function MarkdownAnswer({ text }) {
   const { t } = useI18n()
   const deferred = useDeferredValue(text)
@@ -41,6 +42,7 @@ const MarkdownAnswer = memo(function MarkdownAnswer({ text }) {
   )
 })
 
+// 回答渲染分发器：按 contentType 选择对应的卡片组件
 const AnswerWidget = memo(function AnswerWidget({
   message,
   contentType,

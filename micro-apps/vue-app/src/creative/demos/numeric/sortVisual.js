@@ -29,6 +29,7 @@ const sortVisual = {
     { key: 'shuffle', label: '重新打乱' },
     { key: 'next', label: '换算法' },
   ],
+  // 创建演示实例：初始化柱子数组与算法状态机，返回生命周期方法
   create(ctx) {
     const MAXN = 160
     let w = 800
@@ -42,6 +43,7 @@ const sortVisual = {
     let comparisons = 0
     let swaps = 0
 
+    // 重新打乱柱子并初始化对应算法的状态机
     const shuffle = () => {
       for (let i = 0; i < n; i += 1) arr[i] = (i + 1) / n
       for (let i = n - 1; i > 0; i -= 1) {
@@ -136,6 +138,7 @@ const sortVisual = {
     }
 
     return {
+      // 画布尺寸变化：更新宽高并重新打乱
       resize(nw, nh) {
         w = nw
         h = nh
@@ -143,6 +146,7 @@ const sortVisual = {
         ctx.fillStyle = '#04060d'
         ctx.fillRect(0, 0, w, h)
       },
+      // 每帧：推进若干步骤并分色绘制柱子与统计
       frame() {
         let mark = null
         for (let k = 0; k < stepsPer && !done; k += 1) {
@@ -180,16 +184,20 @@ const sortVisual = {
         ctx.fillText(`${NAMES[algo]}${done ? ' · 已完成' : ''}`, 12, 22)
         ctx.fillText(`比较 ${comparisons} · 移动 ${swaps}`, 12, 40)
       },
+      // 本演示无指针交互
       pointer() {},
+      // 参数变更：更新柱子数 / 每帧步数 / 算法
       setParam(key, v) {
         if (key === 'n') { n = Math.min(MAXN, v); shuffle() }
         if (key === 'steps') stepsPer = v
         if (key === 'algo') { algo = v; shuffle() }
       },
+      // 动作按钮：重新打乱或切换算法
       action(key) {
         if (key === 'shuffle') shuffle()
         if (key === 'next') { algo = (algo + 1) % 3; shuffle() }
       },
+      // 无需清理资源
       destroy() {},
     }
   },

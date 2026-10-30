@@ -47,12 +47,15 @@ export function useEcharts(elRef, option, { theme, onEvents, notMerge = false } 
     chartRef.current = chart
 
     const names = Object.keys(onEventsRef.current || {})
+    // 事件绑定时用闭包转发到最新的 onEventsRef，事件表变化时无需重绑
     const bound = names.map((name) => {
+      // 单个事件的转发处理函数（参数原样透传给调用方）
       const handler = (params) => onEventsRef.current?.[name]?.(params)
       chart.on(name, handler)
       return { name, handler }
     })
 
+    // 容器尺寸变化时重算图表尺寸（ResizeObserver 不可用时退化为 window.resize）
     const resize = () => chart.resize()
     let observer = null
     if (typeof ResizeObserver !== 'undefined') {

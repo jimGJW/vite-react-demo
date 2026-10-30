@@ -29,6 +29,12 @@ const DEFAULT_PAGES = [
 
 
 
+/**
+ * 从 localStorage 安全读取并解析 JSON；键不存在或解析失败时返回 fallback。
+ * @param {string} key localStorage 键名
+ * @param {*} fallback 读取失败 / 无值时返回的默认值
+ * @returns {*} 解析后的值或 fallback
+ */
 function loadJSON(key, fallback) {
   try {
     const raw = localStorage.getItem(key)
@@ -38,6 +44,11 @@ function loadJSON(key, fallback) {
   }
 }
 
+/**
+ * 将值序列化后写入 localStorage；写入异常时静默忽略。
+ * @param {string} key localStorage 键名
+ * @param {*} value 待写入的任意可序列化值
+ */
 function saveJSON(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value))
@@ -99,6 +110,7 @@ export default function QuickAssistant({
     h: typeof window === 'undefined' ? 800 : window.innerHeight,
   }))
 
+  // 计算按钮默认位置（右下角，距边缘 24px）
   const defaultPos = useCallback(
     () => ({
       x: Math.max(8, win.w - size - 24),
@@ -127,6 +139,7 @@ export default function QuickAssistant({
     ? ctx.toggle
     : (t) => setLocalActive((prev) => (prev === t ? null : t))
 
+  // 将坐标夹紧在可视区内，避免按钮超出屏幕边界
   const clampPos = useCallback(
     (x, y) => ({
       x: clamp(x, 8, Math.max(8, win.w - size - 8)),
@@ -137,6 +150,7 @@ export default function QuickAssistant({
 
   /* 窗口尺寸变化时把按钮拉回可视区 */
   useEffect(() => {
+    // 窗口尺寸变化：更新视口尺寸并重新夹紧按钮位置
     const onResize = () => {
       const w = window.innerWidth
       const h = window.innerHeight
@@ -150,6 +164,7 @@ export default function QuickAssistant({
   /* 拖拽（鼠标） */
   useEffect(() => {
     if (!dragging) return
+    // 拖拽中：移动超过阈值才判定为拖动，随后实时更新按钮位置
     const onMove = (e) => {
       const { ox, oy, startX, startY } = dragRef.current
       if (
@@ -161,6 +176,7 @@ export default function QuickAssistant({
       if (!dragRef.current.moved) return
       setPos(clampPos(e.clientX - ox, e.clientY - oy))
     }
+    // 拖拽结束：退出拖拽态并把位置写入 localStorage
     const onUp = () => {
       setDragging(false)
       saveJSON(LS_POS, posRef.current)
@@ -173,6 +189,7 @@ export default function QuickAssistant({
     }
   }, [dragging, clampPos])
 
+  // 记录拖拽起点偏移并进入拖拽态
   const startDrag = (clientX, clientY, rect) => {
     dragRef.current = {
       ox: clientX - rect.left,
@@ -185,16 +202,19 @@ export default function QuickAssistant({
     setDragging(true)
   }
 
+  // 鼠标按下：记录起点并进入拖拽（阻止默认文本选中）
   const onMouseDown = (e) => {
     e.preventDefault()
     startDrag(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
   }
 
+  // 触摸开始：记录起点并进入拖拽
   const onTouchStart = (e) => {
     const t = e.touches[0]
     startDrag(t.clientX, t.clientY, e.currentTarget.getBoundingClientRect())
   }
 
+  // 触摸移动：标记为已拖动并实时更新位置
   const onTouchMove = (e) => {
     if (!dragging) return
     const t = e.touches[0]
@@ -202,11 +222,13 @@ export default function QuickAssistant({
     setPos(clampPos(t.clientX - dragRef.current.ox, t.clientY - dragRef.current.oy))
   }
 
+  // 触摸结束：退出拖拽并持久化位置
   const onTouchEnd = () => {
     setDragging(false)
     saveJSON(LS_POS, posRef.current)
   }
 
+  // 点击悬浮键：若未发生拖动则切换菜单开合
   const onClickFab = () => {
     if (dragRef.current.moved) return // 拖动结束不触发菜单
     setMenuOpen((o) => !o)
@@ -215,6 +237,7 @@ export default function QuickAssistant({
   /* Esc 关闭菜单 */
   useEffect(() => {
     if (!menuOpen) return
+    // 按 Esc 关闭已展开的菜单
     const onKey = (e) => {
       if (e.key === 'Escape') setMenuOpen(false)
     }
@@ -222,12 +245,14 @@ export default function QuickAssistant({
     return () => window.removeEventListener('keydown', onKey)
   }, [menuOpen])
 
+  // 计算快捷跳转页面列表（自定义 / 单一 / 默认三态）
   const navPages = useMemo(() => {
     if (items) return []
     if (defaultTo) return [{ to: defaultTo, label: '跳转', icon: '🧭' }]
     return pages || []
   }, [items, defaultTo, pages])
 
+  // 计算开关型菜单项（语音助手 / AI Agent）
   const menuItems = useMemo(() => {
     if (items) return items
     return [
@@ -236,6 +261,7 @@ export default function QuickAssistant({
     ]
   }, [items])
 
+  // 处理菜单项点击，按 type 分发到开关 / 跳转 / 回到顶部 / 隐藏
   const handleItem = (item) => {
     switch (item.type) {
       case 'toggle':

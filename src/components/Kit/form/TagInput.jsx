@@ -46,6 +46,12 @@ export default function TagInput({
   const [focused, setFocused] = useState(false)
   const inputRef = useRef(null)
 
+  /**
+   * 把一段原始文本切分后并入标签列表。
+   * 空格 / 逗号 / 中文逗号都算分隔符；去重与上限判断都收敛在这里。
+   * @param {string} raw 待提交的原始文本（可能含多个词）
+   * @returns {void} 直接通过 onChange 把新标签数组抛给调用方
+   */
   const commit = (raw) => {
     const names = String(raw)
       .split(/[\s,，]+/)
@@ -65,8 +71,14 @@ export default function TagInput({
     if (next.length !== value.length) onChange?.(next)
   }
 
+  // 删除单个标签（Tag 的关闭按钮触发）
   const removeTag = (tag) => onChange?.(value.filter((item) => item !== tag))
 
+  /**
+   * 输入框键盘事件：回车 / 逗号 / 空格提交当前词，输入框为空时按退格删除最后一个标签。
+   * @param {KeyboardEvent} event 键盘事件
+   * @returns {void} 通过 commit / onChange 间接修改标签数组
+   */
   const handleKeyDown = (event) => {
     const isSeparator = event.key === 'Enter' || event.key === ',' || event.key === ' '
     if (isSeparator) {
@@ -81,6 +93,11 @@ export default function TagInput({
     }
   }
 
+  /**
+   * 粘贴处理：文本里含空格 / 逗号时按分隔符批量拆成多个标签，否则交给默认流程。
+   * @param {ClipboardEvent} event 粘贴事件
+   * @returns {void} 通过 commit 间接修改标签数组
+   */
   const handlePaste = (event) => {
     const text = event.clipboardData?.getData('text') || ''
     if (!/[\s,，]/.test(text)) return // 单个词走默认流程即可

@@ -42,6 +42,10 @@ export default function CreativeLab() {
     let raf = 0
     let last = 0
 
+    /**
+     * 按容器尺寸重设画布分辨率（跟随 devicePixelRatio，上限 2 倍）。
+     * @param {boolean} force - 是否强制重建粒子（首次为 true，之后只调整尺寸）
+     */
     const fits = (force) => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       const w = el.clientWidth
@@ -60,6 +64,10 @@ export default function CreativeLab() {
       }
     }
 
+    /**
+     * 每一帧推进粒子物理并重绘：指针产生引力，粒子越界后环绕回另一侧。
+     * @param {number} ts - requestAnimationFrame 的时间戳（毫秒）
+     */
     const tick = (ts) => {
       const w = el.clientWidth
       const h = el.clientHeight
@@ -113,6 +121,7 @@ export default function CreativeLab() {
     }
   }, [])
 
+  /** 记录光标在画布内的相对坐标（供粒子引力场使用） */
   const onCanvasMove = useCallback((e) => {
     const el = canvasRef.current
     if (!el) return
@@ -162,6 +171,7 @@ export default function CreativeLab() {
     el.style.setProperty('--mx', `${e.clientX - rect.left}px`)
     el.style.setProperty('--my', `${e.clientY - rect.top}px`)
   }, [])
+  /** 光标移出卡片：把光斑位置推到画面外，光效淡出 */
   const onSpotlightLeave = useCallback((e) => {
     e.currentTarget.style.setProperty('--mx', '-200px')
     e.currentTarget.style.setProperty('--my', '-200px')
@@ -169,6 +179,7 @@ export default function CreativeLab() {
 
   /* ==================== 3D 翻转 ==================== */
   const [flipped, setFlipped] = useState(() => FLIP_CARDS.map(() => false))
+  /** 翻转指定序号的卡片（只改一张，其余保持原状） */
   const toggleFlip = useCallback((i) => {
     setFlipped((prev) => prev.map((v, idx) => (idx === i ? !v : v)))
   }, [])
@@ -199,6 +210,7 @@ export default function CreativeLab() {
     el.style.setProperty('--mx', `${e.clientX - rect.left}px`)
     el.style.setProperty('--my', `${e.clientY - rect.top}px`)
   }, [])
+  /** 光标移出磁性按钮：把偏移量归零，按钮弹回原位 */
   const onMagnetLeave = useCallback((e) => {
     e.currentTarget.style.transform = 'translate(0, 0)'
   }, [])

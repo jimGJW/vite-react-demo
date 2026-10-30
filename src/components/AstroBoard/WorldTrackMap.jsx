@@ -28,7 +28,9 @@ export default function WorldTrackMap({
   selected,
   onSelect,
 }) {
+  // 计算陆地轮廓 SVG path（带模块级缓存）
   const land = useMemo(() => landPath(), [])
+  // 计算晨昏线与夜半球阴影路径
   const term = useMemo(() => terminatorPaths(subsolar), [subsolar])
 
   // 轨迹按「是否在日照面」分段着色：日照段实线金，阴影段虚线蓝

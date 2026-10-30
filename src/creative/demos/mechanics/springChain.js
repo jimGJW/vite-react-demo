@@ -24,6 +24,11 @@ const springChain = {
     { key: 'pluck', label: '拨一下' },
     { key: 'calm', label: '静止' },
   ],
+  /**
+   * 创建「弹簧链振动」演示实例。
+   * @param {CanvasRenderingContext2D} ctx 主画布上下文，由宿主注入
+   * @returns {{ resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function }} 演示契约对象
+   */
   create(ctx) {
     const MAXN = 120
     let w = 800
@@ -36,6 +41,11 @@ const springChain = {
     const y = new Float32Array(MAXN)
     const v = new Float32Array(MAXN)
 
+    /**
+     * 推进一个固定步长的物理积分：相邻质点用弹簧耦合，左端固定、第二个质点受迫振动。
+     * @param {number} dt 步长（秒），由 makeStepper 保证恒定
+     * @returns {void} 直接改写质点位置 y 与速度 v
+     */
     const integrate = (dt) => {
       /* 固定左端，右端不驱动；激励加在左起第二个质点上 */
       for (let i = 1; i < n - 1; i += 1) {
@@ -54,6 +64,12 @@ const springChain = {
     const stepper = makeStepper(1 / 480, integrate)
 
     return {
+      /**
+       * 画布尺寸变化：更新宽高并把链归零（静止态）。
+       * @param {number} nw 新宽度（CSS 像素）
+       * @param {number} nh 新高度（CSS 像素）
+       * @returns {void}
+       */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -62,6 +78,12 @@ const springChain = {
         ctx.fillStyle = '#04070e'
         ctx.fillRect(0, 0, w, h)
       },
+      /**
+       * 渲染一帧：推进物理后画弹簧连线、质点（色相编码位移）与平衡位置基准线。
+       * @param {number} ts 时间戳（毫秒），本 demo 未使用
+       * @param {number} dt 距上一帧的间隔（秒），用于推进驱动相位
+       * @returns {void}
+       */
       frame(ts, dt) {
         t += dt
         stepper(Math.min(dt, 0.05))
@@ -101,6 +123,13 @@ const springChain = {
         ctx.lineTo(x0 + span, mid)
         ctx.stroke()
       },
+      /**
+       * 指针交互：按下 / 拖动时把最近的质点拽到指针位置（手动拨弦）。
+       * @param {string} kind 指针事件类型（down / move / up …）
+       * @param {number} x 指针的画布横坐标
+       * @param {number} y2 指针的画布纵坐标
+       * @returns {void} 直接改写被拽质点的位移
+       */
       pointer(kind, x, y2) {
         if (kind !== 'down' && kind !== 'move') return
         /* 直接拽住最近的质点 —— 手动拨弦 */
@@ -110,12 +139,14 @@ const springChain = {
         const i = clamp(Math.round((x - x0) / gap), 1, n - 1)
         y[i] = y2 - h * 0.5
       },
+      // 接收外部参数：质点数 / 刚度 / 阻尼 / 驱动频率
       setParam(key, v2) {
         if (key === 'nodes') { n = Math.min(MAXN, Math.max(4, v2)); y.fill(0); v.fill(0) }
         if (key === 'stiff') stiff = v2
         if (key === 'damp') damp = v2
         if (key === 'drive') drive = v2
       },
+      // 执行动作按钮：拨一下（给三角波初位移）/ 静止（全部归零）
       action(key) {
         if (key === 'pluck') {
           /* 在半长处给一个三角波初位移，松手后左右各走一趟 */
@@ -126,6 +157,7 @@ const springChain = {
         }
         if (key === 'calm') { y.fill(0); v.fill(0) }
       },
+      // 本 demo 无需清理资源
       destroy() {},
     }
   },

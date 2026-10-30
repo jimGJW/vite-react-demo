@@ -42,12 +42,15 @@ const state = reactive({
 const { playing, time } = toRefs(state)
 let timer = null
 
+// 停止计时器并清空句柄（组件卸载时也要调用，避免定时器泄漏）
 const stopTimer = () => {
   if (timer) { clearInterval(timer); timer = null }
 }
+// 播放进度百分比（按总时长换算）
 const pct = computed(() => Math.round((state.time / props.duration) * 100))
 
 defineExpose({
+  // 开始播放：每 200ms 推进 1 秒，走到总时长自动停止
   play() {
     if (state.playing || state.time >= props.duration) return
     state.playing = true
@@ -61,18 +64,22 @@ defineExpose({
       state.time = Math.min(props.duration, state.time + 1)
     }, 200)
   },
+  // 暂停播放并停止计时器（保留当前进度）
   pause() {
     state.playing = false
     stopTimer()
   },
+  // 跳转到指定秒数（自动夹在 0 与总时长之间）
   seek(sec) {
     state.time = Math.max(0, Math.min(props.duration, sec))
   },
+  // 复位到初始状态：停止播放、进度归零
   reset() {
     stopTimer()
     state.playing = false
     state.time = 0
   },
+  // 返回当前播放状态快照（播放中 / 当前时间 / 总时长）
   getState() {
     return { playing: state.playing, time: state.time, duration: props.duration }
   },

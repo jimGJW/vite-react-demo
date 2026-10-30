@@ -44,6 +44,7 @@ const CITY_LIMIT = 8
 function CityResults({ query, onPick, onFill, lang, t }) {
   const { table, error, loading } = useCityGazetteer()
   const deferred = useDeferredValue(query)
+  // 在词典里检索候选城市（deferred 值变化时才重算）
   const hits = useMemo(
     () => (table ? searchCities(table.cities, deferred, { limit: CITY_LIMIT, countries: table.countries }) : []),
     [table, deferred],
@@ -100,6 +101,11 @@ function CityResults({ query, onPick, onFill, lang, t }) {
   )
 }
 
+/**
+ * 时空档案「经纬度检查」模块主组件：城市检索、参考表、经纬度反查三块能力。
+ * @param {{ theme?: string }} props 主题名（dark / light）
+ * @returns {JSX.Element} 模块节点
+ */
 export default function LatLngCheck({ theme = 'dark' }) {
   const { t, lang } = useI18n()
   const [query, setQuery] = useState('')
@@ -117,8 +123,10 @@ export default function LatLngCheck({ theme = 'dark' }) {
   /** 选中城市所属国家（含国旗）—— 国名表只在词典子组件里，所以点选时一起接上来 */
   const [pickedWhere, setPickedWhere] = useState('')
 
+  // 按关键词过滤国家 / 地区参考表
   const rows = useMemo(() => searchCountries(query), [query])
 
+  // 一键示例：CN / JP / US 三个国家的代表城市
   const samples = useMemo(
     () => SAMPLE_CODES.map((code) => COUNTRIES.find((c) => c.code === code)).filter(Boolean),
     [],
@@ -135,6 +143,11 @@ export default function LatLngCheck({ theme = 'dark' }) {
     setResult(autoLookup ? locate(lat, lng) : null)
   }
 
+  /**
+   * 用当前输入框里的经纬度做反查。
+   * 校验不通过时按出错字段（纬度 / 经度 / 整体）分类报错。
+   * @returns {void} 结果写入 result，出错信息写入 err
+   */
   const doLookup = () => {
     const v = validateCoord(latInput, lngInput)
     if (!v.ok) {
@@ -152,6 +165,7 @@ export default function LatLngCheck({ theme = 'dark' }) {
     setResult(locate(v.lat, v.lng))
   }
 
+  // 清空经纬度输入与查询结果
   const clearAll = () => {
     setLatInput('')
     setLngInput('')
@@ -159,8 +173,15 @@ export default function LatLngCheck({ theme = 'dark' }) {
     setErr(null)
   }
 
+  // 首次聚焦或输入时激活城市词典（按需拉取 3MB 数据）
   const activateCity = () => setCityActive(true)
 
+  /**
+   * 选中候选城市：记录城市与其归属国，并把坐标填入并顺手反查。
+   * @param {Object} city 城市记录
+   * @param {string} where 归属地文案（国旗 + 国名）
+   * @returns {void}
+   */
   const pickCity = (city, where) => {
     setPicked(city)
     setPickedWhere(where || '')
@@ -196,6 +217,11 @@ export default function LatLngCheck({ theme = 'dark' }) {
     },
   ]
 
+  /**
+   * 把反查结果拼成可读文案：区分「落在国境内」与「最近代表城市」两种模式。
+   * @param {Object} r locate() 的返回结果
+   * @returns {string} 展示用文本；未命中时返回空串
+   */
   const resultText = (r) => {
     if (!r || !r.found) return ''
     const country = pickText(r.country.name, lang)

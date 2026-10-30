@@ -66,6 +66,7 @@ export default function DraggableBoard({
   const [preview, setPreview] = useState(null)
   const [invalid, setInvalid] = useState(false)
 
+  // 开始拖拽：记录起点，挂全局监听实时预览并检测碰撞
   const startDrag = (event, item, mode) => {
     if (!editable) return
     const board = boardRef.current
@@ -81,6 +82,7 @@ export default function DraggableBoard({
     const start = { x: event.clientX, y: event.clientY }
     const state = { next: { ...origin }, legal: true }
 
+    // 拖拽中：按百分比换算坐标，实时碰撞检测并写预览
     const handleMove = (ev) => {
       const dx = ((ev.clientX - start.x) / rect.width) * 100
       const dy = ((ev.clientY - start.y) / rect.height) * 100
@@ -109,6 +111,7 @@ export default function DraggableBoard({
       setPreview({ id: item.id, ...next })
     }
 
+    // 松手：合法则提交 onChange，非法则回弹到原点
     const handleUp = () => {
       window.removeEventListener('pointermove', handleMove)
       window.removeEventListener('pointerup', handleUp)

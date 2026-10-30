@@ -34,6 +34,14 @@ const metaLine = (p) => [
   p.gate,
 ].filter(Boolean).join(' · ')
 
+/**
+ * 九宫八卦阵组件：3×3 九宫盘（洛书数）+ 外环八卦 + 八门八风八节五层透镜。
+ *
+ * 一格只显一个主读法（切透镜不换数据），点一格看它的完整档案；
+ * 九宫全部点亮后触发「十五」演出，用八条幻方线的等和证明盘的可信度。
+ *
+ * @returns {JSX.Element} 阵盘节点
+ */
 export default function JiugongArray() {
   const [lens, setLens] = useState('num')
   const [cursor, setCursor] = useState(0) // 索引进 TOUR
@@ -54,6 +62,9 @@ export default function JiugongArray() {
     return () => clearTimeout(timer.current)
   }, [cursor, paused, square, sel])
 
+  /**
+   * 触发「九宫齐」演出：亮出八条幻方线并居中显示和数 15，约 5.2 秒后自动收尾。
+   */
   const triggerSquare = () => {
     setSquare(true)
     clearTimeout(squareTimer.current)
@@ -62,7 +73,9 @@ export default function JiugongArray() {
 
   useEffect(() => () => clearTimeout(squareTimer.current), [])
 
+  // 打开某宫的档案卡（按洛书数索引）
   const openPalace = useCallback((num) => setSel(num), [])
+  // 关闭档案卡
   const closeCard = useCallback(() => setSel(null), [])
 
   /* 演出同样由「点亮第九宫」这个动作触发，不放 effect 里同步 setState */
@@ -77,6 +90,7 @@ export default function JiugongArray() {
 
   useEffect(() => {
     if (sel === null) return
+    // Esc 关闭档案卡
     const onKey = (e) => {
       if (e.key === 'Escape') closeCard()
     }
@@ -86,6 +100,7 @@ export default function JiugongArray() {
 
   const lensOf = useMemo(() => LENSES.find((l) => l.key === lens), [lens])
   const shown = BY_NUM[sel ?? TOUR[cursor]]
+  // 外环八卦的方位角（度）：北在上、顺时针
   const ring = (p) => DIR_ANGLE[p.direction]
 
   return (

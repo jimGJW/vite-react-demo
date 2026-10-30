@@ -41,6 +41,13 @@ import { healthOf } from '@lib/boards/health.js'
 import { useI18n } from '@i18n/index.js'
 import './index.scss'
 
+/**
+ * 地球数据看板（/geo）外壳：主题切换 + 时钟 + 关键指标条 + Tab 编排。
+ * 各 Tab 内容拆在 ./components/ 下；数据由 useGeoData 统一轮询（免密钥，服务端代理）。
+ * @param {object} [props]
+ * @param {string|null} [props.lockedTab=null] - 锁定页签（非空时隐藏 Tab 栏，仅展示该页签）
+ * @returns {JSX.Element} 地球看板页面
+ */
 export default function GeoBoard({ lockedTab = null } = {}) {
   const {
     quakes, epic, env, eonet, ghg, seaIce, tempAnomaly, bigQuakes, volcanoes, tsunami, air, weather, archive, reloadAll,
@@ -53,6 +60,7 @@ export default function GeoBoard({ lockedTab = null } = {}) {
   const [searchParams, setSearchParams] = useSearchParams()
   const tabParam = searchParams.get('tab')
   const activeTab = TAB_KEYS.geo.includes(tabParam) ? tabParam : 'quake'
+  // 切换页签时写回 URL（?tab=），替换式导航避免历史堆积
   const onTabChange = (k) => setSearchParams({ tab: k }, { replace: true })
 
   /** 本看板实时健康度：给「关联数据」底部的三方监控条用 */
@@ -121,6 +129,7 @@ export default function GeoBoard({ lockedTab = null } = {}) {
     [theme],
   )
 
+  // 切换 light/dark 主题并持久化到 localStorage（geoboard.theme）
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark'
     setTheme(next)

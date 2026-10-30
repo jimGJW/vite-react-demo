@@ -30,6 +30,7 @@ const INITIAL_ITEMS = [
  */
 function ChildBody({ variant, data, onPick }) {
   const { t, lang } = useI18n()
+  // 取当前语种的名称文案（兼容纯字符串写法）
   const nameText = (name) => (typeof name === 'string' ? name : pickLang(name, lang))
   return (
     <div className="perf-lab__box">
@@ -49,9 +50,11 @@ function ChildBody({ variant, data, onPick }) {
 }
 
 const PlainChild = ChildBody
+// 实验组②：包了 memo，但父级每次传入新对象/新函数，memo 形同虚设
 const MemoChildLoose = memo(function MemoChildLoose(props) {
   return <ChildBody {...props} />
 })
+// 实验组③：包了 memo，且 props 引用稳定，父组件重渲染时能真正跳过渲染
 const MemoChildStrict = memo(function MemoChildStrict(props) {
   return <ChildBody {...props} />
 })
@@ -70,9 +73,11 @@ export default function RerenderCase() {
   const stableData = useMemo(() => ({ label: t('perf.rerender.itemsLabel', { count: items.length }), items }), [items, t])
   const stablePick = useCallback((id) => setPicked(id), [])
 
+  // 追加一个节点：items 变化 → stableData 引用随之改变
   const addItem = () => {
     setItems((prev) => [...prev, { id: `n${prev.length + 1}`, name: t('perf.rerender.nodeName', { n: prev.length + 1 }) }])
   }
+  // 复位：清空列表、渲染计数与选中项
   const reset = () => {
     setItems(INITIAL_ITEMS)
     setTick(0)

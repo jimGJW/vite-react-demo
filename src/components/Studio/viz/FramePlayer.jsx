@@ -19,6 +19,7 @@ export default function FramePlayer({ frames = [], fps = 4, height = 220 }) {
   const [playing, setPlaying] = useState(false)
   const total = frames.length
 
+  // 播放中定时推进帧索引，到达末尾循环回开头
   useEffect(() => {
     if (!playing || total === 0) return undefined
     const t = setInterval(() => setI((p) => (p + 1) % total), 1000 / fps)

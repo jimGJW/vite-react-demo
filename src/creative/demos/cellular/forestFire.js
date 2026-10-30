@@ -23,6 +23,11 @@ const forestFire = {
     { key: 'ignite', label: '点一把火' },
     { key: 'reset', label: '重新造林' },
   ],
+  /**
+   * 构建森林火灾 demo 实例：初始化缓冲、参数与网格，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     const buf = makeFieldBuffer(3)
     const LUT = makeRgbLut(3, (v) => {
@@ -40,6 +45,7 @@ const forestFire = {
     let cells = new Uint8Array(0)
     let burned = 0
 
+    /** 分配网格缓冲并按概率铺满树木 */
     const alloc = () => {
       gw = buf.width
       gh = buf.height
@@ -48,6 +54,7 @@ const forestFire = {
       burned = 0
     }
 
+    /** 推进一帧：树生长、被雷/邻火点燃、火熄灭成空地 */
     const tickOnce = () => {
       let alive = 0
       for (let y = 0; y < gh; y += 1) {
@@ -77,12 +84,14 @@ const forestFire = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高、重建缓冲并重新分配网格 */
       resize(nw, nh) {
         w = nw
         h = nh
         buf.resize(w, h)
         alloc()
       },
+      /** 每帧按速率推进若干步演化并渲染，附累计烧毁统计 */
       frame(ts, dt) {
         const n = Math.max(1, Math.min(rate, Math.round(rate * Math.min(dt * 60, 2))))
         for (let i = 0; i < n; i += 1) tickOnce()
@@ -105,6 +114,7 @@ const forestFire = {
         ctx.font = '13px ui-monospace, monospace'
         ctx.fillText(`累计烧毁 ${burned}`, w - 124, 25)
       },
+      /** 指针交互：在点击或移动处点燃一片火 */
       pointer(kind, x, y) {
         if (kind !== 'down' && kind !== 'move') return
         const cx = Math.floor((x / w) * gw)
@@ -118,18 +128,21 @@ const forestFire = {
           }
         }
       },
+      /** 更新运行参数：生长概率、雷击概率、推进速率 */
       setParam(key, v) {
         if (key === 'growth') growth = v
         if (key === 'rate') rate = v
         /* strike 用 0~200 的滑杆，内部换算成「每格每步的雷击概率」 */
         if (key === 'strike') strike = v
       },
+      /** 执行动作：ignite 点一把火，reset 重新造林 */
       action(key) {
         if (key === 'ignite') {
           for (let k = 0; k < 6; k += 1) cells[(Math.random() * cells.length) | 0] = 2
         }
         if (key === 'reset') alloc()
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

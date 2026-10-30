@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom'
 import { useI18n } from '@i18n/index.js'
 import './CommandPalette.scss'
 
+// 搜索框左侧的放大镜图标（内联 SVG，避免引入图标库）
 const SearchIcon = () => (
   <svg
     width="18"
@@ -121,6 +122,7 @@ export default function CommandPalette({
 
   // 全局 Cmd/Ctrl + K 唤起 / 切换
   useEffect(() => {
+    // 快捷键处理：命中 Cmd/Ctrl+K 时阻止默认行为并切换面板开合
     const handler = (e) => {
       if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
         e.preventDefault()
@@ -180,6 +182,7 @@ export default function CommandPalette({
   // 面板内键盘交互：ESC / ↑↓ / Enter（全局监听，焦点无关）
   useEffect(() => {
     if (!open) return
+    // 键盘导航处理：ESC 关闭、上下键循环选中、Enter 执行当前项
     const handler = (e) => {
       if (e.key === 'Escape') {
         e.preventDefault()

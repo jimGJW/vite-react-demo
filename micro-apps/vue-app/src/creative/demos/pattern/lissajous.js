@@ -28,6 +28,11 @@ const lissajous = {
     { key: 'trail', label: '拖尾长度', min: 0.85, max: 0.995, step: 0.005, value: 0.955 },
   ],
   actions: [{ key: 'reset', label: '清空重画' }],
+  /**
+   * 创建李萨如演示实例：初始化两路频率、相位与拖尾参数，返回生命周期方法。
+   * @param {object} ctx - 运行环境（提供画布等）
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -38,6 +43,7 @@ const lissajous = {
     let t = 0
 
     return {
+      // 画布尺寸变化：重置相位并铺底色
       resize(nw, nh) {
         w = nw
         h = nh
@@ -45,6 +51,11 @@ const lissajous = {
         ctx.fillStyle = '#04060f'
         ctx.fillRect(0, 0, w, h)
       },
+      /**
+       * 每帧：按相位推进一小段轨迹并画线，同时叠加两路投影参考线与频率比读数。
+       * @param {number} ts - 时间戳（毫秒），本 demo 未使用
+       * @param {number} dt - 距上一帧的秒数
+       */
       frame(ts, dt) {
         ctx.fillStyle = `rgba(4, 6, 15, ${1 - trail})`
         ctx.fillRect(0, 0, w, h)
@@ -89,17 +100,21 @@ const lissajous = {
         ctx.fillStyle = 'rgba(212, 226, 255, 0.82)'
         ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace'
         ctx.textAlign = 'left'
+        // 欧几里得算法求最大公约数，用来把频率比约成最简整数比
         const g = (a, b) => (b ? g(b, a % b) : a)
         const d = g(fx, fy)
         ctx.fillText(`x:y = ${fx / d}:${fy / d}  相位 ${ph}°  ${d === 1 && fx !== fy ? '（互质，闭合成李萨如曲线）' : ''}`, 12, 20)
       },
+      // 指针交互（本 demo 无交互，空实现）
       pointer() {},
+      // 参数变更：两路频率 / 相位差 / 拖尾长度
       setParam(key, v) {
         if (key === 'fx') fx = v
         if (key === 'fy') fy = v
         if (key === 'phase') ph = v
         if (key === 'trail') trail = v
       },
+      // 动作：清空画面并把相位归零重画
       action(key) {
         if (key === 'reset') {
           t = 0
@@ -107,6 +122,7 @@ const lissajous = {
           ctx.fillRect(0, 0, w, h)
         }
       },
+      // 清理资源（本 demo 无需额外释放）
       destroy() {},
     }
   },

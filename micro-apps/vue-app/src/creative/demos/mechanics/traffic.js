@@ -29,6 +29,13 @@ const traffic = {
     { key: 'jam', label: '制造拥堵' },
     { key: 'reset', label: '重新布车' },
   ],
+  /**
+   * 创建 demo 实例：初始化环形元胞的尺寸、车辆数组与速度历史，
+   * 返回薄壳契约要求的 { resize, frame, pointer, setParam, action, destroy }。
+   *
+   * @param {CanvasRenderingContext2D} ctx 画布上下文（薄壳已按 dpr 设好 transform，按 CSS px 绘制）
+   * @returns {object} 契约接口对象
+   */
   create(ctx) {
     const MAXN = 340
     const MAXC = 900
@@ -43,6 +50,7 @@ const traffic = {
     let nCars = 0
     let speedHistory = []
 
+    /** 按当前密度重新布车：清空占用与速度数组，均匀撒点并随机初速 */
     const rebuild = () => {
       occ.fill(-1)
       vel.fill(0)
@@ -57,6 +65,10 @@ const traffic = {
       speedHistory = []
     }
 
+    /**
+     * 推进一个时间步：依次执行「加速 → 跟车减速 → 随机慢化 → 前进」四条规则，
+     * 并把平均车速记入历史（用于绘制堵车波曲线）。
+     */
     const stepOnce = () => {
       /* 1) 加速 2) 看前车距离减速 3) 随机慢化 —— 按位置顺序更新，避免同一格撞两次 */
       const order = []
@@ -86,6 +98,7 @@ const traffic = {
     }
 
     return {
+      /** 画布尺寸变化：按新宽度重算元胞数量并重新布车 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -96,6 +109,13 @@ const traffic = {
         ctx.fillStyle = '#04060e'
         ctx.fillRect(0, 0, w, h)
       },
+      /**
+       * 逐帧推进并绘制：跑若干个时间步，画出环路上的车辆（慢车偏红、快车偏青），
+       * 并把平均车速曲线画在下方。
+       *
+       * @param {number} ts 毫秒时间戳（薄壳保证第一个形参是 ts）
+       * @param {number} dt 距上一帧的秒数，薄壳已 clamp 到 ≤ 0.05
+       */
       frame(ts, dt) {
         const n = Math.max(1, Math.min(6, Math.round(6 * Math.min(dt * 60, 2))))
         for (let i = 0; i < n; i += 1) stepOnce()
@@ -147,12 +167,15 @@ const traffic = {
         const last = speedHistory.length ? speedHistory[speedHistory.length - 1] : 0
         ctx.fillText(`车 ${nCars}  ·  平均车速 ${last.toFixed(2)} / ${vmax}`, gx + 8, gy + 16)
       },
+      // 本 demo 不响应指针交互
       pointer() {},
+      // 面板参数变更：改密度需要重新布车，改车速与慢化概率只需即时生效
       setParam(key, v) {
         if (key === 'density') { density = v; rebuild() }
         if (key === 'vmax') vmax = v
         if (key === 'brake') brake = v
       },
+      // 操作按钮：reset 重新布车；jam 随机让一段车急刹，制造局部扰动
       action(key) {
         if (key === 'reset') rebuild()
         if (key === 'jam') {
@@ -164,6 +187,7 @@ const traffic = {
           }
         }
       },
+      // 无需释放资源
       destroy() {},
     }
   },

@@ -36,6 +36,7 @@ export function AuthProvider({ children }) {
   // 惰性初始化：会话在首次渲染前同步恢复，无需额外的 ready 状态
   const [user, setUser] = useState(loadSession)
 
+  // 写入会话并持久化到 localStorage（空名回退「舰长」）
   const login = useCallback((name) => {
     const u = { name: name?.trim() || '舰长', loginAt: Date.now() }
     setUser(u)
@@ -46,6 +47,7 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
+  // 清除会话并从 localStorage 移除（隐私模式写入失败已忽略）
   const logout = useCallback(() => {
     setUser(null)
     try {

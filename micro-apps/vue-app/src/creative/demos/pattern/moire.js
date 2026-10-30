@@ -31,6 +31,13 @@ const moire = {
     { key: 'spin', label: '换个错开量' },
     { key: 'swap', label: '圆↔直线' },
   ],
+  /**
+   * 创建 demo 实例：初始化层数、栅距与错开速度等可变参数，
+   * 返回薄壳契约要求的 { resize, frame, pointer, setParam, action, destroy }。
+   *
+   * @param {CanvasRenderingContext2D} ctx 画布上下文（薄壳已按 dpr 设好 transform，按 CSS px 绘制）
+   * @returns {object} 契约接口对象
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -41,12 +48,20 @@ const moire = {
     let t = 0
 
     return {
+      /** 画布尺寸变化：只记录新宽高并清屏，图案本身与尺寸无关 */
       resize(nw, nh) {
         w = nw
         h = nh
         ctx.fillStyle = '#03050e'
         ctx.fillRect(0, 0, w, h)
       },
+      /**
+       * 逐帧绘制：按层数叠画多组光栅，每层只差极小的角度与偏移，
+       * 两组光栅的差频被放大成肉眼可见的莫尔宽条纹。
+       *
+       * @param {number} ts 毫秒时间戳（薄壳保证第一个形参是 ts）
+       * @param {number} dt 距上一帧的秒数，薄壳已 clamp 到 ≤ 0.05
+       */
       frame(ts, dt) {
         t += dt * speed
         ctx.fillStyle = '#03050e'
@@ -80,17 +95,21 @@ const moire = {
           ctx.restore()
         }
       },
+      // 本 demo 不响应指针交互
       pointer() {},
+      /** 设置面板参数：层数、栅距、错开速度与图案类型 */
       setParam(key, v) {
         if (key === 'layers') layers = v
         if (key === 'spacing') spacing = v
         if (key === 'speed') speed = v
         if (key === 'kind') kind = v
       },
+      // 操作按钮：spin 换错开量，swap 在同心圆与平行线之间切换
       action(key) {
         if (key === 'spin') t += 37
         if (key === 'swap') kind = kind ? 0 : 1
       },
+      // 无需释放资源
       destroy() {},
     }
   },

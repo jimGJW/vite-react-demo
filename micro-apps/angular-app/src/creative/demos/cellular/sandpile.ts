@@ -30,6 +30,11 @@ const sandpile = {
     { key: 'dump', label: '倒一大把' },
     { key: 'reset', label: '清空' },
   ],
+  /**
+   * 构建沙堆自组织临界 demo 实例：初始化缓冲、参数与网格，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -50,6 +55,7 @@ const sandpile = {
       [22, 16, 12], [92, 58, 30], [158, 108, 52], [226, 176, 96],
     ]
 
+    /** 分配沙堆网格并清空崩塌队列与统计 */
     const alloc = () => {
       buf.resize(w, h)
       gw = buf.width
@@ -69,6 +75,7 @@ const sandpile = {
       qt = nx
     }
 
+    /** 按预算从队列里取出超阈值格子做崩塌，返回本次崩塌次数 */
     const topple = (budget) => {
       let n = 0
       while (n < budget && qh !== qt) {
@@ -88,6 +95,7 @@ const sandpile = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并重新分配网格 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -95,6 +103,7 @@ const sandpile = {
         ctx.fillStyle = '#0a0806'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧落沙、执行崩塌并着色渲染，附雪崩统计 */
       frame() {
         const d = buf.data
         /* 落沙：随机位置加 1 粒 */
@@ -125,11 +134,14 @@ const sandpile = {
         ctx.textAlign = 'left'
         ctx.fillText(`雪崩 ${avalanches} 次 · 最大 ${biggest} 次崩塌`, 12, 20)
       },
+      /** 指针交互（本 demo 不响应鼠标） */
       pointer() {},
+      /** 更新运行参数：落沙速率与单次崩塌上限 */
       setParam(key, v) {
         if (key === 'rate') rate = v
         if (key === 'cap') cap = v
       },
+      /** 执行动作：dump 倒一大把，reset 清空沙堆 */
       action(key) {
         if (key === 'dump') {
           /* 倒一大把：必然引发一次大崩塌，是看幂律最直观的方式 */
@@ -147,6 +159,7 @@ const sandpile = {
           biggest = 0
         }
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

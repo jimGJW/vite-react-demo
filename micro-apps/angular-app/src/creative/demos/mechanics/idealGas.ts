@@ -32,6 +32,11 @@ const idealGas = {
     { key: 'heat', label: '加热' },
     { key: 'cool', label: '冷却' },
   ],
+  /**
+   * 创建「理想气体与麦克斯韦分布」演示实例。
+   * @param {CanvasRenderingContext2D} ctx 主画布上下文，由宿主注入
+   * @returns {{ resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function }} 演示契约对象
+   */
   create(ctx) {
     const MAXP = 420
     const BINS = 26
@@ -46,11 +51,19 @@ const idealGas = {
     const vy = new Float32Array(MAXP)
     const hist = new Int32Array(BINS)
 
+    // 容器左边界（留 4% 余量）
     const boxL = () => w * 0.04
+    // 容器右边界（随活塞位置移动）
     const boxR = () => w * piston
+    // 容器上边界
     const boxT = () => h * 0.06
+    // 容器下边界
     const boxB = () => h * 0.94
 
+    /**
+     * 重新随机撒布所有分子：位置在盒内均匀分布，速率正比于 √温度，方向随机。
+     * @returns {void} 直接改写内部的位置与速度数组
+     */
     const reset = () => {
       const base = Math.sqrt(temp) * 150
       for (let i = 0; i < MAXP; i += 1) {
@@ -63,6 +76,11 @@ const idealGas = {
       }
     }
 
+    /**
+     * 推进一个固定步长的物理积分：分子匀速直线运动，撞墙按法向取反反弹。
+     * @param {number} dt 步长（秒），由 makeStepper 保证恒定
+     * @returns {void} 直接改写内部的位置与速度数组
+     */
     const step = (dt) => {
       const L = boxL()
       const R = boxR()
@@ -81,6 +99,12 @@ const idealGas = {
     const stepper = makeStepper(1 / 240, step)
 
     return {
+      /**
+       * 画布尺寸变化：更新宽高、重撒分子并铺底色。
+       * @param {number} nw 新宽度（CSS 像素）
+       * @param {number} nh 新高度（CSS 像素）
+       * @returns {void}
+       */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -88,6 +112,12 @@ const idealGas = {
         ctx.fillStyle = '#03050d'
         ctx.fillRect(0, 0, w, h)
       },
+      /**
+       * 渲染一帧：推进物理、画容器与活塞、画分子（色相编码速率）并叠加右上角速率直方图。
+       * @param {number} ts 时间戳（毫秒），本 demo 未使用
+       * @param {number} dt 距上一帧的间隔（秒），会先 clamp 到 0.05 防跳帧
+       * @returns {void}
+       */
       frame(ts, dt) {
         stepper(Math.min(dt, 0.05))
 
@@ -144,16 +174,24 @@ const idealGas = {
         ctx.font = '12px ui-monospace, monospace'
         ctx.fillText(`平均速率 ${meanSp.toFixed(0)}  ·  分子数 ${live}`, gx, gy + ght + 15)
       },
+      /**
+       * 指针交互：只响应按下与移动，用来拖动右侧的活塞。
+       * @param {string} kind 指针事件类型（down / move / up …）
+       * @param {number} x 指针的画布横坐标
+       * @returns {void} 直接改写活塞位置 piston
+       */
       pointer(kind, x) {
         if (kind !== 'down' && kind !== 'move') return
         /* 拖活塞：往左压 = 绝热压缩，温度自己升上去 */
         if (x > w * 0.3) piston = clamp(x / w, 0.35, 0.98)
       },
+      // 接收外部参数：分子数 / 温度 / 活塞位置
       setParam(key, v) {
         if (key === 'count') count = Math.min(MAXP, v)
         if (key === 'temp') { temp = v; reset() }
         if (key === 'piston') piston = v
       },
+      // 执行动作按钮：加热（全体提速）/ 冷却（全体减速）
       action(key) {
         if (key === 'heat') {
           temp = clamp(temp + 0.3, 0.2, 3)
@@ -164,6 +202,7 @@ const idealGas = {
           for (let i = 0; i < MAXP; i += 1) { vx[i] *= 0.7; vy[i] *= 0.7 }
         }
       },
+      // 本 demo 无需清理资源
       destroy() {},
     }
   },

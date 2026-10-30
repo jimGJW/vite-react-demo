@@ -16,10 +16,12 @@ export default function AnchorNav({ sections = [], height = 320, navWidth = 150 
   const bodyRef = useRef(null)
   const [active, setActive] = useState(sections?.[0]?.id ?? '')
 
+  // 滚动监听：每帧用 rAF 节流，定位当前所在版块并高亮
   useEffect(() => {
     const el = bodyRef.current
     if (!el) return undefined
     let raf = 0
+    // 滚动回调：rAF 内计算当前版块并更新高亮
     const onScroll = () => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
@@ -39,6 +41,7 @@ export default function AnchorNav({ sections = [], height = 320, navWidth = 150 
     }
   }, [sections])
 
+  // 平滑滚动到指定版块（分 12 帧匀速）
   const goTo = (id) => {
     const el = bodyRef.current
     const node = el?.querySelector(`#sec-${id}`)
@@ -46,6 +49,7 @@ export default function AnchorNav({ sections = [], height = 320, navWidth = 150 
     const target = node.offsetTop - el.offsetTop
     const step = (target - el.scrollTop) / 12
     let n = 0
+    // 逐帧推进滚动位置的匀速动画
     const tick = () => {
       el.scrollTop += step
       if (++n < 12) requestAnimationFrame(tick)

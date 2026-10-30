@@ -9,6 +9,16 @@ import { useI18n } from '@i18n/index.js'
 import QuakeMap from './QuakeMap.jsx'
 import StrongQuakes from './StrongQuakes.jsx'
 
+/**
+ * 地球看板「大地脉动」页签主组件：过去 24h 全球地震地图 + 列表 + 近 30 天强震统计。
+ * 数据由 useGeoData 的 quakes / bigQuakes 轮询提供，本组件只负责展示。
+ * @param {object} props
+ * @param {object} props.quakes - 24h 地震请求状态（loading / error）
+ * @param {object} props.quakeData - 24h 地震数据（含 quakes 列表）
+ * @param {object} props.bigQuakes - 近 30 天强震请求状态
+ * @param {object} props.bigData - 近 30 天强震数据（含 byDay / quakes / strongest 等）
+ * @returns {JSX.Element} 地震页签
+ */
 export default function QuakeTab({ quakes, quakeData, bigQuakes, bigData }) {
   const { t } = useI18n()
   return (

@@ -54,6 +54,7 @@ export default function StackedBarChart({
     series.reduce((s, ser) => s + (ser.data[ci]?.value || 0), 0))
   const { niceMin, niceMax, step } = niceBounds(0, Math.max(...totals))
   const span = niceMax - niceMin || 1
+  // 数值 → 纵坐标（像素）：线性映射，niceMin 落在底部基线
   const yAt = (v) => padT + plotH - ((v - niceMin) / span) * plotH
 
   const band = plotW / nCat

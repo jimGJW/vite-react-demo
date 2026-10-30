@@ -22,6 +22,7 @@ const splineFit = {
     { key: 'reseed', label: '重新撒点' },
     { key: 'flatten', label: '拉平噪声' },
   ],
+  // 创建演示实例：初始化控制点与拟合参数，返回生命周期方法
   create(ctx) {
     const MAXP = 14
     let w = 800
@@ -36,6 +37,7 @@ const splineFit = {
     /** 归一化 x ∈ [0,1] 上「一条平滑的真值」，撒点围绕它上下抖 */
     const truth = (u) => 0.52 + Math.sin(u * 5.4 + 0.7) * 0.19 - Math.cos(u * 11.3) * 0.06
 
+    // 沿真值曲线撒点并加上随机抖动
     const seed = () => {
       for (let i = 0; i < MAXP; i += 1) {
         const u = i / (MAXP - 1)
@@ -93,6 +95,7 @@ const splineFit = {
       return coef
     }
 
+    // 在归一化坐标 x 处求最小二乘多项式的值
     const evalPoly = (coef, x) => {
       if (!coef) return 0
       const xr = x * 2 - 1
@@ -103,16 +106,20 @@ const splineFit = {
     }
 
     return {
+      // 画布尺寸变化：更新宽高并重新撒点
       resize(nw, nh) {
         w = nw
         h = nh
         seed()
       },
+      // 每帧：绘制插值样条、最小二乘拟合线与残差竖线
       frame() {
         ctx.fillStyle = '#04060d'
         ctx.fillRect(0, 0, w, h)
 
+        // 归一化 x（0..1）→ 画布像素横坐标
         const X = (u) => 40 + u * (w - 80)
+        // 归一化 y（0..1）→ 画布像素纵坐标
         const Y = (v) => 26 + v * (h - 62)
 
         /* 网格 */
@@ -200,8 +207,11 @@ const splineFit = {
           ctx.fillText('正规方程奇异（点重合或阶数过高）', w - 300, h - 12)
         }
       },
+      // 指针交互：拖动控制点改变其高度
       pointer(kind, x, y) {
+        // 归一化 x（0..1）→ 画布像素横坐标
         const X = (u) => 40 + u * (w - 80)
+        // 归一化 y（0..1）→ 画布像素纵坐标
         const Y = (v) => 26 + v * (h - 62)
         if (kind === 'down') {
           let best = -1
@@ -217,17 +227,20 @@ const splineFit = {
         }
         if (kind === 'up' || kind === 'leave') drag = -1
       },
+      // 参数变更：更新点数 / 拟合阶数 / 抖动
       setParam(key, v) {
         if (key === 'n') { nPts = Math.min(MAXP, Math.round(v)); seed() }
         if (key === 'deg') deg = Math.round(v)
         if (key === 'noise') noise = v
       },
+      // 动作按钮：重新撒点或拉平噪声
       action(key) {
         if (key === 'reseed') seed()
         if (key === 'flatten') {
           for (let i = 0; i < nPts; i += 1) py[i] = truth(px[i])
         }
       },
+      // 无需清理资源
       destroy() {},
     }
   },

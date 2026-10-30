@@ -52,6 +52,7 @@ export default function DrilledBarChart({
 
   const level = crumb.length + 1
 
+  // 根据面包屑计算当前层级展示的数据（一级或某个一级项的二级）
   const currentData = useMemo(() => {
     if (crumb.length === 0) return data
     const parent = data[crumb[0]?.index]
@@ -60,12 +61,14 @@ export default function DrilledBarChart({
 
   const parentLabel = crumb[0]?.label ?? null
 
+  // 钻取到指定一级项的二级数据
   const drillTo = (parentIndex, parentLabel) => {
     const next = [{ index: parentIndex, label: parentLabel }]
     setCrumb(next)
     setHover(-1); setLegendHover(-1)
     onLevelChange && onLevelChange(2, next)
   }
+  // 返回上一级（清空面包屑）
   const goBack = () => {
     setCrumb([])
     setHover(-1); setLegendHover(-1)
@@ -119,6 +122,7 @@ export default function DrilledBarChart({
 
   const yTicks = []
   for (let v = niceMin; v <= niceMax + 1e-9; v += step) yTicks.push(v)
+  // 数值 → 画布纵坐标（顶部为最大值）
   const yScale = (v) => baseY - ((v - niceMin) / (niceMax - niceMin || 1)) * plotH
 
   // 柱子几何 + 颜色
@@ -154,6 +158,7 @@ export default function DrilledBarChart({
     color: b.color,
   }))
 
+  // 点击柱子：触发点击回调，必要时下钻到二级
   const handleBarClick = (b) => {
     onPointClick && onPointClick({ level, parentLabel, crumb, ...b }, b.i)
     if (crumb.length === 0 && b.hasChildren) drillTo(b.i, b.label)

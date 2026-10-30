@@ -17,6 +17,7 @@ import { useI18n } from '@i18n/index.js'
 
 /* ---------- 小工具 ---------- */
 
+// 数字补零到两位（用于时分秒格式化）
 const pad = (n) => String(n).padStart(2, '0')
 
 /** 主题 localStorage 键。默认白昼——地球看板的底色。 */

@@ -11,12 +11,14 @@
 import { DEFAULT_ENDPOINTS } from './config.js'
 import { NEW_CHAT_MARK } from './chatStream.js'
 
+// 构造一个 AbortError，供中断链路复用
 function abortError() {
   const err = new Error('aborted')
   err.name = 'AbortError'
   return err
 }
 
+// 可被 AbortSignal 中断的延时等待
 function delay(ms, signal) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) return reject(abortError())
@@ -24,6 +26,7 @@ function delay(ms, signal) {
       signal?.removeEventListener('abort', onAbort)
       resolve()
     }, ms)
+    // 中断回调：清掉定时器并以 AbortError 拒绝等待
     const onAbort = () => {
       clearTimeout(timer)
       reject(abortError())
@@ -32,6 +35,7 @@ function delay(ms, signal) {
   })
 }
 
+// 生成带前缀的唯一 id（session / 轮次 / 分享通用）
 const uid = (p = 's') => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
 /** 拆掉 path 上的 query，与显式 params 合并（两种调用姿势都兼容） */
@@ -67,6 +71,7 @@ const MARKDOWN_ANSWER = `### 结论概览
 \`\`\`
 `
 
+// 造 n 条表格样本数据（温度 / 湿度 / 压力随时间）
 function tableRows(n = 8) {
   const base = Date.now() - n * 3600_000
   return Array.from({ length: n }, (_, i) => {
@@ -80,6 +85,7 @@ function tableRows(n = 8) {
   })
 }
 
+// 造 n 条折线样本数据（时间 / 温度）
 function chartSeries(n = 24) {
   const base = Date.now() - n * 3600_000
   return Array.from({ length: n }, (_, i) => {
@@ -96,6 +102,7 @@ const LIST_ITEMS = [
   { id: 'R-1004', name: '四号采集点', type: '在线', location: 'B 区 · 4 层', note: '最近同步 1 分钟前' },
 ]
 
+// 造 n 条任务表样本数据（类型 / 状态 / 报告）
 function taskRows(n = 6) {
   const types = ['例行巡检', '数据校准', '异常复核', '固件升级']
   const status = ['已完成', '处理中', '待处理']
@@ -132,8 +139,10 @@ function pickAnswer(question = '') {
 
 /* ---------------------------------------------------------------- 会话存储 */
 
+// 预置几条示例历史会话（演示 / 联调占位）
 function seedSessions() {
   const now = Date.now()
+  // 拼一条示例会话（标题/回答/内容类型/多少毫秒前）
   const make = (sessionTitle, answer, contentType, ago) => ({
     sessionId: uid('h'),
     title: sessionTitle,
@@ -272,6 +281,7 @@ export function createMockApi({ endpoints = {}, latency = 60, answers } = {}) {
     kind: 'mock',
     endpoints: ep,
 
+    // 流式发消息：按 状态帧 → 内容帧 → stop 帧 顺序吐帧
     async sendChat(payload = {}, { signal, onFrame } = {}) {
       const { question = '', sessionId = null, sessionDetailId = '', regenerate = false } = payload
 
@@ -371,6 +381,7 @@ export function createMockApi({ endpoints = {}, latency = 60, answers } = {}) {
       return undefined
     },
 
+    // GET：历史列表 / 详情 / 分享详情 / 批量导出轮询结果
     async get(rawPath, rawParams = {}, { signal } = {}) {
       await roundTrip(signal)
       const { path, params } = splitPath(rawPath, rawParams)
@@ -401,6 +412,7 @@ export function createMockApi({ endpoints = {}, latency = 60, answers } = {}) {
       return null
     },
 
+    // POST：赞踩 / 生成分享 / 提交批量导出任务
     async post(rawPath, body = {}, { signal } = {}) {
       await roundTrip(signal)
       const { path } = splitPath(rawPath)
@@ -421,6 +433,7 @@ export function createMockApi({ endpoints = {}, latency = 60, answers } = {}) {
       return null
     },
 
+    // DELETE：删除历史会话
     async del(rawPath, rawParams = {}, { signal } = {}) {
       await roundTrip(signal)
       const { path, params } = splitPath(rawPath, rawParams)

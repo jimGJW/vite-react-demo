@@ -23,6 +23,7 @@ const STATUS_COLOR = {
 
 const PREFERRED_ORDER = ['time', 'id', 'type', 'status', 'report']
 
+// 按优先顺序构建任务表列（状态字段用彩色标签渲染）
 function buildColumns(lang) {
   const keys = PREFERRED_ORDER.filter((k) => FIELD_LABELS[k])
   return keys.map((key) => ({
@@ -43,6 +44,16 @@ function buildColumns(lang) {
   }))
 }
 
+/**
+ * 任务表卡片：渲染任务列表，支持行选择与批量打包导出。
+ * @param {object} props
+ * @param {Array|string|{content:Array}} props.data 任务数据（支持数组 / JSON 字符串 / { content: [] }）
+ * @param {string} [props.title] 卡片标题
+ * @param {Array<string|number>} [props.taskIds] 导出的任务 ID 列表（不传则取行数据里的 id）
+ * @param {boolean} [props.shareState=false] 分享态：隐藏导出按钮与行选择
+ * @param {{get:Function, post:Function, endpoints:object}} props.api 请求封装
+ * @returns {JSX.Element} 任务表卡片
+ */
 export default memo(function TaskTable({ data, title, taskIds, shareState = false, api }) {
   const { t, lang } = useI18n()
   /* 同 DataTable：预生成行唯一键 _key，避免依赖 antd rowKey 已弃用的 index 参数 */
@@ -53,6 +64,7 @@ export default memo(function TaskTable({ data, title, taskIds, shareState = fals
         .map((r, i) => ({ ...r, _key: r.id || `t-${i}` })),
     [data],
   )
+  // 构建任务表列定义（按语言取列名）
   const columns = useMemo(() => buildColumns(lang), [lang])
   const [selected, setSelected] = useState([])
   const [exporting, setExporting] = useState(false)
@@ -60,6 +72,7 @@ export default memo(function TaskTable({ data, title, taskIds, shareState = fals
   const cancelledRef = useRef(false)
   const timerRef = useRef(null)
 
+  // 卸载时标记已取消并清理轮询定时器
   useEffect(() => {
     cancelledRef.current = false
     return () => {
@@ -72,6 +85,7 @@ export default memo(function TaskTable({ data, title, taskIds, shareState = fals
   const pollResult = (pollId) =>
     new Promise((resolve, reject) => {
       const startedAt = Date.now()
+      // 单次轮询：请求一次结果，未完成则排下一次定时器
       const tick = async () => {
         if (cancelledRef.current) return reject(new Error('cancelled'))
         try {
@@ -88,6 +102,7 @@ export default memo(function TaskTable({ data, title, taskIds, shareState = fals
       tick()
     })
 
+  // 提交批量导出任务并轮询结果，完成后新开页面下载
   const exportBatch = async (ids) => {
     if (!ids?.length) {
       message.warning(t('chatbot.task.selectFirst'))

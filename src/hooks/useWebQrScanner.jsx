@@ -24,6 +24,7 @@ import { MESSAGES, DEFAULT_LANG, isSupportedLang, translate } from '../i18n'
  * ===================================================================== */
 
 let scanningLock = false
+// 生成唯一 DOM id 前缀，保证同屏多个弹窗的元素 id 互不冲突
 const genId = () => `qr-${Date.now()}-${Math.random().toString(36).slice(2)}`
 
 /* 镜像 I18nProvider 的语种解析（localStorage['app.lang.v1'] → 浏览器语言 → 简体中文）：
@@ -76,6 +77,7 @@ export function openQrScanner({ onSuccess, onCancel, onError }) {
   rootEl.appendChild(host)
   overlayRoot = createRoot(host)
 
+  // 安全停止扫码实例（未启动 / 已释放时静默跳过）
   const safeStop = () => {
     if (!scannerInstance) return
     try {
@@ -89,6 +91,7 @@ export function openQrScanner({ onSuccess, onCancel, onError }) {
     scannerInstance = null
   }
 
+  // 销毁弹窗：释放扫描锁、stop 实例、卸载 React 根并清 DOM（isCancel 触发 onCancel）
   const destroy = (isCancel = false) => {
     if (destroyed) return
     destroyed = true
@@ -103,6 +106,7 @@ export function openQrScanner({ onSuccess, onCancel, onError }) {
     if (isCancel) onCancel?.()
   }
 
+  // 文件 → Image 对象：FileReader 读为 dataURL 再 new Image 异步解析
   const fileToImage = (file) =>
     new Promise((resolve, reject) => {
       const reader = new FileReader()
@@ -116,6 +120,7 @@ export function openQrScanner({ onSuccess, onCancel, onError }) {
       reader.readAsDataURL(file)
     })
 
+  // 相册选图后静态识别二维码：读图 → QrScanner.scanImage → 成功回调并销毁
   const handleUpload = async (e) => {
     const loadingDom = document.getElementById(loadingId)
     const file = e.target.files?.[0]

@@ -58,6 +58,7 @@ export function AssistantProvider({ children }) {
   /** 待填入 AI Agent 输入框的文本（语音助手 → Agent 的传值通道） */
   const [agentTask, setAgentTask] = useState('')
 
+  // 打开指定面板（未传目标时默认 AI Agent）
   const open = useCallback((target) => {
     setActive(target || TARGET.AGENT)
   }, [])
@@ -67,10 +68,12 @@ export function AssistantProvider({ children }) {
     setActive((prev) => (target && prev !== target ? prev : null))
   }, [])
 
+  // 开/关切换指定面板
   const toggle = useCallback((target) => {
     setActive((prev) => (prev === target ? null : target))
   }, [])
 
+  // 清空待填入 AI Agent 输入框的文本
   const consumeAgentTask = useCallback(() => setAgentTask(''), [])
 
   /** 把一段文本（通常来自语音识别）送进 AI Agent 输入框 */
@@ -81,6 +84,7 @@ export function AssistantProvider({ children }) {
 
   // 监听全局事件，供非 React 环境唤起助手
   useEffect(() => {
+    // 解析全局助手事件并按 action 分发到 open/close/toggle/fill
     const onEvent = (e) => {
       const { target = TARGET.AGENT, action = 'open', payload } = e.detail || {}
       if (action === 'open') setActive(target)
@@ -95,6 +99,7 @@ export function AssistantProvider({ children }) {
     return () => window.removeEventListener(ASSISTANT_EVENT, onEvent)
   }, [close, toggle])
 
+  // 记忆化 Context 值，避免无关状态变化触发消费者重渲染
   const value = useMemo(
     () => ({
       active,

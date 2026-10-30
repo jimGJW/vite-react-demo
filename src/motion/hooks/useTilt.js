@@ -30,11 +30,18 @@ export function useTilt({ max = 10, scale = 1.03 } = {}) {
   const ref = useRef(null)
   const reduced = useReducedMotion()
 
+  // 绑定指针监听：离开 / 失焦 / 卸载时复位 transform
   useEffect(() => {
     const el = ref.current
     if (!el || reduced) return undefined
 
     let frame = 0
+    /**
+     * 指针移动 → 更新元素 3D 倾斜与放大。
+     * 高频事件用 rAF 合并：同一帧内只处理最后一次移动。
+     * @param {PointerEvent} e 指针事件
+     * @returns {void} 直接改写元素的 transform 样式
+     */
     const onMove = (e) => {
       if (frame) return
       frame = requestAnimationFrame(() => {
@@ -48,6 +55,7 @@ export function useTilt({ max = 10, scale = 1.03 } = {}) {
           ` rotateY(${(px * max).toFixed(2)}deg) scale(${scale})`
       })
     }
+    // 复位：取消挂起的帧并清空 transform（鼠标移出 / 失焦 / 卸载时调用）
     const reset = () => {
       cancelAnimationFrame(frame)
       frame = 0

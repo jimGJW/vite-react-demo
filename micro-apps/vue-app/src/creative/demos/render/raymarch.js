@@ -32,6 +32,11 @@ const raymarch = {
     { key: 'next', label: '换组合' },
     { key: 'light', label: '换光位' },
   ],
+  /**
+   * 创建光线步进演示实例：初始化几何参数、光位与场缓冲，返回生命周期方法。
+   * @param {object} ctx - 运行环境（提供画布等）
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     const buf = makeFieldBuffer(7)
     let w = 800
@@ -69,11 +74,17 @@ const raymarch = {
     }
 
     return {
+      // 画布尺寸变化：同步场缓冲尺寸
       resize(nw, nh) {
         w = nw
         h = nh
         buf.resize(w, h)
       },
+      /**
+       * 每帧：逐像素投射光线做 SDF 步进求交，命中后用距离场数值梯度求法线并着色。
+       * @param {number} ts - 时间戳（毫秒），本 demo 未使用
+       * @param {number} dt - 距上一帧的秒数，用于累加旋转角
+       */
       frame(ts, dt) {
         t += dt * spin
         const ca = Math.cos(t)
@@ -136,16 +147,20 @@ const raymarch = {
         }
         buf.blit(ctx, w, h)
       },
+      // 指针交互（本 demo 无交互，空实现）
       pointer() {},
+      // 参数变更：圆环粗细 / 旋转速度 / 暗部深度
       setParam(key, v) {
         if (key === 'torus') torusR = v
         if (key === 'spin') spin = v
         if (key === 'shade') shade = v
       },
+      // 动作：换几何组合 / 换光源方位
       action(key) {
         if (key === 'next') combo = (combo + 1) % 3
         if (key === 'light') lightA += 1.1
       },
+      // 清理资源（本 demo 无需额外释放）
       destroy() {},
     }
   },

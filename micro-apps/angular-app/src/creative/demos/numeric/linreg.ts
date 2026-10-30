@@ -33,6 +33,7 @@ const linreg = {
     { key: 'reset', label: '重置参数' },
     { key: 'train', label: '一口气训 400 步' },
   ],
+  // 创建演示实例：初始化散点与拟合参数，返回生命周期方法
   create(ctx) {
     const MAXN = 400
     let w = 800
@@ -52,6 +53,7 @@ const linreg = {
     const hist = new Float32Array(240)
     let histLen = 0
 
+    // 把当前损失压入历史（环形缓冲，满了就整体左移）
     const pushLoss = (v) => {
       if (histLen < hist.length) { hist[histLen] = v; histLen += 1 } else {
         hist.copyWithin(0, 1)
@@ -59,6 +61,7 @@ const linreg = {
       }
     }
 
+    // 计算当前参数下的均方误差
     const mse = () => {
       let s = 0
       for (let i = 0; i < nPts; i += 1) {
@@ -68,6 +71,7 @@ const linreg = {
       return s / nPts
     }
 
+    // 采样：按真值直线加噪声生成散点并重置参数
     const seed = () => {
       trueA = rand(0.25, 0.85)
       trueB = rand(-0.05, 0.45)
@@ -79,6 +83,7 @@ const linreg = {
       reset()
     }
 
+    // 重置拟合参数与损失历史到零起点
     const reset = () => {
       wa = 0
       wb = 0
@@ -88,6 +93,7 @@ const linreg = {
       pushLoss(loss)
     }
 
+    // 梯度下降一步：按负梯度更新斜率/截距（含发散钳制）
     const trainOnce = () => {
       /* 批量梯度：两个偏导 = 2 × 平均残差 × (x 或 1) */
       let ga = 0
@@ -110,11 +116,13 @@ const linreg = {
     }
 
     return {
+      // 画布尺寸变化：更新宽高并重新采样
       resize(nw, nh) {
         w = nw
         h = nh
         seed()
       },
+      // 每帧：走若干步梯度并绘制散点/拟合线/损失曲线
       frame() {
         /* 每帧走 stepsPer 步梯度 —— 调小能看清「一步步挪」的过程 */
         for (let k = 0; k < stepsPer; k += 1) trainOnce()
@@ -126,7 +134,9 @@ const linreg = {
         const padR = 200
         const padT = 24
         const padB = 30
+        // 数据域 u（0~1）→ 画布横坐标
         const X = (u) => padL + u * (w - padL - padR)
+        // 数据域 v（0~1）→ 画布纵坐标（已按 1.15 高度留白做翻转）
         const Y = (v) => padT + (1.15 - v) / 1.45 * (h - padT - padB)
 
         /* 数据点 */
@@ -205,18 +215,22 @@ const linreg = {
         ctx.fillStyle = mx > 4 ? '#ff7b7b' : '#9dffbe'
         ctx.fillText(mx > 4 ? '⚠ 学习率过大，已在发散' : '✓ 稳定下降', lx, ly + lh + 48)
       },
+      // 本演示无指针交互
       pointer() {},
+      // 参数变更：更新学习率 / 噪声 / 点数 / 每帧步数
       setParam(key, v) {
         if (key === 'lr') lr = v / 100
         if (key === 'noise') { noise = v; seed() }
         if (key === 'points') nPts = Math.min(MAXN, Math.round(v))
         if (key === 'steps') stepsPer = Math.round(v)
       },
+      // 动作按钮：重新采样 / 重置参数 / 一口气训 400 步
       action(key) {
         if (key === 'reseed') seed()
         if (key === 'reset') reset()
         if (key === 'train') { for (let i = 0; i < 400; i += 1) trainOnce() }
       },
+      // 无需清理资源
       destroy() {},
     }
   },

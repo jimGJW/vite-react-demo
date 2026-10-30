@@ -22,6 +22,11 @@ const slimeMaze = {
     { key: 'newmaze', label: '换一个迷宫' },
     { key: 'flush', label: '清掉痕迹' },
   ],
+  /**
+   * 构建黏菌迷宫 demo 实例：初始化参数、墙体与气味场，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     const MAXA = 600
     let w = 800
@@ -39,6 +44,7 @@ const slimeMaze = {
 
     const goal = { x: 0.9, y: 0.5 }
 
+    /** 分配墙体与气味缓冲，重建迷宫并放置所有智能体 */
     const alloc = () => {
       const c = 8
       gw = Math.max(8, Math.floor(w / c))
@@ -50,6 +56,7 @@ const slimeMaze = {
       for (let i = 0; i < MAXA; i += 1) resetAgent(i)
     }
 
+    /** 用几道带缺口的竖墙构造「梳子」迷宫 */
     const buildMaze = () => {
       walls.fill(0)
       /* 竖墙 + 缺口：简单的「梳子」迷宫，足够体现绕行 */
@@ -64,11 +71,13 @@ const slimeMaze = {
       }
     }
 
+    /** 把第 i 个智能体随机放到迷宫左侧入口附近 */
     const resetAgent = (i) => {
       ax[i] = w * rand(0.03, 0.09)
       ay[i] = h * rand(0.1, 0.9)
     }
 
+    /** 把像素坐标映射到网格下标，越界返回 -1 */
     const cAt = (x, y) => {
       const xi = Math.floor(x)
       const yi = Math.floor(y)
@@ -76,17 +85,20 @@ const slimeMaze = {
       return yi * gw + xi
     }
 
+    /** 判断像素坐标 (x,y) 是否落在墙体内 */
     const isWall = (x, y) => {
       const i = cAt(x / 8, y / 8)
       return i < 0 ? true : walls[i] === 1
     }
 
+    /** 返回像素坐标 (x,y) 处的气味浓度（越界为 0） */
     const scentAt = (x, y) => {
       const i = cAt(x / 8, y / 8)
       return i < 0 ? 0 : scent[i]
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并重新分配网格 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -94,6 +106,7 @@ const slimeMaze = {
         ctx.fillStyle = '#04060c'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧扩散气味、让智能体趋化避障并渲染墙面/气味/智能体 */
       frame(ts, dt) {
         const step = Math.min(dt, 1 / 30)
         /* 气味：从出口往外扩散 + 缓慢衰减 */
@@ -167,16 +180,20 @@ const slimeMaze = {
           ctx.fillRect(ax[i] - 1.2, ay[i] - 1.2, 2.4, 2.4)
         }
       },
+      /** 指针交互（本 demo 不响应鼠标） */
       pointer() {},
+      /** 更新运行参数：智能体数、转向幅度、速度 */
       setParam(key, v) {
         if (key === 'agents') nAgents = Math.min(MAXA, v)
         if (key === 'sense') sense = v
         if (key === 'speed') speed = v
       },
+      /** 执行动作：newmaze 换迷宫，flush 清空气味痕迹 */
       action(key) {
         if (key === 'newmaze') { buildMaze(); scent.fill(0) }
         if (key === 'flush') scent.fill(0)
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

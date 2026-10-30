@@ -29,6 +29,7 @@ const SPOT_COLORS = {
  */
 export function WaveForecast({ spots }) {
   const { t } = useI18n()
+  // 过滤掉预报点不足 2 个的站，并为每站补上固定线色
   const series = useMemo(
     () =>
       (spots || [])
@@ -42,7 +43,9 @@ export function WaveForecast({ spots }) {
   const PAD = { l: 40, r: 14, t: 14, b: 26 }
   const max = Math.max(0.5, ...series.flatMap((s) => s.forecast.map((p) => p.h || 0))) * 1.15
   const n = series[0].forecast.length
+  // 预报点序号 → 横坐标（像素）：按站点预报点数量均分绘图区宽度
   const x = (i) => PAD.l + (i / (n - 1)) * (W - PAD.l - PAD.r)
+  // 浪高（米）→ 纵坐标（像素）：0 落在底部基线，向上线性增长
   const y = (v) => PAD.t + (1 - Math.max(0, v) / max) * (H - PAD.t - PAD.b)
   const ticks = [0, max / 2, max].map((v) => Number(v.toFixed(1)))
   return (

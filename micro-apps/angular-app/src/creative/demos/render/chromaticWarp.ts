@@ -32,6 +32,11 @@ const chromaticWarp = {
     { key: 'swap', label: '换图案' },
     { key: 'reset', label: '归零色散' },
   ],
+  /**
+   * 创建色散扭曲演示实例：初始化参数与离屏缓冲，返回薄壳约定的生命周期方法。
+   * @param {CanvasRenderingContext2D} ctx 画布 2D 上下文
+   * @returns {{resize:Function, frame:Function, pointer:Function, setParam:Function, action:Function, destroy:Function}} 生命周期方法集合
+   */
   create(ctx) {
     const buf = makeFieldBuffer(4)
     let w = 800
@@ -60,11 +65,23 @@ const chromaticWarp = {
     }
 
     return {
+      /**
+       * 画布尺寸变化：更新宽高并同步离屏缓冲尺寸。
+       * @param {number} nw 新画布宽度
+       * @param {number} nh 新画布高度
+       * @returns {void}
+       */
       resize(nw, nh) {
         w = nw
         h = nh
         buf.resize(w, h)
       },
+      /**
+       * 每帧逐像素渲染：对 R/G/B 三通道施加不同偏移量的同一扭曲场，再把离屏缓冲贴回画布。
+       * @param {number} ts 帧时间戳（毫秒，本演示未用）
+       * @param {number} dt 距上一帧的时间间隔（秒）
+       * @returns {void}
+       */
       frame(ts, dt) {
         t += dt * speed
         const d = buf.data
@@ -92,16 +109,29 @@ const chromaticWarp = {
         }
         buf.blit(ctx, w, h)
       },
+      // 本演示无指针交互
       pointer() {},
+      /**
+       * 参数热更新：色散强度 / 扭曲强度 / 流动速度。
+       * @param {string} key 参数名
+       * @param {number} v 参数值
+       * @returns {void}
+       */
       setParam(key, v) {
         if (key === 'amount') amount = v
         if (key === 'warp') warp = v
         if (key === 'speed') speed = v
       },
+      /**
+       * 动作按钮：swap 换底层图案，reset 把色散强度归零。
+       * @param {string} key 动作名
+       * @returns {void}
+       */
       action(key) {
         if (key === 'swap') mode = (mode + 1) % 3
         if (key === 'reset') amount = 0
       },
+      // 无需清理资源
       destroy() {},
     }
   },

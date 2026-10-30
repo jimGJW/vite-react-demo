@@ -37,13 +37,16 @@ function useCachePlayer({ mode }) {
   const inflightRef = useRef(new Map()) // q -> true
   const cacheRef = useRef(new Map()) // q -> expireAt
 
+  // 清空所有定时器
   const clearAll = useCallback(() => {
     timersRef.current.forEach(clearTimeout)
     timersRef.current = []
   }, [])
 
+  // 追加一条请求路径日志（via: net | dedup | cache）
   const pushLog = useCallback((entry) => setLog((l) => [...l, entry]), [])
 
+  // 请求 settle：移出 in-flight，ttl 模式写入过期时间
   const settle = useCallback((q, delay) => {
     timersRef.current.push(setTimeout(() => {
       inflightRef.current.delete(q)
@@ -51,6 +54,7 @@ function useCachePlayer({ mode }) {
     }, delay))
   }, [mode])
 
+  // 提问：按 mode 走 net（真实请求）/ dedup（in-flight 合并）/ cache（命中）三条路径
   const ask = useCallback((q, n) => {
     if (mode === 'ttl') {
       const exp = cacheRef.current.get(q)
@@ -68,6 +72,7 @@ function useCachePlayer({ mode }) {
     settle(q, NET_MS)
   }, [mode, pushLog, settle])
 
+  // 按 SCRIPT 逐步排程提问（每步间隔 STEP_MS）
   const start = useCallback(() => {
     clearAll()
     inflightRef.current = new Map()
@@ -80,6 +85,7 @@ function useCachePlayer({ mode }) {
     timersRef.current.push(setTimeout(() => setDone(true), SCRIPT.length * STEP_MS + NET_MS + 200))
   }, [ask, clearAll])
 
+  // 重置日志与完成状态（保留定时器清理）
   const reset = useCallback(() => {
     clearAll()
     setLog([])
@@ -131,6 +137,7 @@ const MemoPanel = memo(CachePanel)
 function CacheDemo() {
   const { t } = useI18n()
   const [picked, setPicked] = useState(STRATS)
+  // 技能勾选变化（取消勾选即卸载对应面板、清理定时器）
   const onPick = useCallback((vals) => setPicked(vals), [])
   const pickOptions = useMemo(() => STRATS.map((s) => ({ label: t(`agent.cache-${s}`), value: s })), [t])
   const active = useMemo(() => STRATS.filter((s) => picked.includes(s)), [picked])

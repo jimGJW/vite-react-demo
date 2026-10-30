@@ -34,12 +34,18 @@ export default function DataVizLab() {
   const dragRef = useRef(null)
   const heatLayoutRef = useRef({ cw: 0, ch: 0, padLeft: 0, padTop: 0 })
 
+  // 初始化三张 canvas 的绘制、事件监听与 rAF 主循环，卸载时统一清理
   useEffect(() => {
     const graphEl = graphRef.current
     const wordEl = wordRef.current
     const heatEl = heatRef.current
     if (!graphEl || !wordEl || !heatEl) return undefined
 
+    /**
+     * 按设备像素比重设 canvas 尺寸并返回已设好变换的 2D 上下文。
+     * @param {HTMLCanvasElement} el 目标 canvas
+     * @returns {CanvasRenderingContext2D} 已应用 dpr 缩放的上下文
+     */
     const ctxOf = (el) => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       el.width = el.clientWidth * dpr
@@ -51,6 +57,10 @@ export default function DataVizLab() {
     const gctx = ctxOf(graphEl)
 
     /* ---------- ① 力导向图 ---------- */
+    /**
+     * 给力导向图撒初始位置：节点随机分布在画布中心附近。
+     * @returns {void} 重建 simRef 中的节点数组
+     */
     const seedGraph = () => {
       const w = graphEl.clientWidth
       const h = graphEl.clientHeight
@@ -63,6 +73,10 @@ export default function DataVizLab() {
       }))
     }
 
+    /**
+     * 力导向图的一步物理迭代：节点间平方反比斥力 + 边的胡克弹簧 + 向心力 + 阻尼。
+     * @returns {void} 直接改写 simRef 中各节点的位置与速度
+     */
     const graphStep = () => {
       const sim = simRef.current
       const w = graphEl.clientWidth
@@ -116,6 +130,10 @@ export default function DataVizLab() {
       }
     }
 
+    /**
+     * 绘制力导向图：连线 + 节点圆点 + 标签，全部直接写 canvas。
+     * @returns {void}
+     */
     const graphDraw = () => {
       const sim = simRef.current
       const w = graphEl.clientWidth
@@ -150,6 +168,10 @@ export default function DataVizLab() {
     }
 
     /* ---------- ② 词云 ---------- */
+    /**
+     * 绘制螺旋词云：按权重定字号，沿阿基米德螺线往外试位直到不与已放置词重叠。
+     * @returns {void} 直接写 canvas
+     */
     const drawWordCloud = () => {
       const ctx = ctxOf(wordEl)
       const w = wordEl.clientWidth
@@ -209,6 +231,10 @@ export default function DataVizLab() {
     }
 
     /* ---------- ③ 热力矩阵 ---------- */
+    /**
+     * 绘制热力矩阵：画轴标签并按格子值插值出颜色。
+     * @returns {void} 直接写 canvas，并把格子尺寸记入 heatLayoutRef 供悬停读数换算
+     */
     const drawHeat = () => {
       const ctx = ctxOf(heatEl)
       const w = heatEl.clientWidth
@@ -241,6 +267,10 @@ export default function DataVizLab() {
       })
     }
 
+    /**
+     * 重画全部三张图：重设力导向图并重播种子，重画词云与热力矩阵。
+     * @returns {void}
+     */
     const redrawAll = () => {
       ctxOf(graphEl)
       seedGraph()
@@ -250,6 +280,10 @@ export default function DataVizLab() {
 
     /* ---------- 主循环：力导向图持续收敛，其余两张只在尺寸变化时重画 ---------- */
     let raf = 0
+    /**
+     * rAF 主循环：每帧推进并重画力导向图。
+     * @returns {void} 递归安排下一帧
+     */
     const tick = () => {
       graphStep()
       graphDraw()
@@ -270,20 +304,37 @@ export default function DataVizLab() {
     }
 
     /* ---------- 交互 ---------- */
+    /**
+     * 按鼠标位置找出命中的力导向图节点（半径额外放 6px 容差）。
+     * @param {PointerEvent} e 指针事件
+     * @returns {Object|null} 命中的节点；没命中返回 null
+     */
     const pickNode = (e) => {
       const rect = graphEl.getBoundingClientRect()
       const x = e.clientX - rect.left
       const y = e.clientY - rect.top
       return simRef.current.find((n) => Math.hypot(n.x - x, n.y - y) <= n.r + 6) || null
     }
+    // 按下：记录被拖住的节点（null 表示没命中任何节点）
     const onDown = (e) => { dragRef.current = pickNode(e) }
+    // 松开 / 移出：解除拖拽
     const onUp = () => { dragRef.current = null }
+    /**
+     * 拖拽中：把被拖节点的位置跟着指针走，并夹在画布范围内。
+     * @param {PointerEvent} e 指针事件
+     * @returns {void} 直接改写被拖节点的位置
+     */
     const onMove = (e) => {
       if (!dragRef.current) return
       const rect = graphEl.getBoundingClientRect()
       dragRef.current.x = clamp(e.clientX - rect.left, 8, rect.width - 8)
       dragRef.current.y = clamp(e.clientY - rect.top, 8, rect.height - 8)
     }
+    /**
+     * 热力图悬停：算出所在单元格并把读数写进 DOM 文本（不触发 React 渲染）。
+     * @param {PointerEvent} e 指针事件
+     * @returns {void} 直接改写 readoutRef 里的文本与透明度
+     */
     const onHeatMove = (e) => {
       const rect = heatEl.getBoundingClientRect()
       const { cw, ch, padLeft, padTop } = heatLayoutRef.current
@@ -300,6 +351,7 @@ export default function DataVizLab() {
       tip.firstChild.textContent = `${cell.day} ${String(cell.hour).padStart(2, '0')}:00`
       tip.lastChild.textContent = `${cell.value} 次`
     }
+    // 指针移出热力图：隐藏读数浮层
     const onHeatLeave = () => {
       if (readoutRef.current) readoutRef.current.style.opacity = '0'
     }

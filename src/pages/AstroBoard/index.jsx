@@ -66,6 +66,12 @@ import RelatedData from '@components/RelatedData/index.jsx'
 import { TAB_KEYS } from '@lib/boards/relations.js'
 import { healthOf } from '@lib/boards/health.js'
 
+/**
+ * 深空数据看板主组件：汇总 ISS / 空间站 / 空间天气 / 系外行星 / 太阳活动等数据源，
+ * 顶部指标条 + 多页签（地球、太阳、太阳活动、星图、APOD、深空、发射、彗星、近地天体、观测、案例）。
+ * @param {{lockedTab?: string}} [props] - lockedTab 传入时锁定页签并隐藏页签栏
+ * @returns {JSX.Element} 看板整页
+ */
 export default function AstroBoard({ lockedTab = null } = {}) {
   const { iss, stations, spaceWeather, exoplanets, neo, launches, solarActivity, aurora, solarCycle, apod, comet, approach, observe, reloadAll } = useAstroData()
   const [selected, setSelected] = useState('css-tianhe')
@@ -79,6 +85,7 @@ export default function AstroBoard({ lockedTab = null } = {}) {
   const [searchParams, setSearchParams] = useSearchParams()
   const tabParam = searchParams.get('tab')
   const activeTab = TAB_KEYS.astro.includes(tabParam) ? tabParam : 'earth'
+  // 切换页签时同步写回 URL（replace，不新增历史记录）
   const onTabChange = (k) => setSearchParams({ tab: k }, { replace: true })
 
   /** 本看板实时健康度：给「关联数据」底部的三方监控条用 */

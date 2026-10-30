@@ -50,6 +50,10 @@ export default function CompareLayout({
   const { t } = useI18n()
   const loaded = Boolean(subApps.vue?.microApp)
 
+  /**
+   * 打开 Vue 子应用对应页面：已加载且正在宿主页时直接 update 定位，
+   * 否则记录定位意图后跳到 /micro-vue，由宿主页加载子应用并定位。
+   */
   const openInVueApp = () => {
     if (loaded && pathname === '/micro-vue') {
       try { subApps.vue.microApp.update({ path: vueAppPath }) } catch { /* 子应用可能正在卸载 */ }

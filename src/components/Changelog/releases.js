@@ -203,6 +203,7 @@ export const FRESH_DAYS = 7
 const NOW_MS = Date.now()
 const DAY_MS = 24 * 60 * 60 * 1000
 
+// 将 release 的 date 字符串解析为当天 0 点的毫秒时间戳
 const releaseTs = (r) => new Date(`${r.date}T00:00:00`).getTime()
 
 /** 处于「新」窗口内的批次 id 列表 */
@@ -213,6 +214,7 @@ export const FRESH_RELEASE_IDS = RELEASES
 /** 某批次是否处于「新」窗口内（红标展示） */
 export const isFreshRelease = (id) => FRESH_RELEASE_IDS.includes(id)
 
+// 按批次 id 取 release，找不到返回 null
 export const getRelease = (id) => RELEASES.find((r) => r.id === id) || null
 
 /** 路由 → 最近一次改动所属 release（用于侧边栏下标 icon，取最新批次） */

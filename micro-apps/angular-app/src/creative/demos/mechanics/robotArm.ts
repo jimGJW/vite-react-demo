@@ -31,6 +31,11 @@ const robotArm = {
     { key: 'reach', label: '换目标' },
     { key: 'wave', label: '自动挥动' },
   ],
+  /**
+   * 创建机械臂逆运动学演示实例：初始化臂节参数、目标点与自动挥动状态，返回生命周期方法。
+   * @param {object} ctx - 运行环境（提供画布等）
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -42,8 +47,10 @@ const robotArm = {
     let waving = true
     let waveT = 0
 
+    /** 机械臂根节点坐标（固定在画面左下方） */
     const rootAt = () => ({ x: w * 0.2, y: h * 0.72 })
 
+    /** 重建初始关节链：各节按固定角度依次排开 */
     const reset = () => {
       const root = rootAt()
       nodes = []
@@ -97,6 +104,7 @@ const robotArm = {
     }
 
     return {
+      // 画布尺寸变化：重建关节链并铺底色
       resize(nw, nh) {
         w = nw
         h = nh
@@ -104,6 +112,11 @@ const robotArm = {
         ctx.fillStyle = '#04060e'
         ctx.fillRect(0, 0, w, h)
       },
+      /**
+       * 每帧：推进目标点（自动挥动时）、解算关节位置，并绘制工作空间圆、目标十字与渐变臂身。
+       * @param {number} ts - 时间戳（毫秒），本 demo 未使用
+       * @param {number} dt - 距上一帧的秒数
+       */
       frame(ts, dt) {
         if (waving) {
           waveT += dt
@@ -155,17 +168,20 @@ const robotArm = {
         ctx.arc(nodes[0].x, nodes[0].y, 6, 0, TAU)
         ctx.fill()
       },
+      // 指针交互：按下或拖动时把目标点移到光标处，并关闭自动挥动
       pointer(kind, x, y) {
         if (kind !== 'down' && kind !== 'move') return
         waving = false
         target.x = x
         target.y = y
       },
+      // 参数变更：节数/总长改变需重建关节链，迭代次数直接生效
       setParam(key, v) {
         if (key === 'segments') { nSeg = v; reset() }
         if (key === 'reach') { reach = v; reset() }
         if (key === 'iters') iters = v
       },
+      // 动作：换目标点 / 切换自动挥动
       action(key) {
         if (key === 'reach') {
           waving = false
@@ -174,6 +190,7 @@ const robotArm = {
         }
         if (key === 'wave') waving = !waving
       },
+      // 清理资源（本 demo 无需额外释放）
       destroy() {},
     }
   },

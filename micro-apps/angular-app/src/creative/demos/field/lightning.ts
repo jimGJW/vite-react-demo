@@ -28,6 +28,11 @@ const lightning = {
     { key: 'rate', label: '间隔(ms)', min: 200, max: 2400, step: 100, value: 900 },
   ],
   actions: [{ key: 'strike', label: '劈一道' }],
+  /**
+   * 构建闪电 demo 实例：初始化参数与闪电记录，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -38,6 +43,7 @@ const lightning = {
     let flash = 0
     let bolts = []
 
+    /** 递归中点位移生成一道闪电折线，按概率在中间层分叉 */
     const grow = (x0, y0, x1, y1, depth, out, allowBranch) => {
       if (depth <= 0 || out.length > 900) {
         out.push([x0, y0, x1, y1])
@@ -55,6 +61,7 @@ const lightning = {
       grow(mx, my, x1, y1, depth - 1, out, allowBranch)
     }
 
+    /** 从顶部随机位置生成一道新闪电并触发全屏闪光 */
     const strike = () => {
       const segs = []
       const from = rand(0.16, 0.84)
@@ -66,6 +73,7 @@ const lightning = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并清空闪电记录 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -74,6 +82,7 @@ const lightning = {
         ctx.fillStyle = '#05060d'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧按间隔劈闪电，并以三层描边渲染所有闪电的辉光 */
       frame(ts, dt) {
         const ms = dt * 1000
         since += ms
@@ -118,15 +127,19 @@ const lightning = {
           ctx.stroke()
         }
       },
+      /** 指针交互（本 demo 不响应鼠标） */
       pointer() {},
+      /** 更新运行参数：细分次数、分叉概率、间隔 */
       setParam(key, v) {
         if (key === 'detail') detail = v
         if (key === 'branch') branch = v
         if (key === 'rate') { rate = v; since = v }
       },
+      /** 执行动作：strike 立即劈一道闪电 */
       action(key) {
         if (key === 'strike') { since = 0; strike() }
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

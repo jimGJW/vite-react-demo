@@ -19,10 +19,12 @@ export default function TreeTable({ treeData = [], searchable = true, valueTitle
   const [keyword, setKeyword] = useState('')
   const [collapsed, setCollapsed] = useState(() => new Set())
 
+  // 检索：递归收集命中节点 id（命中子孙的父节点也保留祖先链）
   const matched = useMemo(() => {
     const kw = keyword.trim().toLowerCase()
     if (!kw) return null
     const hitIds = new Set()
+    // 递归：自身或子孙命中则计入 hitIds
     const walk = (nodes, ancestors) => {
       let any = false
       for (const n of nodes) {
@@ -39,6 +41,7 @@ export default function TreeTable({ treeData = [], searchable = true, valueTitle
     return hitIds
   }, [keyword, treeData])
 
+  // 切换节点展开/收起
   const toggle = (id) =>
     setCollapsed((prev) => {
       const next = new Set(prev)
@@ -47,6 +50,7 @@ export default function TreeTable({ treeData = [], searchable = true, valueTitle
       return next
     })
 
+  // 递归渲染树行：检索时隐藏未命中节点并强制展开命中分支
   const renderRows = (nodes, depth) =>
     nodes.flatMap((n) => {
       if (matched && !matched.has(n.id)) return []

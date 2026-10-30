@@ -10,6 +10,7 @@ import { memo } from 'react'
  *     …面板内容…
  *   </DemoPanel>
  */
+/** 对比实验室面板骨架：彩点标题 + 右上角徽章 + 内容区的 Card 外壳 */
 function DemoPanel({ color, title, badge, children }) {
   return (
     <Card

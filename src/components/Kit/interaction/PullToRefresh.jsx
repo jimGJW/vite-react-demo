@@ -74,6 +74,10 @@ export default function PullToRefresh({
     return true
   }
 
+  /**
+   * 开始一次下拉：记录起始 Y 并进入 PULLING 阶段。
+   * @param {number} y - 起始触点/指针的 clientY
+   */
   const begin = (y) => {
     if (disabled || busyRef.current || !atTop()) return
     startYRef.current = y
@@ -81,6 +85,10 @@ export default function PullToRefresh({
     setPhase(PHASE.PULLING)
   }
 
+  /**
+   * 下拉过程中更新位移与阶段：带阻尼，超过阈值即进入 READY。
+   * @param {number} y - 当前触点/指针的 clientY
+   */
   const move = (y) => {
     if (!activeRef.current) return
     const delta = y - startYRef.current
@@ -95,6 +103,10 @@ export default function PullToRefresh({
     setPhase(next >= threshold ? PHASE.READY : PHASE.PULLING)
   }
 
+  /**
+   * 松手收尾：位移够阈值则进入刷新态并 await onRefresh，否则回弹到 IDLE。
+   * @returns {Promise<void>} 刷新回调完成后 resolve
+   */
   const finish = async () => {
     if (!activeRef.current) return
     activeRef.current = false
@@ -118,19 +130,25 @@ export default function PullToRefresh({
   }
 
   /* ---------------- 触屏 ---------------- */
+  // 触屏按下：记录起始位置，开始下拉
   const onTouchStart = (e) => begin(e.touches[0].clientY)
+  // 触屏移动：更新下拉位移
   const onTouchMove = (e) => move(e.touches[0].clientY)
+  // 触屏结束：判断是否触发刷新
   const onTouchEnd = () => { void finish() }
 
   /* ---------------- 鼠标（桌面调试） ---------------- */
+  // 鼠标左键按下：与触屏同一套逻辑
   const onMouseDown = (e) => {
     if (e.button !== 0) return
     begin(e.clientY)
   }
+  // 鼠标移动：更新下拉位移
   const onMouseMove = (e) => {
     if (!activeRef.current) return
     move(e.clientY)
   }
+  // 鼠标松开：判断是否触发刷新
   const onMouseUp = () => { void finish() }
 
   const hintText =

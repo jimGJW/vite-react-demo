@@ -30,6 +30,11 @@ const water = {
     { key: 'rain', label: '随便下点雨' },
     { key: 'calm', label: '静下来' },
   ],
+  /**
+   * 构建水波方程 demo 实例：初始化缓冲、参数与离屏画布，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     /* 半分辨率网格：一半的像素，四分之一的计算量，放大后反而更柔和 */
     const RES = 2
@@ -45,6 +50,7 @@ const water = {
     let offCtx = null
     let img = null
 
+    /** 分配半分辨率高度场缓冲与离屏画布/图像数据 */
     const alloc = () => {
       gw = Math.floor(w / RES)
       gh = Math.floor(h / RES)
@@ -56,6 +62,7 @@ const water = {
       img = offCtx.createImageData(gw, gh)
     }
 
+    /** 在以 (gx,gy) 为圆心、半径 r 的圆形区域里压下一个凹陷波源 */
     const splash = (gx, gy, amp, r) => {
       for (let y = -r; y <= r; y += 1) {
         for (let x = -r; x <= r; x += 1) {
@@ -70,6 +77,7 @@ const water = {
     }
 
     return {
+      /** 画布尺寸变化：确保离屏画布存在并重建高度场 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -79,6 +87,7 @@ const water = {
         ctx.fillRect(0, 0, w, h)
         ctx.imageSmoothingEnabled = true
       },
+      /** 每帧按波动方程迭代一步并据横向斜率着色渲染 */
       frame() {
         /* 波在边上反射而不是被吸收 —— 角落会出现漂亮的干涉条纹 */
         for (let y = 1; y < gh - 1; y += 1) {
@@ -113,13 +122,16 @@ const water = {
         offCtx.putImageData(img, 0, 0)
         ctx.drawImage(off, 0, 0, w, h)
       },
+      /** 指针交互：在点击或移动处投下一个波源 */
       pointer(kind, x, y) {
         if (kind === 'down' || kind === 'move') splash(Math.round(x / RES), Math.round(y / RES), drop, 4)
       },
+      /** 更新运行参数：阻尼与落点强度 */
       setParam(k, v) {
         if (k === 'damp') damp = v
         if (k === 'drop') drop = v
       },
+      /** 执行动作：rain 随机下点雨，calm 平息水面 */
       action(key) {
         if (key === 'rain') {
           for (let i = 0; i < 14; i += 1) {
@@ -131,6 +143,7 @@ const water = {
           prev.fill(0)
         }
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

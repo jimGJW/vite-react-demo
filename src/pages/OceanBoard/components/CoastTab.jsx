@@ -36,6 +36,14 @@ function seaAdvice(h, period) {
   return { level: 1, color: '#ff4d4f', zhKey: 'ocean.coast.level.1.zh', adviceKey: 'ocean.coast.level.1.advice' }
 }
 
+/**
+ * 海洋看板「🏖 海岸榜」页签主组件：沿海城市按浪高排序并给出适航建议。
+ * 与海况预报共用 marine 数据，但看的是空间对比 + 可执行的「能不能出海」判断。
+ * @param {object} props
+ * @param {object} props.marine - 请求状态（loading / error）
+ * @param {object} props.marineData - 服务端返回的海况数据（含 items）
+ * @returns {JSX.Element} 海岸榜页签
+ */
 export default function CoastTab({ marine, marineData }) {
   const { t } = useI18n()
   const items = marineData?.items || []

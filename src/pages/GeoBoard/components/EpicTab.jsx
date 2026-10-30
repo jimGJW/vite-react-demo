@@ -7,6 +7,14 @@ import { Empty, Spin, Tag } from 'antd'
 import { Panel } from './ui.jsx'
 import { useI18n } from '@i18n/index.js'
 
+/**
+ * 地球看板「地球影像」页签主组件：NASA EPIC 日地 L1 点整圆盘地球照片与当日其余帧胶片条。
+ * 数据由 useGeoData 的 epic 轮询提供。
+ * @param {object} props
+ * @param {object} props.epic - 请求状态（loading / error）
+ * @param {object} props.epicData - 服务端返回的 EPIC 帧数据（含 frames）
+ * @returns {JSX.Element} 地球影像页签
+ */
 export default function EpicTab({ epic, epicData }) {
   const { t } = useI18n()
   return (

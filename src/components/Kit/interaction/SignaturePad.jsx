@@ -70,6 +70,11 @@ export default function SignaturePad({
 
   /* ---------------- canvas 尺寸 / DPR ---------------- */
 
+  /**
+   * 中文说明：按容器宽度重设画布尺寸并按 DPR 放大位图，避免签名发虚；
+   * 同时重置线帽线连接样式并清空画布。
+   * @returns {void}
+   */
   const setupCanvas = useCallback(() => {
     const canvas = canvasRef.current
     const wrap = wrapRef.current
@@ -118,6 +123,7 @@ export default function SignaturePad({
     redraw()
     const wrap = wrapRef.current
     if (!wrap || typeof ResizeObserver === 'undefined') return undefined
+    // 容器尺寸变化时重建画布并重绘已有笔迹
     const observer = new ResizeObserver(() => {
       setupCanvas()
       redraw()
@@ -131,6 +137,7 @@ export default function SignaturePad({
   useEffect(() => {
     if (!value) return
     const img = new Image()
+    // 外部 value 回显：图片加载完成后按比例居中绘制到画布
     img.onload = () => {
       const canvas = canvasRef.current
       const ctx = canvas?.getContext('2d')
@@ -147,6 +154,12 @@ export default function SignaturePad({
 
   /* ---------------- 导出 ---------------- */
 
+  /**
+   * 中文说明：把当前画布导出为 DataURL。
+   * 会新建一块 2 倍尺寸的离屏画布并铺白底后再拷贝，避免透明 PNG 在看图软件里显示成黑底。
+   * @param {string} [type='image/png'] - 图片 MIME 类型
+   * @returns {string} DataURL；画布不存在时返回空字符串
+   */
   const toDataURL = useCallback((type = 'image/png') => {
     const canvas = canvasRef.current
     if (!canvas) return ''
@@ -163,6 +176,7 @@ export default function SignaturePad({
     return out.toDataURL(type)
   }, [])
 
+  // 把当前笔迹状态回传给外部：无笔迹时回传 null 表示清空
   const emit = useCallback(() => {
     if (!strokesRef.current.length) {
       onChange?.(null)
@@ -173,12 +187,14 @@ export default function SignaturePad({
 
   /* ---------------- 指针事件（鼠标 + 触屏统一） ---------------- */
 
+  // 把指针事件坐标换算成画布内的逻辑坐标
   const pointOf = (event) => {
     const rect = canvasRef.current?.getBoundingClientRect()
     if (!rect) return { x: 0, y: 0 }
     return { x: event.clientX - rect.left, y: event.clientY - rect.top }
   }
 
+  // 按下：开启一笔新笔画并记录起始点
   const handlePointerDown = (event) => {
     if (disabled) return
     event.preventDefault()
@@ -193,6 +209,7 @@ export default function SignaturePad({
     setHasInk(true)
   }
 
+  // 移动：即时描线并把采样点追加到当前笔画
   const handlePointerMove = (event) => {
     if (!drawingRef.current || disabled) return
     const point = pointOf(event)
@@ -211,6 +228,7 @@ export default function SignaturePad({
     lastRef.current = point
   }
 
+  // 抬起：结束当前笔画并把结果回传给外部
   const handlePointerUp = () => {
     if (!drawingRef.current) return
     drawingRef.current = false
@@ -219,6 +237,7 @@ export default function SignaturePad({
 
   /* ---------------- 工具栏动作 ---------------- */
 
+  // 清空：丢弃所有笔画、重置画布并回传 null
   const handleClear = () => {
     strokesRef.current = []
     setHasInk(false)
@@ -226,6 +245,7 @@ export default function SignaturePad({
     onChange?.(null)
   }
 
+  // 撤销：去掉最后一笔并重绘剩余笔迹
   const handleUndo = () => {
     if (!strokesRef.current.length) return
     strokesRef.current = strokesRef.current.slice(0, -1)
@@ -234,6 +254,7 @@ export default function SignaturePad({
     emit()
   }
 
+  // 导出：生成临时 <a> 触发浏览器下载 PNG
   const handleDownload = () => {
     const url = toDataURL()
     if (!url) return

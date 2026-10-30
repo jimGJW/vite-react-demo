@@ -27,6 +27,7 @@ export default function AnomalyBars({
   const min = -span
   const max = span
   const bw = (W - PAD.l - PAD.r) / series.length
+  // 距平值 v → 画布 y 坐标（min 在底部，零线与中线重合）
   const y = (v) => PAD.t + (1 - (v - min) / (max - min)) * (H - PAD.t - PAD.b)
   const zero = y(0)
   const ticks = [min, 0, max]

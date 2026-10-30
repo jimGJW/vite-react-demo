@@ -31,6 +31,11 @@ const magneticPendulum = {
     { key: 'drop', label: '换个初值' },
     { key: 'clear', label: '清掉轨迹' },
   ],
+  /**
+   * 创建演示实例：初始化磁铁布局与摆锤状态，返回六个生命周期方法。
+   * @param {CanvasRenderingContext2D} ctx 画布 2D 上下文（薄壳传入）
+   * @returns {{resize:Function, frame:Function, pointer:Function, setParam:Function, action:Function, destroy:Function}} 生命周期方法集合
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -44,8 +49,13 @@ const magneticPendulum = {
     let vx = 0
     let vy = 0
 
+    // 磁铁布局半径：取画布短边的 0.3 倍
     const R = () => Math.min(w, h) * 0.3
 
+    /**
+     * 按当前磁铁数量与画布尺寸重新排布磁铁位置：沿圆周均分，纵向压扁成椭圆。
+     * @returns {void}
+     */
     const layout = () => {
       mags.length = 0
       const r = R()
@@ -57,6 +67,7 @@ const magneticPendulum = {
       }
     }
 
+    // 随机投下摆锤：位置与速度都带一点点扰动，用来演示混沌系统对初值的敏感
     const drop = () => {
       /* 初值给在中心附近一点点扰动 —— 就是这一丁点差别决定最后落到哪块磁铁 */
       bx = w / 2 + rand(-9, 9)
@@ -66,6 +77,13 @@ const magneticPendulum = {
       trail.length = 0
     }
 
+    /**
+     * 计算摆锤在指定位置受到的总磁力（各磁铁按 1/r² 吸引，逐块累加）。
+     * @param {number} x 摆锤横坐标
+     * @param {number} y2 摆锤纵坐标
+     * @param {number[]} out 复用输出数组，写入 [ax, ay] 后返回
+     * @returns {number[]} 同一个 out 数组，内容为 [ax, ay]
+     */
     const accel = (x, y2, out) => {
       let ax = 0
       let ay = 0
@@ -84,6 +102,11 @@ const magneticPendulum = {
     }
 
     const q = [0, 0]
+    /**
+     * 单步积分：按受力更新速度与位置、处理边界反弹，并把新位置追加进轨迹。
+     * @param {number} dt 时间步长（秒）
+     * @returns {void}
+     */
     const integrate = (dt) => {
       accel(bx, by, q)
       vx += (q[0] - vx * damp * 26) * dt
@@ -100,6 +123,7 @@ const magneticPendulum = {
     const stepper = makeStepper(1 / 240, integrate)
 
     return {
+      // 画布尺寸变化：更新宽高、重排磁铁并重新投下摆锤
       resize(nw, nh) {
         w = nw
         h = nh
@@ -108,6 +132,7 @@ const magneticPendulum = {
         ctx.fillStyle = '#04050d'
         ctx.fillRect(0, 0, w, h)
       },
+      // 每帧：推进物理并绘制磁铁、轨迹、摆锤与吊线
       frame(ts, dt) {
         stepper(Math.min(dt, 0.05))
 
@@ -152,6 +177,7 @@ const magneticPendulum = {
         ctx.arc(bx, by, 5.5, 0, TAU)
         ctx.fill()
       },
+      // 指针按下：把摆锤直接放到点击位置并清零速度
       pointer(kind, x, y2) {
         if (kind !== 'down') return
         bx = x
@@ -160,15 +186,18 @@ const magneticPendulum = {
         vy = 0
         trail.length = 0
       },
+      // 参数变更：磁铁数会重排布局并重新投点，其余只改数值
       setParam(key, v2) {
         if (key === 'magnets') { nMag = v2; layout(); drop() }
         if (key === 'strength') strength = v2
         if (key === 'damp') damp = v2
       },
+      // 动作按钮：换个初值 / 清掉轨迹
       action(key) {
         if (key === 'drop') drop()
         if (key === 'clear') trail.length = 0
       },
+      // 无需清理资源
       destroy() {},
     }
   },

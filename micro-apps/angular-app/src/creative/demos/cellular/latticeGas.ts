@@ -30,6 +30,11 @@ const latticeGas = {
     { key: 'reset', label: '重新布气' },
     { key: 'jet', label: '左侧加速' },
   ],
+  /**
+   * 构建格子气自动机 demo 实例：初始化缓冲、参数与粒子网格，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -44,6 +49,7 @@ const latticeGas = {
     let nxt = new Uint8Array(0)
     let jetPower = 0
 
+    /** 分配粒子网格并按密度随机布气 */
     const alloc = () => {
       gw = Math.max(4, Math.floor(w / cell))
       gh = Math.max(4, Math.floor(h / cell))
@@ -63,6 +69,7 @@ const latticeGas = {
     const DX = [1, 0, -1, 0]
     const DY = [0, 1, 0, -1]
 
+    /** 推进一帧：先按 HPP 规则碰撞，再把粒子沿方向移动到邻格 */
     const tickOnce = () => {
       nxt.fill(0)
       for (let y = 0; y < gh; y += 1) {
@@ -97,6 +104,7 @@ const latticeGas = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并重新布气 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -104,6 +112,7 @@ const latticeGas = {
         ctx.fillStyle = '#03040b'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 按速率推进若干步并把每个粒子画成朝向小箭头 */
       frame(ts, dt) {
         acc += Math.min(dt, 0.05) * rate * 60
         let guard = 0
@@ -128,6 +137,7 @@ const latticeGas = {
           }
         }
       },
+      /** 指针交互：在点击或移动处往右塞一批粒子，手动造射流 */
       pointer(kind, x, y) {
         if (kind !== 'down' && kind !== 'move') return
         const cx = Math.floor(x / cell)
@@ -142,15 +152,18 @@ const latticeGas = {
           }
         }
       },
+      /** 更新运行参数：密度、速率、格子边长（后两者变更会重排） */
       setParam(key, v) {
         if (key === 'density') { density = v; alloc() }
         if (key === 'rate') rate = v
         if (key === 'size') { cell = v; alloc() }
       },
+      /** 执行动作：reset 重新布气，jet 左侧持续加速一段时间 */
       action(key) {
         if (key === 'reset') alloc()
         if (key === 'jet') jetPower = 90
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

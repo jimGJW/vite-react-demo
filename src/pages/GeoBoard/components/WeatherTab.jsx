@@ -15,6 +15,7 @@ import { useI18n } from '@i18n/index.js'
 
 /** 风向度数 → 八方位 i18n 键 */
 const DIR_KEYS = ['geo.wx.dir.n', 'geo.wx.dir.ne', 'geo.wx.dir.e', 'geo.wx.dir.se', 'geo.wx.dir.s', 'geo.wx.dir.sw', 'geo.wx.dir.w', 'geo.wx.dir.nw']
+// 把风向度数换算成八方位 i18n 键（每 45° 一档，四舍五入取模）
 function dirKeyOf(deg) {
   if (deg == null) return null
   return DIR_KEYS[Math.round(deg / 45) % 8]
@@ -37,6 +38,14 @@ function tempColor(t) {
   return '#722ed1'
 }
 
+/**
+ * 地球看板「🌤 城市天气」页签主组件：各城市此刻温度/风/降水/天气现象的实况卡片。
+ * 天气现象文字由服务端按 WMO 4677 码表翻译后下发，前端不维护码表。
+ * @param {object} props
+ * @param {object} props.weather - 请求状态（loading / error）
+ * @param {object} props.weatherData - 服务端聚合后的城市天气数据（含 items）
+ * @returns {JSX.Element} 城市天气页签
+ */
 export default function WeatherTab({ weather, weatherData }) {
   const { t } = useI18n()
   const items = weatherData?.items || []

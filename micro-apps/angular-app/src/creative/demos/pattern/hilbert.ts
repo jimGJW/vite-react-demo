@@ -30,6 +30,11 @@ const hilbert = {
     { key: 'replay', label: '重播' },
     { key: 'full', label: '直接画满' },
   ],
+  /**
+   * 创建希尔伯特曲线演示实例：初始化生长进度等状态，返回薄壳约定的生命周期方法。
+   * @param {CanvasRenderingContext2D} ctx 画布 2D 上下文
+   * @returns {{resize:Function, frame:Function, pointer:Function, setParam:Function, action:Function, destroy:Function}} 生命周期方法集合
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -63,6 +68,12 @@ const hilbert = {
     }
 
     return {
+      /**
+       * 画布尺寸变化：更新宽高并把生长进度复位到起点。
+       * @param {number} nw 新画布宽度
+       * @param {number} nh 新画布高度
+       * @returns {void}
+       */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -73,6 +84,12 @@ const hilbert = {
         ctx.fillStyle = '#04060e'
         ctx.fillRect(0, 0, w, h)
       },
+      /**
+       * 每帧推进生长进度并按 24 段彩色描边绘制已走过的曲线段。
+       * @param {number} ts 帧时间戳（毫秒，本演示未用）
+       * @param {number} dt 距上一帧的时间间隔（秒）
+       * @returns {void}
+       */
       frame(ts, dt) {
         ctx.fillStyle = 'rgba(4, 6, 14, 0.3)'
         ctx.fillRect(0, 0, w, h)
@@ -115,16 +132,29 @@ const hilbert = {
         ctx.font = '13px ui-monospace, monospace'
         ctx.fillText(`阶 ${order} · ${n}×${n} · 已走 ${upto}/${total}`, 14, 24)
       },
+      // 本演示无指针交互
       pointer() {},
+      /**
+       * 参数热更新：改阶数需要重算总点数并复位进度，其余参数直接生效。
+       * @param {string} key 参数名（order / speed / width）
+       * @param {number} v 参数值
+       * @returns {void}
+       */
       setParam(key, v) {
         if (key === 'order') { order = v; progress = 0; hold = 0 }
         if (key === 'speed') speed = v
         if (key === 'width') lineW = v
       },
+      /**
+       * 动作按钮：replay 从头重播，full 直接画满并停留片刻。
+       * @param {string} key 动作名
+       * @returns {void}
+       */
       action(key) {
         if (key === 'replay') { progress = 0; hold = 0 }
         if (key === 'full') { progress = total; hold = 1.5 }
       },
+      // 无需清理资源
       destroy() {},
     }
   },

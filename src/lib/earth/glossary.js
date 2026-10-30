@@ -316,14 +316,17 @@ export function zhVolcanoAlert(key, lang = 'zh-CN') {
   return localize(lookup(key, VOLCANO_ALERTS), lang)
 }
 
+/** 火山航空色码 key（GREEN / YELLOW / ORANGE / RED）→ 中文 */
 export function zhAviationCode(key, lang = 'zh-CN') {
   return localize(lookup(key, AVIATION_CODES), lang)
 }
 
+/** NOAA 海啸公告等级 key → 中文 */
 export function zhTsunamiCategory(key, lang = 'zh-CN') {
   return localize(lookup(key, TSUNAMI_CATEGORIES), lang)
 }
 
+/** 温室气体 key（co2 / ch4 / n2o）→ 中文 */
 export function zhGreenhouseGas(key, lang = 'zh-CN') {
   return localize(lookup(key, GREENHOUSE_GASES), lang)
 }

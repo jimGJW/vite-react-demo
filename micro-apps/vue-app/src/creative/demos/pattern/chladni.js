@@ -15,6 +15,15 @@
  */
 import { makeFieldBuffer } from '../../utils/canvas.js'
 
+/**
+ * 克拉尼模式的位移场：两组余弦驻波相减后取绝对值。
+ * 波节线（振幅恒为零处）即节线，沙粒最终堆积在这些线上。
+ * @param {number} u 归一化横坐标 0~1
+ * @param {number} v 归一化纵坐标 0~1
+ * @param {number} n 模式阶数 n（横向波节数）
+ * @param {number} m 模式阶数 m（纵向波节数）
+ * @returns {number} 振幅标量，越小越靠近节线
+ */
 const plateMode = (u, v, n, m) => {
   const a = Math.cos(n * Math.PI * u) * Math.cos(m * Math.PI * v)
   const b = Math.cos(m * Math.PI * u) * Math.cos(n * Math.PI * v)
@@ -33,6 +42,11 @@ const chladni = {
     { key: 'sand', label: '沙粒数', min: 300, max: 2600, step: 100, value: 1400 },
   ],
   actions: [{ key: 'next', label: '下一组 (n,m)' }],
+  /**
+   * 创建「克拉尼图形」演示实例。
+   * @param {CanvasRenderingContext2D} ctx 主画布上下文，由宿主注入
+   * @returns {{ resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function }} 演示契约对象
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -44,6 +58,10 @@ const chladni = {
     const sx = new Float32Array(MAXS)
     const sy = new Float32Array(MAXS)
 
+    /**
+     * 把沙粒随机撒满整块板（位置全部重新随机）。
+     * @returns {void} 直接改写沙粒坐标数组
+     */
     const scatter = () => {
       for (let i = 0; i < MAXS; i += 1) {
         sx[i] = Math.random() * w
@@ -52,6 +70,12 @@ const chladni = {
     }
 
     return {
+      /**
+       * 画布尺寸变化：重建离屏缓冲并重新撒沙。
+       * @param {number} nw 新宽度（CSS 像素）
+       * @param {number} nh 新高度（CSS 像素）
+       * @returns {void}
+       */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -60,6 +84,12 @@ const chladni = {
         ctx.fillStyle = '#07070c'
         ctx.fillRect(0, 0, w, h)
       },
+      /**
+       * 渲染一帧：先画驻波节线底图，再让沙粒沿梯度下降方向走一步。
+       * @param {number} ts 时间戳（毫秒），本 demo 未使用
+       * @param {number} dt 距上一帧的间隔（秒），决定沙粒单步位移
+       * @returns {void}
+       */
       frame(ts, dt) {
         const gw = buf.width
         const gh = buf.height
@@ -108,12 +138,15 @@ const chladni = {
           ctx.fillRect(nx, ny, 1.6, 1.6)
         }
       },
+      // 本 demo 无指针交互
       pointer() {},
+      // 接收外部参数：模式 n / 模式 m / 沙粒数
       setParam(key, v) {
         if (key === 'n') { n = v; scatter() }
         if (key === 'm') { m = v; scatter() }
         if (key === 'sand') count = v
       },
+      // 执行动作按钮：换下一组 (n,m) 模式
       action(key) {
         if (key !== 'next') return
         /* 在半径 12 的网格上找下一组「互质且不重复」的模式 */
@@ -126,6 +159,7 @@ const chladni = {
         m = mm
         scatter()
       },
+      // 本 demo 无需清理资源
       destroy() {},
     }
   },

@@ -52,6 +52,7 @@ export function buildColumns(rows, lang) {
   }))
 }
 
+// 转义单个 CSV 单元格（处理引号 / 逗号 / 换行）
 function csvCell(value) {
   const s = value === null || value === undefined ? '' : String(value)
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s

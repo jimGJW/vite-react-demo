@@ -17,6 +17,13 @@
    ===================================================================== */
 import { createElement } from 'react'
 
+/**
+ * 构建顶栏「统一菜单」浮层配置（纯数据，不碰 JSX / CSS）。
+ * 三个 section：lang（grid 彩色卡片）/ changelog（list）/ actions（list），
+ * 新增「模块链接」只需在 actions.items 追加一项，渲染层自动出面板。
+ * @param {object} ctx 注入 i18n、语言表、发布数据、状态、图标组件与全部回调
+ * @returns {Array<{key:string,icon:*,title?:string,variant:string,items:Array}>}
+ */
 export function buildHeaderPanelSections(ctx) {
   const {
     t,

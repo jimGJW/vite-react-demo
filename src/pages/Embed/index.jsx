@@ -33,6 +33,11 @@ function Embed() {
   const [windows, setWindows] = useState([]) // [{ id, label, url, width, height, openedAt }]
   const windowRefs = useRef({})
 
+  /**
+   * 归一化用户输入的 URL：补全协议头并去掉首尾空白。
+   * @param {string} input 用户输入的地址
+   * @returns {string} 带协议的完整地址
+   */
   const normalizeUrl = (input) => {
     let target = input.trim()
     if (!/^https?:\/\//i.test(target)) {
@@ -65,6 +70,10 @@ function Embed() {
     [],
   )
 
+  /**
+   * 「加载」按钮：归一化地址、更新当前 URL，并在内嵌模式下进入加载态。
+   * @returns {Promise<void>}
+   */
   const handleLoad = async () => {
     if (!url.trim()) return
     const target = normalizeUrl(url)
@@ -75,10 +84,15 @@ function Embed() {
     runFrameCheck(target)
   }
 
+  // 回车等价于点「加载」
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') handleLoad()
   }
 
+  /**
+   * 以当前尺寸打开一个新窗口预览，并把记录写入列表（最多保留 12 条）。
+   * @returns {void}
+   */
   const openWindow = () => {
     if (!currentUrl) return
     const w = activeWidth
@@ -98,17 +112,20 @@ function Embed() {
     }
   }
 
+  // 把指定记录对应的窗口切到前台（窗口已被用户关掉时忽略）
   const focusWindow = (id) => {
     const win = windowRefs.current[id]
     if (win && !win.closed) win.focus()
   }
 
+  // 关闭指定记录对应的窗口，并从记录列表中移除
   const closeWindow = (id) => {
     const win = windowRefs.current[id]
     if (win && !win.closed) win.close()
     setWindows((prev) => prev.filter((w) => w.id !== id))
   }
 
+  // iframe 加载完成，撤掉加载态
   const handleIframeLoad = () => setIframeLoading(false)
 
   return (

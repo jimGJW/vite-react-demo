@@ -20,18 +20,28 @@ export const ChatContext = createContext({})
 /** 高频：仅「等待中的那一条气泡」需要的实时状态 */
 export const ChatStatusContext = createContext({ loading: false, statusLine: '' })
 
+// 提供低频稳定的跨气泡共享配置
 export function ChatProvider({ value, children }) {
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>
 }
 
+// 提供高频实时状态（仅等待中的气泡消费）
 export function ChatStatusProvider({ value, children }) {
   return <ChatStatusContext.Provider value={value}>{children}</ChatStatusContext.Provider>
 }
 
+/**
+ * 读取低频跨气泡共享配置（toolBox / head / shareState / 回调 / api）。
+ * @returns {object} 低频配置 Context 的当前值
+ */
 export function useChatContext() {
   return useContext(ChatContext)
 }
 
+/**
+ * 读取高频实时状态（loading / statusLine），仅「等待中的气泡」消费。
+ * @returns {{loading: boolean, statusLine: string}} 高频状态
+ */
 export function useChatStatus() {
   return useContext(ChatStatusContext)
 }

@@ -214,6 +214,7 @@ export function createElementRegistry() {
     const nextId = { current: 1 }
     const elementMap = new Map()
 
+    // 给元素登记一个稳定 id 并缓存真实 DOM 引用（供 iframe 经 postMessage 回查）
     function register(el) {
         const elId = `agent-el-${nextId.current++}`
         el.setAttribute('data-agent-id', elId)

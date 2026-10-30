@@ -21,6 +21,11 @@ const life = {
     { key: 'clear', label: '清空' },
     { key: 'step', label: '单步' },
   ],
+  /**
+   * 构建康威生命游戏 demo 实例：初始化参数与网格，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     const CELL = 7
     let w = 800
@@ -32,6 +37,7 @@ const life = {
     let acc = 0
     let intervalMs = 80
 
+    /** 依据画布尺寸重建网格并随机化 */
     const build = () => {
       cols = Math.max(8, Math.floor(w / CELL))
       rows = Math.max(8, Math.floor(h / CELL))
@@ -39,10 +45,12 @@ const life = {
       next = new Uint8Array(cols * rows)
       randomize()
     }
+    /** 把网格随机填充为活/死细胞，并清空下一代缓冲 */
     const randomize = () => {
       for (let i = 0; i < grid.length; i += 1) grid[i] = Math.random() < 0.26 ? 1 : 0
       next.fill(0)
     }
+    /** 按康威规则推进一代：统计八邻域活细胞数并更新状态 */
     const advance = () => {
       for (let y = 0; y < rows; y += 1) {
         for (let x = 0; x < cols; x += 1) {
@@ -68,6 +76,7 @@ const life = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并重建网格 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -75,6 +84,7 @@ const life = {
         ctx.fillStyle = BG
         ctx.fillRect(0, 0, w, h)
       },
+      /** 按间隔推进一代，并用半透明残影渲染当前网格 */
       frame(ts, dt) {
         acc += dt * 1000
         if (acc >= intervalMs) {
@@ -91,6 +101,7 @@ const life = {
           }
         }
       },
+      /** 指针交互：在点击或移动处点亮一片 3×3 细胞 */
       pointer(kind, x, y) {
         if (kind !== 'down' && kind !== 'move') return
         const cx = Math.floor(x / CELL)
@@ -103,12 +114,15 @@ const life = {
           }
         }
       },
+      /** 更新运行参数：步进间隔 */
       setParam(k, v) { if (k === 'interval') intervalMs = v },
+      /** 执行动作：random 随机、clear 清空、step 单步推进 */
       action(key) {
         if (key === 'random') randomize()
         if (key === 'clear') { grid.fill(0); ctx.fillStyle = BG; ctx.fillRect(0, 0, w, h) }
         if (key === 'step') advance()
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

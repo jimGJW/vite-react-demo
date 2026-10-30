@@ -53,6 +53,10 @@ function start() {
   return cache
 }
 
+/**
+ * 星表数据 Hook：返回已加载的星表与加载错误。
+ * @returns {{catalog: object|null, error: string|null}} catalog 为星表数据，error 为加载失败原因
+ */
 export function useStarCatalog() {
   // 惰性初始化：命中模块级缓存时首帧就有数据，
   // 绕开「在 effect 里同步 setState」这个级联渲染反模式（react-hooks/set-state-in-effect）

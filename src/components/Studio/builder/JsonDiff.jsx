@@ -18,6 +18,7 @@ import { useI18n } from '@i18n/index.js'
  *   <JsonDiff left={before} right={after} />
  */
 
+// 取值的类型标签：null / array / object / 其余原生 typeof
 function typeOf(v) {
   if (v === null) return 'null'
   if (Array.isArray(v)) return 'array'
@@ -67,6 +68,11 @@ const TYPE_META = {
   same: { color: 'default', key: 'studio.comp.diffSame' },
 }
 
+/**
+ * 把差异行里的值格式化成可显示文本。
+ * @param {*} v 任意值（undefined / null / 对象 / 原始值）
+ * @returns {string} 展示用字符串；undefined 显示为破折号
+ */
 function fmt(v) {
   if (v === undefined) return '—'
   if (v === null) return 'null'
@@ -83,6 +89,7 @@ function fmt(v) {
  */
 export default function JsonDiff({ left, right, className = '' }) {
   const { t } = useI18n()
+  // 展平两棵对象树并逐键比较，结果随 left / right 变化重算
   const rows = useMemo(() => diff(left, right), [left, right])
   const [mode, setMode] = useState('changed')
 

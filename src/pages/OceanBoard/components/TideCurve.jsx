@@ -27,7 +27,9 @@ export function TideCurve({ series, latest, station }) {
   const vals = series.map((p) => p.v)
   const min = Math.floor(Math.min(...vals) * 2) / 2 - 0.25
   const max = Math.ceil(Math.max(...vals) * 2) / 2 + 0.25
+  // 点序号 → 画布像素横坐标
   const x = (i) => PAD.l + (i / (series.length - 1)) * (W - PAD.l - PAD.r)
+  // 潮位值（米）→ 画布像素纵坐标
   const y = (v) => PAD.t + (1 - (v - min) / (max - min)) * (H - PAD.t - PAD.b)
   const path = series.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ')
   const areaPath = `${path} L${x(series.length - 1).toFixed(1)},${H - PAD.b} L${PAD.l},${H - PAD.b} Z`

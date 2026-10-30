@@ -23,6 +23,11 @@ const orbitTransfer = {
     { key: 'burn', label: '点火转移' },
     { key: 'reset', label: '回到内圈' },
   ],
+  /**
+   * 创建霍曼转移轨道演示实例：初始化轨道状态并返回生命周期方法。
+   * @param {CanvasRenderingContext2D} ctx 画布 2D 上下文，由薄壳注入
+   * @returns {{resize:Function,frame:Function,pointer:Function,setParam:Function,action:Function,destroy:Function}} 演示生命周期方法集合
+   */
   create(ctx) {
     const MU = 1
     let w = 800
@@ -41,8 +46,14 @@ const orbitTransfer = {
     let dv = 0
     let trail = []
 
+    // 画布上归一化半径 1 对应的像素长度（按短边自适应）
     const S = () => Math.min(w, h) * 0.46
 
+    /**
+     * 把探测器放回半径 r 的圆轨道上并清空点火记录。
+     * @param {number} r 圆轨道半径（归一化单位）
+     * @returns {void}
+     */
     const circular = (r) => {
       px = r
       py = 0
@@ -56,8 +67,13 @@ const orbitTransfer = {
       trail = []
     }
 
+    // 活力公式 v=√(μ(2/r−1/a))：给定轨道半径 r 与半长轴 a 算速度
     const visViva = (r, a) => Math.sqrt(MU * (2 / r - 1 / a))
 
+    /**
+     * 执行一次点火：圆轨道→转移椭圆，或在远地点把椭圆圆化。
+     * @returns {void}
+     */
     const burn = () => {
       if (phase === 'circling') {
         /* 第一次点火：把圆轨道提速成转移椭圆（半长轴 = (r1+r2)/2） */
@@ -82,6 +98,11 @@ const orbitTransfer = {
       }
     }
 
+    /**
+     * 推进一个时间步：用速度 Verlet 积分中心力场，抵达远地点时自动第二次点火。
+     * @param {number} dt 时间步长（秒）
+     * @returns {void}
+     */
     const step = (dt) => {
       /* 速度 Verlet：中心力场下比显式欧拉稳得多，轨道不会慢慢转成螺旋 */
       const r2i = px * px + py * py
@@ -106,12 +127,14 @@ const orbitTransfer = {
     const stepper = makeStepper(1 / 240, step)
 
     return {
+      // 画布尺寸变化：记录新尺寸并铺一次背景底色
       resize(nw, nh) {
         w = nw
         h = nh
         ctx.fillStyle = '#03040c'
         ctx.fillRect(0, 0, w, h)
       },
+      // 每帧：推进物理、画出轨道与轨迹，并绘制两次点火的速度增量面板
       frame(ts, dt) {
         stepper(Math.min(dt, 0.05) * speed)
         const cx = w / 2
@@ -182,17 +205,21 @@ const orbitTransfer = {
         ctx.fillStyle = '#8ee6ff'
         ctx.fillText(`合计 Δv ${dv.toFixed(4)}`, 18, 64)
       },
+      // 本演示无指针交互
       pointer() {},
+      // 参数变更：调整起始/目标半径或时间倍速（改半径会重置为内圈圆轨道）
       setParam(key, v) {
         if (key === 'speed') { speed = v; return }
         if (key === 'from') r1 = Math.min(v, r2 - 0.05)
         if (key === 'to') r2 = Math.max(v, r1 + 0.05)
         circular(r1)
       },
+      // 动作按钮：点火转移或回到内圈
       action(key) {
         if (key === 'burn') burn()
         if (key === 'reset') circular(r1)
       },
+      // 无需清理资源
       destroy() {},
     }
   },

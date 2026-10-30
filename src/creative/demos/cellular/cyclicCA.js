@@ -23,6 +23,11 @@ const cyclicCA = {
     { key: 'random', label: '随机重铺' },
     { key: 'patch', label: '铺成圆盘' },
   ],
+  /**
+   * 构建循环元胞自动机 demo 实例：初始化缓冲、参数与网格，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     const buf = makeFieldBuffer(3)
     let w = 800
@@ -35,10 +40,12 @@ const cyclicCA = {
     let cells = new Uint8Array(0)
     let LUT = makeRgbLut(24, (v) => hsl2rgb(v * 360, 0.78, 0.56))
 
+    /** 按当前物种数重建颜色查找表 */
     const rebuildLut = () => {
       LUT = makeRgbLut(species, (v) => hsl2rgb(v * 360, 0.78, 0.56))
     }
 
+    /** 分配网格缓冲并按物种数随机铺满细胞 */
     const alloc = () => {
       gw = buf.width
       gh = buf.height
@@ -47,6 +54,7 @@ const cyclicCA = {
       rebuildLut()
     }
 
+    /** 推进一帧：若邻域出现自己的猎食者则被同化 */
     const tickOnce = () => {
       for (let y = 0; y < gh; y += 1) {
         for (let x = 0; x < gw; x += 1) {
@@ -69,12 +77,14 @@ const cyclicCA = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高、重建缓冲并重新分配网格 */
       resize(nw, nh) {
         w = nw
         h = nh
         buf.resize(w, h)
         alloc()
       },
+      /** 每帧按速率推进若干步演化并渲染网格 */
       frame(ts, dt) {
         const n = Math.max(1, Math.min(rate, Math.round(rate * Math.min(dt * 60, 2))))
         for (let i = 0; i < n; i += 1) tickOnce()
@@ -89,6 +99,7 @@ const cyclicCA = {
         }
         buf.blit(ctx, w, h)
       },
+      /** 指针交互：在点击或移动处涂一块「物种 0」，会被邻居吃掉卷成螺旋 */
       pointer(kind, x, y) {
         if (kind !== 'down' && kind !== 'move') return
         /* 手动涂一块「物种 0」，会立刻被邻居吃掉、边缘卷成螺旋 */
@@ -102,11 +113,13 @@ const cyclicCA = {
           }
         }
       },
+      /** 更新运行参数：物种数变更触发重建，邻域半径/速率直接赋值 */
       setParam(key, v) {
         if (key === 'species') { species = v; alloc() }
         if (key === 'radius') radius = v
         if (key === 'rate') rate = v
       },
+      /** 执行动作：random 随机重铺，patch 铺成同心圆盘 */
       action(key) {
         if (key === 'random') {
           for (let i = 0; i < cells.length; i += 1) cells[i] = (Math.random() * species) | 0
@@ -123,6 +136,7 @@ const cyclicCA = {
           }
         }
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

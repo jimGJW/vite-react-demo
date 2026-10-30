@@ -19,6 +19,11 @@ const flowField = {
     { key: 'speed', label: '流速', min: 10, max: 140, step: 5, value: 52 },
   ],
   actions: [{ key: 'reset', label: '重播' }],
+  /**
+   * 构建流场丝绸 demo 实例：初始化参数与调色板，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -31,12 +36,14 @@ const flowField = {
     const seeds = new Float32Array(MAX * 2)
     const segs = new Float32Array(BUCKETS * MAX * 4)
 
+    /** 把所有粒子随机播撒到画布上 */
     const seedAll = () => {
       for (let i = 0; i < MAX; i += 1) {
         seeds[i * 2] = Math.random() * w
         seeds[i * 2 + 1] = Math.random() * h
       }
     }
+    /** 返回坐标 (x,y) 处噪声流场的角度 */
     const angleAt = (x, y) => (
       Math.sin(x * 0.0062 + t * 0.00022) * 2.1
       + Math.cos(y * 0.0051 - t * 0.00017) * 1.9
@@ -44,6 +51,7 @@ const flowField = {
     )
 
     return {
+      /** 画布尺寸变化：更新宽高并重新播撒粒子 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -51,6 +59,7 @@ const flowField = {
         ctx.fillStyle = BG
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧：半透明覆写留拖尾，沿流场推进所有粒子并分桶描边 */
       frame(ts, dt) {
         t = ts
         /* 半透明覆写而不是 clearRect —— 这一行就是「长拖尾」的全部秘密 */
@@ -100,12 +109,16 @@ const flowField = {
           ctx.stroke()
         }
       },
+      /** 指针交互（本 demo 不响应鼠标） */
       pointer() {},
+      /** 更新运行参数：粒子数与流速 */
       setParam(k, v) {
         if (k === 'count') count = Math.min(v, MAX)
         if (k === 'speed') speed = v
       },
+      /** 执行动作：reset 重新播撒所有粒子 */
       action() { seedAll() },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

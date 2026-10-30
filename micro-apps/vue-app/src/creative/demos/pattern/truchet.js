@@ -30,6 +30,12 @@ const truchet = {
     { key: 'shake', label: '重排一次' },
     { key: 'hold', label: '定住' },
   ],
+  /**
+   * 中文说明：创建「特鲁谢瓷砖」演示实例。
+   * 内部用 0/1 位图记录每格瓷砖的朝向，随机翻转部分格子后重绘，端口自然接成迷宫状通路。
+   * @param {CanvasRenderingContext2D} ctx - 画布 2D 上下文，由薄壳注入
+   * @returns {{resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function}} 演示契约对象
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -42,6 +48,10 @@ const truchet = {
     let acc = 0
     let frozen = false
 
+    /**
+     * 中文说明：按当前格子边长重新分配网格，并为每格随机选一种瓷砖朝向。
+     * @returns {void}
+     */
     const alloc = () => {
       cols = Math.max(2, Math.ceil(w / cell))
       rows = Math.max(2, Math.ceil(h / cell))
@@ -49,6 +59,10 @@ const truchet = {
       for (let i = 0; i < bits.length; i += 1) bits[i] = Math.random() < 0.5 ? 0 : 1
     }
 
+    /**
+     * 中文说明：清屏并把整面墙的瓷砖重画一遍，每格画两段四分之一圆弧，色相随位置渐变。
+     * @returns {void}
+     */
     const paint = () => {
       ctx.fillStyle = '#04070d'
       ctx.fillRect(0, 0, w, h)
@@ -80,12 +94,25 @@ const truchet = {
     }
 
     return {
+      /**
+       * 中文说明：画布尺寸变化时更新宽高、重新分配网格并重绘。
+       * @param {number} nw - 新画布宽度（像素）
+       * @param {number} nh - 新画布高度（像素）
+       * @returns {void}
+       */
       resize(nw, nh) {
         w = nw
         h = nh
         alloc()
         paint()
       },
+      /**
+       * 中文说明：绘制一帧 —— 按换砖频率累积时间，到点就随机翻转约 5% 的瓷砖并重绘；
+       * 「定住」状态下直接跳过。
+       * @param {number} ts - requestAnimationFrame 时间戳（毫秒）
+       * @param {number} dt - 距上一帧的间隔（毫秒），用于累积换砖计时
+       * @returns {void}
+       */
       frame(ts, dt) {
         if (frozen) return
         acc += dt
@@ -99,6 +126,13 @@ const truchet = {
         }
         paint()
       },
+      /**
+       * 中文说明：处理指针按下/拖动 —— 翻转指针所在格及周围 8 格的瓷砖朝向并重绘。
+       * @param {string} kind - 指针事件类型（down / move / up）
+       * @param {number} x - 指针的画布横坐标（像素）
+       * @param {number} y - 指针的画布纵坐标（像素）
+       * @returns {void}
+       */
       pointer(kind, x, y) {
         if (kind !== 'down' && kind !== 'move') return
         const gx = Math.floor(x / cell)
@@ -113,11 +147,13 @@ const truchet = {
         }
         paint()
       },
+      // 改格子边长需重新分配网格；线宽与换砖频率直接生效
       setParam(key, v) {
         if (key === 'cell') { cell = v; alloc(); paint() }
         if (key === 'width') { lineW = v; paint() }
         if (key === 'flip') flipRate = v
       },
+      // 「重排一次」重掷所有朝向；「定住」切换是否冻结重排
       action(key) {
         if (key === 'shake') {
           for (let i = 0; i < bits.length; i += 1) bits[i] = Math.random() < 0.5 ? 0 : 1
@@ -125,6 +161,7 @@ const truchet = {
         }
         if (key === 'hold') frozen = !frozen
       },
+      // 占位：没有需要释放的资源
       destroy() {},
     }
   },

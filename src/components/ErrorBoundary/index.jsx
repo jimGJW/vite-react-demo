@@ -33,16 +33,23 @@ import { Component } from 'react'
  *   3. 服务端渲染的错误   → 需要框架层处理
  */
 export default class ErrorBoundary extends Component {
+  /** 初始化错误态并绑定 reset（class 组件里要手动 bind 才能当回调传） */
   constructor(props) {
     super(props)
     this.state = { error: null, info: null }
     this.reset = this.reset.bind(this)
   }
 
+  /** 渲染期捕获到错误时派生新状态，触发降级 UI 渲染 */
   static getDerivedStateFromError(error) {
     return { error }
   }
 
+  /**
+   * 捕获子树错误后的副作用钩子：记录组件栈并转调 props.onError。
+   * @param {Error} error - 捕获到的错误对象
+   * @param {object} info - React 提供的组件栈信息
+   */
   componentDidCatch(error, info) {
     this.setState({ info })
     if (typeof this.props.onError === 'function') {
@@ -50,6 +57,10 @@ export default class ErrorBoundary extends Component {
     }
   }
 
+  /**
+   * 监听 resetKeys 变化：依赖变了且当前处于错误态时自动复位，让子树重新挂载。
+   * @param {object} prevProps - 上一次的 props
+   */
   componentDidUpdate(prevProps) {
     const keys = this.props.resetKeys
     if (!Array.isArray(keys) || !Array.isArray(prevProps.resetKeys)) return
@@ -60,11 +71,13 @@ export default class ErrorBoundary extends Component {
     if (changed) this.reset()
   }
 
+  /** 复位错误态（清空 error/info）并回调 props.onReset */
   reset() {
     this.setState({ error: null, info: null })
     if (typeof this.props.onReset === 'function') this.props.onReset()
   }
 
+  /** 渲染：无错时透传 children，有错时渲染 fallback（支持函数式 fallback） */
   render() {
     const { error, info } = this.state
     const { fallback, children } = this.props

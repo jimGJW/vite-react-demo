@@ -26,8 +26,10 @@ export default function CanvasGauge({
   const [display, setDisplay] = useState(0)
   const displayRef = useRef(0)
 
+  // 数值变化时启动 rAF 缓动，逼近目标值后停帧
   useEffect(() => {
     let raf = 0
+    // 缓动一帧：向目标值逼近，足够近则吸附并停止
     const step = () => {
       const cur = displayRef.current
       const next = cur + (value - cur) * 0.12
@@ -39,9 +41,11 @@ export default function CanvasGauge({
     return () => cancelAnimationFrame(raf)
   }, [value])
 
+  // 画布绘制：DPR 高清适配 + 容器尺寸自适应，随显示值重绘
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return undefined
+    // 绘制底盘弧、进度弧与中心数值/单位
     const draw = () => {
       const parent = canvas.parentElement
       const L = Math.max(120, Math.min(parent.clientWidth, height))

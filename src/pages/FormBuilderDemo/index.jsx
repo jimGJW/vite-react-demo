@@ -54,6 +54,7 @@ function FormBuilderDemo() {
     if (next.initialValues) form.setFieldsValue(next.initialValues)
   }
 
+  // 切换预设：应用该预设的 meta
   const switchPreset = (key) => {
     setActivePreset(key)
     applyMeta(PRESETS[key].meta)
@@ -77,6 +78,7 @@ function FormBuilderDemo() {
     message.success(t('formbuilder.configApplied'))
   }
 
+  // 格式化 JSON 文本（解析失败则报错并保持原文）
   const formatJson = () => {
     try {
       setJsonText(stringifyMeta(JSON.parse(jsonText)))
@@ -89,6 +91,7 @@ function FormBuilderDemo() {
   // ---- 可视化编辑：直接操作 meta.fields ----
   const updateFields = (fields) => applyMeta({ ...meta, fields })
 
+  // 上移/下移某个字段（越界则忽略）
   const moveField = (index, dir) => {
     const fields = [...meta.fields]
     const target = index + dir
@@ -97,6 +100,7 @@ function FormBuilderDemo() {
     updateFields(fields)
   }
 
+  // 删除某个字段
   const removeField = (index) => {
     updateFields(meta.fields.filter((_, i) => i !== index))
   }
@@ -130,6 +134,7 @@ function FormBuilderDemo() {
     message.success(t('formbuilder.fieldAdded', { key }))
   }
 
+  // 表单提交：保存结果并弹提示
   const onFinish = (values) => {
     setResult(values)
     message.success(t('formbuilder.submitSuccess'))

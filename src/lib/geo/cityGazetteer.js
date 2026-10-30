@@ -78,7 +78,9 @@ function bestEnLabel(pair) {
     .map((s) => String(s || '').trim())
     .filter(Boolean)
   if (!list.length) return String(pair[0] || '')
+  // 英文名的词数：词数越少越可能是日常简称
   const words = (s) => s.split(/\s+/).length
+  // 是否为全大写简称（如 UK / USA）
   const isAbbr = (s) => /^[A-Z]{2,5}$/.test(s)
   const order = new Map(list.map((s, i) => [s, i]))
   return [...list].sort(

@@ -32,6 +32,11 @@ const belousov = {
     { key: 'seed', label: '重新播种' },
     { key: 'clear', label: '回到静息' },
   ],
+  /**
+   * 构建 BZ 振荡反应 demo 实例：初始化网格缓冲、参数与状态，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     const buf = makeFieldBuffer(3)
     /* 深蓝静息 → 青绿不应 → 橙红激发：三段色，一眼看出波在哪 */
@@ -50,6 +55,7 @@ const belousov = {
     let cur = new Uint8Array(0)
     let nxt = new Uint8Array(0)
 
+    /** 分配网格缓冲与状态数组，并随机播种初始激发点 */
     const alloc = () => {
       gw = buf.width
       gh = buf.height
@@ -57,6 +63,7 @@ const belousov = {
       nxt = new Uint8Array(gw * gh)
       seedRandom()
     }
+    /** 在网格上按概率随机放置激发态细胞，并在中心补一个种子点 */
     const seedRandom = () => {
       cur.fill(0)
       for (let i = 0; i < cur.length; i += 1) {
@@ -65,6 +72,7 @@ const belousov = {
       if (cur.length) cur[(gh >> 1) * gw + (gw >> 1)] = refractory
     }
 
+    /** 推进一帧元胞自动机：依据八邻域激发计数决定是否点火 */
     const tickOnce = () => {
       const fresh = Math.max(1, refractory - 2)
       for (let y = 0; y < gh; y += 1) {
@@ -92,6 +100,7 @@ const belousov = {
       nxt = t
     }
 
+    /** 把当前状态数组映射为颜色并绘制到画布 */
     const render = () => {
       const d = buf.data
       const n = gw * gh
@@ -111,17 +120,20 @@ const belousov = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高、重建缓冲并重新分配网格 */
       resize(nw, nh) {
         w = nw
         h = nh
         buf.resize(w, h)
         alloc()
       },
+      /** 每帧按速率推进若干步元胞演化并渲染 */
       frame(ts, dt) {
         const n = Math.max(1, Math.min(rate, Math.round(rate * Math.min(dt * 60, 2))))
         for (let i = 0; i < n; i += 1) tickOnce()
         render()
       },
+      /** 指针交互：在点击或移动位置画一个圆形激发区域 */
       pointer(kind, x, y) {
         if (kind !== 'down' && kind !== 'move') return
         const cx = Math.floor((x / w) * gw)
@@ -135,15 +147,18 @@ const belousov = {
           }
         }
       },
+      /** 更新运行参数：不应期变更会触发网格重建，速率/噪声直接赋值 */
       setParam(key, v) {
         if (key === 'refractory') { refractory = v; alloc() }
         if (key === 'rate') rate = v
         if (key === 'noise') noise = v
       },
+      /** 执行动作：seed 重新播种，clear 清空为静息态 */
       action(key) {
         if (key === 'seed') seedRandom()
         if (key === 'clear') cur.fill(0)
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

@@ -64,6 +64,7 @@ export default function DynamicForm({
   const { t } = useI18n()
   const [form] = Form.useForm()
 
+  // 由 schema 生成 antd Form.Item 配置（校验规则 / 输入控件 / 值属性名）
   const items = useMemo(
     () =>
       schema.map((field) => ({

@@ -25,6 +25,11 @@ const voronoi = {
     { key: 'edge', label: '描边宽度', min: 0, max: 12, step: 1, value: 5 },
   ],
   actions: [{ key: 'reset', label: '重新撒点' }],
+  /**
+   * 创建「沃罗诺伊图」演示实例。
+   * @param {CanvasRenderingContext2D} ctx 主画布上下文，由宿主注入
+   * @returns {{ resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function }} 演示契约对象
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -39,6 +44,10 @@ const voronoi = {
     const vy = new Float64Array(MAXS)
     const hue = new Float64Array(MAXS)
 
+    /**
+     * 随机重撒站点：位置、漂移方向、色相全部重新随机。
+     * @returns {void} 直接改写站点坐标 / 速度 / 色相数组
+     */
     const scatter = () => {
       for (let i = 0; i < MAXS; i += 1) {
         sx[i] = Math.random()
@@ -52,6 +61,12 @@ const voronoi = {
     scatter()
 
     return {
+      /**
+       * 画布尺寸变化：重建离屏缓冲并铺底色。
+       * @param {number} nw 新宽度（CSS 像素）
+       * @param {number} nh 新高度（CSS 像素）
+       * @returns {void}
+       */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -59,6 +74,12 @@ const voronoi = {
         ctx.fillStyle = '#05060e'
         ctx.fillRect(0, 0, w, h)
       },
+      /**
+       * 渲染一帧：让站点漂移，再逐像素找最近站点并按 F2-F1 差值描出边界。
+       * @param {number} ts 时间戳（毫秒），本 demo 未使用
+       * @param {number} dt 距上一帧的间隔（秒），决定站点漂移距离
+       * @returns {void}
+       */
       frame(ts, dt) {
         const asp = w / h
         for (let i = 0; i < nSites; i += 1) {
@@ -112,15 +133,19 @@ const voronoi = {
         }
         buf.blit(ctx, w, h)
       },
+      // 本 demo 无指针交互
       pointer() {},
+      // 接收外部参数：站点数 / 漂移速度 / 描边宽度
       setParam(key, v) {
         if (key === 'sites') { nSites = v; scatter() }
         if (key === 'speed') speed = v
         if (key === 'edge') edge = v
       },
+      // 执行动作按钮：重新撒点
       action(key) {
         if (key === 'reset') scatter()
       },
+      // 本 demo 无需清理资源
       destroy() {},
     }
   },

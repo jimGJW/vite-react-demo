@@ -66,6 +66,7 @@ export default function AdaptTable({
     const wrap = wrapRef.current
     if (!wrap) return undefined
 
+    // 逐格测量：超宽则写 data-overflow 让 CSS 跑马灯
     const mark = () => {
       wrap.querySelectorAll('.st-adapttable__txt').forEach((el) => {
         el.dataset.overflow = el.scrollWidth > el.clientWidth + 1 ? '1' : '0'
@@ -102,6 +103,7 @@ export default function AdaptTable({
     const base = cols.map((c) => c.w)
     const pair = base[index] + base[index + 1]
 
+    // 拖拽中：相邻两列此消彼长，总宽恒定
     const move = (ev) => {
       const delta = ((ev.clientX - startX) / rect.width) * 100
       const left = clamp(base[index] + delta, 6, pair - 6)
@@ -110,6 +112,7 @@ export default function AdaptTable({
       next[index + 1] = pair - left
       setWidths(next)
     }
+    // 松手：移除全部拖拽监听
     const up = () => {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
@@ -125,7 +128,9 @@ export default function AdaptTable({
     event.preventDefault()
     const startY = event.clientY
     const base = rowH
+    // 拖拽中：按指针纵向位移改行高
     const move = (ev) => setRowH(clamp(base + (ev.clientY - startY), 26, 88))
+    // 松手：移除全部拖拽监听
     const up = () => {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
@@ -136,6 +141,7 @@ export default function AdaptTable({
     window.addEventListener('pointercancel', up)
   }
 
+  // 渲染单行：按列宽百分比铺格，超宽交给 CSS 跑马灯
   const renderRow = (row, index) => (
     <div className="st-adapttable__tr" style={{ height: rowH }}>
       {cols.map((col) => (

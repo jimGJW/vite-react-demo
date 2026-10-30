@@ -33,6 +33,7 @@ const kMeans = {
     { key: 'reseed', label: '重新撒点' },
     { key: 'shuffle', label: '打乱质心' },
   ],
+  // 创建演示实例：初始化场缓冲与聚类状态，返回生命周期方法
   create(ctx) {
     const buf = makeFieldBuffer(5)
     const MAXP = 1200
@@ -48,9 +49,11 @@ const kMeans = {
     const cys = new Float32Array(MAXK)
     let acc = 0
 
+    // 按簇数 k 生成一个 HSL→RGB 的颜色查找表
     const assignColor = () => makeRgbLut(Math.max(2, k), (v) => hsl2rgb(v * 360 + 10, 0.72, 0.55))
     let LUT = assignColor()
 
+    // 重新撒点：生成高斯团加均匀噪声，并随机化质心
     const reseed = () => {
       /* 撒成几个高斯团 + 均匀噪声：比纯均匀更容易看出「聚类」的意义 */
       const clusterCount = Math.max(2, Math.round(k * 0.7))
@@ -68,6 +71,7 @@ const kMeans = {
       shuffleCentroids()
     }
 
+    // 打乱质心：重建颜色表并把各质心随机投放
     const shuffleCentroids = () => {
       LUT = assignColor()
       for (let i = 0; i < MAXK; i += 1) {
@@ -76,6 +80,7 @@ const kMeans = {
       }
     }
 
+    // 迭代一步：把点分给最近质心，再把质心挪到各自均值处
     const iterate = () => {
       const sx = new Float64Array(MAXK)
       const sy = new Float64Array(MAXK)
@@ -100,12 +105,14 @@ const kMeans = {
     }
 
     return {
+      // 画布尺寸变化：更新宽高、重建场缓冲并重撒点
       resize(nw, nh) {
         w = nw
         h = nh
         buf.resize(w, h)
         reseed()
       },
+      // 每帧：推进若干次迭代，绘制 Voronoi 区域、点与质心
       frame(ts, dt) {
         acc += dt * speed * 3
         let guard = 0
@@ -154,16 +161,20 @@ const kMeans = {
           ctx.stroke()
         }
       },
+      // 本演示无指针交互
       pointer() {},
+      // 参数变更：更新簇数 / 点数 / 迭代速度
       setParam(key, v) {
         if (key === 'k') { k = Math.min(MAXK, v); LUT = assignColor(); shuffleCentroids() }
         if (key === 'points') nPoints = Math.min(MAXP, v)
         if (key === 'speed') speed = v
       },
+      // 动作按钮：重新撒点或打乱质心
       action(key) {
         if (key === 'reseed') reseed()
         if (key === 'shuffle') shuffleCentroids()
       },
+      // 无需清理资源
       destroy() {},
     }
   },

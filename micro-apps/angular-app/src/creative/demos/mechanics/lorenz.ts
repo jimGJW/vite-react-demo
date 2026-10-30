@@ -29,6 +29,13 @@ const lorenz = {
     { key: 'speed', label: '推进/帧', min: 2, max: 60, step: 1, value: 14 },
   ],
   actions: [{ key: 'reset', label: '换个初值' }],
+  /**
+   * 创建 demo 实例：初始化洛伦兹系统的可变参数与环形轨迹缓冲区，
+   * 返回薄壳契约要求的 { resize, frame, pointer, setParam, action, destroy }。
+   *
+   * @param {CanvasRenderingContext2D} ctx 画布上下文（薄壳已按 dpr 设好 transform，按 CSS px 绘制）
+   * @returns {object} 契约接口对象
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -51,6 +58,7 @@ const lorenz = {
     const q2 = [0, 0, 0]
     const q3 = [0, 0, 0]
 
+    /** 重置轨迹：清空环形缓冲，用随机初值重新起跑（形状固定、起点不同） */
     const restart = () => {
       head = 0
       len = 0
@@ -64,6 +72,12 @@ const lorenz = {
       ctx.fillRect(0, 0, w, h)
     }
 
+    /**
+     * 洛伦兹方程组的导数：算 d(x,y,z)/dt。
+     *
+     * @param {number[]} p 当前状态 [x, y, z]
+     * @param {number[]} out 导数输出缓冲（长度 3），原地写入以避免每步分配
+     */
     const deriv = (p, out) => {
       out[0] = sigma * (p[1] - p[0])
       out[1] = p[0] * (rho - p[2]) - p[1]
@@ -94,11 +108,19 @@ const lorenz = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并重置轨迹（投影与画布尺寸绑定） */
       resize(nw, nh) {
         w = nw
         h = nh
         restart()
       },
+      /**
+       * 逐帧推进并绘制：按 speed 推进若干步 ODE，用半透明覆写留下残影，
+       * 再把整条轨迹一笔画完并点上头部亮点。
+       *
+       * @param {number} ts 毫秒时间戳（薄壳保证第一个形参是 ts）
+       * @param {number} dt 距上一帧的秒数，薄壳已 clamp 到 ≤ 0.05
+       */
       frame(ts, dt) {
         const steps = Math.min(Math.round(speed * Math.min(dt * 60, 2)), 140)
         for (let i = 0; i < steps; i += 1) advance()
@@ -141,7 +163,9 @@ const lorenz = {
         ctx.fillStyle = '#ffffff'
         ctx.fillRect(px(head) - 1.6, py(head) - 1.6, 3.2, 3.2)
       },
+      // 本 demo 不响应指针交互
       pointer() {},
+      // 面板参数变更：改动力学参数等于换了一个系统，轨迹不可比，需重新起跑
       setParam(key, v) {
         if (key === 'sigma') sigma = v
         if (key === 'rho') rho = v
@@ -150,9 +174,11 @@ const lorenz = {
         /* 换参数等于换了一个动力系统，轨迹没有可比性，直接重新起跑 */
         if (key !== 'speed') restart()
       },
+      // 操作按钮：换一组随机初值重新起跑
       action(key) {
         if (key === 'reset') restart()
       },
+      // 无需释放资源
       destroy() {},
     }
   },

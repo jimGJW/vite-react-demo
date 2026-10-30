@@ -76,6 +76,7 @@ const scrollBox = ref(null)
 const inputVal  = ref('Hello Vue Refs!')
 const logs      = ref([])
 
+// 聚焦输入框并全选其中的文字（el-input 的真实 input 元素在下一 tick 才能拿到）
 const focusInput = () => {
   inputRef.value?.focus?.()
   nextTick(() => {
@@ -83,10 +84,12 @@ const focusInput = () => {
     el?.select?.()
   })
 }
+// 倒转输入框中的文字，并把结果记入日志
 const reverseText = () => {
   inputVal.value = inputVal.value.split('').reverse().join('')
   appendLog(`反转输入框文字 → ${inputVal.value}`)
 }
+// 追加一条日志（新的排在最前，最多保留 8 条），并在渲染后滚动到底部
 const appendLog = (custom) => {
   const v = custom || `追加日志：${Date.now()}`
   logs.value = [v, ...logs.value].slice(0, 8)

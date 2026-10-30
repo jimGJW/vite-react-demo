@@ -26,6 +26,11 @@ const particleText = {
     { key: 'push', label: '排斥半径', min: 20, max: 160, step: 5, value: 70 },
   ],
   actions: [{ key: 'next', label: '换个词' }],
+  /**
+   * 创建演示实例：初始化词表与粒子状态，返回六个生命周期方法。
+   * @param {CanvasRenderingContext2D} ctx 画布 2D 上下文（薄壳传入）
+   * @returns {{resize:Function, frame:Function, pointer:Function, setParam:Function, action:Function, destroy:Function}} 生命周期方法集合
+   */
   create(ctx) {
     const WORDS = ['创意', 'DEMO', '星系', 'Flux']
     let wordIdx = 0
@@ -40,6 +45,11 @@ const particleText = {
     let offCtx = null
     let tries = 0
 
+    /**
+     * 把文本画到离屏 canvas 上取样，得到一堆目标点（每隔 gap 像素采一个非透明点）。
+     * @param {string} text 待渲染的文本
+     * @returns {{x:number, y:number}[]} 目标点数组（画布像素坐标）
+     */
     const targetsFor = (text) => {
       const fs = Math.min(h * 0.62, (w * 0.86) / Math.max(2, text.length) * 1.5)
       off.width = w
@@ -61,6 +71,10 @@ const particleText = {
       return pts
     }
 
+    /**
+     * 给粒子分配目标点：数量不变时只改目标，数量变化时补建/复用粒子状态。
+     * @returns {void}
+     */
     const assign = () => {
       const pts = targetsFor(WORDS[wordIdx])
       if (!pts.length) return
@@ -86,6 +100,7 @@ const particleText = {
     }
 
     return {
+      // 画布尺寸变化：更新宽高、懒创建离屏 canvas 并重新分配目标点
       resize(nw, nh) {
         w = nw
         h = nh
@@ -97,6 +112,7 @@ const particleText = {
         ctx.fillStyle = '#080a14'
         ctx.fillRect(0, 0, w, h)
       },
+      // 每帧：弹簧积分拉向目标点，鼠标附近额外施加排斥力
       frame(ts, dt) {
         /**
          * 首帧可能撞上「画布还没尺寸」的时序（此时取样为 0 点），重试几次。
@@ -133,6 +149,7 @@ const particleText = {
           ctx.fillRect(p.x, p.y, 2, 2)
         }
       },
+      // 指针移动：记录鼠标位置；离开时把位置移到画外让粒子不再被推开
       pointer(kind, x, y) {
         mx = x
         my = y
@@ -141,16 +158,19 @@ const particleText = {
           my = -9999
         }
       },
+      // 参数变更：更新弹簧刚度与鼠标排斥半径
       setParam(k, v) {
         if (k === 'stiff') stiff = v
         if (k === 'push') pushR = v
       },
+      // 动作按钮：换个词（切到下一套目标点）
       action(key) {
         if (key === 'next') {
           wordIdx = (wordIdx + 1) % WORDS.length
           assign()
         }
       },
+      // 无需清理资源
       destroy() {},
     }
   },

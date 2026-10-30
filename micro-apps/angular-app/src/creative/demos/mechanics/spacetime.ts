@@ -28,6 +28,13 @@ const spacetime = {
     { key: 'depth', label: '下陷深度', min: 10, max: 220, step: 5, value: 90 },
   ],
   actions: [{ key: 'reset', label: '重新入轨' }],
+  /**
+   * 中文说明：创建「时空网格」演示实例。
+   * 内部维护伴星的位置/速度数组，每帧推进其万有引力运动，并把中心质量与伴星造成的势阱
+   * 映射成网格竖直方向的下陷量。
+   * @param {CanvasRenderingContext2D} ctx - 画布 2D 上下文，由薄壳注入
+   * @returns {{resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function}} 演示契约对象
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -41,6 +48,11 @@ const spacetime = {
     const wvy = new Float64Array(MAXW)
     const wm = new Float64Array(MAXW)
 
+    /**
+     * 中文说明：重置伴星轨道 —— 在归一化平面上按等角间隔布点，
+     * 给定圆轨道速度（√(m·k/r)）并随机分配伴星自身质量。
+     * @returns {void}
+     */
     const reset = () => {
       for (let i = 0; i < MAXW; i += 1) {
         /* 归一化坐标（-1..1 的平面），跟画布尺寸解耦 */
@@ -81,12 +93,25 @@ const spacetime = {
     }
 
     return {
+      /**
+       * 中文说明：画布尺寸变化时更新宽高并重铺背景。
+       * @param {number} nw - 新画布宽度（像素）
+       * @param {number} nh - 新画布高度（像素）
+       * @returns {void}
+       */
       resize(nw, nh) {
         w = nw
         h = nh
         ctx.fillStyle = '#03040b'
         ctx.fillRect(0, 0, w, h)
       },
+      /**
+       * 中文说明：绘制一帧 —— 分四小步推进伴星轨道，把势阱映射成网格竖直偏移并画出变形网格，
+       * 再叠加中心质量的亮核光晕与伴星拖尾轨迹。
+       * @param {number} ts - requestAnimationFrame 时间戳（毫秒）
+       * @param {number} dt - 距上一帧的间隔（毫秒），用于按步长积分
+       * @returns {void}
+       */
       frame(ts, dt) {
         const step = Math.min(dt, 1 / 30)
         for (let s = 0; s < 4; s += 1) orbit(step / 4)
@@ -98,6 +123,7 @@ const spacetime = {
         const cy = h * 0.42
         const S = Math.min(w, h) * 0.46
         const tilt = 0.72
+        // 把归一化坐标 (x, y) 映射到画布像素 Y：平面缩放 + 势阱下陷
         const yAt = (x, y) => (
           cy + y * S * tilt + (wellAt(x, y) * depth * 0.35)
         )
@@ -155,15 +181,19 @@ const spacetime = {
           ctx.fillStyle = '#8ee6ff'
         }
       },
+      // 占位：本演示不响应指针交互
       pointer() {},
+      // 设置中心质量、伴星数与下陷深度；伴星数变化需重置轨道
       setParam(key, v) {
         if (key === 'mass') mass = v
         if (key === 'wells') { nWells = v; reset() }
         if (key === 'depth') depth = v
       },
+      // 「重新入轨」动作：重置伴星的位置与速度
       action(key) {
         if (key === 'reset') reset()
       },
+      // 占位：没有需要释放的资源
       destroy() {},
     }
   },

@@ -26,6 +26,7 @@ const theme = reactive({
   cur: 'light',
   user: { name: 'Alice', role: 'admin' },
 })
+// 切换浅色/深色主题（注入给子孙组件使用）
 const setTheme = () => {
   theme.cur = theme.cur === 'light' ? 'dark' : 'light'
 }

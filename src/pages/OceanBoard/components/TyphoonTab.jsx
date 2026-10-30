@@ -26,8 +26,14 @@ function posText(lat, lon) {
   return `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'E' : 'W'}`
 }
 
+/**
+ * 「西北太平洋台风」Tab：渲染中央气象台当前活跃台风列表与各台风的路径明细。
+ * @param {{typhoons: object, tyData: object}} props - typhoons 为请求状态，tyData 为台风数据
+ * @returns {JSX.Element} Tab 内容节点
+ */
 export default function TyphoonTab({ typhoons, tyData }) {
   const { t, lang } = useI18n()
+  // 移向的 8 方位代码翻译成文案（如 NE → 东北）
   const dirText = (d8) => (d8 ? t(`ocean.dir.${d8}`) : '—')
 
   const storms = tyData?.storms || []
@@ -45,11 +51,13 @@ export default function TyphoonTab({ typhoons, tyData }) {
         pagination={false}
         scroll={{ x: 720 }}
         columns={[
+          // 时间列：把 'YYYYMMDDHHmm' 格式化为可读时间
           { title: t('ocean.typhoon.colTime'), dataIndex: 'time', width: 130, render: (v) => fmtTime(v) },
           {
             title: t('ocean.typhoon.colGrade'),
             dataIndex: 'grade',
             width: 110,
+            // 强度等级：按 CMA 口径着色并显示中文名
             render: (v) => {
               const g = zhTyphoonGrade(v, lang)
               return (
@@ -62,6 +70,7 @@ export default function TyphoonTab({ typhoons, tyData }) {
             dataIndex: 'pressure',
             width: 100,
             align: 'right',
+            // 中心气压（hPa），缺测显示占位符
             render: (v) => (v != null ? `${v} hPa` : '—'),
           },
           {
@@ -69,6 +78,7 @@ export default function TyphoonTab({ typhoons, tyData }) {
             dataIndex: 'windMs',
             width: 100,
             align: 'right',
+            // 近中心最大风速（m/s），缺测显示占位符
             render: (v) => (v != null ? `${v} m/s` : '—'),
           },
           {
@@ -76,6 +86,7 @@ export default function TyphoonTab({ typhoons, tyData }) {
             dataIndex: 'lat',
             width: 180,
             align: 'right',
+            // 中心位置：经纬度转成「12.3°N 130.5°E」
             render: (v, r) => posText(r.lat, r.lng),
           },
         ]}
@@ -116,6 +127,7 @@ export default function TyphoonTab({ typhoons, tyData }) {
                     title: t('ocean.typhoon.colName'),
                     dataIndex: 'name',
                     width: 130,
+                    // 台风名称：中文名后附英文名（两者不同时）
                     render: (v, r) => (
                       <span>
                         <b>{v}</b>
@@ -129,6 +141,7 @@ export default function TyphoonTab({ typhoons, tyData }) {
                     title: t('ocean.typhoon.colGrade'),
                     dataIndex: 'current',
                     width: 120,
+                    // 当前强度等级：着色显示，悬浮显示该等级释义
                     render: (c) => {
                       if (!c) return <span style={{ color: '#94a3b8' }}>{t('ocean.typhoon.noTrack')}</span>
                       const g = zhTyphoonGrade(c.grade, lang)
@@ -144,6 +157,7 @@ export default function TyphoonTab({ typhoons, tyData }) {
                     dataIndex: 'current',
                     width: 110,
                     align: 'right',
+                    // 实时中心气压（hPa）
                     render: (c) => (c?.pressure != null ? `${c.pressure} hPa` : '—'),
                   },
                   {
@@ -151,6 +165,7 @@ export default function TyphoonTab({ typhoons, tyData }) {
                     dataIndex: 'current',
                     width: 110,
                     align: 'right',
+                    // 实时近中心最大风速（m/s）
                     render: (c) => (c?.windMs != null ? `${c.windMs} m/s` : '—'),
                   },
                   {
@@ -158,6 +173,7 @@ export default function TyphoonTab({ typhoons, tyData }) {
                     dataIndex: 'current',
                     width: 170,
                     align: 'right',
+                    // 实时中心位置
                     render: (c) => posText(c?.lat, c?.lng),
                   },
                   {
@@ -165,6 +181,7 @@ export default function TyphoonTab({ typhoons, tyData }) {
                     dataIndex: 'current',
                     width: 140,
                     align: 'right',
+                    // 移动方向与移速：优先用 8 方位码，其次退回原始文本
                     render: (c, r) =>
                       c?.moveDir8
                         ? `${dirText(c.moveDir8)} ${c.moveSpeed ?? '—'} km/h`
@@ -174,6 +191,7 @@ export default function TyphoonTab({ typhoons, tyData }) {
                     title: t('ocean.typhoon.colUpdated'),
                     dataIndex: 'current',
                     width: 140,
+                    // 该条定位记录的时间
                     render: (c) => (c?.time ? <span className="o-cyc-table__sub">{fmtTime(c.time)}</span> : '—'),
                   },
                 ]}

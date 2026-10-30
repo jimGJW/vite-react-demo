@@ -54,6 +54,7 @@ function KnowledgeTab() {
   const [kw, setKw] = useState('')
   const [active, setActive] = useState(null)
 
+  // 分类筛选选项（Segmented 用，依赖 t 渲染文案）
   const catOptions = useMemo(() => [
     { label: t('agent.filterAll'), value: 'all' },
     { label: t('agent.filterFrontend'), value: 'frontend' },
@@ -62,6 +63,7 @@ function KnowledgeTab() {
     { label: t('agent.filterFramework'), value: 'framework' },
   ], [t])
 
+  // 按分类 + 关键词本地过滤知识点（无远程请求）
   const filtered = useMemo(() => {
     const q = kw.trim().toLowerCase()
     if (!q && cat === 'all') return KNOWLEDGE
@@ -78,6 +80,7 @@ function KnowledgeTab() {
     })
   }, [cat, kw, lang])
 
+  // 关闭知识点详情弹窗
   const onClose = useCallback(() => setActive(null), [])
 
   return (

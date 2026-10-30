@@ -23,6 +23,11 @@ const dla = {
     { key: 'clear', label: '清空重长' },
     { key: 'burst', label: '一次撒开' },
   ],
+  /**
+   * 构建扩散限制凝聚 demo 实例：初始化缓冲、参数与游走粒子，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -38,6 +43,7 @@ const dla = {
     const wy = new Float64Array(MAXW)
     let cluster = 1
 
+    /** 在贴着团簇边缘的环形位置生成第 i 个游走粒子 */
     const spawn = (i) => {
       /* 出发点半径跟着团簇长大 —— 贴着长出来的枝梢撒点，效率高得多 */
       const r = Math.max(14, cluster * 1.25)
@@ -46,6 +52,7 @@ const dla = {
       wy[i] = gh / 2 + Math.sin(a) * r
     }
 
+    /** 清空画布与网格，重放中心种子并生成所有粒子 */
     const clear = () => {
       buf.resize(w, h)
       gw = buf.width
@@ -81,6 +88,7 @@ const dla = {
     }
 
     return {
+      /** 画布尺寸变化：清空重长并重置背景 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -88,6 +96,7 @@ const dla = {
         ctx.fillStyle = '#04070e'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧推进若干步随机行走并着色渲染，附粒子统计文字 */
       frame() {
         for (let s = 0; s < steps; s += 1) {
           for (let i = 0; i < nWalkers; i += 1) walk(i)
@@ -118,12 +127,15 @@ const dla = {
         ctx.textAlign = 'left'
         ctx.fillText(`凝聚粒子 ${cluster} · 枝晶半径约 ${(cluster * 1.25).toFixed(0)} 格`, 12, 20)
       },
+      /** 指针交互（本 demo 不响应鼠标） */
       pointer() {},
+      /** 更新运行参数：游走者数量、附着概率、每帧步数 */
       setParam(key, v) {
         if (key === 'walkers') nWalkers = v
         if (key === 'stick') stick = v
         if (key === 'step') steps = v
       },
+      /** 执行动作：clear 清空重长，burst 一次多跑 400 步 */
       action(key) {
         if (key === 'clear') clear()
         /* 一次多跑 400 步：看得清枝晶是怎么分叉的 */
@@ -133,6 +145,7 @@ const dla = {
           }
         }
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

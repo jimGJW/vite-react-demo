@@ -17,6 +17,7 @@ const { Text } = Typography
 function FrameworkTab() {
   const { lang, t } = useI18n()
 
+  // 表格列定义（依赖 t/lang，useMemo 缓存避免重建）
   const columns = useMemo(() => [
     { title: t('agent.colName'), dataIndex: 'name', key: 'name', width: 190, render: (v) => <Text strong>{v}</Text> },
     { title: t('agent.colKind'), dataIndex: 'kind', key: 'kind', width: 150, render: (v) => pickText(v, lang) },

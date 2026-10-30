@@ -12,6 +12,7 @@
 import { useState } from 'react'
 import './ThinkingStrip.scss'
 
+// 毫秒转保留 1 位小数的秒数字符串
 const sec = (ms) => (Math.max(0, ms || 0) / 1000).toFixed(1)
 
 /** 自绘线稿箭头：24 网格、圆头，与项目其它图标同笔触 */

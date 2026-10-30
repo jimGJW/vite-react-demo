@@ -33,6 +33,11 @@ const crystalGrowth = {
     { key: 'restart', label: '重新结晶' },
     { key: 'shatter', label: '打碎重来' },
   ],
+  /**
+   * 构建树枝状晶体 demo 实例：初始化缓冲、参数与游走粒子，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     const buf = makeFieldBuffer(3)
     const LUT = makeRgbLut(64, (v) => hsl2rgb(210 - v * 150, 0.75, 0.3 + v * 0.6))
@@ -48,6 +53,7 @@ const crystalGrowth = {
     let wy = new Float32Array(0)
     const MAXW = 400
 
+    /** 分配网格缓冲与游走粒子数组，放置中心种子并生成所有粒子 */
     const alloc = () => {
       gw = buf.width
       gh = buf.height
@@ -58,6 +64,7 @@ const crystalGrowth = {
       for (let i = 0; i < MAXW; i += 1) spawn(i)
     }
 
+    /** 在中心附近随机角度的环形位置生成第 i 个游走粒子 */
     const spawn = (i) => {
       const a = Math.random() * TAU
       const r = Math.min(gw, gh) * rand(0.34, 0.5)
@@ -75,6 +82,7 @@ const crystalGrowth = {
       return (0.12 + dir * 0.88) * bias * 0.16
     }
 
+    /** 判断坐标 (x,y) 是否紧邻已凝聚晶格（用于决定是否附着） */
     const attached = (x, y) => {
       const xi = Math.floor(x)
       const yi = Math.floor(y)
@@ -83,6 +91,7 @@ const crystalGrowth = {
       return grid[i - 1] || grid[i + 1] || grid[i - gw] || grid[i + gw]
     }
 
+    /** 让第 i 个粒子随机游走一步，命中附着条件则结晶并重新生成 */
     const walk = (i) => {
       for (let s = 0; s < stepsPer; s += 1) {
         wx[i] += rand(-1, 1)
@@ -104,6 +113,7 @@ const crystalGrowth = {
       }
     }
 
+    /** 把凝聚体按到中心距离着色并绘制到画布 */
     const render = () => {
       const d = buf.data
       const cx = gw / 2
@@ -127,25 +137,31 @@ const crystalGrowth = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高、重建缓冲并重新分配网格 */
       resize(nw, nh) {
         w = nw
         h = nh
         buf.resize(w, h)
         alloc()
       },
+      /** 每帧让所有粒子游走一步并渲染 */
       frame() {
         for (let i = 0; i < MAXW; i += 1) { if (i < nWalkers) walk(i) }
         render()
       },
+      /** 指针交互（本 demo 不响应鼠标） */
       pointer() {},
+      /** 更新运行参数：各向异性、粒子数、每帧步数 */
       setParam(key, v) {
         if (key === 'bias') bias = v
         if (key === 'walkers') nWalkers = Math.min(MAXW, v)
         if (key === 'steps') stepsPer = v
       },
+      /** 执行动作：restart/shatter 均重新结晶 */
       action(key) {
         if (key === 'restart' || key === 'shatter') alloc()
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

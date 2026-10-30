@@ -31,6 +31,11 @@ const elementaryCa = {
     { key: 'next', label: '规则 +1' },
     { key: 'rerun', label: '重播' },
   ],
+  /**
+   * 构建一维元胞自动机 demo 实例：初始化参数与行缓冲，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -42,6 +47,7 @@ const elementaryCa = {
     let acc = 0
     let gen = 0
 
+    /** 重置画布、生成行缓冲并在中心放置初始活细胞 */
     const restart = () => {
       cols = Math.max(16, Math.floor(w))
       row = new Uint8Array(cols)
@@ -52,6 +58,7 @@ const elementaryCa = {
       ctx.fillRect(0, 0, w, h)
     }
 
+    /** 依据当前规则号计算下一代整行状态 */
     const advance = () => {
       const r = rule
       for (let i = 0; i < cols; i += 1) {
@@ -66,6 +73,7 @@ const elementaryCa = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并按需重启 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -73,6 +81,7 @@ const elementaryCa = {
         ctx.fillStyle = '#05060f'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 按间隔推进一代并把新行画在底部，整体上移历史 */
       frame(ts, dt) {
         acc += dt * 1000
         if (acc < intervalMs) return
@@ -88,11 +97,13 @@ const elementaryCa = {
         }
         if (gen % (h - 1) === 0) restart()
       },
+      /** 指针交互：点击切换某列细胞的生死状态 */
       pointer(kind, x) {
         if (kind === 'down' && row) {
           row[clamp(Math.floor(x), 0, cols - 1)] = row[clamp(Math.floor(x), 0, cols - 1)] ? 0 : 1
         }
       },
+      /** 更新运行参数：间隔与规则号（改规则号会重启） */
       setParam(k, v) {
         if (k === 'interval') intervalMs = v
         if (k === 'rule') {
@@ -100,6 +111,7 @@ const elementaryCa = {
           restart()
         }
       },
+      /** 执行动作：prev/next 切换规则号，rerun 重播 */
       action(key) {
         if (key === 'prev') {
           rule = (rule + 255) % 256
@@ -111,6 +123,7 @@ const elementaryCa = {
         }
         if (key === 'rerun') restart()
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

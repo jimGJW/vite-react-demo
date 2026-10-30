@@ -17,6 +17,14 @@ function toTokens(text) {
   return tokens.length ? tokens : [text]
 }
 
+/**
+ * 按指定节奏把一段文本「流式」吐出的演示 Hook。
+ * @param {object} params
+ * @param {string} params.text 待输出的文本
+ * @param {'char'|'word'|'instant'} [params.mode='char'] 输出粒度：逐字 / 逐词 / 整段
+ * @param {number} [params.speed=60] 每秒字符数（instant 模式忽略）
+ * @returns {{out:string, running:boolean, done:boolean, elapsed:number, progress:number, cps:number, start:Function, stop:Function, reset:Function}} 输出内容与控制方法
+ */
 export function useSimulatedStream({ text, mode = 'char', speed = 60 }) {
   const [out, setOut] = useState('')
   const [running, setRunning] = useState(false)
@@ -25,6 +33,7 @@ export function useSimulatedStream({ text, mode = 'char', speed = 60 }) {
   const tickRef = useRef(null)
   const startedAtRef = useRef(0)
 
+  // 清掉两个定时器并复位引用（stop / reset / 卸载共用）
   const clearTimers = useCallback(() => {
     clearInterval(timerRef.current)
     clearInterval(tickRef.current)
@@ -32,6 +41,7 @@ export function useSimulatedStream({ text, mode = 'char', speed = 60 }) {
     tickRef.current = null
   }, [])
 
+  // 开始输出：instant 模式一次性吐出，其余按 tick 逐步追加并实时统计耗时
   const start = useCallback(() => {
     clearTimers()
     if (!text) return
@@ -65,11 +75,13 @@ export function useSimulatedStream({ text, mode = 'char', speed = 60 }) {
     }, msPerTick)
   }, [text, mode, speed, clearTimers])
 
+  // 暂停：停掉定时器但保留已输出的内容（AbortController 语义）
   const stop = useCallback(() => {
     clearTimers()
     setRunning(false)
   }, [clearTimers])
 
+  // 重置：停表并清空已输出内容与耗时统计
   const reset = useCallback(() => {
     clearTimers()
     setRunning(false)

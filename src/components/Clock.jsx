@@ -10,8 +10,14 @@
  */
 import { memo, useEffect, useState } from 'react'
 
+// 把数字补零成两位字符串（用于 HH:mm:ss 拼接）
 const pad = (n) => String(n).padStart(2, '0')
 
+/**
+ * 把 Date 格式化成 UTC 时区的 HH:mm:ss。
+ * @param {Date} d 待格式化的时间
+ * @returns {string} 形如 "08:30:05"；非法日期返回 "--:--:--"
+ */
 function fmtClock(d) {
     if (!(d instanceof Date) || Number.isNaN(d.getTime())) return '--:--:--'
     return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`
@@ -28,6 +34,7 @@ function fmtClock(d) {
  */
 function Clock({ prefix = 'geo' }) {
     const [now, setNow] = useState(() => new Date())
+    // 每秒重建一次时间戳；组件卸载时清掉定时器
     useEffect(() => {
         const t = setInterval(() => setNow(new Date()), 1000)
         return () => clearInterval(t)

@@ -19,7 +19,9 @@ function Spark({ history, color }) {
   const min = Math.min(...vals)
   const max = Math.max(...vals)
   const span = max - min || 1
+  // 索引 i → 迷你图 x 坐标
   const x = (i) => (i / (history.length - 1)) * W
+  // 浓度 v → 迷你图 y 坐标（留白后上下翻转）
   const y = (v) => H - 4 - ((v - min) / span) * (H - 12)
   const line = history.map((h, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(h.value).toFixed(1)}`).join(' ')
   const area = `${line} L${W},${H} L0,${H} Z`
@@ -32,6 +34,7 @@ function Spark({ history, color }) {
   )
 }
 
+/** 单气体卡片：最新值、迷你折线、相对工业化前倍数与 GWP100 等关键信息 */
 function GasCard({ gas }) {
   const { t, lang } = useI18n()
   const dict = localize(GREENHOUSE_GASES[gas.key], lang)
@@ -79,6 +82,13 @@ function GasCard({ gas }) {
   )
 }
 
+/**
+ * 温室气体趋势主组件：按 order 顺序渲染 CO₂ / CH₄ / N₂O 三张气体卡。
+ * @param {object} props
+ * @param {object} props.gases - 各气体的历史序列与最新值（key → gas 对象）
+ * @param {string[]} props.order - 气体展示顺序（key 数组）
+ * @returns {JSX.Element|null} 三张气体卡；数据缺失时返回 null
+ */
 export default function GhgTrend({ gases, order }) {
   if (!gases || !order?.length) return null
   return (

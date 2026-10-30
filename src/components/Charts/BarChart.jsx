@@ -53,6 +53,7 @@ export default function BarChart({
   const values = data.map((d) => d.value)
   const { niceMin, niceMax, step } = niceBounds(0, Math.max(...values))
   const span = niceMax - niceMin || 1
+  // 把数值换算成 SVG 内的 y 坐标（值域 [niceMin, niceMax] 映射到绘图区底部→顶部）
   const yAt = (v) => padT + plotH - ((v - niceMin) / span) * plotH
   const n = data.length, band = plotW / n, barW = Math.min(band * 0.56, 46)
   const ticks = []

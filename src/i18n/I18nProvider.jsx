@@ -69,6 +69,11 @@ export default function I18nProvider({ children }) {
     if (meta) meta.setAttribute('content', translate(MESSAGES, lang, 'shell.metaDesc'))
   }, [lang])
 
+  /**
+   * 切换语种：持久化到 localStorage；内置语种直接提交，
+   * 非内置语种先 ensureLang 异步装载再提交。seqRef 竞态守卫保证连续切换时
+   * 只有最后一次装载允许提交状态，避免旧语种回灌覆盖新选择。
+   */
   const setLang = (next) => {
     if (!isSupportedLang(next) || next === lang) return
     try { localStorage.setItem(LS_KEY, next) } catch { /* ignore */ }

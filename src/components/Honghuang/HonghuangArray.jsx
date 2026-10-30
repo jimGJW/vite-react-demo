@@ -34,6 +34,12 @@ import './HonghuangArray.scss'
 const STAR_TOTAL = STARS.length
 const TOUR_MS = 2200
 
+/**
+ * 算出当前应当「点亮」的星集合。
+ * @param {number|null} mansionIdx 选中的宿索引，优先于地支
+ * @param {string|null} branch 选中的地支宫
+ * @returns {Set<string>|null} 星 id 集合；两者都没选时返回 null（表示不高亮任何一扇）
+ */
 function useLitSet(mansionIdx, branch) {
   return useMemo(() => {
     if (mansionIdx !== null) return new Set(STARS_BY_MANSION[mansionIdx].map((s) => s.id))
@@ -73,6 +79,11 @@ const StarField = memo(function StarField({ litSet, starSel, litBranches, onOpen
   })
 })
 
+/**
+ * 洪荒前二阵主组件：内盘周天星斗（365 星）+ 外盘十二都天神煞（十二宫）。
+ * 内部维护巡行游标、选中的星 / 祖巫 / 日月 / 宿，以及「已点亮宫」的齐聚进度。
+ * @returns {JSX.Element} 大阵整页
+ */
 function HonghuangArray() {
   const [layer, setLayer] = useState('both') // both | xingdou | shensha
   const [cursor, setCursor] = useState(0)
@@ -89,6 +100,7 @@ function HonghuangArray() {
   const assembled = lit.size === 12
   const cardOpen = starSel !== null || zuwuSel !== null || eyeSel !== null
 
+  // 巡行游标：每 TOUR_MS 毫秒前进一颗星；暂停或齐聚演出时停止
   useEffect(() => {
     if (paused || gathering) return
     timer.current = setTimeout(() => setCursor((c) => (c + 1) % STAR_TOTAL), TOUR_MS)
@@ -104,8 +116,10 @@ function HonghuangArray() {
     gatherTimer.current = setTimeout(() => setGathering(false), 4200)
   }
 
+  // 卸载时清掉齐聚演出的收势定时器
   useEffect(() => () => clearTimeout(gatherTimer.current), [])
 
+  // 关闭详情弹窗：清空所有选中态
   const closeCard = useCallback(() => {
     setStarSel(null)
     setZuwuSel(null)
@@ -115,8 +129,10 @@ function HonghuangArray() {
 
   /* 弹窗打开后接管键盘：Esc 收，←→ 按「度」前后换星。
      放在监听回调里而不是 effect 体内，避免同步 setState。 */
+  // 弹窗打开时接管键盘：Esc 关闭，←→ 按「度」前后换星
   useEffect(() => {
     if (!cardOpen) return
+    // 键盘：Esc 收，←→ 按「度」前后换星
     const onKey = (e) => {
       if (e.key === 'Escape') {
         closeCard()
@@ -136,6 +152,7 @@ function HonghuangArray() {
   const star = STARS[activeIdx]
   const beast = star.beast
 
+  // 盘面底色：按二十八宿宿度占比拼出一条锥形渐变
   const tint = useMemo(
     () =>
       `conic-gradient(from 0deg, ${MANSIONS.map(
@@ -148,6 +165,7 @@ function HonghuangArray() {
     [],
   )
 
+  // 选中某颗星：同时定位到它所属的宿，清掉祖巫 / 日月的选中态
   const openStar = useCallback((i) => {
     setStarSel(i)
     setZuwuSel(null)
@@ -155,6 +173,7 @@ function HonghuangArray() {
     setMansionSel(STARS[i].mansionIdx)
   }, [])
 
+  // 选中某宫祖巫：记录已点亮的宫，十二宫点满即触发齐聚演出
   const openZuwu = (branch) => {
     setZuwuSel(branch)
     setStarSel(null)
@@ -167,6 +186,7 @@ function HonghuangArray() {
     if (next.size === 12) triggerGathering()
   }
 
+  // 选中阵眼或日月：清掉星与祖巫的选中态
   const openEye = (which) => {
     setEyeSel(which)
     setStarSel(null)

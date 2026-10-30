@@ -79,6 +79,7 @@ export default function AxisBreakBar({
     return { low: lowArr, high: highArr, autoBreaks: auto }
   }, [values, threshold])
 
+  // 合并自动断轴与用户框选断轴，并夹取数量上限
   const breaks = useMemo(() => {
     const all = (autoBreak ? autoBreaks : []).concat(userBreaks)
     return all.slice(0, maxBreaks)
@@ -109,6 +110,7 @@ export default function AxisBreakBar({
     setTimeout(() => chartRef.current?.dispatchAction({ type: 'brush', command: 'clear', areas: [] }), 0)
   }, [])
 
+  // 构造 ECharts 配置：双 Y 轴 + 断轴区间 + 高低值两组系列
   const option = useMemo(
     () => ({
       animationDuration: 420,
@@ -172,6 +174,7 @@ export default function AxisBreakBar({
     }, []),
   })
 
+  // 重置：清空用户框选断轴并清除图表框选遮罩
   const reset = () => {
     setUserBreaks([])
     chartRef.current?.dispatchAction({ type: 'brush', command: 'clear', areas: [] })

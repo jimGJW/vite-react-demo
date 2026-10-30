@@ -27,6 +27,7 @@ function PromptTab() {
     }
   }, [t])
 
+  // 把 PROMPTS 渲染成可一键复制的提示词模板卡
   const items = useMemo(() => PROMPTS.map((p) => (
     <Card
       key={p.id}

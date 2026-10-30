@@ -34,11 +34,16 @@ import './index.scss'
 
 /* ---------- 小工具 ---------- */
 
+// 把数字补零成两位字符串（时间拼接用）
 const pad = (n) => String(n).padStart(2, '0')
 
 /** 主题 localStorage 键。时间版本页默认深色——与深空看板同族。 */
 const THEME_KEY = 'timeline.board.theme'
 
+/**
+ * 读取 localStorage 里的主题偏好，失败时回退到深色。
+ * @returns {'light'|'dark'} 当前主题
+ */
 function readTheme() {
   try {
     return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'
@@ -47,8 +52,14 @@ function readTheme() {
   }
 }
 
+/**
+ * 按固定间隔返回当前时间，用于刷新「距今多久」这类相对时间文案。
+ * @param {number} [stepMs=1000] 刷新间隔（毫秒）
+ * @returns {Date} 当前时间对象
+ */
 function useNow(stepMs = 1000) {
   const [now, setNow] = useState(() => new Date())
+  // 按 stepMs 定时刷新当前时间；stepMs 变化时重建定时器
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), stepMs)
     return () => clearInterval(t)
@@ -86,6 +97,11 @@ function withZone(v, zone) {
   return `${String(v).slice(0, 16).replace('T', ' ')}（${zone}）`
 }
 
+/**
+ * 毫秒戳 → 北京时间的「YYYY-MM-DD HH:mm（北京时间）」。
+ * @param {number} ms 毫秒时间戳
+ * @returns {string|null} 格式化字符串；非法时间戳返回 null
+ */
 function msBJT(ms) {
   if (!Number.isFinite(ms)) return null
   const d = new Date(ms + 8 * 3600_000)
@@ -218,6 +234,7 @@ export default function TimelineBoard() {
   const ocean = useOceanData()
   const now = useNow(1000)
 
+  // 深浅主题切换，并把选择写入 localStorage（隐私模式下写入失败可忽略）
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark'
     setTheme(next)
@@ -226,6 +243,7 @@ export default function TimelineBoard() {
     } catch { /* 隐私模式忽略 */ }
   }
 
+  // 三块看板的 hook 结果打包，供下游 useMemo 统一依赖
   const HOOKS = useMemo(() => ({ astro, geo, ocean }), [astro, geo, ocean])
 
   /** 三块看板的实时健康度（与三位一体动画、数据总结共用） */
@@ -275,6 +293,7 @@ export default function TimelineBoard() {
     [HOOKS],
   )
 
+  // 一键刷新：三块看板的所有数据源同时重拉
   const reloadAll = () => {
     astro.reloadAll()
     geo.reloadAll()
@@ -309,6 +328,7 @@ export default function TimelineBoard() {
     [rows, now],
   )
 
+  // antd 主题配置：深浅两套算法与 token，主题切换时重建
   const antdThemeCfg = useMemo(
     () =>
       theme === 'dark'

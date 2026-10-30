@@ -32,10 +32,12 @@ export function ChangelogProvider({ children }) {
   const [selected, setSelected] = useState('all')
   const [open, setOpen] = useState(false)
 
+  // 打开时间轴抽屉并选中某批次（id 缺省 'all' 即全选）
   const openChangelog = useCallback((id = 'all') => {
     setSelected(id)
     setOpen(true)
   }, [])
+  // 关闭时间轴抽屉（不改变已选批次 selected）
   const closeChangelog = useCallback(() => setOpen(false), [])
 
   const value = useMemo(

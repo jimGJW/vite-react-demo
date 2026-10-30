@@ -134,6 +134,7 @@ export function LegendList({ items, hover, onHover }) {
  * 图表类型 SVG 小图标 · 纯 SVG，零依赖，与 Indigo 玻璃态风格匹配
  * ===================================================================== */
 
+// 折线图类型切换图标（纯 SVG）
 export function ChartLineIcon(props) {
   return (
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" {...props}>
@@ -144,6 +145,7 @@ export function ChartLineIcon(props) {
   )
 }
 
+// 柱状图类型切换图标（纯 SVG）
 export function ChartBarIcon(props) {
   return (
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" {...props}>
@@ -155,6 +157,7 @@ export function ChartBarIcon(props) {
   )
 }
 
+// 饼图类型切换图标（纯 SVG）
 export function ChartPieIcon(props) {
   return (
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" {...props}>
@@ -164,6 +167,7 @@ export function ChartPieIcon(props) {
   )
 }
 
+// 面积图类型切换图标（纯 SVG）
 export function ChartAreaIcon(props) {
   return (
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" {...props}>
@@ -174,6 +178,7 @@ export function ChartAreaIcon(props) {
   )
 }
 
+// 雷达图类型切换图标（纯 SVG）
 export function ChartRadarIcon(props) {
   return (
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" {...props}>

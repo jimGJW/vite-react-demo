@@ -11,8 +11,17 @@ import { Panel } from './ui.jsx'
 import { zhCycloneClass, zhCycloneScale } from '@lib/earth/glossary.js'
 import { useI18n } from '@i18n/index.js'
 
+/**
+ * 海洋看板「热带气旋」页签主组件：NOAA NHC 当前活跃风暴列表与统计。
+ * 仅覆盖北大西洋与东北太平洋；影响我国的西北太平洋台风不在此源。
+ * @param {object} props
+ * @param {object} props.cyclones - 请求状态（loading / error）
+ * @param {object} props.cycData - 服务端返回的活跃风暴数据（含 storms / basins）
+ * @returns {JSX.Element} 热带气旋页签
+ */
 export default function CycloneTab({ cyclones, cycData }) {
   const { t, lang } = useI18n()
+  // 风向度数 → 八方位中文（处理负角度取模）
   const dirText = (deg) => {
     if (!Number.isFinite(deg)) return '—'
     const i = Math.round((((deg % 360) + 360) % 360) / 45) % 8

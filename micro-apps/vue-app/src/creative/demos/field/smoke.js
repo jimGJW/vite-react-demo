@@ -30,6 +30,11 @@ const smoke = {
     { key: 'puff', label: '喷一口' },
     { key: 'clear', label: '散掉' },
   ],
+  /**
+   * 构建烟雾平流 demo 实例：初始化参数与烟粒缓冲，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     const MAXC = 1400
     let w = 800
@@ -46,6 +51,7 @@ const smoke = {
     const page = new Float32Array(MAXC)
     const plife = new Float32Array(MAXC)
 
+    /** 在底部随机位置（含横向散布）生成第 i 粒烟并赋予初速 */
     const spawn = (i, spread = 0.08) => {
       px[i] = w * (0.5 + rand(-spread, spread))
       py[i] = h * rand(0.9, 1.02)
@@ -56,6 +62,7 @@ const smoke = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并把所有烟粒重新播撒 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -63,6 +70,7 @@ const smoke = {
         ctx.fillStyle = '#04060d'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧：半透明压暗留拖尾，沿 fbm 速度场推进烟粒并用加色混合渲染 */
       frame(ts, dt) {
         seed += dt * 0.12
 
@@ -99,6 +107,7 @@ const smoke = {
         }
         ctx.globalCompositeOperation = 'source-over'
       },
+      /** 指针交互：在指针附近给烟粒一个横向推力和上升力 */
       pointer(kind, x, y) {
         if (kind === 'leave') return
         /* 指针附近给一个横向推力 + 一小股上升：像用手扇了一下 */
@@ -113,11 +122,13 @@ const smoke = {
           pvy[i] -= f * 1.7
         }
       },
+      /** 更新运行参数：烟量、上升力、扰动强度 */
       setParam(key, v) {
         if (key === 'count') count = Math.min(MAXC, v)
         if (key === 'rise') rise = v
         if (key === 'swirl') swirl = v
       },
+      /** 执行动作：puff 喷一口，clear 把烟粒移出画面 */
       action(key) {
         if (key === 'puff') {
           for (let i = 0; i < MAXC; i += 1) { if (i < count) spawn(i, 0.16) }
@@ -126,6 +137,7 @@ const smoke = {
           for (let i = 0; i < MAXC; i += 1) { py[i] = h + 999 }
         }
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

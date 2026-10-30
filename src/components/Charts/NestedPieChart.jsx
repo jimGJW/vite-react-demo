@@ -175,6 +175,7 @@ export default function NestedPieChart({
     color: s.color,
   }))
 
+  // 点击扇区：触发回调，一级且有子级时自动钻取到二级
   const handleSectorClick = (s, i) => {
     onPointClick && onPointClick({ level, parentLabel, crumb, ...s }, i)
     // 一级且有 children → 自动钻取进入二级

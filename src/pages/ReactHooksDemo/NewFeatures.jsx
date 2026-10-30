@@ -40,6 +40,10 @@ function OptimisticDemo() {
   )
   const [isPending, startTransition] = useTransition()
 
+  /**
+   * 点赞：先乐观 +1 立刻上屏，等模拟请求返回后再用真实值覆盖。
+   * @returns {void}
+   */
   const like = () => {
     startTransition(async () => {
       addOptimisticLike(1) // 立刻上屏
@@ -65,6 +69,12 @@ function OptimisticDemo() {
 /* ── ② useActionState：表单提交状态 ── */
 function ActionStateDemo() {
   const { t } = useI18n()
+  /**
+   * 表单提交动作：校验姓名并返回提交结果。
+   * @param {any} _prev 上一次的状态（useActionState 传入，本例不用）
+   * @param {FormData} formData 表单数据
+   * @returns {Promise<{ok:boolean, message:string}>} 提交结果
+   */
   const submitName = async (_prev, formData) => {
     const name = String(formData.get('name') || '').trim()
     await new Promise((resolve) => setTimeout(resolve, 600))
@@ -97,6 +107,10 @@ const profilePromise = new Promise((resolve) => {
   setTimeout(() => resolve({ name: 'Ada Lovelace', role: '首位程序员' }), 900)
 })
 
+/**
+ * 读取 Promise 的子组件：use 会挂起，由外层 Suspense 接管。
+ * @returns {JSX.Element} 用户资料标签
+ */
 function ProfileView() {
   const profile = use(profilePromise)
   return (
@@ -107,6 +121,10 @@ function ProfileView() {
   )
 }
 
+/**
+ * use 案例的容器：用 Suspense 包住会挂起的子组件并给出加载占位。
+ * @returns {JSX.Element} 案例区
+ */
 function UseApiDemo() {
   const { t } = useI18n()
   return (
@@ -132,6 +150,10 @@ function IdField({ label }) {
   )
 }
 
+/**
+ * useId 案例的容器：渲染两个靠 useId 拿到唯一 id 的字段。
+ * @returns {JSX.Element} 案例区
+ */
 function UseIdDemo() {
   const { t } = useI18n()
   return (
@@ -150,12 +172,21 @@ function UseIdDemo() {
 /* ── ⑤ useTransition：把「不紧急」的更新标记为可打断 ── */
 const BIG_LIST = Array.from({ length: 6000 }, (_, i) => `数据条目 #${i + 1}`)
 
+/**
+ * useTransition 案例：输入框紧急更新，大列表筛选放进 transition 可被打断。
+ * @returns {JSX.Element} 案例区
+ */
 function TransitionDemo() {
   const { t } = useI18n()
   const [keyword, setKeyword] = useState('')
   const [list, setList] = useState(BIG_LIST)
   const [isPending, startTransition] = useTransition()
 
+  /**
+   * 关键字变化处理：输入框紧急更新，6000 条筛选放到 transition 里可被打断。
+   * @param {Event} e 输入事件
+   * @returns {void}
+   */
   const onChange = (e) => {
     const value = e.target.value
     setKeyword(value) // 紧急更新：输入框必须立刻回显
@@ -218,6 +249,7 @@ function DeferredDemo() {
 }
 
 /* ── ⑦ useSyncExternalStore：订阅 React 之外的数据源 ── */
+// 订阅网络上下线状态，返回取消订阅函数
 function subscribeOnline(callback) {
   window.addEventListener('online', callback)
   window.addEventListener('offline', callback)
@@ -226,9 +258,15 @@ function subscribeOnline(callback) {
     window.removeEventListener('offline', callback)
   }
 }
+// 客户端快照：当前是否在线
 const getOnlineSnapshot = () => navigator.onLine
+// 服务端快照：SSR 阶段没有 navigator，恒为在线
 const getServerSnapshot = () => true
 
+/**
+ * useSyncExternalStore 案例：订阅 React 之外的数据源（浏览器网络状态）。
+ * @returns {JSX.Element} 案例区
+ */
 function SyncStoreDemo() {
   const { t } = useI18n()
   const isOnline = useSyncExternalStore(subscribeOnline, getOnlineSnapshot, getServerSnapshot)
@@ -249,6 +287,11 @@ function EffectEventDemo() {
   const [room, setRoom] = useState('room-A')
   const [logs, setLogs] = useState([t('hooks.features.ready')])
 
+  /**
+   * 追加一条日志（useEffectEvent：始终读到最新的 state，且不必进依赖数组）。
+   * @param {string} line 日志文本
+   * @returns {void}
+   */
   const pushLog = useEffectEvent((line) => {
     setLogs((prev) => [...prev.slice(-3), line])
   })
@@ -285,10 +328,19 @@ function EffectEventDemo() {
 }
 
 /* ── ⑨ 语法糖：ref 变成普通 prop（不用再 forwardRef） ── */
+/**
+ * ref 作为普通 prop 的输入组件（React 19 起无需 forwardRef）。
+ * @param {{ref:any}} props 组件属性，ref 为普通 prop
+ * @returns {JSX.Element} 输入框
+ */
 function FancyInput({ ref, ...rest }) {
   return <input className="rh-input" ref={ref} {...rest} />
 }
 
+/**
+ * ref as prop 案例：父组件通过普通 ref prop 拿到真实 DOM。
+ * @returns {JSX.Element} 案例区
+ */
 function RefPropDemo() {
   const { t } = useI18n()
   const inputRef = useRef(null)
@@ -309,6 +361,11 @@ function RefPropDemo() {
 }
 
 /* ── 卡片骨架 ── */
+/**
+ * 特性卡片骨架：统一渲染标题、说明、演示区与折叠的代码块。
+ * @param {{tag:string, usage:string, children?:any}} props 卡片属性
+ * @returns {JSX.Element} 卡片节点
+ */
 function FeatureCard({ tag, usage, children }) {
   const { t } = useI18n()
   const k = FEATURE_KEYS[tag]

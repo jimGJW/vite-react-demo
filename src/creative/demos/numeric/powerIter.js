@@ -22,6 +22,7 @@ const powerIter = {
     { key: 'newA', label: '换一个矩阵' },
     { key: 'reset', label: '重置向量' },
   ],
+  // 创建演示实例：初始化矩阵与迭代向量，返回生命周期方法
   create(ctx) {
     const MAXN = 16
     let w = 800
@@ -70,6 +71,7 @@ const powerIter = {
       reset()
     }
 
+    // 重置迭代向量并重新计算初始瑞利商与读数
     const reset = () => {
       for (let i = 0; i < N; i += 1) v[i] = rand(-1, 1)
       normalize()
@@ -81,6 +83,7 @@ const powerIter = {
       refreshReadout()
     }
 
+    // 把当前向量归一化为单位向量
     const normalize = () => {
       let s = 0
       for (let i = 0; i < N; i += 1) s += v[i] * v[i]
@@ -88,6 +91,7 @@ const powerIter = {
       for (let i = 0; i < N; i += 1) v[i] /= s
     }
 
+    // 矩阵乘向量：tmp = A·v，再写回 v
     const matVec = () => {
       for (let i = 0; i < N; i += 1) {
         let s = 0
@@ -98,6 +102,7 @@ const powerIter = {
       for (let i = 0; i < N; i += 1) v[i] = tmp[i]
     }
 
+    // 用瑞利商 λ = xᵀAx / xᵀx 读出当前主特征值估计
     const rayleigh = () => {
       let num = 0
       for (let i = 0; i < N; i += 1) {
@@ -112,10 +117,12 @@ const powerIter = {
     }
 
     let readout = ''
+    // 刷新屏幕读数：当前 λ₁ 估计、真值与误差
     const refreshReadout = () => {
       readout = `λ₁ ≈ ${lambda.toFixed(6)}（真值 ${eig[0].toFixed(6)}，误差 ${Math.abs(lambda - eig[0]).toExponential(2)}）`
     }
 
+    // 把一次迭代得到的 λ 压入历史（环形缓冲）
     const pushHist = (x) => {
       if (histLen < hist.length) { hist[histLen] = x; histLen += 1 } else {
         hist.copyWithin(0, 1)
@@ -123,6 +130,7 @@ const powerIter = {
       }
     }
 
+    // 迭代一步：乘矩阵 → 归一化 → 瑞利商 → 记账
     const iterateOnce = () => {
       prevLambda = lambda
       matVec()
@@ -134,11 +142,13 @@ const powerIter = {
     }
 
     return {
+      // 画布尺寸变化：更新宽高并重建矩阵
       resize(nw, nh) {
         w = nw
         h = nh
         newMatrix()
       },
+      // 每帧：推进若干次迭代并绘制矩阵热力图/向量/收敛曲线
       frame(ts, dt) {
         acc += dt * speed
         let g = 0
@@ -239,16 +249,20 @@ const powerIter = {
         ctx.fillText(conv ? '✓ 已收敛（步长 < 1e-7）' : `· 收敛中，比值把 |λ₂/λ₁| 压到 ${(1 / gap).toFixed(3)}`,
           w - 380, h - 8)
       },
+      // 本演示无指针交互
       pointer() {},
+      // 参数变更：更新维数 / 特征值间距 / 迭代速度
       setParam(key, v2) {
         if (key === 'n') { N = Math.min(MAXN, Math.round(v2)); newMatrix() }
         if (key === 'gap') { gap = v2; newMatrix() }
         if (key === 'speed') speed = Math.round(v2)
       },
+      // 动作按钮：换矩阵或重置向量
       action(key) {
         if (key === 'newA') newMatrix()
         if (key === 'reset') reset()
       },
+      // 无需清理资源
       destroy() {},
     }
   },

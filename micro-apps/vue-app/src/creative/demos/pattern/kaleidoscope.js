@@ -29,6 +29,11 @@ const kaleidoscope = {
     { key: 'undo', label: '撤销一笔' },
     { key: 'clear', label: '清空' },
   ],
+  /**
+   * 创建万花筒演示实例：维护笔画列表并返回生命周期方法。
+   * @param {CanvasRenderingContext2D} ctx 画布 2D 上下文，由薄壳注入
+   * @returns {{resize:Function,frame:Function,pointer:Function,setParam:Function,action:Function,destroy:Function}} 演示生命周期方法集合
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -49,6 +54,10 @@ const kaleidoscope = {
       return pts
     }
 
+    /**
+     * 重绘整幅画面：把每一笔按 n 个扇区旋转 + 镜像复写，得到 2×segs 重对称效果。
+     * @returns {void}
+     */
     const paintAll = () => {
       ctx.fillStyle = BG
       ctx.fillRect(0, 0, w, h)
@@ -91,6 +100,7 @@ const kaleidoscope = {
     }
 
     return {
+      // 画布尺寸变化：清空笔画并自动画一笔种子笔画
       resize(nw, nh) {
         w = nw
         h = nh
@@ -100,7 +110,9 @@ const kaleidoscope = {
         strokes.push(seedStroke())
         paintAll()
       },
+      // 每帧：重绘对称图案
       frame() { paintAll() },
+      // 指针交互：按下开始记录笔画，移动追加点，抬起/离开时把笔画收进历史
       pointer(kind, x, y) {
         if (kind === 'down') {
           current = [{ x, y }]
@@ -115,11 +127,14 @@ const kaleidoscope = {
           current = null
         }
       },
+      // 参数变更：设置对称扇区数量
       setParam(k, v) { if (k === 'segs') segs = v },
+      // 动作按钮：撤销最后一笔或清空全部笔画
       action(key) {
         if (key === 'undo') strokes.pop()
         if (key === 'clear') strokes.length = 0
       },
+      // 无需清理资源
       destroy() {},
     }
   },

@@ -43,6 +43,7 @@ export default function DisplayTab() {
     [range, lang],
   )
 
+  // 把 STAT_BAR 的 x 按当前语种挑出字符串（多语 { '<lang>': text } → 当前语种）
   const statBarData = useMemo(
     () => STAT_BAR.map((item) => ({ ...item, x: pickLang(item.x, lang) })),
     [lang],

@@ -75,6 +75,7 @@ export function splitDuration(ms) {
   }
 }
 
+/** 补零到两位：时间格式化里的小工具 */
 const pad2 = (n) => String(n).padStart(2, '0')
 
 /**

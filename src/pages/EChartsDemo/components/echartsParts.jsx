@@ -53,6 +53,7 @@ export function useChart(option) {
   useEffect(() => {
     if (!ref.current) return
     chartRef.current = echarts.init(ref.current)
+    // 容器尺寸变化时让 echarts 重算画布尺寸
     const onResize = () => chartRef.current?.resize()
     window.addEventListener('resize', onResize)
     // 仅监听 window.resize 不够：侧边栏折叠 / 容器尺寸变化不会触发 window resize，

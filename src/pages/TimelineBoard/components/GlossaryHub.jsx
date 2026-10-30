@@ -32,6 +32,7 @@ import {
 } from '@lib/earth/glossary.js'
 import { KPI_DEFS, getAstroKpiGroups } from '@lib/astro/glossary.js'
 
+// 搜索词归一化：转小写字符串，空值视为空串
 const norm = (s) => (s == null ? '' : String(s)).toLowerCase()
 
 /**
@@ -44,6 +45,13 @@ const localizeDict = (dict, lang) =>
 /** 速查表同理：转成 [key, 已解析条目] 数组 */
 const localizeEntries = (dict, lang) => Object.entries(dict).map(([k, v]) => [k, localize(v, lang)])
 
+/**
+ * 中文说明：判断一条 KPI 词条是否命中搜索词 —— 把名称、别名、单位与三段释义拼起来做子串匹配。
+ * @param {object} def - KPI 定义对象
+ * @param {string} q - 已归一化的搜索词（空串表示不过滤）
+ * @param {string} alias - 词条的别名
+ * @returns {boolean} 是否命中
+ */
 function defHit(def, q, alias) {
   if (!q) return true
   return [def?.zh, alias, def?.unit, def?.what, def?.scale, def?.soWhat]
@@ -52,6 +60,13 @@ function defHit(def, q, alias) {
     .includes(q)
 }
 
+/**
+ * 中文说明：判断一条速查表条目是否命中搜索词 —— 匹配名称与说明文字。
+ * @param {object} entry - 速查表条目对象
+ * @param {string} q - 已归一化的搜索词（空串表示不过滤）
+ * @param {string} extra - 附加匹配文本（通常是键名与单位）
+ * @returns {boolean} 是否命中
+ */
 function entryHit(entry, q, extra) {
   if (!q) return true
   return [entry?.zh, entry?.desc, extra].join(' ').toLowerCase().includes(q)
@@ -95,6 +110,11 @@ function NameList({ title, unit, entries, q, rangeFn }) {
   )
 }
 
+/**
+ * 名词库聚合模块：深空 / 地球 / 海洋三套 KPI 释义与全部分档速查表，支持跨表模糊搜索。
+ * @param {{theme?: string}} props - theme 传给 DictView 决定配色
+ * @returns {JSX.Element} 名词库节点
+ */
 export default function GlossaryHub({ theme = 'dark' }) {
   const { t, lang } = useI18n()
   const [q, setQ] = useState('')
@@ -123,6 +143,7 @@ export default function GlossaryHub({ theme = 'dark' }) {
         title: '萨菲尔–辛普森飓风等级',
         unit: 'kt / m/s',
         entries: localizeEntries(SAFFIR_SIMPSON, lang),
+        // 区间列显示双单位风速
         rangeFn: (s) => `${s.kt} kt · ${s.ms} m/s`,
       },
       { title: '潮位基准面', unit: 'NOAA CO-OPS', entries: localizeEntries(TIDE_DATUMS, lang) },
@@ -130,12 +151,14 @@ export default function GlossaryHub({ theme = 'dark' }) {
         title: '气候振荡模态',
         unit: '时间尺度',
         entries: localizeEntries(OSCILLATIONS, lang),
+        // 区间列显示该模态的时间尺度
         rangeFn: (o) => o.period,
       },
       {
         title: '火山地面警报级',
         unit: 'rank',
         entries: localizeEntries(VOLCANO_ALERTS, lang),
+        // 区间列显示警报级序号
         rangeFn: (v) => `rank ${v.rank}`,
       },
       { title: '火山航空色码', entries: localizeEntries(AVIATION_CODES, lang) },

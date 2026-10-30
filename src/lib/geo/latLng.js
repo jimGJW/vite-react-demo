@@ -16,6 +16,7 @@
 /** 地球平均半径（km），haversine 用 */
 export const EARTH_RADIUS_KM = 6371.0088
 
+// 角度转弧度（haversine / 三角函数入参用）
 const rad = (deg) => (deg * Math.PI) / 180
 
 /** 两点大圆距离（km） */

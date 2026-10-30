@@ -80,6 +80,7 @@ const ICONS = {
 function ThemeToggle() {
   const { theme, setTheme } = useTheme()
 
+  // 点击循环切换主题（亮 → 暗 → 跟随系统）
   const cycle = () => {
     const idx = ORDER.indexOf(theme)
     setTheme(ORDER[(idx + 1) % ORDER.length])

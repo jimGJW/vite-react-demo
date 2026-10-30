@@ -6,6 +6,7 @@ import { memo } from 'react'
  *
  * 用法： <DemoStats items={[{ label: t('agent.dbRequests'), value: 7 }, { label: t('agent.dbWasted'), value: 6, tone: 'bad' }]} />
  */
+/** 统计条：把 {label, value, tone} 渲染成「请求数 / 浪费 / 命中」等汇总行 */
 function DemoStats({ items }) {
   return (
     <div className="agent-lab__db-stats">

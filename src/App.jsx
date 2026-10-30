@@ -25,50 +25,89 @@ import './motion/motion.scss'
 const loadHome = () => import('./pages/Home/index.jsx')
 const loadAbout = () => import('./pages/About/index.jsx')
 const loadDashboard = () => import('./pages/Dashboard/index.jsx')
+// 扫描演示页 chunk（路由 /scan）
 const loadScanDemo = () => import('./pages/ScanDemo/index.jsx')
+// 网页内嵌预览页 chunk（路由 /embed）
 const loadEmbed = () => import('./pages/Embed/index.jsx')
+// Agent 页面 chunk（路由 /agent）
 const loadAgent = () => import('./pages/Agent/index.jsx')
+// Agent 实验室 chunk（路由 /agent-lab）
 const loadAgentLab = () => import('./pages/AgentLab/index.jsx')
+// AI 开发指南 chunk（路由 /ai-guide）
 const loadAiGuide = () => import('./pages/AiGuide/index.jsx')
+// 语音助手 chunk（路由 /voice）
 const loadVoiceAssistant = () => import('./pages/VoiceAssistant/index.jsx')
+// 表单构建器演示 chunk（路由 /form-builder）
 const loadFormBuilderDemo = () => import('./pages/FormBuilderDemo/index.jsx')
+// 主题演示 chunk（路由 /theme）
 const loadThemeDemo = () => import('./pages/ThemeDemo/index.jsx')
+// 图表演示 chunk（路由 /charts）
 const loadChartsDemo = () => import('./pages/ChartsDemo/index.jsx')
+// ECharts 演示 chunk（路由 /echarts）
 const loadEChartsDemo = () => import('./pages/EChartsDemo/index.jsx')
+// Ant Design 演示 chunk（路由 /antd）
 const loadAntdDemo = () => import('./pages/AntdDemo/index.jsx')
+// 聊天机器人演示 chunk（路由 /chatbot）
 const loadChatBotDemo = () => import('./pages/ChatBotDemo/index.jsx')
+// 聊天机器人分享页 chunk（路由 /share）
 const loadChatBotShare = () => import('./pages/ChatBotShare/index.jsx')
+// 组件套件演示 chunk（路由 /kit）
 const loadKitDemo = () => import('./pages/KitDemo/index.jsx')
+// 工作台演示 chunk（路由 /studio）
 const loadStudioDemo = () => import('./pages/StudioDemo/index.jsx')
+// 模板演示 chunk（路由 /templates）
 const loadTemplatesDemo = () => import('./pages/TemplatesDemo/index.jsx')
+// 工具集演示 chunk（路由 /utils）
 const loadUtilsDemo = () => import('./pages/UtilsDemo/index.jsx')
+// React Hooks 演示 chunk（路由 /react-hooks）
 const loadReactHooksDemo = () => import('./pages/ReactHooksDemo/index.jsx')
+// 性能实验室 chunk（路由 /perf-lab）
 const loadPerfLabDemo = () => import('./pages/PerfLabDemo/index.jsx')
+// 错误边界演示 chunk（路由 /error-boundary）
 const loadErrorBoundaryDemo = () => import('./pages/ErrorBoundaryDemo/index.jsx')
+// 状态机演示 chunk（路由 /state-machine）
 const loadStateMachineDemo = () => import('./pages/StateMachineDemo/index.jsx')
+// Web API 演示 chunk（路由 /web-api）
 const loadWebApiDemo = () => import('./pages/WebApiDemo/index.jsx')
+// 命令面板演示 chunk（路由 /command-palette）
 const loadCommandPaletteDemo = () => import('./pages/CommandPaletteDemo/index.jsx')
+// 通知演示 chunk（路由 /notify）
 const loadNotifyDemo = () => import('./pages/NotifyDemo/index.jsx')
+// 数据表格演示 chunk（路由 /data-table）
 const loadDataTableDemo = () => import('./pages/DataTableDemo/index.jsx')
+// 测试中心演示 chunk（路由 /test-center）
 const loadTestCenterDemo = () => import('./pages/TestCenterDemo/index.jsx')
+// 助手中心演示 chunk（路由 /assistant-demo）
 const loadAssistantDemo = () => import('./pages/AssistantDemo/index.jsx')
 /* 创意实验室：与 vue-app / angular-app 的「创意」分组一一对应 */
 const loadCreativeLab = () => import('./pages/CreativeLab/index.jsx')
+// 数据可视化实验室 chunk（路由 /data-viz）
 const loadDataVizLab = () => import('./pages/DataVizLab/index.jsx')
+// 星际轨道实验室 chunk（路由 /orbit）
 const loadOrbitLab = () => import('./pages/OrbitLab/index.jsx')
+// 玩法实验室 chunk（路由 /playground）
 const loadPlayground = () => import('./pages/Playground/index.jsx')
 /* 洪荒三阵（周天星斗 + 十二都天神煞 + 九宫八卦）与周天星辰（真实星表）——一虚一实两个入口 */
 const loadHonghuang = () => import('./pages/Honghuang/index.jsx')
+// 周天星辰（真实星表）chunk（路由 /stars）
 const loadStars = () => import('./pages/Stars/index.jsx')
 /* 隐藏视频轮播页：只在路由表注册，不进侧边栏 navItems，需手动访问 /not-videos */
 const loadNotVideos = () => import('./pages/NotVideos/index.jsx')
+// 登录页 chunk（路由 /login，独立渲染不走 Layout）
 const loadLogin = () => import('./pages/Login/index.jsx')
+// 404 页 chunk（路由 /404）
 const loadNotFound = () => import('./pages/NotFound/index.jsx')
+// 父子传值对比 chunk（路由 /compare-parent-child）
 const loadCompareParentChild = () => import('./pages/Compare/ParentChild/index.jsx')
+// 双向绑定对比 chunk（路由 /compare-two-way）
 const loadCompareTwoWay = () => import('./pages/Compare/TwoWay/index.jsx')
+// provide/inject 对比 chunk（路由 /compare-provide）
 const loadCompareProvide = () => import('./pages/Compare/Provide/index.jsx')
+// 全局状态对比 chunk（路由 /compare-state）
 const loadCompareState = () => import('./pages/Compare/State/index.jsx')
+// 插槽对比 chunk（路由 /compare-slot）
 const loadCompareSlot = () => import('./pages/Compare/Slot/index.jsx')
+// ref 对比 chunk（路由 /compare-ref）
 const loadCompareRef = () => import('./pages/Compare/Ref/index.jsx')
 /* Vue / Angular 演示已迁移至 qiankun 子应用（micro-apps/vue-app、micro-apps/angular-app），
    通过 /micro-frontend 页面运行时融合，主应用不再携带 Vue/Angular 运行时。 */
@@ -114,10 +153,13 @@ const Honghuang = lazy(loadHonghuang)
 const Stars = lazy(loadStars)
 const NotVideos = lazy(loadNotVideos)
 const AstroBoard = lazy(() => import('./pages/AstroBoard/index.jsx'))
+// 地球看板 chunk（路由 /geo）
 const loadGeo = () => import('./pages/GeoBoard/index.jsx')
 const GeoBoard = lazy(loadGeo)
+// 海洋看板 chunk（路由 /ocean）
 const loadOcean = () => import('./pages/OceanBoard/index.jsx')
 const OceanBoard = lazy(loadOcean)
+// 时间版本页 chunk（路由 /timeline）
 const loadTimeline = () => import('./pages/TimelineBoard/index.jsx')
 const TimelineBoard = lazy(loadTimeline)
 const MicroFrontendDemo = lazy(loadMicroFrontendDemo)
@@ -181,6 +223,7 @@ function RequireAuth({ children }) {
  * @returns {JSX.Element} 含全部 Provider 包裹与 <Routes> 的应用路由树
  */
 function App() {
+  // Agent 执行完成回调（演示用，仅打印日志，供 Agent 页面 onAgentExecute 透传）
   const handleAgentExecute = (task, result) => {
     console.log('Agent 执行完成:', task, result)
   }

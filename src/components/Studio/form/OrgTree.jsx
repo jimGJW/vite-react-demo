@@ -89,6 +89,7 @@ export default function OrgTree({ data = [], selectedId, defaultExpanded = true,
   const [expanded, setExpanded] = useState(() => new Set(defaultExpanded ? allIds : []))
   const [keyword, setKeyword] = useState('')
 
+  // 切换某节点展开/收起
   const toggle = (id) => {
     setExpanded((prev) => {
       const next = new Set(prev)
@@ -98,9 +99,11 @@ export default function OrgTree({ data = [], selectedId, defaultExpanded = true,
     })
   }
 
+  // 按关键字过滤树：保留命中节点及其祖先链
   const filtered = useMemo(() => {
     if (!keyword.trim()) return data
     const kw = keyword.toLowerCase()
+    // 递归过滤：节点自身命中，或含有命中子节点时保留
     const walk = (nodes) =>
       nodes
         .map((n) => {

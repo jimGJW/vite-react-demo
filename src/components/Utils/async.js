@@ -16,14 +16,22 @@
 export function debounce(fn, wait = 300, { leading = false } = {}) {
   let timer = null
   let lastArgs = null
+  // 真正执行被防抖的函数，并清空计时器与待执行参数
   const invoke = () => { timer = null; if (lastArgs) fn(...lastArgs); lastArgs = null }
+  /**
+   * 防抖后的包装函数：记录本次参数并重置计时器，leading 模式下首次调用立即执行。
+   * @param {...any} args 调用方传入的参数，原样转交被防抖的函数
+   * @returns {void}
+   */
   function debounced(...args) {
     lastArgs = args
     if (leading && timer == null) { fn(...args); lastArgs = null }
     if (timer) clearTimeout(timer)
     timer = setTimeout(invoke, wait)
   }
+  // 取消防抖：清掉计时器与待执行参数
   debounced.cancel = () => { if (timer) clearTimeout(timer); timer = null; lastArgs = null }
+  // 立即执行挂起的调用（若还有未触发的计时器）
   debounced.flush = () => { if (timer) { clearTimeout(timer); invoke() } }
   return debounced
 }
@@ -36,6 +44,11 @@ export function throttle(fn, wait = 300, { leading = true, trailing = true } = {
   let lastCallTime = 0
   let timer = null
   let pendingArgs = null
+  /**
+   * 节流后的调用入口：leading 立即执行一次，trailing 在窗口末尾补一次。
+   * @param {...any} args 调用方传入的参数，原样转交被节流的函数
+   * @returns {void}
+   */
   function throttled(...args) {
     const now = Date.now()
     if (!lastCallTime && !leading) lastCallTime = now
@@ -54,6 +67,7 @@ export function throttle(fn, wait = 300, { leading = true, trailing = true } = {
       }, remaining)
     }
   }
+  // 取消防抖：清掉计时器与待执行参数
   throttled.cancel = () => { if (timer) clearTimeout(timer); timer = null; pendingArgs = null; lastCallTime = 0 }
   return throttled
 }

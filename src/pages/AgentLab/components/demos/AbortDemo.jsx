@@ -39,24 +39,30 @@ function useAbortPlayer({ mode }) {
   const timersRef = useRef([])
   const abortRef = useRef(() => {})
 
+  // 清空所有定时器（重开 / 重置时先调用）
   const clearAll = useCallback(() => {
     timersRef.current.forEach(clearTimeout)
     timersRef.current = []
   }, [])
 
+  // 追加一条事件日志（只保留最近 6 条）
   const pushLog = useCallback((line) => setLog((l) => [...l.slice(-5), line]), [])
 
   /** 单条流式请求：从 0 输出到 CHARS，返回 abort 句柄 */
   const runStream = useCallback((onDone, onAborted) => {
     let n = 0
     let aborted = false
+    // 中断句柄：幂等，重复调用只生效一次
     const abort = () => {
+      // 幂等：已中断或已输出完则不再触发回调
       if (aborted || n >= CHARS) return
       aborted = true
       onAborted(n)
     }
     abortRef.current = abort
+    // 逐字输出的节拍函数：每 TICK_MS 推进 TICK_CHARS 个字符
     const tick = () => {
+      // 每 100ms 推进 3 个字符；已中断则停止调度
       if (aborted) return
       n = Math.min(n + TICK_CHARS, CHARS)
       setChars(n)
@@ -70,6 +76,7 @@ function useAbortPlayer({ mode }) {
     return abort
   }, [])
 
+  // 按 mode 启动对应取消策略的流式播放
   const start = useCallback(() => {
     clearAll()
     setStatus('streaming')
@@ -119,8 +126,10 @@ function useAbortPlayer({ mode }) {
     timersRef.current.push(setTimeout(() => abortRef.current(), SWITCH_MS))
   }, [clearAll, mode, pushLog, runStream, t])
 
+  // 取消进行中的流式请求（手动策略用）
   const stop = useCallback(() => abortRef.current(), [])
 
+  // 重置面板到 idle（清定时器 + 清状态）
   const reset = useCallback(() => {
     clearAll()
     setStatus('idle')
@@ -175,6 +184,7 @@ const MemoPanel = memo(AbortPanel)
 function AbortDemo() {
   const { t } = useI18n()
   const [picked, setPicked] = useState(STRATS)
+  // 技能勾选变化（取消勾选即卸载对应面板、清理定时器）
   const onPick = useCallback((vals) => setPicked(vals), [])
   const pickOptions = useMemo(() => STRATS.map((s) => ({ label: t(`agent.abort-${s}`), value: s })), [t])
   const active = useMemo(() => STRATS.filter((s) => picked.includes(s)), [picked])

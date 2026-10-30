@@ -33,6 +33,7 @@ const antColony = {
     { key: 'resetPhero', label: '清空信息素' },
     { key: 'burst', label: '加速 40 轮' },
   ],
+  // 创建演示实例：初始化城市与信息素矩阵，返回生命周期方法
   create(ctx) {
     const MAXC = 40
     const MAXA = 40
@@ -55,8 +56,10 @@ const antColony = {
     let round = 0
     let acc = 0
 
+    // 把二维城市对 (i, j) 映射到一维信息素/距离数组下标
     const idx = (i, j) => i * MAXC + j
 
+    // 换一张地图：重新随机撒点并重置信息素与最优回路
     const newMap = () => {
       for (let i = 0; i < MAXC; i += 1) {
         /* 边距留够，避免城市贴着画布边缘让短回路看起来像「绕边框」 */
@@ -73,6 +76,7 @@ const antColony = {
       greedyInit()
     }
 
+    // 根据当前城市坐标重算两两之间的欧氏距离表
     const refreshDist = () => {
       for (let i = 0; i < nC; i += 1) {
         for (let j = 0; j < nC; j += 1) {
@@ -83,18 +87,21 @@ const antColony = {
       }
     }
 
+    // 重置信息素：刷新距离表、τ 置 1、对角线清零
     const resetPhero = () => {
       refreshDist()
       tau.fill(1)
       for (let i = 0; i < nC; i += 1) tau[idx(i, i)] = 0
     }
 
+    // 计算给定回路 t 的总长度
     const tourLength = (t) => {
       let s = 0
       for (let i = 0; i < nC; i += 1) s += dist[idx(t[i], t[(i + 1) % nC])]
       return s
     }
 
+    // 最近邻贪心给出初始回路，并记录「贪心基准」用于对比
     const greedyInit = () => {
       visited.fill(0)
       let cur = 0
@@ -149,6 +156,7 @@ const antColony = {
 
     const deposit = new Float32Array(MAXC * MAXC)
 
+    // 跑一轮：每只蚂蚁走一圈 → 留信息素 → 统一挥发 → 更新最优
     const stepRound = () => {
       deposit.fill(0)
       for (let a = 0; a < nA; a += 1) {
@@ -173,11 +181,13 @@ const antColony = {
     }
 
     return {
+      // 画布尺寸变化：更新宽高并换一张新地图
       resize(nw, nh) {
         w = nw
         h = nh
         newMap()
       },
+      // 每帧：推进若干轮蚁群迭代并绘制信息素与最优回路
       frame(ts, dt) {
         /* 一轮 = nA 只蚂蚁各走一圈，单轮开销不小，用累加器把轮次摊到多帧 */
         acc += dt * 4
@@ -189,7 +199,9 @@ const antColony = {
         ctx.fillRect(0, 0, w, h)
 
         const pad = 26
+        // 把归一化横坐标（0~1）映射到画布像素 X
         const X = (u) => pad + u * (w - pad * 2)
+        // 把归一化纵坐标（0~1）映射到画布像素 Y
         const Y = (v) => pad + v * (h - pad * 2)
 
         let tmax = 1e-9
@@ -255,7 +267,9 @@ const antColony = {
         ctx.fillText(`贪心初值 ${greedyRef.toFixed(3)} · 改善 ${((1 - bestLen / greedyRef) * 100).toFixed(1)}%（长度已按画布归一化）`, pad + 400, 16)
         ctx.fillText('亮线＝信息素浓度 · 绿线＝当前最优回路', pad, h - 10)
       },
+      // 本演示无指针交互
       pointer() {},
+      // 参数变更：更新城市数 / 蚂蚁数 / α / β / ρ
       setParam(key, v) {
         if (key === 'cities') { nC = Math.min(MAXC, Math.round(v)); newMap() }
         if (key === 'ants') nA = Math.min(MAXA, Math.round(v))
@@ -263,11 +277,13 @@ const antColony = {
         if (key === 'beta') beta = v
         if (key === 'rho') rho = v
       },
+      // 动作按钮：换地图 / 清空信息素 / 加速 40 轮
       action(key) {
         if (key === 'newMap') newMap()
         if (key === 'resetPhero') { resetPhero(); round = 0 }
         if (key === 'burst') { for (let i = 0; i < 40; i += 1) stepRound() }
       },
+      // 无需清理资源
       destroy() {},
     }
   },

@@ -49,6 +49,7 @@ export function createDirectBridge(router) {
     const { elementMap, register, findElementsByText } = createElementRegistry()
 
     return {
+        // 按文本查找并点击元素（支持指定点击次数）
         findAndClick: async (target, count = 1) => {
             const found = findElementsByText(target)
             if (!found.length) return { ok: false, error: `未找到「${target}」` }
@@ -62,6 +63,7 @@ export function createDirectBridge(router) {
             return { ok: true, data: { clicked: el.tagName.toLowerCase(), count } }
         },
 
+        // 定位输入框并写入文本（未指定目标时自动选首个可见输入框）
         findAndType: async (target, value) => {
             // 未指定输入框时，自动定位第一个可见输入框
             let found
@@ -88,6 +90,7 @@ export function createDirectBridge(router) {
             return { ok: true, data: { typed: value, into: el.tagName.toLowerCase() } }
         },
 
+        // 平滑滚动到页面顶部 / 底部或向下一屏
         scroll: async (direction) => {
             if (direction === 'top' || direction === 'up') {
                 window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -99,6 +102,7 @@ export function createDirectBridge(router) {
             return { ok: true, data: { scrolled: direction } }
         },
 
+        // 扫描当前页面结构（按钮/输入框/链接/表单/表格）并返回统计
         analyze: async () => {
             const stats = {
                 title: document.title,
@@ -131,8 +135,10 @@ export function createDirectBridge(router) {
             return { ok: true, data: stats }
         },
 
+        // 按关键词查找元素（直接透传 findElementsByText 结果）
         findElements: async (keyword) => ({ ok: true, data: findElementsByText(keyword) }),
 
+        // 按文本查找元素并触发悬停（mouseover/mouseenter）事件
         findAndHover: async (target) => {
             const found = findElementsByText(target)
             if (!found.length) return { ok: false, error: `未找到「${target}」` }
@@ -144,16 +150,19 @@ export function createDirectBridge(router) {
             return { ok: true, data: { hovered: true } }
         },
 
+        // 刷新当前页面
         reload: async () => {
             location.reload()
             return { ok: true }
         },
 
+        // 浏览器后退
         goBack: async () => {
             history.back()
             return { ok: true }
         },
 
+        // 浏览器前进
         goForward: async () => {
             history.forward()
             return { ok: true }
@@ -287,6 +296,7 @@ export function createDirectBridge(router) {
             const filled = []
             const errors = []
             const used = new Set()
+            // 标记某个输入框已被填写，避免同一字段被重复分配
             const markUsed = (el) => used.add(inputs.indexOf(el))
 
             // 1) 显式 KV（name/value）→ 按字段名匹配
@@ -352,6 +362,7 @@ export function createDirectBridge(router) {
             }
         },
 
+        // 提交表单（优先 requestSubmit，失败回退到点击提交按钮）
         submitForm: async () => {
             const scope = pickBestForm()
             if (scope === document) {
@@ -383,6 +394,7 @@ export function createDirectBridge(router) {
             return { ok: true, data: { submitted: 'submit 事件' } }
         },
 
+        // 清空表单所有字段（输入框/下拉/勾选框）
         clearForm: async () => {
             const scope = pickBestForm()
             const inputs = getFormInputs(scope)
@@ -412,6 +424,7 @@ export function createDirectBridge(router) {
             return { ok: true, data: { cleared } }
         },
 
+        // 检测并列出当前页面表单字段
         detectForm: async () => {
             const scope = pickBestForm()
             const inputs = getFormInputs(scope)

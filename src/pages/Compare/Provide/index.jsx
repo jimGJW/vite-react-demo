@@ -25,6 +25,7 @@ const ThemeContext = createContext({
   toggleTheme: () => {},
   user: null,
 })
+// 读取主题 Context 的便捷 Hook
 const useThemeCtx = () => useContext(ThemeContext)
 
 /* —— 子组件（第 3 层）：直接用 useContext，不用逐层 props —— */

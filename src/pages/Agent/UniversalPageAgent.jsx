@@ -68,6 +68,7 @@ const UniversalPageAgent = ({
     // 外部注入的待执行任务（如语音助手送来的文本）：回填输入框并通知消费
     const consumeTaskRef = useRef(onPendingTaskConsumed)
     useEffect(() => { consumeTaskRef.current = onPendingTaskConsumed })
+    // 消费外部注入的待执行任务：回填输入框并通知已消费
     useEffect(() => {
         if (!pendingTask) return
         const task = pendingTask
@@ -78,6 +79,7 @@ const UniversalPageAgent = ({
         })
     }, [pendingTask])
 
+    /** 经 iframe 向目标页发送桥接命令，返回带 5s 超时的 Promise；iframe 未就绪则 reject */
     const sendBridgeMessage = useCallback((command, payload = {}) => {
         if (!activeIframeRef?.current?.contentWindow) {
             return Promise.reject(new Error(t('agent.errors.iframeNotReady')))
@@ -98,6 +100,7 @@ const UniversalPageAgent = ({
         })
     }, [activeIframeRef, t])
 
+    // 监听 iframe 回传消息，按 AGENT_PROTOCOL / id 匹配并 resolve 对应 pending 请求
     useEffect(() => {
         const handler = (ev) => {
             if (!ev.data || ev.data.protocol !== AGENT_PROTOCOL) return
@@ -122,6 +125,7 @@ const UniversalPageAgent = ({
         setInputValue('')
         setStatusMsg(t('agent.status.parsing', { task: task.length > 20 ? `${task.slice(0, 20)}…` : task }))
 
+        // 构造并追加一条执行历史记录
         const appendHistory = (item) =>
             setHistory((prev) => [
                 { ...item, timestamp: new Date().toLocaleTimeString(), fromVoice: source === 'voice', id: `${Date.now()}-${Math.random()}` },
@@ -160,6 +164,7 @@ const UniversalPageAgent = ({
         }
     }, [onExecute, onAgentExecute, mode, router, sendBridgeMessage, t])
 
+    // 执行当前输入框中的指令文本
     const executeTask = useCallback(async () => {
         if (!inputValue.trim()) return
         await runTask(inputValue)
@@ -191,6 +196,7 @@ const UniversalPageAgent = ({
     const executeTaskRef = useRef(executeTask)
     useEffect(() => { executeTaskRef.current = executeTask }, [executeTask])
 
+    // 回车提交指令（Shift+Enter 保留换行）
     const handleKeyDown = useCallback((e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault()
@@ -198,6 +204,7 @@ const UniversalPageAgent = ({
         }
     }, [])
 
+    // 切换 direct / iframe 执行模式并重置历史与状态
     const toggleMode = useCallback(() => {
         const next = mode === 'direct' ? 'iframe' : 'direct'
         setMode(next)
@@ -227,8 +234,10 @@ const UniversalPageAgent = ({
         return { total: history.length, totalActions, successActions, failActions, voiceCount, successRate }
     }, [history])
 
+    // 清空执行历史
     const handleClearHistory = useCallback(() => setHistory([]), [])
 
+    // 复制某条任务文本到剪贴板并提示结果
     const handleCopy = useCallback((task) => {
         navigator.clipboard?.writeText(task).then(
             () => setStatusMsg(t('agent.status.copied', { task })),
@@ -236,14 +245,17 @@ const UniversalPageAgent = ({
         )
     }, [t])
 
+    // 重跑历史中的某条任务
     const handleRedo = useCallback((task) => {
         runTaskRef.current(task, 'redo')
     }, [])
 
+    // 运行一条快捷指令
     const handleRunShortcut = useCallback((label) => {
         runTaskRef.current(label)
     }, [])
 
+    // 同步输入框内容
     const handleInputChange = useCallback((e) => setInputValue(e.target.value), [])
 
     return (

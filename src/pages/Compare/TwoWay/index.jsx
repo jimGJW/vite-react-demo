@@ -30,7 +30,9 @@ const { Text } = Typography
  */
 function CustomCounter({ value, onChange, label }) {
   const { t } = useI18n()
+  // 减一
   const dec = () => onChange?.(value - 1)
+  // 加一
   const inc = () => onChange?.(value + 1)
   return (
     <Space.Compact>

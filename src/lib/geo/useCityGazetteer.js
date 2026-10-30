@@ -41,6 +41,7 @@ function load() {
     })
 }
 
+// 启动一次单飞加载（single-flight）：失败清空缓存，下次调用会重试
 function start() {
   if (!cache) {
     cache = load()
@@ -56,6 +57,14 @@ function start() {
   return cache
 }
 
+/**
+ * 加载并缓存城市词典：返回解析后的检索表与加载状态。
+ *
+ * 首帧若已命中模块级缓存则直接有数据，否则在 effect 里发起单飞加载。
+ * 组件卸载后（alive 置 false）不再 setState，避免卸载后写状态的告警。
+ *
+ * @returns {{table: object|null, error: string|null, loading: boolean}} 词典表 / 错误信息 / 是否加载中
+ */
 export function useCityGazetteer() {
   const [table, setTable] = useState(resolved)
   const [error, setError] = useState(null)

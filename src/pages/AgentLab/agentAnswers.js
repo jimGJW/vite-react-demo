@@ -86,6 +86,7 @@ const TOOL_ANSWER = `### Function Calling / Tool Use
 OpenAI / Anthropic / Gemini 协议同构，网关层一次适配多端复用。
 `
 
+/** 把 FRAMEWORKS 映射成对比表格行（中文字段名），供框架对比卡片渲染 */
 function frameworkRows() {
   return FRAMEWORKS.map((f) => ({
     框架: f.name,
@@ -103,6 +104,7 @@ const STEPS = [
   { label: '组织结构化回答', ms: 90 },
 ]
 
+// 给回答附加上统一的思考步骤帧（steps），供 ThinkingStrip 展开回看
 const withSteps = (ans) => ({ steps: STEPS, ...ans })
 
 /** 问题 → 回答解析器（注入 createMockApi({ answers })） */

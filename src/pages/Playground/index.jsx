@@ -64,6 +64,7 @@ export default function Playground() {
     const fpsNode = hudRef.current?.querySelector('[data-live="fps"]')
     ptrRef.current = hudRef.current?.querySelector('[data-live="ptr"]') ?? null
 
+    // 按容器尺寸与 dpr 重设画布位图尺寸，并通知 demo 重新布局
     const fit = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       const w = el.clientWidth
@@ -86,6 +87,7 @@ export default function Playground() {
     let frames = 0
     let hudAt = 0
 
+    // 每一帧：推进 demo（dt 已 clamp），并按 500ms 周期刷新 HUD 的 FPS
     const tick = (ts) => {
       raf = requestAnimationFrame(tick)
       const dt = last ? Math.min((ts - last) / 1000, 0.05) : 0
@@ -126,15 +128,18 @@ export default function Playground() {
     }
   }, [])
 
+  // 参数变更：同步控件显示值并把新值命令式转给 demo
   const onParam = useCallback((key, value) => {
     setValues((prev) => ({ ...prev, [key]: value }))
     instRef.current?.setParam(key, value)
   }, [])
 
+  // 触发 demo 声明的动作按钮
   const onAction = useCallback((key) => {
     instRef.current?.action(key)
   }, [])
 
+  // 选中某个 demo：切换当前项、展开它所属的分组、重置参数默认值并解除暂停
   const pick = useCallback((index) => {
     setActive(index)
     /* 选中的 demo 可能不在当前展开的那组里（比如探针直接按 index 点），顺手把它的组打开 */
@@ -149,6 +154,7 @@ export default function Playground() {
     setOpenGroup((cur) => (cur === gi ? -1 : gi))
   }, [])
 
+  // 切换暂停状态（ref 供 rAF 循环读取，state 供按钮文案使用）
   const togglePause = useCallback(() => {
     pausedRef.current = !pausedRef.current
     setPaused(pausedRef.current)

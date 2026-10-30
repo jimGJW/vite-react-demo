@@ -19,10 +19,12 @@ const TAIL = 60
 const STRATS = ['full', 'tail', 'virtual']
 const COLORS = { full: '#fa8c16', tail: '#722ed1', virtual: '#13c2c2' }
 
+// 生成 n 条确定性消息（bot / user 按索引轮转）
 function buildMessages(n) {
   return Array.from({ length: n }, (_, i) => ({ id: i, role: i % 3 === 2 ? 'bot' : 'user' }))
 }
 
+// 单条消息行：按角色着色并显示编号
 function MsgRow({ msg }) {
   const { t } = useI18n()
   return (
@@ -48,12 +50,14 @@ function ListPanel({ mode, messages }) {
   const boxRef = useRef(null)
   const startedAtRef = useRef(0)
 
+  // 触发构建：记录起始时间并标记 built
   const start = useCallback(() => {
     startedAtRef.current = performance.now()
     setExtra(0)
     setBuilt(true)
   }, [])
 
+  // 重置：清空构建结果与指标
   const reset = useCallback(() => {
     setBuilt(false)
     setMetrics(null)
@@ -80,12 +84,14 @@ function ListPanel({ mode, messages }) {
     return () => { cancelAnimationFrame(raf1); cancelAnimationFrame(raf2) }
   }, [built, extra])
 
+  // 虚拟滚动：按滚动位置换算可视窗口（上下各留缓冲行）
   const onScroll = useCallback((e) => {
     const first = Math.max(0, Math.floor(e.currentTarget.scrollTop / ROW) - 4)
     const count = Math.ceil(VIEW_H / ROW) + 8
     setRange({ start: first, end: Math.min(N, first + count) })
   }, [])
 
+  // 按 mode 裁剪要渲染的消息子集（full 全量 / tail 最近 / virtual 窗口）
   const rows = useMemo(() => {
     if (!built) return null
     if (mode === 'full') return messages
@@ -152,6 +158,7 @@ function LongListDemo() {
   const [picked, setPicked] = useState(STRATS)
 
   const pickOptions = useMemo(() => STRATS.map((s) => ({ label: t(`agent.long-${s}`), value: s })), [t])
+  // 技能勾选变化（取消勾选即卸载对应面板）
   const onPick = useCallback((vals) => setPicked(vals), [])
   const activeStrats = useMemo(() => STRATS.filter((s) => picked.includes(s)), [picked])
 

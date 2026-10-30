@@ -32,6 +32,11 @@ const vortexStreet = {
     { key: 'clear', label: '清空尾流' },
     { key: 'boost', label: '加速' },
   ],
+  /**
+   * 构建卡门涡街 demo 实例：初始化参数、点涡与示踪粒子缓冲，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     const MAXV = 64
     const MAXT = 900
@@ -56,15 +61,19 @@ const vortexStreet = {
     const ty = new Float32Array(MAXT)
     const tlife = new Float32Array(MAXT)
 
+    // 圆柱中心 x 坐标（位于画布宽度的 0.2 处）
     const cylX = () => w * 0.2
+    // 圆柱半径（随画布高度缩放，最小 9 像素）
     const cylR = () => Math.max(9, h * 0.055)
 
+    /** 把第 i 个示踪粒子随机播撒到画布上并赋予随机寿命 */
     const resetTracer = (i) => {
       tx[i] = rand(0, w)
       ty[i] = rand(0, h)
       tlife[i] = rand(0.6, 2.6)
     }
 
+    /** 在圆柱后缘按当前侧别脱落一个交替方向的点涡 */
     const shedOne = () => {
       if (nV >= MAXV) {
         /* 满了就把最老的挤掉：数组整体前移代价可接受（64 个） */
@@ -103,6 +112,7 @@ const vortexStreet = {
     const q = [0, 0]
 
     return {
+      /** 画布尺寸变化：更新宽高、清空涡并重新播撒示踪粒子 */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -111,6 +121,7 @@ const vortexStreet = {
         ctx.fillStyle = '#040713'
         ctx.fillRect(0, 0, w, h)
       },
+      /** 每帧：按频率脱落涡、推进涡与示踪粒子，并渲染圆柱/涡/粒子 */
       frame(ts, dt) {
         const step = Math.min(dt, 1 / 30)
         acc += step * shedRate
@@ -182,6 +193,7 @@ const vortexStreet = {
           ctx.fillRect(tx[i] - 1, ty[i] - 1, 2, 2)
         }
       },
+      /** 指针交互：在指针处塞入一个随机正负的点涡，手动搅出涡对 */
       pointer(kind, x, y) {
         if (kind !== 'down' && kind !== 'move') return
         /* 在指针处塞一个涡 —— 可以手动搅出涡对 */
@@ -192,16 +204,19 @@ const vortexStreet = {
         vage[nV] = 0
         nV += 1
       },
+      /** 更新运行参数：脱落频率、涡强度、来流速度、示踪粒子数 */
       setParam(key, v) {
         if (key === 'shed') shedRate = v
         if (key === 'gamma') gamma = v
         if (key === 'flow') flow = v
         if (key === 'tracers') nTracers = Math.min(MAXT, v)
       },
+      /** 执行动作：clear 清空尾流，boost 加速来流 */
       action(key) {
         if (key === 'clear') nV = 0
         if (key === 'boost') flow = clamp(flow * 1.5, 6, 70)
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },

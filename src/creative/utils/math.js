@@ -8,8 +8,23 @@
 
 export const TAU = Math.PI * 2
 
+/**
+ * 钳位：把 n 限制在 [min, max] 区间内。
+ *
+ * @param {number} n 待钳位的值
+ * @param {number} min 下界
+ * @param {number} max 上界
+ * @returns {number} 落在 [min, max] 内的值
+ */
 export const clamp = (n, min, max) => Math.min(Math.max(n, min), max)
 
+/**
+ * 线性区间随机数：返回 [a, b) 内的均匀随机浮点数。
+ *
+ * @param {number} a 区间下界
+ * @param {number} b 区间上界
+ * @returns {number} 随机浮点数
+ */
 export const rand = (a, b) => a + Math.random() * (b - a)
 
 /**

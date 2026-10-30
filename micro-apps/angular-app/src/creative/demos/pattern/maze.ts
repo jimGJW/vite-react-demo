@@ -29,6 +29,11 @@ const maze = {
     { key: 'new', label: '重新生成' },
     { key: 'solve', label: '直接求解' },
   ],
+  /**
+   * 创建「迷宫生成与求解」演示实例。
+   * @param {CanvasRenderingContext2D} ctx 主画布上下文，由宿主注入
+   * @returns {{ resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function }} 演示契约对象
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -45,6 +50,10 @@ const maze = {
     let path = []
     let solveT = 0
 
+    /**
+     * 按当前格子边长重新分配迷宫网格：重建墙位掩码、距离场，并把起点压入栈。
+     * @returns {void} 重建内部网格状态并把阶段复位到「挖掘」
+     */
     const alloc = () => {
       /* 单元格数取奇数边长，四周留一圈墙 */
       gw = Math.max(5, Math.floor(w / cell))
@@ -71,8 +80,14 @@ const maze = {
       solveT = 0
     }
 
+    // 格子坐标 → 一维数组下标
     const idx = (x, y) => y * gw + x
 
+    /**
+     * 随机 DFS 挖掘的一步：选一个方向打通两格之间的墙，撞墙则回溯。
+     * 栈空即迷宫挖完，阶段切到「求解」。
+     * @returns {void} 改写 walls / visited / stack 并推进 phase
+     */
     const carveStep = () => {
       if (!stack.length) {
         phase = 'solve'
@@ -100,6 +115,10 @@ const maze = {
       stack.push(ni)
     }
 
+    /**
+     * 从起点做一次广度优先搜索，铺满整张迷宫的距离场（到起点的步数）。
+     * @returns {void} 写入 dist 数组，未连通处保持 -1
+     */
     const bfs = () => {
       dist.fill(-1)
       const sx = 1
@@ -126,6 +145,10 @@ const maze = {
       }
     }
 
+    /**
+     * 沿距离场从终点回溯到起点，拼出最短路径。
+     * @returns {void} 写入 path 数组（坐标对序列）
+     */
     const buildPath = () => {
       path = []
       let x = gw - 2
@@ -150,6 +173,12 @@ const maze = {
     }
 
     return {
+      /**
+       * 画布尺寸变化：重新分配网格并铺底色。
+       * @param {number} nw 新宽度（CSS 像素）
+       * @param {number} nh 新高度（CSS 像素）
+       * @returns {void}
+       */
       resize(nw, nh) {
         w = nw
         h = nh
@@ -157,6 +186,12 @@ const maze = {
         ctx.fillStyle = '#04060e'
         ctx.fillRect(0, 0, w, h)
       },
+      /**
+       * 渲染一帧：按阶段推进挖掘或绘制距离场，并画出墙体、起终点与最短路径。
+       * @param {number} ts 时间戳（毫秒），本 demo 未使用
+       * @param {number} dt 距上一帧的间隔（秒），决定本帧挖几格
+       * @returns {void}
+       */
       frame(ts, dt) {
         if (phase === 'carve') {
           const n = Math.max(1, Math.round(growth * Math.min(dt * 60, 2)))
@@ -230,11 +265,14 @@ const maze = {
         ctx.font = '13px ui-monospace, monospace'
         ctx.fillText(phase === 'carve' ? `正在挖墙… 剩余回溯 ${stack.length}` : `最短路 ${Math.max(0, path.length - 1)} 格`, 12, 22)
       },
+      // 本 demo 无指针交互
       pointer() {},
+      // 接收外部参数：格子边长 / 挖掘速度
       setParam(key, v) {
         if (key === 'cell') { cell = v; alloc() }
         if (key === 'growth') growth = v
       },
+      // 执行动作按钮：重新生成 / 直接求解
       action(key) {
         if (key === 'new') alloc()
         if (key === 'solve') {
@@ -243,6 +281,7 @@ const maze = {
           buildPath()
         }
       },
+      // 本 demo 无需清理资源
       destroy() {},
     }
   },

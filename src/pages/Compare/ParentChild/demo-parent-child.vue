@@ -25,7 +25,9 @@ const items = ref([
   '落地组件化重构',
 ])
 
+// 新增一条待办（父组件持有 items，子组件通过 emit 请求添加）
 function add(v) { items.value.push(v) }
+// 删除指定下标的待办
 function remove(i) { items.value.splice(i, 1) }
 </script>
 

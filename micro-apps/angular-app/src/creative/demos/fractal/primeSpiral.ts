@@ -31,6 +31,11 @@ const primeSpiral = {
     { key: 'redraw', label: '重画' },
     { key: 'big', label: '一次画满' },
   ],
+  /**
+   * 构建素数螺旋 demo 实例：初始化参数与绘制状态，返回生命周期方法。
+   * @param {object} ctx - 提供画布等运行环境
+   * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
+   */
   create(ctx) {
     let w = 800
     let h = 360
@@ -42,6 +47,7 @@ const primeSpiral = {
     let primes = null
     let limit = 0
 
+    /** 埃氏筛：返回长度为 n+1 的素数标志数组（1 表示素数） */
     const sieve = (n) => {
       const isP = new Uint8Array(n + 1)
       isP.fill(1)
@@ -54,6 +60,7 @@ const primeSpiral = {
       return isP
     }
 
+    /** 按当前边长重建素数表并清空已填充计数与画布 */
     const rebuild = () => {
       limit = side * side
       primes = sieve(limit)
@@ -85,11 +92,13 @@ const primeSpiral = {
     }
 
     return {
+      /** 画布尺寸变化：更新宽高并重建螺旋 */
       resize(nw, nh) {
         w = nw
         h = nh
         rebuild()
       },
+      /** 每帧按速度填充一段自然数，标出素数点并附进度文字 */
       frame(ts, dt) {
         if (hold > 0) { hold -= dt; return }
         const total = side * side
@@ -112,16 +121,20 @@ const primeSpiral = {
         ctx.font = '13px ui-monospace, monospace'
         ctx.fillText(`边长 ${side} · 已排 ${filled}/${total}`, 12, 22)
       },
+      /** 指针交互（本 demo 不响应鼠标） */
       pointer() {},
+      /** 更新运行参数：边长、填充速度、点大小（边长变更会重建） */
       setParam(key, v) {
         if (key === 'side') { side = v; rebuild() }
         if (key === 'speed') speed = v
         if (key === 'dot') dot = v
       },
+      /** 执行动作：redraw 重画，big 一次画满 */
       action(key) {
         if (key === 'redraw') rebuild()
         if (key === 'big') filled = side * side
       },
+      /** 清理资源（本 demo 无需额外释放） */
       destroy() {},
     }
   },
