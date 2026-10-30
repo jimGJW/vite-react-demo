@@ -7,6 +7,7 @@ import { BookOutlined, ReloadOutlined } from '@ant-design/icons'
 import { Panel } from './ui.jsx'
 import { useI18n } from '@i18n/index.js'
 
+/** 每日一图页签（APOD）：NASA 当天天文图 + 图注说明 */
 export default function ApodTab({ apod, apodData }) {
   const { t } = useI18n()
   return (

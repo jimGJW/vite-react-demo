@@ -12,6 +12,7 @@
 /** 树 → 平铺数组 */
 export function treeToArray(tree = [], childrenKey = 'children') {
   const out = []
+  // 深度优先遍历：每个节点先入 out，有子节点再递归（前序，父在子前）
   const walk = (nodes) => {
     nodes.forEach((n) => {
       out.push(n)

@@ -122,6 +122,7 @@ export function fieldNames(el) {
 /** 关键词是否命中字段（忽略冒号/星号/空白后做双向包含匹配） */
 export function matchFieldName(input, keyword) {
     if (!keyword) return false
+    // 归一化字段名：转小写并去掉冒号 / 星号 / 空白，供双向包含匹配使用
     const norm = (s) => s.toLowerCase().replace(/[：:*\s]/g, '')
     const kw = norm(String(keyword))
     if (!kw) return false

@@ -35,6 +35,7 @@ function healthTone(ok, total) {
   return '#ff4d4f'
 }
 
+/** 三看板轨道图：把 astro / geo / ocean 三个看板画成绕核心公转的三颗星，点星即跳对应看板 */
 export default function TrinityOrbit({ boards, totalOk, totalSrc, theme = 'dark' }) {
   const { t } = useI18n()
   const navigate = useNavigate()

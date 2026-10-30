@@ -132,3 +132,20 @@ export function sortFunctions(list, by) {
 export function signatureOf(fn) {
   return `${fn.name}(${fn.params})`
 }
+
+/**
+ * 列表行的「方法体预览」：截取函数体源码的前若干行
+ *
+ * 存在的理由：列表只显示文件名与行号等于给了个引用地址，用户得逐个点开才知道
+ * 方法长什么样。这里直接在行内贴出定义行 + 紧接着的几行真实代码，扫一眼就能
+ * 判断是不是要找的方法。行内定高靠 CSS 截断，超出的部分用省略号提示。
+ *
+ * @param {object} fn 函数记录
+ * @param {number} maxLines 预览行数（默认 3）
+ * @returns {string} 预览源码（可能以 … 结尾）
+ */
+export function previewCode(fn, maxLines = 3) {
+  const lines = String(fn?.code || '').split('\n')
+  if (lines.length <= maxLines) return lines.join('\n')
+  return `${lines.slice(0, maxLines).join('\n')}\n…`
+}

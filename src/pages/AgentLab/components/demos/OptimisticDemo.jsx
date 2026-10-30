@@ -85,6 +85,7 @@ function useOptPlayer({ mode }) {
     }
     /* queue：串行链 */
     setStates(['queued', 'queued', 'queued'])
+    // 串行发送第 i 条：先置 pending，收到成功 ack 再发下一条；失败则停在当前条等「重试」
     const send = (i) => {
       setStates((prev) => prev.map((v, j) => (j === i ? 'pending' : v)))
       ack(i, LAT_MS, (ok) => {

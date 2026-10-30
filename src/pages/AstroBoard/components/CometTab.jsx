@@ -34,6 +34,7 @@ function Cell({ value, digits = 2, unit }) {
   )
 }
 
+/** 彗星与小行星页签：按 kind 拆成彗星 / 小行星两组表格，抓取失败的源单独提示 */
 export default function CometTab({ comet, cometData }) {
   const { t } = useI18n()
   const items = (cometData?.items || []).filter((i) => i.ok)

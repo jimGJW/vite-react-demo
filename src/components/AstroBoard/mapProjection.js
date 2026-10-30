@@ -50,6 +50,7 @@ export const LANDMASSES = [
 
 /** 把经纬度多边形数组转成 SVG path（一次算好缓存起来） */
 let cachedLandPath = null
+/** 生成陆地轮廓 SVG path：把 LANDMASSES 的经纬度多边形逐点投影后拼成一条 path，首次调用算完即缓存（海岸线是静态的，不必每次重算） */
 export function landPath() {
   if (cachedLandPath) return cachedLandPath
   const parts = LANDMASSES.map((poly) => {

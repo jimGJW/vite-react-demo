@@ -17,6 +17,7 @@ import './index.scss'
  * @/contexts 的 useAuth 与 useStyleMode（样式模式切换持久化）。
  */
 
+/** 登录页主体：假登录表单 —— 1.1s 身份核验 + 2.2s 跃迁动画，成功后跳回来源页 from */
 function Login() {
   const { login } = useAuth()
   const { mode, setMode } = useStyleMode()

@@ -18,6 +18,7 @@ import {
   buildKinds,
   filterFunctions,
   matchKeyword,
+  previewCode,
   signatureOf,
   sortFunctions,
   summarize,
@@ -87,8 +88,41 @@ export default [
     length(noCode, 0)
     const bad = ALL.filter((f) => !f.code.split('\n')[0].includes(f.name)).map((f) => `${f.file}:${f.name}`)
     length(bad, 0)
-    const tooLong = ALL.filter((f) => f.code.length > 2001).map((f) => `${f.file}:${f.name}`)
+    /* 上限 24000 字符（+1 个省略号），超了说明 collectCode 的截断没生效 */
+    const tooLong = ALL.filter((f) => f.code.length > 24001).map((f) => `${f.file}:${f.name}`)
     length(tooLong, 0)
+  }],
+
+  ['源码长度标记自洽：全部函数都是完整方法体，不允许节选', () => {
+    for (const f of ALL) {
+      ok(typeof f.codeTruncated === 'boolean', `codeTruncated 非法：${f.name}`)
+      ok(Number.isInteger(f.codeLines) && f.codeLines > 0, `codeLines 非法：${f.name}`)
+      ok(Number.isInteger(f.codeTotalLines) && f.codeTotalLines >= f.codeLines, `totalLines < lines：${f.name}`)
+      /* 没标节选的必须真没截断：节选标记与省略号一一对应 */
+      eq(f.code.endsWith('…') || f.code.length > 24000, f.codeTruncated, `截断标记与实际不符：${f.name}`)
+    }
+    /* 页面要的是「完整方法内容」而不是引用地址，所以节选必须为 0 */
+    const trunc = ALL.filter((f) => f.codeTruncated)
+    length(trunc, 0)
+  }],
+
+  ['组件（component）类一律给出完整函数体', () => {
+    const comps = ALL.filter((f) => f.kind === 'component')
+    ok(comps.length > 300, `组件数量偏少：${comps.length}`)
+    const cut = comps.filter((f) => f.codeTruncated || f.codeLines < f.codeTotalLines)
+    length(cut, 0)
+    /* 组体通常最长：抽查最长的那个必须完整收尾（花括号配平 + 末尾是 }） */
+    const longest = comps.slice().sort((a, b) => b.codeTotalLines - a.codeTotalLines)[0]
+    ok(longest.codeTotalLines > 100, `最长组件只有 ${longest.codeTotalLines} 行，样本不足以证明覆盖`)
+    ok(longest.code.trimEnd().endsWith('}'), `最长组件 ${longest.name} 未在花括号配平处收尾`)
+  }],
+
+  ['previewCode：列表行直接给出方法体，而不是只给引用地址', () => {
+    const auth = ALL.find((f) => f.name === 'RequireAuth' && f.file === 'App.jsx')
+    ok(previewCode(auth, 3).startsWith('function RequireAuth'), '预览首行应是定义行')
+    eq(previewCode({ code: 'a\nb' }, 3), 'a\nb', '短函数不该加省略号')
+    eq(previewCode({ code: 'a\nb\nc\nd' }, 3), 'a\nb\nc\n…', '超出行数应提示省略')
+    eq(previewCode({ code: '' }, 3), '', '空源码应返回空串')
   }],
 
   ['源码片段能看出函数体（不是只截到定义行）', () => {
@@ -104,10 +138,12 @@ export default [
     length(bad, 0)
   }],
 
-  ['注释覆盖率达到 95% 以上', () => {
+  ['注释覆盖率 100%：不允许有「裸函数」漏注释', () => {
     const s = summarize(ALL)
-    ok(s.coverage > 95, `覆盖率只有 ${s.coverage}%`)
-    ok(s.withDoc > ALL.length * 0.95, `带注释数量偏少：${s.withDoc}`)
+    eq(s.coverage, 100, `覆盖率应为 100%，实际 ${s.coverage}%`)
+    eq(s.withDoc, ALL.length, '带注释数应等于总数')
+    const bare = ALL.filter((f) => !f.doc.trim()).map((f) => `${f.file}:${f.name}`)
+    length(bare, 0)
   }],
 
   ['summarize / buildGroups 统计自洽', () => {

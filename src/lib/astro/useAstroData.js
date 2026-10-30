@@ -80,6 +80,7 @@ function usePolling(path, interval) {
 
   // 标签页切到后台时暂停轮询，回到前台立刻刷新一次
   useEffect(() => {
+    // 页面重新可见时立刻补拉一次：后台标签页不轮询，回到前台要马上拿到最新值
     const onVis = () => {
       if (document.visibilityState === 'visible') load()
     }

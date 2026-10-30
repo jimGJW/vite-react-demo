@@ -20,102 +20,104 @@ import Layout from './layouts/Layout.jsx'
 import './App.scss'
 import './motion/motion.scss'
 
-/* —— 路由懒加载：每个页面独立 chunk，按需加载 ——
-   每个页面单独抽出 loader 函数，便于空闲时预热（prefetch），消除跳转时的加载延迟 */
+// 首页门户（/）：计数器演示 + 技术栈标签 + 数据看板 / AI / 工具箱三组入口卡，底部挂洪荒与周天星辰两套星空入口
 const loadHome = () => import('./pages/Home/index.jsx')
+// 关于页（/about）：技术栈清单 + 项目目录结构说明，纯静态展示（STACK 常量 + i18n about.* 键）
 const loadAbout = () => import('./pages/About/index.jsx')
+// 控制台页（/dashboard）：KPI 统计卡 + 纯 SVG 迷你趋势图 + 横向条形对比，600ms 模拟异步配骨架屏
 const loadDashboard = () => import('./pages/Dashboard/index.jsx')
-// 扫描演示页 chunk（路由 /scan）
+// 扫码演示（/scan）：按钮与自定义触发器两种方式调起摄像头，结果区分 URL 与文本，保留最近 10 条历史
 const loadScanDemo = () => import('./pages/ScanDemo/index.jsx')
-// 网页内嵌预览页 chunk（路由 /embed）
+// 网页预览工具（/embed）：新窗口与 iframe 内嵌两种模式，带设备尺寸预设与可嵌套性探测（Vite /__frame-check 中间件）
 const loadEmbed = () => import('./pages/Embed/index.jsx')
-// Agent 页面 chunk（路由 /agent）
+// Agent 执行控制台（/agent）：包裹 UniversalPageAgent（direct 模式），记录每次任务的执行历史与次数
 const loadAgent = () => import('./pages/Agent/index.jsx')
-// Agent 实验室 chunk（路由 /agent-lab）
+// AI Agent 实验室（/agent-lab）：左侧 ChatBot（注入 Agent 主题 mock 后端）+ 右上知识点 / 框架对比 / 提示词三页签 + 下方流式对比实验室
 const loadAgentLab = () => import('./pages/AgentLab/index.jsx')
-// AI 开发指南 chunk（路由 /ai-guide）
+// AI 开发文档中心（/ai-guide）：docs/ 下 5 份归档文档经 ?raw 导入后按二级标题分页签阅读，支持块级检索
 const loadAiGuide = () => import('./pages/AiGuide/index.jsx')
-// 函数图谱 chunk（路由 /functions）
+// 函数图谱（/functions）：全站函数定义与注释一览，四路检索 + 类型 / 目录筛选 + 虚拟滚动，数据来自构建期生成的 function-index.json
 const loadFunctionAtlas = () => import('./pages/FunctionAtlas/index.jsx')
-// 语音助手 chunk（路由 /voice）
+// 语音助手页（/voice）：内嵌 VoiceAssistantPanel，与右下角快捷助手同一套 UI，识别结果可一键转交全局 AI Agent
 const loadVoiceAssistant = () => import('./pages/VoiceAssistant/index.jsx')
-// 表单构建器演示 chunk（路由 /form-builder）
+// 表单构建器演示（/form-builder）：左侧「JSON 配置 / 可视化编辑」双 Tab、右侧实时预览与提交结果，meta 是唯一数据源
 const loadFormBuilderDemo = () => import('./pages/FormBuilderDemo/index.jsx')
-// 主题演示 chunk（路由 /theme）
+// 主题系统演示（/theme）：自带独立 ThemeProvider（defaultTheme=auto，随系统深浅色），主题落在 html[data-theme]，含色板与用法代码
 const loadThemeDemo = () => import('./pages/ThemeDemo/index.jsx')
-// 图表演示 chunk（路由 /charts）
+// 自研 SVG 图表演示（/charts）：折线 / 柱 / 饼 / 仪表盘 / 雷达 / 多系列 / 堆叠 / 钻取等 12 种图表网格展示，可刷新数据与重放入场动画
 const loadChartsDemo = () => import('./pages/ChartsDemo/index.jsx')
-// ECharts 演示 chunk（路由 /echarts）
+// ECharts 演示（/echarts）：柱 / 折线 / 饼 / 雷达 / 散点五张图表卡片，实现在 echartsParts.jsx，按需 echarts.use 注册
 const loadEChartsDemo = () => import('./pages/EChartsDemo/index.jsx')
-// Ant Design 演示 chunk（路由 /antd）
+// antd 组件演示（/antd）：表格 / 表单 / 步骤条 / 反馈四大分区，分区内容抽在 antdSections.jsx
 const loadAntdDemo = () => import('./pages/AntdDemo/index.jsx')
-// 聊天机器人演示 chunk（路由 /chatbot）
+// ChatBot 演示（/chatbot）：左侧完整 ChatBot（流式输出 / markdown / 卡片 / 历史 / 反馈），右侧能力清单 + 接入示例 + 流式协议说明
 const loadChatBotDemo = () => import('./pages/ChatBotDemo/index.jsx')
-// 聊天机器人分享页 chunk（路由 /share）
+// 会话分享落地页（/share?userShareId=）：只读分享视图，带生成新分享 ID / 卡片渲染 / 水印 / 续写回流等演示开关
 const loadChatBotShare = () => import('./pages/ChatBotShare/index.jsx')
-// 组件套件演示 chunk（路由 /kit）
+// Kit 组件库演示（/kit）：交互类 6 / 展示类 9 / 表单类 3 三个 Tab，用例分别在 components/ 下三个 Tab 文件
 const loadKitDemo = () => import('./pages/KitDemo/index.jsx')
-// 工作台演示 chunk（路由 /studio）
+// 创意工作室演示（/studio）：左侧分组菜单 + 右侧演示卡（说明 + 渲染区 + 用法代码），demo 全在 StudioDemos.jsx
 const loadStudioDemo = () => import('./pages/StudioDemo/index.jsx')
-// 模板演示 chunk（路由 /templates）
+// 模板画廊（/templates）：分组 Segmented 过滤 + 模板卡片网格 + 各分组统计，数据来自 @components/Templates 静态表
 const loadTemplatesDemo = () => import('./pages/TemplatesDemo/index.jsx')
-// 工具集演示 chunk（路由 /utils）
+// 工具函数演示（/utils）：左侧 Menu 与顶部 Segmented 双导航共用一套 CATEGORIES，各分类状态内聚在 components 下的分类文件
 const loadUtilsDemo = () => import('./pages/UtilsDemo/index.jsx')
-// React Hooks 演示 chunk（路由 /react-hooks）
+// Hooks 教学演示（/react-hooks）：Context 综合案例 / 核心 API 逐讲 / 新特性三个 Tab，配 TodoProvider 的 TodoMVC 演示
 const loadReactHooksDemo = () => import('./pages/ReactHooksDemo/index.jsx')
-// 性能实验室 chunk（路由 /perf-lab）
+// 性能实验室（/perf-lab）：虚拟滚动列表、实时帧率、Web Worker 卸载、重渲染计数四个实验 Tab
 const loadPerfLabDemo = () => import('./pages/PerfLabDemo/index.jsx')
-// 错误边界演示 chunk（路由 /error-boundary）
+// 错误边界演示（/error-boundary）：渲染期炸弹 / useAsyncError 异步转抛 / 事件直接 throw 对照组 / resetKeys 自动重置，附最近 5 条捕获日志
 const loadErrorBoundaryDemo = () => import('./pages/ErrorBoundaryDemo/index.jsx')
-// 状态机演示 chunk（路由 /state-machine）
+// 状态机 + 时间旅行（/state-machine）：左侧 SVG 状态图（非法流转按钮置灰）+ 右侧 undo / redo / jump，机器与坐标来自 smConfig.js
 const loadStateMachineDemo = () => import('./pages/StateMachineDemo/index.jsx')
-// Web API 演示 chunk（路由 /web-api）
+// 浏览器能力实验室（/web-api）：能力探测表 + 全屏 / 唤醒锁 / 定位 / 通知 / 分享 / 网络 / 剪贴板 / 震动八组卡片，不支持时禁用并说明
 const loadWebApiDemo = () => import('./pages/WebApiDemo/index.jsx')
-// 命令面板演示 chunk（路由 /command-palette）
+// 命令面板演示（/command-palette）：导航 / 操作 / 帮助三组示例命令，展示 @components/CommandPalette 的接入方式
 const loadCommandPaletteDemo = () => import('./pages/CommandPaletteDemo/index.jsx')
-// 通知演示 chunk（路由 /notify）
+// 自研通知系统演示（/notify）：NotificationProvider + 各类型通知触发（useNotification 必须在 Provider 内，故页面拆成两层）
 const loadNotifyDemo = () => import('./pages/NotifyDemo/index.jsx')
-// 数据表格演示 chunk（路由 /data-table）
+// DataTable 演示（/data-table）：排序 / 筛选 / 分页 / 多选 / 行点击 / 加载骨架，数据由 tableData.js 按语种本地化生成 50 行
 const loadDataTableDemo = () => import('./pages/DataTableDemo/index.jsx')
-// 测试中心演示 chunk（路由 /test-center）
+// 测试中心（/test-center）：TestCenter 组件展示用例执行结果，附 Python / Playwright 脚本运行步骤（pyScript 经 ?raw 导入源码字符串）
 const loadTestCenterDemo = () => import('./pages/TestCenterDemo/index.jsx')
-// 助手中心演示 chunk（路由 /assistant-demo）
+// 快捷助手接入演示（/assistant-demo）：useAssistants Hook、命令式 API、window 事件 app:assistant、独立挂载面板四种唤起方式
 const loadAssistantDemo = () => import('./pages/AssistantDemo/index.jsx')
-/* 创意实验室：与 vue-app / angular-app 的「创意」分组一一对应 */
+// 创意实验室（React 主应用版）：与两个子应用创意页对称的同一批 demo，含 canvas 自绘粒子星轨（rAF 驱动 + 指针引力场）
 const loadCreativeLab = () => import('./pages/CreativeLab/index.jsx')
-// 数据可视化实验室 chunk（路由 /data-viz）
+// 可视化实验室（/data-viz）：力导向关系图 / 螺旋词云 / 热力矩阵三张 canvas 手绘图，不引图表库，只讲布局算法与逐帧渲染
 const loadDataVizLab = () => import('./pages/DataVizLab/index.jsx')
-// 星际轨道实验室 chunk（路由 /orbit）
+// 星际轨道实验室（/orbit）：Canvas 2D 太阳系模拟，轨道点由 scripts/orbit-data.py 按 JPL J2000 要素预采样，前端只做投影与动画
 const loadOrbitLab = () => import('./pages/OrbitLab/index.jsx')
-// 玩法实验室 chunk（路由 /playground）
+// 创意 Playground（/playground）：82 个纯 canvas demo 的宿主（实现在 src/creative/），本页只管选 demo、挂 canvas、跑 rAF、转发控件事件
 const loadPlayground = () => import('./pages/Playground/index.jsx')
-/* 洪荒三阵（周天星斗 + 十二都天神煞 + 九宫八卦）与周天星辰（真实星表）——一虚一实两个入口 */
+// 洪荒三阵页：周天星斗大阵 / 十二祖巫盘 / 九宫八卦阵三块阵图 + 四个考据 Section，古籍文本保持中文不做 i18n
 const loadHonghuang = () => import('./pages/Honghuang/index.jsx')
-// 周天星辰（真实星表）chunk（路由 /stars）
+// 周天星辰页（/stars）：365 颗真实恒星星阵可视化 + 「天文 vs 阵法」说明区，星名 / 星等 / 距离取自公开星表
 const loadStars = () => import('./pages/Stars/index.jsx')
-/* 隐藏视频轮播页：只在路由表注册，不进侧边栏 navItems，需手动访问 /not-videos */
+// 本地媒体中心（/not-videos）：目录由用户自己选（showDirectoryPicker 客户端直读，受安全限制仅支持视频轮播），不绑定固定路径
 const loadNotVideos = () => import('./pages/NotVideos/index.jsx')
-// 登录页 chunk（路由 /login，独立渲染不走 Layout）
+// 登录页（/login，独立渲染不走 Layout）：假登录表单 —— 1.1s 身份核验写会话 + 2.2s 跃迁动画后跳回来源页
 const loadLogin = () => import('./pages/Login/index.jsx')
-// 404 页 chunk（路由 /404）
+// 404 兜底页（/404）：浮动 404 数字 + 返回首页按钮
 const loadNotFound = () => import('./pages/NotFound/index.jsx')
-// 父子传值对比 chunk（路由 /compare-parent-child）
+// 父子传值对比（/compare-parent-child）：React 侧 props 下传 + onXxx 回调上抛的 TodoList，Vue 侧经 qiankun 子应用加载 /pattern/parent-child
 const loadCompareParentChild = () => import('./pages/Compare/ParentChild/index.jsx')
-// 双向绑定对比 chunk（路由 /compare-two-way）
+// 双向绑定对比（/compare-two-way）：React 侧受控组件约定（value + onChange），Vue 侧加载 /pattern/two-way 演示 v-model 与 defineModel
 const loadCompareTwoWay = () => import('./pages/Compare/TwoWay/index.jsx')
-// provide/inject 对比 chunk（路由 /compare-provide）
+// 跨层传值对比（/compare-provide）：React 侧 createContext + useContext 三层穿透（GrandPa → Father → Child），Vue 侧加载 /pattern/provide
 const loadCompareProvide = () => import('./pages/Compare/Provide/index.jsx')
-// 全局状态对比 chunk（路由 /compare-state）
+// 全局状态对比（/compare-state）：React 侧 Context 版购物车 Store（CartHeader / CartBody 共享一份状态），Vue 侧加载 /pattern/state
 const loadCompareState = () => import('./pages/Compare/State/index.jsx')
-// 插槽对比 chunk（路由 /compare-slot）
+// 插槽对比（/compare-slot）：React 侧同时演示默认插槽 children、命名插槽多 props、作用域插槽 render-prop，Vue 侧加载 /pattern/slot
 const loadCompareSlot = () => import('./pages/Compare/Slot/index.jsx')
-// ref 对比 chunk（路由 /compare-ref）
+// Ref 对比（/compare-ref）：React 侧 useRef 直取 DOM + forwardRef / useImperativeHandle 暴露命令式 API，Vue 侧加载 /pattern/ref
 const loadCompareRef = () => import('./pages/Compare/Ref/index.jsx')
 /* Vue / Angular 演示已迁移至 qiankun 子应用（micro-apps/vue-app、micro-apps/angular-app），
    通过 /micro-frontend 页面运行时融合，主应用不再携带 Vue/Angular 运行时。 */
 
+// 微前端总览（/micro-frontend）：qiankun 并排融合 Vue（7101）与 Angular（7102）两个独立工程 —— 生命周期桥是全局单例，必须串行加载
 const loadMicroFrontendDemo = () => import('./pages/MicroFrontendDemo/index.jsx')
-/* 子应用独立宿主页：每个 qiankun 子应用一个直达页（进入即自动加载） */
+// 子应用独立宿主页（/micro-vue、/micro-angular）：进入即自动加载并挂载到唯一容器，子应用菜单在 mount 时注册进左侧边栏
 const loadSubAppPage = () => import('./pages/SubAppPage/index.jsx')
 const Home = lazy(loadHome)
 const About = lazy(loadAbout)
@@ -156,13 +158,13 @@ const Honghuang = lazy(loadHonghuang)
 const Stars = lazy(loadStars)
 const NotVideos = lazy(loadNotVideos)
 const AstroBoard = lazy(() => import('./pages/AstroBoard/index.jsx'))
-// 地球看板 chunk（路由 /geo）
+// 地球数据看板（/geo）：EMSC / USGS 地震 + NASA EPIC 整圆盘地球照片等，全部免密钥，经 vite-geo-proxy.mjs 服务端转发
 const loadGeo = () => import('./pages/GeoBoard/index.jsx')
 const GeoBoard = lazy(loadGeo)
-// 海洋看板 chunk（路由 /ocean）
+// 海洋数据看板（/ocean）：Open-Meteo Marine 的浪高 / 浪向 / 周期 / 海温 + 涌浪风浪分量 + 十大海域速览，经 vite-ocean-proxy.mjs 转发
 const loadOcean = () => import('./pages/OceanBoard/index.jsx')
 const OceanBoard = lazy(loadOcean)
-// 时间版本页 chunk（路由 /timeline）
+// 时空档案页（/timeline）：回答「数据是什么时候的」—— 各源最近抓取时刻、数据本身描述的时刻、轮换周期与当前状态
 const loadTimeline = () => import('./pages/TimelineBoard/index.jsx')
 const TimelineBoard = lazy(loadTimeline)
 const MicroFrontendDemo = lazy(loadMicroFrontendDemo)

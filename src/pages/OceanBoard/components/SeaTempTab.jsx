@@ -29,6 +29,7 @@ function md(t) {
   return t ? String(t).slice(5) : '—'
 }
 
+/** 海表温度页签：按当前海温从高到低排序，并标出最暖与最冷海域 */
 export default function SeaTempTab({ marine, marineData }) {
   const { t } = useI18n()
   const items = marineData?.items || []

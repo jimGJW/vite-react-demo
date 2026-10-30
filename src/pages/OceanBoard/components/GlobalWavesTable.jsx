@@ -7,6 +7,7 @@ import { Empty, Table } from 'antd'
 import { useI18n } from '@i18n/index.js'
 import { waveLevel } from './ui.jsx'
 
+/** 全球海域浪况表：按海域名列出浪高，spots 为空时显示空状态 */
 export default function GlobalWavesTable({ spots }) {
   const { t } = useI18n()
   if (!spots?.length) return <Empty description={t('ocean.empty.noGlobal')} />

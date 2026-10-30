@@ -335,6 +335,7 @@ function NotificationDrawer({ triggerLabel, className = '' }) {
   // Escape 关闭抽屉
   useEffect(() => {
     if (!open) return undefined
+    // 抽屉打开期间监听 Escape：按一下关闭，关闭或卸载时摘掉监听
     const onKey = (e) => {
       if (e.key === 'Escape') setOpen(false)
     }

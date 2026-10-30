@@ -57,6 +57,7 @@ export const hexToRgb = (hex) => {
  * @returns {string} 形如 #rrggbb 的颜色字符串
  */
 export const rgbToHex = ({ r = 0, g = 0, b = 0 }) => {
+  // 单个颜色通道 → 两位十六进制：取整、夹到 0-255、不足两位补零
   const to2 = (v) => clamp(Math.round(Number(v) || 0), 0, 255).toString(16).padStart(2, '0')
   return `#${to2(r)}${to2(g)}${to2(b)}`
 }

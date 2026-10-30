@@ -65,6 +65,7 @@ function VideoCarouselImpl({ videos }) {
 
   /* 左右方向键翻页：轮播页的手感 */
   useEffect(() => {
+    // 方向键翻页：左键上一张、右键下一张（轮播的手感）
     const onKey = (e) => {
       if (e.key === 'ArrowLeft') step(-1)
       if (e.key === 'ArrowRight') step(1)

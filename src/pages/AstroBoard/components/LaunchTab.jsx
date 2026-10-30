@@ -8,6 +8,7 @@ import { Panel, TermTip } from './ui.jsx'
 import { zhLaunchStatus, zhMissionType } from '@lib/astro/glossary'
 import { useI18n } from '@i18n/index.js'
 
+/** 航天发射页签：近期发射任务表，状态与任务类型经中文化词典翻译后再展示 */
 export default function LaunchTab({ launches, launchData }) {
   const { t, lang } = useI18n()
   return (

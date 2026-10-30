@@ -40,6 +40,7 @@ function OscHead({ osc }) {
   )
 }
 
+/** 气候振荡页签：ONI 指数曲线 + PDO / AMO 长周期振荡 + 海温异常（SSTA） */
 export default function OniTab({ oni, oniData, oscillations, oscData, ssta, sstaData }) {
   const { t } = useI18n()
   const pdo = oscData?.pdo

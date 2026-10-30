@@ -109,6 +109,7 @@ export function summarizeFrames(durations = [], budget = 1000 / 60) {
   // 掉帧：单帧耗时超过两帧预算（>33ms），人眼已能察觉卡顿
   const jank = list.filter((d) => d > budget * 2).length
 
+  // 单帧毫秒数 → 帧率（保留一位小数）：把耗时统计翻译成人能读的 fps
   const toFps = (ms) => Math.round((1000 / ms) * 10) / 10
 
   return {

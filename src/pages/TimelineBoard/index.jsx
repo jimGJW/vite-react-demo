@@ -224,6 +224,7 @@ function KpiCard({ title, value, color, index = 0 }) {
 
 /* ---------- 页面 ---------- */
 
+/** 时空档案页主体：汇总三大看板各数据源的抓取时刻、数据本身描述的时刻、轮换周期与当前状态 */
 export default function TimelineBoard() {
   const { t } = useI18n()
   const [theme, setTheme] = useState(readTheme)

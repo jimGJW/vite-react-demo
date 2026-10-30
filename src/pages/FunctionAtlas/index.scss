@@ -250,6 +250,9 @@
   position: absolute;
   left: 0;
   right: 0;
+  /* 必须是 border-box：JS 按 ROW_H 算 top，若 height 只算内容区，
+     再加上 padding 与下边框就会比 ROW_H 高，行与行逐级重叠 */
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -296,6 +299,24 @@
   text-overflow: ellipsis;
   font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* 行内方法体预览：列表不能只给「文件:行号」这种引用地址，得贴出真实代码。
+   高度写死（3 行）不让它撑高——虚拟滚动行的行高必须恒定，否则整片错位 */
+.fn-atlas__row-code {
+  margin: 0;
+  height: 3.3em;
+  overflow: hidden;
+  padding: 3px 8px;
+  border-radius: var(--r-sm, 6px);
+  background: var(--c-bg-soft, #fafafa);
+  border: 1px solid var(--c-border-soft, #f0f0f0);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--c-text-1, rgba(0, 0, 0, 0.88));
+  white-space: pre;
+  tab-size: 2;
 }
 
 .fn-atlas__sig {
@@ -359,6 +380,59 @@
 .fn-atlas__pre--doc {
   max-height: 50vh;
   overflow: auto;
+}
+
+/* 源码块：等宽 + 行号，整块滚动（行号栏与代码栏同步，不会错位） */
+.fn-atlas__code {
+  display: flex;
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid var(--c-border-soft, #f0f0f0);
+  border-radius: var(--r-md, 8px);
+  background: var(--c-code-bg, #f6f8fa);
+}
+
+/* 行号栏横向滚动时吸附在左侧，避免代码滚走了行号跟着消失 */
+.fn-atlas__code-gutter {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  flex: none;
+  padding: 10px 8px;
+  background: var(--c-bg-soft, #fafafa);
+  border-right: 1px solid var(--c-border-soft, #f0f0f0);
+  color: var(--c-text-3, rgba(0, 0, 0, 0.45));
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  line-height: 1.65;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.fn-atlas__code-gutter span {
+  display: block;
+}
+
+.fn-atlas__code-body {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+/* 每行独立成块且保留空格：空行也要占满一行，否则行号会整体错位 */
+.fn-atlas__code-line {
+  white-space: pre;
+}
+
+/* 节选提示：不悄悄把节选当完整实现给用户 */
+.fn-atlas__trunc {
+  font-size: 0.75rem;
 }
 
 /* 源码块：等宽 + 保留缩进，长函数内部滚动，不允许撑破抽屉 */

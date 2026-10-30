@@ -13,6 +13,11 @@
  */
 import { useI18n } from '@i18n/index.js'
 
+/**
+ * 词典视图：按 groups 分组渲染术语定义（是什么 / 怎么读 / 所以呢），defs 里查不到的键自动跳过
+ * @param {{theme?: string, intro?: any, groups?: Array<{title: string, icon?: any, items: Array}>, defs?: object, children?: any}} props 主题、导语、分组与术语表
+ * @returns {JSX.Element} 词典区块
+ */
 export default function DictView({ theme = 'light', intro, groups, defs, children }) {
   const { t } = useI18n()
   return (

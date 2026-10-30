@@ -8,6 +8,7 @@
  * 使用方式：ChartsDemo/index.jsx 及 components/ 下的图表组件按需取用。
  */
 
+// 取 [min, max] 区间内的随机整数：演示数据每次生成都换一组，刷新即变
 export const rnd = (min, max) => Math.round(min + Math.random() * (max - min))
 export const seriesNames = ['本季', '上季', '目标']
 

@@ -40,6 +40,7 @@ function hhmm(t) {
   return m ? m[1] : t
 }
 
+/** 观测页签：观测条件与天象提示清单，时间只取到「时:分」 */
 export default function ObserveTab({ observe, observeData }) {
   const { t } = useI18n()
   const items = observeData?.items || []

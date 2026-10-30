@@ -47,10 +47,10 @@ const SKIP_DIRS = new Set(['node_modules', '__pycache__'])
 const KEYWORDS = /^(if|for|while|switch|catch|return|else|do|function|new|typeof|await|try|finally)$/
 /** 注释长度上限：超长 JSDoc 截断，避免产物膨胀 */
 const DOC_LIMIT = 600
-/** 源码片段：最多取多少行（够看一个方法，又不让产物失控） */
-const CODE_MAX_LINES = 40
-/** 源码片段字符上限 */
-const CODE_LIMIT = 2000
+/** 源码片段：最多取多少行（页面要能直接看到完整方法，故放宽到 120 行） */
+const CODE_MAX_LINES = 600
+/** 源码片段字符上限（24000，足以装下最长的组件——页面要的是完整方法，不是节选） */
+const CODE_LIMIT = 24000
 
 /**
  * 递归收集源码文件
@@ -168,9 +168,12 @@ function collectDoc(lines, from) {
  *   3. 总长超过 CODE_LIMIT 就截断并加省略标记。
  * 缩进按首行的前导空格统一剥掉，保证抽屉里的代码左对齐。
  *
+ * 只要发生了上述任一截断，就置 truncated=true —— 页面要如实告诉用户
+ * 「这是节选」，不能让节选静静冒充完整实现，那比不给代码更糟。
+ *
  * @param {string[]} lines 全文件行
  * @param {number} from 函数定义行下标
- * @returns {string} 源码片段（可能带省略标记）
+ * @returns {{text: string, truncated: boolean, lineCount: number}} 源码片段与截断标记
  */
 function collectCode(lines, from) {
   const first = lines[from] || ''
@@ -197,8 +200,26 @@ function collectCode(lines, from) {
     .map((l) => (l.length >= lead ? l.slice(lead) : l.trimStart()))
     .join('\n')
     .replace(/\s+$/, '')
-  if (text.length > CODE_LIMIT) text = `${text.slice(0, CODE_LIMIT)}…`
-  return text
+  /* 两种截断：超字符上限，或花括号还没配平就撞到行数上限 */
+  let truncated = false
+  if (text.length > CODE_LIMIT) {
+    text = `${text.slice(0, CODE_LIMIT)}…`
+    truncated = true
+  } else if (depth > 0 && end >= from + CODE_MAX_LINES) {
+    /* 行数截断也要留省略标记，否则节选会静静冒充完整实现 */
+    truncated = true
+    text = `${text}\n…`
+  }
+  /* 节选也要说清总量：继续向下数到花括号配平，只为报一个真实行数（不保存文本） */
+  let totalLines = slice.length
+  if (truncated) {
+    let d = depth
+    for (let j = end + 1; j < lines.length && d > 0; j++) {
+      d += count(lines[j], '{') - count(lines[j], '}')
+      totalLines++
+    }
+  }
+  return { text, truncated, lineCount: slice.length, totalLines }
 }
 
 /**
@@ -215,6 +236,10 @@ function scanFile(file, rel) {
 
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i]
+    /* 整行注释（//）一律跳过：不参与匹配，也不推进模板/块注释状态。
+       否则注释里写个 `*.jsx`（含 /*）会让扫描器误以为进入了块注释，
+       其后所有函数被整段吞掉——这个坑真实发生过一次。 */
+    if (raw.trimStart().startsWith('//')) continue
     const startTpl = inTpl
     const startBlock = inBlock
 
@@ -245,6 +270,7 @@ function scanFile(file, rel) {
     if (KEYWORDS.test(name)) continue
 
     const declType = decl ? 'fn' : arrow ? 'arrow' : 'method'
+    const body = collectCode(lines, i)
     items.push({
       name,
       file: rel,
@@ -252,7 +278,10 @@ function scanFile(file, rel) {
       kind: kindOf(name, declType, rel),
       params: (params || '').trim(),
       doc: collectDoc(lines, i),
-      code: collectCode(lines, i),
+      code: body.text,
+      codeTruncated: body.truncated,
+      codeLines: body.lineCount,
+      codeTotalLines: body.totalLines,
       group: rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '(root)',
     })
   }

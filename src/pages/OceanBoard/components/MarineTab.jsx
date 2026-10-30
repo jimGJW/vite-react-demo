@@ -32,6 +32,7 @@ function md(t) {
   return t ? String(t).slice(5) : '—'
 }
 
+/** 近海海洋页签：浪高 / 浪向 / 周期 / 海温表格，附未来几天的预报列 */
 export default function MarineTab({ marine, marineData }) {
   const { t } = useI18n()
   const items = marineData?.items || []

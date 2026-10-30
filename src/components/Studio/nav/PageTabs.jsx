@@ -6,6 +6,11 @@
  */
 import { useI18n } from '@i18n/index.js'
 
+/**
+ * 多标签页工作区：顶部标签条 + 当前面板内容（panels[active].render()），支持切换 / 关闭 / 新增
+ * @param {{panels?: Array, activeKey?: string, onChange?: Function, onClose?: Function, onAdd?: Function}} props 面板列表与交互回调
+ * @returns {JSX.Element} 标签页工作区
+ */
 export default function PageTabs({ panels = [], activeKey, onChange, onClose, onAdd }) {
   const { t } = useI18n()
   const active = panels.find((p) => p.key === activeKey)

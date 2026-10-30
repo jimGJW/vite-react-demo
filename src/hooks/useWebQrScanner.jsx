@@ -54,6 +54,7 @@ function readPersistedLang() {
  */
 export function openQrScanner({ onSuccess, onCancel, onError }) {
   const lang = readPersistedLang()
+  // 一次性取文案：弹窗是命令式创建的、拿不到 Hook，只能按持久化语种直接 translate
   const t = (key) => translate(MESSAGES, lang, key)
 
   if (scanningLock) {

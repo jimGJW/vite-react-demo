@@ -102,6 +102,7 @@ const UniversalPageAgent = ({
 
     // 监听 iframe 回传消息，按 AGENT_PROTOCOL / id 匹配并 resolve 对应 pending 请求
     useEffect(() => {
+        // iframe 回传消息处理：协议不匹配直接忽略，ready 只更新状态，其余按 id 找到 pending 请求并 resolve
         const handler = (ev) => {
             if (!ev.data || ev.data.protocol !== AGENT_PROTOCOL) return
             if (ev.data.type === 'ready') {

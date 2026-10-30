@@ -136,6 +136,7 @@ const lorenz = {
          * 如果改成「跟着轨迹头部走」，整只蝴蝶会随头部抖动，看着很晕。
          */
         const px = (i) => cx + (tx[i] * ca - (tz[i] - 25) * sa) * scale
+        // 轨迹点的屏幕纵坐标：y 分量叠加旋转后的 xz 分量（与 px 共用同一投影基准，保证蝴蝶不歪）
         const py = (i) => cy + ty[i] * scale * ct - (tx[i] * sa + (tz[i] - 25) * ca) * scale * stt * 0.16
 
         /* 整条轨迹一笔画完：2600 个点、一次 stroke，比按段画省太多 */

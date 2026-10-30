@@ -10,6 +10,12 @@ import { useEffect } from 'react'
    水印（取材自存量项目 useWatermark：canvas 平铺 + 防删除）
    ===================================================================== */
 
+/**
+ * 画一块水印平铺单元：按文字实测宽高定 canvas 尺寸，居中画上旋转后的多行文字
+ * @param {string[]} lines 水印文字（每行一条）
+ * @param {{fontSize: number, color: string, fontFamily: string, rotate: number, gapX: number, gapY: number}} options 字号 / 颜色 / 字体 / 旋转角 / 横纵间距
+ * @returns {HTMLCanvasElement} 供转成 background-image 平铺的 canvas
+ */
 function buildWatermarkTile(lines, { fontSize, color, fontFamily, rotate, gapX, gapY }) {
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')

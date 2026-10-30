@@ -1,5 +1,10 @@
 /* ---------- 迷你折线图 ---------- */
 
+/**
+ * 迷你折线图：给定数值数组与上限画一条带面积填充的 sparkline（纯 SVG，不引图表库）
+ * @param {{data?: number[], max?: number, color?: string, format?: Function}} props 数据、纵轴上限、线条色、末值格式化
+ * @returns {JSX.Element|null} 迷你图（无数据时返回 null）
+ */
 export function Sparkline({ data, max, color, format }) {
   const W = 300, H = 48
   if (!data?.length) return null

@@ -25,6 +25,7 @@ export function useFullscreen(targetRef) {
 
   // 监听 fullscreenchange，同步当前全屏状态
   useEffect(() => {
+    // fullscreenchange 回调：把 document.fullscreenElement 同步进 isFull 状态
     const onChange = () => setIsFull(!!document.fullscreenElement)
     document.addEventListener('fullscreenchange', onChange)
     return () => document.removeEventListener('fullscreenchange', onChange)

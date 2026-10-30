@@ -17,6 +17,7 @@ import './index.scss'
  * 命令表在组件内定义（依赖 setLast 等 state），模块级不留副本。
  */
 
+/** 命令面板演示页：注册导航 / 操作 / 帮助三组示例命令，并回显最近执行项与关闭次数 */
 export default function CommandPaletteDemo() {
   const { t } = useI18n()
   const [last, setLast] = useState(null)

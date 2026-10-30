@@ -66,6 +66,7 @@ export const splitArgs = (text) => {
 /** 毫秒时间戳 → 本地时区 'YYYY-MM-DD HH:mm:ss'。@param {number} ms @returns {string} */
 export const fmtTime = (ms) => {
   const d = new Date(ms)
+  // 补零到两位：月 / 日 / 时 / 分 / 秒统一成两位数
   const p = (v) => String(v).padStart(2, '0')
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
 }

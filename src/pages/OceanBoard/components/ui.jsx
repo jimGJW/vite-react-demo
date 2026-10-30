@@ -16,6 +16,7 @@ import { useI18n } from '@i18n/index.js'
 
 /* ---------- 小工具 ---------- */
 
+// 补零到两位：时间字段统一显示成两位数
 const pad = (n) => String(n).padStart(2, '0')
 
 /** 主题 localStorage 键。默认白昼——与 /astro 的 dark 相对。 */

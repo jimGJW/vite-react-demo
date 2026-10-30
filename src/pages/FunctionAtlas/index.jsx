@@ -12,6 +12,7 @@
  */
 import {
   Alert,
+  Button,
   Card,
   Drawer,
   Empty,
@@ -35,6 +36,7 @@ import {
   buildGroups,
   buildKinds,
   filterFunctions,
+  previewCode,
   signatureOf,
   sortFunctions,
   summarize,
@@ -44,9 +46,12 @@ import './index.scss'
 const { Text, Paragraph } = Typography
 
 /* —— 虚拟滚动三件套：行高固定，才敢用绝对定位算偏移 —— */
-const ROW_H = 96
+/* 行内要容下「名称 + 三行方法体预览 + 一行注释」，故行高比纯文本行大 */
+const ROW_H = 132
 const VIEW_H = 560
 const OVERSCAN = 6
+/** 列表行里贴几行方法体 */
+const PREVIEW_LINES = 3
 
 /** 类型下拉的静态骨架（label 运行时经 t() 填） */
 const KIND_VALUES = ['all', ...KIND_ORDER]
@@ -78,6 +83,35 @@ function Highlight({ text, keyword }) {
 }
 
 /**
+ * 带行号的源码块
+ * ===============================================================
+ * 抽屉的主体：直接把方法体逐行渲染出来，行号从它在源文件里的真实行号起算，
+ * 方便对照源码定位。行文本走 Highlight 复用检索高亮；空行补一个空格占位，
+ * 否则那一行会被压成 0 高度、行号与代码错位。
+ * @param {{code: string, startLine: number, keyword?: string}} props 源码、起始行号、关键词
+ * @returns {JSX.Element} 行号 + 代码两栏
+ */
+function CodeBlock({ code, startLine, keyword }) {
+  const lines = String(code || '').split('\n')
+  return (
+    <div className="fn-atlas__code">
+      <div className="fn-atlas__code-gutter" aria-hidden="true">
+        {lines.map((_, i) => (
+          <span key={startLine + i}>{startLine + i}</span>
+        ))}
+      </div>
+      <pre className="fn-atlas__code-body">
+        {lines.map((line, i) => (
+          <div className="fn-atlas__code-line" key={startLine + i}>
+            <Highlight text={line || ' '} keyword={keyword} />
+          </div>
+        ))}
+      </pre>
+    </div>
+  )
+}
+
+/**
  * 函数图谱页 · 全站函数检索与注释查阅（/functions）
  * ===============================================================
  * 数据源：public/data/function-index.json（构建期扫描 src/ 生成，惰性拉取）
@@ -93,6 +127,8 @@ function FunctionAtlas() {
   const [sortBy, setSortBy] = useState('file')
   const [scrollTop, setScrollTop] = useState(0)
   const [active, setActive] = useState(null)
+  /** 抽屉里的「复制」按钮态：复制成功后变文案，换方法/关抽屉重置 */
+  const [copied, setCopied] = useState(false)
 
   /* 输入高频更新，检索走延迟值，避免每次按键都重排 2288 条 */
   const deferredKeyword = useDeferredValue(keyword)
@@ -136,8 +172,28 @@ function FunctionAtlas() {
   /* 滚动是事件回调，同步 setState 没问题（不是 effect 里同步写状态） */
   const onScroll = useCallback((e) => setScrollTop(e.currentTarget.scrollTop), [])
 
-  const onOpen = useCallback((fn) => setActive(fn), [])
-  const onClose = useCallback(() => setActive(null), [])
+  const onOpen = useCallback((fn) => {
+    setActive(fn)
+    setCopied(false)
+  }, [])
+
+  const onClose = useCallback(() => {
+    setActive(null)
+    setCopied(false)
+  }, [])
+
+  /**
+   * 复制当前方法体到剪贴板
+   * 非安全上下文（http 局域网访问）下 clipboard 不可用，静默失败即可，
+   * 不能因为复制不了就让整个抽屉崩掉。
+   */
+  const onCopy = useCallback(() => {
+    const code = active?.code
+    if (!code) return
+    try {
+      navigator.clipboard?.writeText(code).then(() => setCopied(true), () => setCopied(false))
+    } catch { /* 剪贴板不可用：保持未复制态 */ }
+  }, [active])
 
   /* 分布条与左树共用「点哪个筛哪个」的语义：再点一次已选中的项就取消筛选 */
   const onToggleKind = useCallback((key) => setKind((prev) => (prev === key ? 'all' : key)), [])
@@ -342,9 +398,10 @@ function FunctionAtlas() {
                               <Highlight text={`${fn.file}:${fn.line}`} keyword={deferredKeyword} />
                             </Text>
                           </div>
-                          <Text type="secondary" className="fn-atlas__sig">
-                            <Highlight text={signatureOf(fn)} keyword={deferredKeyword} />
-                          </Text>
+                          {/* 行内直接贴方法体：列表不该只给「文件:行号」这种引用地址 */}
+                          <pre className="fn-atlas__row-code">
+                            <Highlight text={previewCode(fn, PREVIEW_LINES)} keyword={deferredKeyword} />
+                          </pre>
                           <div className="fn-atlas__doc">
                             {fn.doc
                               ? <Highlight text={fn.doc} keyword={deferredKeyword} />
@@ -374,21 +431,34 @@ function FunctionAtlas() {
         title={active ? active.name : t('functionAtlas.drawerTitle')}
         open={!!active}
         onClose={onClose}
-        width={560}
+        width={860}
         destroyOnHidden
+        extra={active ? (
+          <Button size="small" type={copied ? 'default' : 'primary'} onClick={onCopy}>
+            {copied ? t('functionAtlas.copied') : t('functionAtlas.copy')}
+          </Button>
+        ) : null}
       >
         {active ? (
           <div className="fn-atlas__detail">
             <Space wrap size={8}>
               <Tag color={KIND_COLORS[active.kind]}>{t(KIND_LABEL_KEYS[active.kind])}</Tag>
               <Tag>{active.file}:{active.line}</Tag>
+              <Text type="secondary">{active.codeLines} {t('functionAtlas.linesUnit')}</Text>
             </Space>
-            {/* 源码放最前：点开抽屉就是想看这个方法的具体代码 */}
+            {/* 源码放最前：点开抽屉就是想看这个方法的具体代码，不是想知道它在哪个文件 */}
             <div className="fn-atlas__detail-block">
               <Text strong>{t('functionAtlas.labelCode')}</Text>
-              <pre className="fn-atlas__pre fn-atlas__pre--code">
-                {active.code || t('functionAtlas.noCode')}
-              </pre>
+              {active.code ? (
+                <CodeBlock code={active.code} startLine={active.line} keyword={deferredKeyword} />
+              ) : (
+                <Paragraph type="secondary">{t('functionAtlas.noCode')}</Paragraph>
+              )}
+              {active.codeTruncated ? (
+                <Text type="warning" className="fn-atlas__trunc">
+                  {t('functionAtlas.codeTruncated', { shown: active.codeLines, total: active.codeTotalLines })}
+                </Text>
+              ) : null}
             </div>
             <div className="fn-atlas__detail-block">
               <Text strong>{t('functionAtlas.labelSignature')}</Text>

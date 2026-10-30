@@ -9,6 +9,7 @@ import { Panel, waveLevel } from './ui.jsx'
 import WaveForecast from './WaveForecast.jsx'
 import GlobalWavesTable from './GlobalWavesTable.jsx'
 
+/** 浪况页签：近海浪高表 + 未来浪高预报 + 全球十大海域速览 */
 export default function WavesTab({ waves, waveData, globalWaves, globalWavesData }) {
   const { t, lang } = useI18n()
   return (

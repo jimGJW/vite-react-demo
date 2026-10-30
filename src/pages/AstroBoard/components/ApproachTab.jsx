@@ -40,6 +40,7 @@ function distColor(lunarDist) {
   return undefined
 }
 
+/** 近地天体接近页签：按时间列出飞掠事件，距离折算成「几个月球距离」便于理解 */
 export default function ApproachTab({ approach, approachData }) {
   const { t } = useI18n()
   const items = approachData?.items || []

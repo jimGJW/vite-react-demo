@@ -12,6 +12,11 @@
 import { useI18n } from '@i18n/index.js'
 import './KeyTermCard.scss'
 
+/**
+ * 关键术语卡：把词条（名称 / 单位 / 是什么 / 怎么读 / 所以呢）渲染成一张强调卡，term 为空时不渲染
+ * @param {{term?: object, theme?: string}} props 词条对象与明暗主题
+ * @returns {JSX.Element|null} 术语卡（无词条返回 null）
+ */
 export default function KeyTermCard({ term, theme = 'dark' }) {
   const { t } = useI18n()
   if (!term) return null

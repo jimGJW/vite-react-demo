@@ -10,6 +10,7 @@ import GalaxyDiagram from './GalaxyDiagram.jsx'
 import GalaxyFacts from './GalaxyFacts.jsx'
 import { useI18n } from '@i18n/index.js'
 
+/** 深空页签：系外行星清单 + 银河系结构图（galaxyView 控制视角切换） */
 export default function DeepTab({ exoplanets, galaxyView, setGalaxyView }) {
   const { t, lang } = useI18n()
   return (

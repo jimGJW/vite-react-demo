@@ -32,6 +32,7 @@ function StationWeather({ wx }) {
   )
 }
 
+/** 潮汐页签：实测潮位 + 预报曲线 + 站点天气三块面板 */
 export default function TideTab({ tides, tideData, tidePred, predData, stationWeather, wxData }) {
   const { t, lang } = useI18n()
   return (
