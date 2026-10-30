@@ -13,6 +13,12 @@ import { fmtSize, fmtTime } from './notVideoUtils.js'
  * 2. 默认静音起播 —— 浏览器自动播放策略拦截带声音的 autoplay，静音才能真正轮起来。
  * 3. muted 是 DOM property 不是 attribute，React 不会可靠同步，手动补一刀。
  */
+/**
+ * 视频轮播实现：大舞台 + 右侧列表，键盘左右也可翻页。
+ * @param {object} props
+ * @param {Array<{name: string, rel?: string, size: number, mtime: number, url: string}>} props.videos - 统一结构的视频列表
+ * @returns {JSX.Element|null} 轮播体；列表为空时返回 null
+ */
 function VideoCarouselImpl({ videos }) {
   const { t } = useI18n()
   const [currentName, setCurrentName] = useState(null)

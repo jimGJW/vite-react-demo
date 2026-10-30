@@ -20,6 +20,16 @@ import { useI18n } from '@i18n/index.js'
  */
 
 
+/**
+ * 图像标注组件：滚轮缩放（0.4x~6x）+ 拖拽平移 + 点击打点，标注锚点以 0~1 归一化坐标存储。
+ * @param {string} src - 图片地址（dataURL 或 URL）
+ * @param {Array<{id:string, x:number, y:number, label:string}>} annotations - 标注列表（x/y 为 0~1 相对坐标）
+ * @param {Function} [onAdd] - 新增标注回调 (annotation) => void
+ * @param {Function} [onRemove] - 删除标注回调 (id) => void
+ * @param {boolean} [editable=true] - 是否允许打点与删除
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 标注器节点
+ */
 export default function ImageAnnotator({
   src,
   annotations = [],

@@ -1,3 +1,13 @@
+/**
+ * RadarChart · 雷达图（多维度）
+ * ===============================================================
+ * 谁在用它：多维能力/指标对比展示；也被 SwitchableChart 内嵌调用（radar 类型）。
+ * 改坏影响：雷达图渲染异常、维度标签错位。
+ * 数据来源：props.data = [{ label, value, max? }]，max 缺省时按维度自身值比例。
+ * 关键约定：本项目 Charts/ 目录全部为手写 SVG 实现（零图表库依赖）；
+ *   若需 echarts，唯一注册点在 src/lib/echarts.js，与本目录组件无关。
+ * 依赖/插件：react（Hooks）；共享工具来自 ./shared.jsx（polar 等）。
+ */
 import { useState } from 'react'
 import {
   useMounted, polar, ChartEmpty, ChartSkeleton, ChartHeader,

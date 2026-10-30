@@ -15,6 +15,18 @@ import { AXIS_LINE, SPLIT_LINE, baseGrid, tooltipBase } from './chartBase.js'
  *   <MiniArea data={[{ x: '1月', y: 12 }, ...]} height={60} />
  */
 
+/**
+ * 迷你面积图：单条折线 + 半透明面积填充，适合嵌入卡片展示趋势。
+ * @param {Array<{x:string|number, y:number}>} data - 数据点数组
+ * @param {number} [height=60] - 图表高度（像素）
+ * @param {string} [color='#4f46e5'] - 线条与填充色
+ * @param {boolean} [smooth=true] - 是否平滑曲线
+ * @param {boolean} [showAxis=false] - 是否显示坐标轴
+ * @param {boolean} [showTooltip=true] - 是否启用悬浮提示
+ * @param {number} [opacity=0.18] - 面积填充透明度
+ * @param {string} [className=''] - 追加到容器的类名
+ * @returns {JSX.Element} 图表容器节点
+ */
 export default function MiniArea({
   data = [],
   height = 60,

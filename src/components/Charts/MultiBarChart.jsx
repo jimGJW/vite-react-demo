@@ -1,3 +1,13 @@
+/**
+ * MultiBarChart · 多维分组柱状图（每个类别下多系列柱并排）
+ * ===============================================================
+ * 谁在用它：多系列对比场景（如各渠道分月数据）；SwitchableChart 不含此类型。
+ * 改坏影响：分组柱状图渲染异常、图例联动高亮失效。
+ * 数据来源：props.series = [{ name, color?, data: [{label, value}] }]，纯前端传入。
+ * 关键约定：本项目 Charts/ 目录全部为手写 SVG 实现（零图表库依赖）；
+ *   若需 echarts，唯一注册点在 src/lib/echarts.js，与本目录组件无关。
+ * 依赖/插件：react（Hooks）；共享工具来自 ./shared.jsx（PALETTE/niceBounds 等）。
+ */
 import { useState } from 'react'
 import {
   useMounted, niceBounds, ChartEmpty, ChartSkeleton, ChartHeader,

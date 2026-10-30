@@ -1,3 +1,11 @@
+/**
+ * FrameworkTab · 框架对比页签
+ * ===============================================================
+ * 纯展示表格：列出主流 Agent 前端框架的形态 / 语言 / 亮点 / 适用场景，
+ * 数据全部来自 ../agentData.js 的 FRAMEWORKS 常量（双语字段）。
+ * 取词经 pickText 按当前语言渲染；列定义依赖 t/lang，用 useMemo 缓存避免重建。
+ * 依赖/插件：antd（Table/Card）。
+ */
 import { Card, Table, Typography } from 'antd'
 import { memo, useMemo } from 'react'
 import { useI18n, pickText } from '@i18n/index.js'

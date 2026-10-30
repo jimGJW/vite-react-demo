@@ -1,3 +1,13 @@
+/**
+ * vizCore.js · 数据可视化实验室核心数据与工具
+ * ===============================================================
+ * 提供四个可视化演示的数据与数学工具：微前端架构图（NODES/LINKS）、
+ * 词云（WORDS）、周活热力图（HEAT 及派生统计）、色带插值 heatColor，
+ * 以及本页专用的 lerp/mapRange/hex 与 rgb 互转工具。
+ * 数据来源：内置常量；HEAT 为双峰曲线 + 周末衰减的确定性生成（模块级算一次）。
+ * 关键约定：常量全部模块级，避免每次渲染重建；热力色带与子应用版本保持一致。
+ * 使用方式：DataVizLab/index.jsx 各可视化区取用。
+ */
 import { clamp } from '@components/Utils/index.js'
 
 export { clamp }
@@ -78,6 +88,11 @@ export const HEAT_STOPS = [
   { at: 0.72, hex: '#f59e0b' },
   { at: 1, hex: '#dc2626' },
 ]
+/**
+ * 按比例在冷→暖色带上取插值色。
+ * @param {number} ratio 0~1 的热度比例
+ * @returns {string} 十六进制颜色
+ */
 export const heatColor = (ratio) => {
   const t = clamp(ratio, 0, 1)
   let lo = HEAT_STOPS[0]

@@ -35,6 +35,18 @@ function toDayjs(value) {
   return parsed.isValid() ? parsed : null
 }
 
+/**
+ * 时段录入组件：多行起止时间编辑，内置单段时长/重叠校验与实时合计展示。
+ * @param {Array<{id?:string, start:string, end:string}>} value - 受控时段数组
+ * @param {Function} [onChange] - 时段变化回调 (ranges) => void
+ * @param {number} [maxHours=24] - 单段时长上限（小时）
+ * @param {boolean} [disabled=false] - 是否禁用
+ * @param {boolean} [showSummary=true] - 是否显示合计行
+ * @param {string} [addText] - 添加按钮文案（缺省走 i18n）
+ * @param {string} [summaryText] - 合计标题文案（缺省走 i18n）
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 时段录入节点
+ */
 export default function TimeRangeInput({
   value = [],
   onChange,

@@ -1,3 +1,12 @@
+/**
+ * AiGuide/index.jsx · AI 开发文档中心
+ * ===============================================================
+ * 阅读器页面：docs/ 下 5 份归档文档（?raw 导入，唯一真源）+ 顶部切换器 + 块级检索。
+ * 数据来源：@root/docs/*.md 经 Vite ?raw 导入，按二级标题自动分页签，文档更新页面自动跟随。
+ * 关键约定：REMARK_PLUGINS/SEGMENT_OPTIONS 提到模块级保持引用稳定（防 react-markdown 缓存失效）。
+ * 改坏影响：文档阅读、检索与页签切分全部失效。
+ * 依赖/插件：antd（UI）、react-markdown + remark-gfm（GFM 渲染 markdown，插件数组必须引用稳定）。
+ */
 import { Button, Card, Empty, Input, Segmented, Space, Tabs, Tag, Typography } from 'antd'
 import { memo, useCallback, useMemo, useState } from 'react'
 import ReactMarkdown from 'react-markdown'

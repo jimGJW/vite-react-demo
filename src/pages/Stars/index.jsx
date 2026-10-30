@@ -1,3 +1,11 @@
+/**
+ * Stars · 周天星辰页（365 颗真实恒星星阵）
+ * ===============================================================
+ * 做什么：StarArray 星阵可视化 + 「天文 vs 阵法」说明区。
+ * 数据来源：星名/星等/距离为公开星表数值，由 @components/StarArray 内部持有；
+ * 本页只做布局与文案，天文内容保持中文不做 i18n。
+ */
+
 import { Link } from 'react-router-dom'
 import StarArray from '@components/StarArray/StarArray.jsx'
 import { Page, Section } from '@components/PageShell/index.jsx'
@@ -8,6 +16,10 @@ import './index.scss'
 
 /* 天文内容本体（星名 / 星座 / 注）是数据而非文案，随 StarArray 一起保持中文；
    页面标题复用侧边栏 nav.stars，避免为同一件事再造一套十语种翻译 */
+/**
+ * 页面主组件：星阵画布 + 考据说明 Section。
+ * @returns {JSX.Element} 周天星辰页
+ */
 function Stars() {
   const { t } = useI18n()
 

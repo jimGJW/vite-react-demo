@@ -1,3 +1,10 @@
+/**
+ * AgentStatsBar.jsx · Agent 执行统计条
+ * ===============================================================
+ * 展示执行次数、成功/失败动作数、语音次数与成功率（按阈值着色），
+ * 有历史时提供清空按钮。数据来自 UniversalPageAgent 的 useMemo 统计。
+ * 文案走 i18n agent.stats.* 键（新增键走 scripts/i18n-set.mjs）。
+ */
 import { memo } from 'react'
 import { useI18n } from '@i18n/index.js'
 

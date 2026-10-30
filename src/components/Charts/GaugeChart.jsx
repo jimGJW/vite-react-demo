@@ -1,3 +1,13 @@
+/**
+ * GaugeChart · 进度环（仪表盘）
+ * ===============================================================
+ * 谁在用它：Dashboard / 页面 KPI 区展示单值进度。
+ * 改坏影响：进度环不显示或比例计算错误。
+ * 数据来源：props.value / props.max，纯前端传入。
+ * 关键约定：本项目 Charts/ 目录全部为手写 SVG 实现（零图表库依赖）；
+ *   若需 echarts，唯一注册点在 src/lib/echarts.js，与本目录组件无关。
+ * 依赖/插件：react（Hooks）；共享工具来自 ./shared.jsx（polar/Tooltip 等）。
+ */
 import { useState } from 'react'
 import {
   useMounted, polar, ChartSkeleton, ChartHeader,

@@ -4,6 +4,16 @@ import { useEffect, useRef, useState } from 'react'
  * Canvas 仪表盘：requestAnimationFrame 缓动到目标值，DPR 高清适配，容器尺寸自适应。
  * 思路来自某大屏项目的 Canvas 仪表盘（原用第三方动画库），改为零依赖。
  */
+/**
+ * Canvas 仪表盘组件：rAF 缓动逼近目标值并重绘圆弧，DPR 高清 + 容器自适应。
+ * @param {number} [value=0] - 目标数值
+ * @param {number} [max=100] - 量程上限
+ * @param {string} [title] - 底部标题
+ * @param {string} [unit=''] - 数值单位
+ * @param {string} [color='#1677ff'] - 进度弧颜色
+ * @param {number} [height=200] - 容器高度（像素），画布取高度与容器宽的较小值
+ * @returns {JSX.Element} 仪表盘节点
+ */
 export default function CanvasGauge({
   value = 0,
   max = 100,

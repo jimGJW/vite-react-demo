@@ -19,6 +19,12 @@ import {
 
 /* ============================ 组件 ============================ */
 
+/**
+ * 页面主组件：三张 canvas（力导向图 / 螺旋词云 / 热力矩阵）+ 交互。
+ * 力导向图跑 rAF 主循环持续收敛并支持拖拽；词云与热力图只在尺寸变化时重画；
+ * 热力图悬停读数直写 DOM 文本，不驱动 React 渲染。
+ * @returns {JSX.Element} 可视化实验室整页
+ */
 export default function DataVizLab() {
   const graphRef = useRef(null)
   const wordRef = useRef(null)

@@ -1,3 +1,12 @@
+/**
+ * PageLoader · 路由懒加载回退（Suspense fallback 加载态）
+ * ===============================================================
+ * 谁在用它：React.lazy + Suspense 的 fallback；切换路由分包加载时短暂展示。
+ * 改坏影响：分包加载期间无加载反馈（或动画异常）。
+ * 数据来源：文案来自 @i18n 的 loading.* 键；动画纯 CSS，无 JS 定时器。
+ * 关键约定：prefers-reduced-motion 时退化为静态星球；不要在此加业务逻辑。
+ * 依赖/插件：react、@i18n；样式独立 SCSS。
+ */
 import { useI18n } from '@i18n/index.js'
 import './index.scss'
 

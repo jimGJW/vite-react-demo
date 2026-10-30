@@ -1,3 +1,12 @@
+/**
+ * CaseTab.jsx · 深空看板「真实案例」页签
+ * ===============================================================
+ * 用看板自身维度（发射窗口/月相/太阳活动周/流星雨）解读真实航天与天象事件。
+ * 数据来源：内置 CASES 常量（键引用 + 非译值），史实来自 NASA / CNSA / NOAA SWPC 通报。
+ * 关键约定：所有面向用户的文字经 t() 解析，切语言时案例内容随之变化；
+ * 顶部附带 KeyTermCard 名词卡（太阳黑子）。
+ * 改坏影响：深空看板案例页签空白或译文回退失效。
+ */
 import { Panel, Metric } from './ui.jsx'
 import { getTerm } from '@lib/boards/relations.js'
 import KeyTermCard from '@components/KeyTermCard/KeyTermCard.jsx'
@@ -53,6 +62,11 @@ const CASES = [
   },
 ]
 
+/**
+ * 深空看板案例页签组件：渲染名词卡与 3 张案例面板。
+ * @param {{theme?: 'dark'|'light'}} props 看板主题（传给 KeyTermCard）
+ * @returns {JSX.Element} 案例列表
+ */
 export default function CaseTab({ theme = 'dark' }) {
   const { t, lang } = useI18n()
   const keyTerm = getTerm('astro', 'sunspot', lang)

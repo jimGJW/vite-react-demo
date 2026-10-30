@@ -20,6 +20,17 @@ import { useI18n } from '@i18n'
  *   <TagInput value={tags} onChange={setTags} max={8} />
  */
 
+/**
+ * 标签输入组件：空格/回车/逗号分词提交、退格删尾、粘贴批量拆分、去重与上限控制。
+ * @param {string[]} value - 受控标签数组
+ * @param {Function} [onChange] - 标签变化回调 (tags: string[]) => void
+ * @param {string} [placeholder] - 占位文案（缺省走 i18n）
+ * @param {number} [max] - 标签上限，超限后隐藏输入框
+ * @param {boolean} [disabled=false] - 是否禁用
+ * @param {boolean} [allowDuplicates=false] - 是否允许重复标签
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 标签输入节点
+ */
 export default function TagInput({
   value = [],
   onChange,

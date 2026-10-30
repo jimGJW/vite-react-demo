@@ -40,6 +40,11 @@ function describeFields(inputs) {
     }))
 }
 
+/**
+ * 创建直接模式桥接层：一张「动作名 → async 函数」的动作表，在当前页面 DOM 上执行。
+ * @param {object} [router] React Router 实例（用其 navigate 做站内跳转；缺省时退化为 location.href）
+ * @returns {Record<string, Function>} 各动作统一返回 { ok, data } 或 { ok: false, error }
+ */
 export function createDirectBridge(router) {
     const { elementMap, register, findElementsByText } = createElementRegistry()
 

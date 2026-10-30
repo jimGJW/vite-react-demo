@@ -8,6 +8,18 @@
 import { useMemo } from 'react'
 import { MAP_W, MAP_H, project, landPath, terminatorPaths } from './mapProjection.js'
 
+/**
+ * 卫星地面轨迹地图组件：渲染底图、晨昏线、地面轨迹与观测点。
+ *
+ * @param {Object} props
+ * @param {Array} props.track 卫星地面轨迹点列表（含 lat/lon/sunlit）
+ * @param {Array} [props.markers] 目标标记列表（含 lat/lon/key/label/color）
+ * @param {Object} [props.subsolar] 太阳直射点坐标 { lat, lon }
+ * @param {Array} [props.observers] 观测站坐标列表
+ * @param {string} [props.selected] 当前选中目标的 key
+ * @param {Function} [props.onSelect] 点击目标标记时的回调
+ * @returns {JSX.Element} 世界地图轨迹视图
+ */
 export default function WorldTrackMap({
   track,
   markers = [],

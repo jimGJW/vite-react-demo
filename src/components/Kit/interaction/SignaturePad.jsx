@@ -25,6 +25,23 @@ import { useI18n } from '@i18n'
 
 const DEFAULT_PEN_COLORS = ['#1f2937', '#4f46e5', '#0ea5e9', '#12a150', '#e5484d']
 
+/**
+ * 电子签名板：原生 Canvas 手写（指针事件统一鼠标/触屏），支持笔色、撤销、
+ * 清空、PNG 导出与外部 value 回显；导出已铺白底。
+ * @param {string} value - 受控签名 DataURL（空表示未签名）
+ * @param {Function} [onChange] - 签名变化回调，参数为 DataURL 或 null（清空时）
+ * @param {number} [height=200] - 画板高度（像素），宽度随容器
+ * @param {number} [lineWidth=2.4] - 笔画粗细
+ * @param {string[]} [penColors] - 可选笔色列表
+ * @param {string} [defaultPenColor] - 初始笔色
+ * @param {boolean} [showToolbar=true] - 是否显示底部工具栏
+ * @param {boolean} [showBaseline=true] - 是否显示签名基线
+ * @param {string} [placeholder] - 空态占位文案（缺省走 i18n）
+ * @param {string} [downloadName='signature.png'] - 导出文件名
+ * @param {boolean} [disabled=false] - 是否禁用书写
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 签名板节点
+ */
 export default function SignaturePad({
   value = '',
   onChange,

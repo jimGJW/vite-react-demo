@@ -1,3 +1,14 @@
+/**
+ * ErrorBoundaryDemo · 错误边界演示主页
+ * ===============================================================
+ * 做什么：四个案例卡 + 捕获日志——渲染期炸弹、useAsyncError 异步转抛、
+ * 事件直接 throw 对照组、resetKeys 自动重置，最后用 onError 记录最近 5 条。
+ * 关键约定：炸弹组件见 errorBoundaryParts.jsx；resetKey 变化触发
+ * ErrorBoundary 自动清除错误态（无需手动点重试）。
+ * 依赖/插件：antd（React 19 需 v5-patch-for-react-19 补丁）；
+ * @components/ErrorBoundary 自研边界组件（fallback/onError/resetKeys）。
+ */
+
 import { useState } from 'react'
 import {  Button, Card, Space, Tag, Typography } from 'antd'
 import { SafetyCertificateOutlined } from '@ant-design/icons'
@@ -11,6 +22,10 @@ const { Title, Paragraph, Text } = Typography
 
 import { Bomb, AsyncThrower, NaiveThrower } from './components/errorBoundaryParts.jsx'
 
+/**
+ * 演示主页：四个错误边界案例 + 捕获日志卡片。
+ * @returns {JSX.Element} 错误边界演示页
+ */
 export default function ErrorBoundaryDemo() {
   const { t } = useI18n()
   const [armed, setArmed] = useState(false)
@@ -18,6 +33,7 @@ export default function ErrorBoundaryDemo() {
   const [armedKeyed, setArmedKeyed] = useState(false)
   const [caught, setCaught] = useState([])
 
+  /** 记录一条被捕获的错误到日志（保留最近 5 条）。@param {Error} err */
   const record = (err) => {
     setCaught((list) => [{ msg: err.message, at: new Date().toLocaleTimeString() }, ...list].slice(0, 5))
   }

@@ -21,8 +21,15 @@ import { POLL_MS, VIDEO_RE, CAN_PICK_DIR, readSavedDir, saveDir } from './compon
  * 「实时」：两个通道都是每 8 秒重扫一次，且都不缓存目录列表。
  */
 
+/** 四个分类的空结构（路径直填通道的初始/回退值）。 */
 const EMPTY = { videos: [], images: [], docs: [], pythons: [] }
 
+/**
+ * 页面主组件：目录来源切换、双通道扫描轮询、四分区渲染。
+ * 状态模式 mode: none（未连接）| picker（选择器通道）| server（路径直填通道）。
+ * 性能关键：server 通道 304 时保持 serverData 引用不变，四个 memo 子分区零重渲染。
+ * @returns {JSX.Element} 本地媒体中心整页
+ */
 export default function NotVideos() {
   const { t } = useI18n()
   const [mode, setMode] = useState(() => (readSavedDir() ? 'server' : 'none')) // none | picker | server

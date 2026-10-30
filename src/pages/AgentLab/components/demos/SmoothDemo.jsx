@@ -152,6 +152,7 @@ function useSmoothPlayer({ plan, mode }) {
 
 const STRAT_COLORS = { direct: '#fa8c16', raf: '#1677ff', tick: '#13c2c2' }
 
+/** 单策略面板：输出区 + 最近 24 次输出速率条（直渲染的锯齿 vs 平滑的匀速一目了然）+ 进度条 */
 function SmoothPanel({ mode, text, plan }) {
   const { t } = useI18n()
   const { out, running, done, rates, maxRate, progress, start, stop, reset } = useSmoothPlayer({ plan, mode })
@@ -198,6 +199,7 @@ function SmoothPanel({ mode, text, plan }) {
 
 const MemoPanel = memo(SmoothPanel)
 
+/** 演示四入口：同一份抖动计划（固定种子）喂给三种平滑策略面板并排，保证对比公平 */
 function SmoothDemo() {
   const { lang, t } = useI18n()
   const text = pickText(STREAM_TEXT, lang)

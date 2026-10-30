@@ -1,3 +1,10 @@
+/**
+ * About/index.jsx · 关于页
+ * ===============================================================
+ * 展示技术栈清单与项目目录结构说明，纯静态展示页（无状态、无副作用）。
+ * 数据来源：STACK 常量 + i18n 语言包（about.* 键，新增键走 scripts/i18n-set.mjs）。
+ * 使用方式：路由 /about；文案经 useI18n().t 取多语言。
+ */
 import { Page, Section } from '@components/PageShell/index.jsx'
 import { resolveAccent } from '@components/PageShell/pageShellStyle.js'
 import { useI18n } from '@i18n/index.js'
@@ -10,6 +17,10 @@ const STACK = [
   { name: 'ESLint', key: 'about.eslint', accent: 'warning' },
 ]
 
+/**
+ * 关于页组件：技术栈 + 目录结构两块静态展示。
+ * @returns {JSX.Element} 关于页内容
+ */
 function About() {
   const { t } = useI18n()
 

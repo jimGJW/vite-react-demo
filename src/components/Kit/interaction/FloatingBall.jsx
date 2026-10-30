@@ -27,6 +27,7 @@ import { useI18n } from '@i18n'
 
 const BASE_Z_INDEX = 900
 
+/** 从 localStorage 读取持久化位置（比例值，越界收敛到 0~1），失败返回 null */
 function readStored(key) {
   try {
     const raw = localStorage.getItem(key)
@@ -41,6 +42,7 @@ function readStored(key) {
   return null
 }
 
+/** 把比例位置写入 localStorage，隐私模式等异常静默忽略 */
 function writeStored(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value))
@@ -49,6 +51,22 @@ function writeStored(key, value) {
   }
 }
 
+/**
+ * 可拖拽悬浮球：按屏幕比例持久化位置，松手吸附左右最近边，支持键盘触发点击。
+ * @param {ReactNode} children - 球内图标或内容
+ * @param {number} [size=52] - 球尺寸（像素，正方形）
+ * @param {number} [edgeGap=12] - 吸附到屏幕边缘时保留的间距
+ * @param {string} [storageKey='kit.floating-ball'] - localStorage 持久化 key
+ * @param {number} [defaultRight=24] - 无持久化记录时距右侧的初始像素
+ * @param {number} [defaultBottom=96] - 无持久化记录时距底部的初始像素
+ * @param {boolean} [draggable=true] - 是否允许拖拽
+ * @param {number} [clickThreshold=4] - 位移小于该像素视为点击而非拖拽
+ * @param {string} [tooltip] - 悬浮提示与无障碍标签
+ * @param {Function} [onClick] - 点击（非拖拽）回调
+ * @param {Function} [onPositionChange] - 拖拽结束回调，参数为 {left, top} 像素位置
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 悬浮球节点
+ */
 export default function FloatingBall({
   children,
   size = 52,

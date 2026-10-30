@@ -28,6 +28,13 @@ const MILESTONES = [
   { key: 'days', closeAt: 12, labelKey: null, value: '3' },
 ]
 
+/**
+ * 工具调用播放器：递归 tick 推进共享的「JSON 逐字到达」进度，
+ * partial 为 TOOL_JSON 的切片（count = tick × 每tick字符数）；
+ * exec 模式在到达后追加 800ms「执行中」阶段再收口 done，其余模式直接停止。
+ * @param {{mode: 'raw'|'parse'|'exec'}} props 前端解析深度
+ * @returns {{tick: number, partial: string, arrived: boolean, running: boolean, executing: boolean, done: boolean, start: Function, reset: Function}} 状态与控制句柄
+ */
 function useToolPlayer({ mode }) {
   const [tick, setTick] = useState(0) // 0 = 未开始
   const [running, setRunning] = useState(false)
@@ -78,6 +85,7 @@ function useToolPlayer({ mode }) {
   return { tick, partial, arrived, running, executing, done, start, reset }
 }
 
+/** 单深度面板：原始 JSON 区（raw 外的模式置灰为辅助）+ 字段回填 chips + exec 的校验/结果日志 */
 function ToolPanel({ mode }) {
   const { t } = useI18n()
   const { tick, partial, arrived, running, executing, done, start, reset } = useToolPlayer({ mode })
@@ -137,6 +145,7 @@ function ToolPanel({ mode }) {
 
 const MemoPanel = memo(ToolPanel)
 
+/** 演示十一入口：技能勾选条 + 三种解析深度面板并排（对比结论：增量解析让感知速度大幅提前） */
 function ToolCallDemo() {
   const { t } = useI18n()
   const [picked, setPicked] = useState(STRATS)

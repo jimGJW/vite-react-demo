@@ -1,3 +1,13 @@
+/**
+ * SkyTools.jsx · 深空看板星图侧栏工具组件
+ * ===============================================================
+ * 导出 SkyBodyRow（太阳系天体方位/高度行）与 MessierTable（梅西耶天体目录）。
+ * 数据来源：catalog（星表数组）+ equatorialToHorizontal 实时投影到观测地地平坐标。
+ * 关键约定：只显示地平线以上（alt > 0）的天体，默认按高度角排序（观星者视角）；
+ * 天体类型经 zhDsoType 按语种本地化，名称已含类型词时不重复挂类型 Tag。
+ * 改坏影响：星图侧栏「今晚可见」列表排序/计数/空态判断异常。
+ * 依赖/插件：antd（Segmented/Tag/Empty 等 UI）。
+ */
 import { useMemo, useState } from 'react'
 import { Empty, Segmented, Tag } from 'antd'
 import { KpiHint, TermTip } from './ui.jsx'

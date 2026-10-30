@@ -1,3 +1,13 @@
+/**
+ * WebApiDemo · 浏览器原生能力实验室主页
+ * ===============================================================
+ * 做什么：能力探测表 + 全屏/唤醒锁/定位/通知/分享/网络/剪贴板/震动八组
+ * 交互卡片，每张卡都标注 supported 状态（不支持时禁用按钮并说明）。
+ * 数据来源：探测与 Hook 来自 @components/WebApi（device.js / hooks.js），
+ * 表格列与环境快照见 webApiUtils.jsx。
+ * 依赖/插件：antd（React 19 需 v5-patch-for-react-19 补丁）。
+ */
+
 import { useMemo, useRef, useState } from 'react'
 import { Button, Card, Input, Space, Table, Tag, Typography } from 'antd'
 import { ApiOutlined } from '@ant-design/icons'
@@ -17,6 +27,10 @@ const { Title, Paragraph, Text } = Typography
 
 import { makeCapabilityColumns, readEnv } from './components/webApiUtils.jsx'
 
+/**
+ * 能力实验室主页：探测表 + 各能力交互卡。
+ * @returns {JSX.Element} Web API 演示页
+ */
 export default function WebApiDemo() {
   const { t } = useI18n()
   const capabilities = useMemo(() => detectCapabilities(readEnv()), [])

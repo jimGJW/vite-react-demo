@@ -16,6 +16,11 @@ function DocViewerImpl({ docs, dir }) {
   const [loading, setLoading] = useState(false)
   const [err, setErr] = useState('')
 
+  /**
+   * 打开一个文档：文本类走 /api/read-text（fetch 失败红字报出），
+   * pdf 走 iframe 字节流预览，其余给下载/新窗口入口。
+   * @param {{rel: string, url: string, text: boolean, size: number}} doc - 列表项
+   */
   const open = useCallback(
     async (doc) => {
       setActiveRel(doc.rel)

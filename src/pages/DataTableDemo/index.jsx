@@ -1,3 +1,13 @@
+/**
+ * DataTableDemo/index.jsx · 自研 DataTable 组件演示页
+ * ===============================================================
+ * 用 @components/DataTable 展示排序/筛选/分页/多选/行点击/加载骨架等能力，
+ * 顶部提供加载开关与每页条数控制。
+ * 数据来源：tableData.js 的 makeRows(lang)（按语种本地化的 50 行演示数据）。
+ * 关键约定：StatusTag 列渲染按 STATUS_MAP 映射语种文案与色调。
+ * 改坏影响：演示页数据/列定义异常（表格本体在 @components/DataTable）。
+ * 依赖/插件：仅 react（表格为项目自研组件，未用 antd Table）。
+ */
 import { useMemo, useState } from 'react'
 import DataTable from '@components/DataTable/index.js'
 import { pickLang, useI18n } from '@i18n/index.js'
@@ -6,6 +16,11 @@ import './index.scss'
 
 import {  STATUS_MAP, makeRows } from './components/tableData.js'
 
+/**
+ * 状态标签：按 STATUS_MAP 把状态键渲染为带色调的本地化标签。
+ * @param {{value: string}} props 状态键（active/pending/banned）
+ * @returns {JSX.Element} 状态标签
+ */
 function StatusTag({ value }) {
   const { lang } = useI18n()
   const s = STATUS_MAP[value]
@@ -13,6 +28,10 @@ function StatusTag({ value }) {
   return <span className={`status-tag is-${s.tone}`}>{pickLang(s.label, lang)}</span>
 }
 
+/**
+ * 数据表格演示页组件：列定义/分页/选择/加载等状态与 DataTable 组装。
+ * @returns {JSX.Element} 演示页内容
+ */
 export default function DataTableDemo() {
   const { t, lang } = useI18n()
   const rows = useMemo(() => makeRows(lang), [lang])

@@ -16,6 +16,9 @@ const { Title, Paragraph, Text } = Typography
  *
  * 注意：qiankun 生命周期桥是全局单例，两个子应用必须【串行】加载（await 完一个再下一个），
  * 并发加载会互相覆写 window.proxy 导致 bootstrap 超时（single-spa #31）。
+ *
+ * 依赖/插件：qiankun（微前端运行时，加载/卸载封装在 useSubAppLoader）；
+ * antd（React 19 需 v5-patch-for-react-19 补丁）；子应用清单在 src/micros/config.js。
  */
 export default function MicroFrontendDemo() {
   const { t } = useI18n()
@@ -23,7 +26,7 @@ export default function MicroFrontendDemo() {
   const angular = useSubAppLoader('angular')
   const loaders = { vue, angular }
 
-  /* 串行加载：等待 vue 完成后再加载 angular（避免全局生命周期桥竞态） */
+  /** 串行加载：等待 vue 完成后再加载 angular（避免全局生命周期桥竞态）。 */
   const loadAll = async () => {
     await vue.load()
     await angular.load()

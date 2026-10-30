@@ -253,6 +253,14 @@ function GroupNode({ node, path, fields, onChangeRoot, onRemove, depth = 0 }) {
   )
 }
 
+/**
+ * 可视化条件编排组件：渲染/编辑「AND/OR 嵌套组 + 叶子条件」树，受控回传结构化 JSON。
+ * @param {Array<{name:string, label?:string, type:'number'|'string'|'enum'|'boolean', options?:string[]}>} fields - 可选业务字段定义
+ * @param {object} [value] - 受控规则树；不传则内部维护非受控状态
+ * @param {Function} [onChange] - 规则树变化回调 (nextTree) => void
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 规则编排器节点
+ */
 export default function RuleBuilder({ fields = [], value, onChange, className = '' }) {
   const { t } = useI18n()
   const fieldOptions = useMemo(

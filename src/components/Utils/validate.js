@@ -9,15 +9,19 @@
    常用校验
    ===================================================================== */
 
+/** 邮箱格式（宽松校验，覆盖常见形态） */
 export const isEmail = (s = '') => /^[\w.!#$%&'*+/=?^`{|}~-]+@[\w-]+(\.[\w-]+)+$/.test(String(s).trim())
 /** 中国大陆手机号（11 位，1 开头第二位 3-9） */
 export const isPhone = (s = '') => /^1[3-9]\d{9}$/.test(String(s).trim())
+/** 是否纯数字字符串（整数/小数/负数均可，空串不算） */
 export const isNumeric = (s = '') => {
   const v = String(s).trim()
   return v !== '' && !Number.isNaN(Number(v))
 }
+/** 是否全为汉字 */
 export const isChinese = (s = '') => /^[\u4e00-\u9fa5]+$/.test(String(s).trim())
 
+/** 是否合法 URL（用 URL 构造器校验，含协议才算合法） */
 export function isUrl(s = '') {
   try {
     new URL(String(s))

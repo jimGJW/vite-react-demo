@@ -1,3 +1,14 @@
+/**
+ * Charts/shared · 图表共享层（工具函数 + 通用子组件）
+ * ===============================================================
+ * 谁在用它：Charts/ 目录全部图表组件（useMounted/niceBounds/Tooltip/LegendList/ChartHeader
+ *   等都从这里引入），ChartCard 还被页面直接用于包装自定义内容。
+ * 改坏影响：所有图表组件的坐标计算、空态/骨架、tooltip 定位同时失效。
+ * 数据来源：纯工具与展示组件，不持状态（PALETTE/DEFAULT_FORMAT 为常量）。
+ * 关键约定：本目录图表均为手写 SVG 实现（零图表库依赖）；样式 Charts.scss 在此统一导入一次；
+ *   若需 echarts，唯一注册点在 src/lib/echarts.js，与本目录无关。
+ * 依赖/插件：react（Hooks）；样式层依赖 CSS 变量（全部带 fallback）。
+ */
 import { useEffect, useState } from 'react'
 import './Charts.scss'
 

@@ -1,3 +1,13 @@
+/**
+ * WebApi/hooks · 浏览器原生能力 Hooks 集合
+ * ===============================================================
+ * 谁在用它：WebApi 演示页及需要原生能力的页面（全屏/防休眠/定位/通知/分享/网络/震动）。
+ * 改坏影响：对应原生能力入口失效或 SSR 报错。
+ * 数据来源：各浏览器原生 API（document/navigator），无网络请求。
+ * 关键约定：每个 Hook 返回 supported 字段（不支持时页面给说明而非静默失败）；
+ *   全部访问带 typeof 保护保证 SSR 安全。
+ * 依赖/插件：react（Hooks），零第三方依赖。
+ */
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /* =====================================================================
@@ -165,6 +175,13 @@ function readConnection() {
   }
 }
 
+/**
+ * 网络信息（Network Information API）：连接类型/下行速率/往返时延/省流模式。
+ * 初值在 useState 惰性初始化里读取，effect 只挂监听——
+ * 避免在 effect 里同步 setState 触发 React Compiler 告警。
+ * @returns {{effectiveType:string,downlink:number,rtt:number,saveData:boolean}|null}
+ *   浏览器不支持时返回 null
+ */
 export function useNetworkInfo() {
   const [info, setInfo] = useState(readConnection)
 

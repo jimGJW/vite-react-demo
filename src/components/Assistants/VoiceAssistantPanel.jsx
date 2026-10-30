@@ -1,3 +1,12 @@
+/**
+ * VoiceAssistantPanel · 语音助手浮层面板（语音转文字 + 交给 AI Agent）
+ * ===============================================================
+ * 谁在用它：<Assistants /> 以受控模式挂载；/voice 页面以 embedded 内嵌模式复用。
+ * 改坏影响：语音助手弹窗打不开、识别结果无法转交 AI Agent。
+ * 数据来源：识别能力来自 VoiceInput 组件（Web Speech API 在线 / 本地 Whisper 离线双引擎）。
+ * 关键约定：受控/非受控双模式；面板位置按 persistKey 持久化到 localStorage。
+ * 依赖/插件：react（Hooks）、@i18n（多语言文案）；无第三方 UI 库，样式独立 SCSS。
+ */
 import { clamp } from '../Utils/index.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import VoiceInput from '../VoiceInput/index.jsx'

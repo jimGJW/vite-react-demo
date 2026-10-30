@@ -1,3 +1,11 @@
+/**
+ * UtilsDemo · 工具函数演示页（总编排层）
+ * ===============================================================
+ * 左侧 Menu 与顶部 Segmented 双导航并存、共用一套分类配置（CATEGORIES），
+ * 切换 cat 单值即渲染对应分类的演示组件（current.render()）。
+ * 本文件只做导航与布局；各分类的状态与展示完全内聚在 components/*.jsx。
+ * 依赖/插件：antd（Menu/Segmented/Typography）、@ant-design/icons（分类图标）。
+ */
 import { useMemo, useState } from 'react'
 import { Menu, Typography, Segmented } from 'antd'
 import {
@@ -23,6 +31,7 @@ import './index.scss'
 const { Title, Paragraph } = Typography
 
 /* ============ 分类配置 ============ */
+// 每项约定：key 分类键 · labelKey 文案键 · icon 菜单图标 · render 当前分类演示组件的渲染函数
 const CATEGORIES = [
   { key: 'freq', labelKey: 'utilsdemo.catFreq', icon: <FieldTimeOutlined />, render: () => <FreqDemos /> },
   { key: 'format', labelKey: 'utilsdemo.catFormat', icon: <FontSizeOutlined />, render: () => <FormatDemos /> },
@@ -37,6 +46,7 @@ const CATEGORIES = [
   { key: 'newhooks', labelKey: 'utilsdemo.catNewhooks', icon: <ClockCircleOutlined />, render: () => <NewHookDemos /> },
 ]
 
+/** 演示页主组件：cat 单值驱动当前分类，两套导航写同一 state，保证选中态一致 */
 export default function UtilsDemo() {
   const { t } = useI18n()
   const [cat, setCat] = useState('freq')

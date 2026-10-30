@@ -3,6 +3,7 @@
  * 从 useWebQrScanner 拆出，使各文件单一职责（组件文件 / 命令式入口文件）
  * ===================================================================== */
 
+/** 扫码过程的轻提示：按 type（error / warn / 其余为成功）决定左侧色条颜色 */
 export function Toast({ type, message }) {
   const color =
     type === 'error' ? '#ef4444' : type === 'warn' ? '#f59e0b' : '#10b981'
@@ -28,6 +29,11 @@ export function Toast({ type, message }) {
   )
 }
 
+/**
+ * 全屏扫码遮罩：视频取景 + 绿色对焦框 + 相册上传入口。
+ * 三个元素 id（videoId / uploadId / loadingId）由父级 hook 传入，
+ * 命令式控制逻辑（启动摄像头 / 识别结果回显）在 useWebQrScanner。
+ */
 export function ScannerOverlay({
   videoId,
   uploadId,

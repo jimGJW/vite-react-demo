@@ -1,3 +1,13 @@
+/**
+ * useWhisperRecorder.jsx · 本地离线语音识别 Hook（Whisper）
+ * ===============================================================
+ * MediaRecorder 录音 → 解码 → 重采样 16kHz → Whisper 本地推理 → 文本回调。
+ * 数据来源：麦克风音频流；模型走本地托管目录 public/models/（同源加载，无外网/CORS 问题）。
+ * 关键约定：模型 pipeline 全局单例；AudioContext 必须显式关闭（浏览器存活上限约 6 个）。
+ * 改坏影响：语音助手 / Agent 语音输入功能失效。
+ * 依赖/插件：@huggingface/transformers + onnxruntime-web（本地 ONNX 推理，wasm 指向 /ort/；
+ * 坑：transformers.js v3 的配置路径是 env.backends.onnx.wasm.wasmPaths，v4 才改为 env.wasmPaths）。
+ */
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
@@ -63,6 +73,11 @@ const resample = (input, inputRate, outputRate) => {
   return output
 }
 
+/**
+ * 语音录制与识别 Hook：返回录音状态、模型加载进度与 start/stop 控制方法。
+ * @param {{onResult?: Function, onError?: Function}} options 识别成功/失败回调（经 ref 转发，无需稳定引用）
+ * @returns {{supported: boolean, recording: boolean, recognizing: boolean, modelState: string, modelProgress: number|null, error: string|null, start: Function, stop: Function}} 状态与控制方法
+ */
 export default function useWhisperRecorder({ onResult, onError }) {
   const [recording, setRecording] = useState(false)
   const [recognizing, setRecognizing] = useState(false)

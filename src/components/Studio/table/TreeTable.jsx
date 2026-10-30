@@ -7,6 +7,13 @@ import { useI18n } from '@i18n/index.js'
  * 检索时自动「保留祖先链」——命中子孙的父节点不会被过滤掉，且自动展开。
  * 来自某中台项目的树表格 + 祖先保留搜索思路，去业务化重写。
  */
+/**
+ * 树形表格组件：逐级展开/收起，检索命中时自动保留祖先链并强制展开。
+ * @param {Array<{id:string, name:string, value?:*, children?:Array}>} treeData - 递归树数据
+ * @param {boolean} [searchable=true] - 是否显示检索框
+ * @param {ReactNode} [valueTitle] - 右列标题，缺省走 i18n
+ * @returns {JSX.Element} 树形表格节点
+ */
 export default function TreeTable({ treeData = [], searchable = true, valueTitle }) {
   const { t } = useI18n()
   const [keyword, setKeyword] = useState('')

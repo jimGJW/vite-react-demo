@@ -1,3 +1,15 @@
+/**
+ * NotVideos notVideoUtils · 本地媒体浏览器的共享常量与工具函数
+ * ===============================================================
+ * 做什么：轮询间隔/localStorage 键/文件类型正则、目录句柄能力检测、
+ * 大小与时间格式化、文件 URL 拼接、命令行参数切分。
+ * 数据来源：用户经 showDirectoryPicker 选中的本地目录（句柄不存，只存路径串），
+ * 文件内容由 Vite 开发服务器 /local-file 与 /api/read-text 通道提供。
+ * 关键约定：CAN_PICK_DIR 在模块级检测一次（会话内不变）；时间格式化用本地时区。
+ * 使用方式：被 NotVideos/index.jsx 与各子组件按需 import。
+ */
+
+/** 轮询目录变更的间隔（毫秒）。 */
 export const POLL_MS = 8000
 export const LS_DIR_KEY = 'app.not-videos.dir.v1'
 export const VIDEO_RE = /\.(mp4|m4v|webm|mov|mkv)$/i
@@ -9,6 +21,7 @@ export const DOC_TEXT_RE = /\.(txt|md|json|csv|log|xml|yml|yaml|ini)$/i
 /* 能力检测放在模块级：整个会话里不会变，没必要每次渲染再测一遍 */
 export const CAN_PICK_DIR = typeof window !== 'undefined' && typeof window.showDirectoryPicker === 'function'
 
+/** 读上次选中的目录路径；隐私模式下 localStorage 抛异常时返回空串。@returns {string} */
 export const readSavedDir = () => {
   try {
     return localStorage.getItem(LS_DIR_KEY) || ''
@@ -17,6 +30,7 @@ export const readSavedDir = () => {
   }
 }
 
+/** 持久化目录路径，失败静默（本次会话仍可用）。@param {string} p 目录路径 */
 export const saveDir = (p) => {
   try {
     localStorage.setItem(LS_DIR_KEY, p)
@@ -25,6 +39,7 @@ export const saveDir = (p) => {
   }
 }
 
+/** 字节数 → 人类可读大小（>=1MB 显示 MB，否则 KB，最小 1KB）。@param {number} n @returns {string} */
 export const fmtSize = (n) =>
   n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`
 
@@ -48,6 +63,7 @@ export const splitArgs = (text) => {
   return out
 }
 
+/** 毫秒时间戳 → 本地时区 'YYYY-MM-DD HH:mm:ss'。@param {number} ms @returns {string} */
 export const fmtTime = (ms) => {
   const d = new Date(ms)
   const p = (v) => String(v).padStart(2, '0')

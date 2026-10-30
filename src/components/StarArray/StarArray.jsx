@@ -1,3 +1,13 @@
+/**
+ * StarArray · 周天星辰大阵（365 颗恒星的五重防御环可视化）
+ * ===============================================================
+ * 谁在用它：星宿主题展示页面；星体数据来自 ./stars-data.js（STARS/TOTAL_DEGREES）。
+ * 改坏影响：星阵动画/选中详情/HUD 读数失效。
+ * 数据来源：STARS（每颗星名称/星等/距离等）、RINGS 环参数（半径/星数/转速/流动/脉动）。
+ * 关键约定：规律游标每 2.5s 推进一颗（可暂停）；点击/回车选中后暂停自动轮换的观感由
+ *   selected 覆盖 cursor 实现；动画主要靠 CSS 变量 + keyframes 驱动。
+ * 依赖/插件：react（Hooks），零第三方依赖。
+ */
 import { useEffect, useMemo, useState } from 'react'
 import { STARS, TOTAL_DEGREES } from './stars-data.js'
 import './StarArray.scss'
@@ -28,6 +38,10 @@ const LAYOUT = (() => {
   return layout
 })()
 
+/**
+ * 渲染周天星辰大阵：五重旋转防御环 + 星辰流动/径向脉动 + 选中详情弹窗。
+ * @returns {JSX.Element}
+ */
 function StarArray() {
   const [cursor, setCursor] = useState(0) // 规律游标：按序遍历全盘每颗星
   const [selected, setSelected] = useState(null)

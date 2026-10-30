@@ -1,3 +1,13 @@
+/**
+ * Home · 首页导航门户
+ * ===============================================================
+ * 做什么：计数器演示 + 技术栈标签 + 三组功能入口卡（数据看板/AI/工具箱），
+ * 底部附「两套星空」（洪荒/周天星辰）入口区。
+ * 数据来源：入口配置硬编码在 GROUPS，标题复用侧边栏 nav.* 的 i18n 文案。
+ * 依赖/插件：react-router-dom（Link 路由跳转）、antd（React 19 需
+ * v5-patch-for-react-19 补丁）、@/motion 的 useTilt（卡片 3D 倾斜悬停）。
+ */
+
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from 'antd'
@@ -23,6 +33,7 @@ import { useTilt } from '@/motion/index.jsx'
 import { useI18n } from '@i18n/index.js'
 import './index.scss'
 
+/** 首页技术栈标签列表。 */
 const TECH = ['React 19', 'React Router 7', 'Vite 8', 'Ant Design 5']
 
 /* 三组入口：标题直接用侧边栏已有的 nav.* 文案，避免为首页再造一套翻译 */
@@ -58,6 +69,16 @@ const GROUPS = [
   },
 ]
 
+/**
+ * 入口卡片：图标 + 标题 + 箭头，带 3D 倾斜与渐变描边装饰，index 控制交错入场延迟。
+ * @param {object} props
+ * @param {string} props.to - 路由地址
+ * @param {string} props.label - 已翻译的标题文案
+ * @param {React.ReactNode} props.icon - 图标
+ * @param {string} props.accent - 主题色名（经 resolveAccent 解析成 CSS 变量）
+ * @param {number} props.index - 交错动画序号
+ * @returns {JSX.Element}
+ */
 function EntryCard({ to, label, icon, accent, index }) {
   const tiltRef = useTilt({ max: 7, scale: 1.02 })
   return (
@@ -74,6 +95,10 @@ function EntryCard({ to, label, icon, accent, index }) {
   )
 }
 
+/**
+ * 首页主组件：PageShell 包裹的 Hero + 计数器 + 三组入口 + 星空入口区。
+ * @returns {JSX.Element} 首页
+ */
 function Home() {
   const [count, setCount] = useState(0)
   const { t } = useI18n()

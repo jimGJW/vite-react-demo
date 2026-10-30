@@ -1,3 +1,14 @@
+/**
+ * LineChart · 折线图（单系列，渐变面积填充）
+ * ===============================================================
+ * 谁在用它：各页面/Dashboard 的趋势展示，也被 SwitchableChart 内嵌调用；
+ *   其余图表组件的「通用参数说明」均以本文件 JSDoc 为基准。
+ * 改坏影响：折线/面积动画失效，或作为通用参数文档的基准失真。
+ * 数据来源：props.data = [{ label, value }]，纯前端传入。
+ * 关键约定：本项目 Charts/ 目录全部为手写 SVG 实现（零图表库依赖）；
+ *   若需 echarts，唯一注册点在 src/lib/echarts.js，与本目录组件无关。
+ * 依赖/插件：react（Hooks）；共享工具来自 ./shared.jsx。
+ */
 import { useId, useState } from 'react'
 import {
   useMounted, niceBounds, ChartEmpty, ChartSkeleton, ChartHeader,

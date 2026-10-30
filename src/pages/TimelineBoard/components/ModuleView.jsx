@@ -1,3 +1,15 @@
+/**
+ * TimelineBoard ModuleView · 时空档案的「模块视图」Tab
+ * ===============================================================
+ * 做什么：多选下拉勾选深空/地球/海洋看板的具体 tab，网格并排嵌入渲染。
+ * 数据来源：直接复用 AstroBoard/GeoBoard/OceanBoard 整页组件，
+ * lockedTab 锁定 tab + CSS 隐藏看板头部/页脚，只露内容本体。
+ * 关键约定：模块唯一标识是 `${看板}:${tabKey}`；看板 tab 清单硬编码在
+ * BOARD_MODULES（需与各看板 index.jsx 的 tab 定义保持同步）。
+ * 时钟隔离：Clock.jsx 自包含，AstroBoard 的 now 不要动。
+ * 依赖/插件：antd（React 19 需 v5-patch-for-react-19 补丁）。
+ */
+
 import { useState } from 'react'
 import { Button, Empty, Select, Tooltip } from 'antd'
 import { CloseOutlined, DeleteOutlined } from '@ant-design/icons'
@@ -58,6 +70,7 @@ const BOARD_MODULES = {
   },
 }
 
+/** 模块唯一标识 `${看板}:${tabKey}` → 下拉分组选项。 */
 const SELECT_OPTIONS = Object.entries(BOARD_MODULES).map(([bkey, b]) => ({
   label: `${b.icon} ${b.title}`,
   options: b.tabs.map((t) => ({ label: t.label, value: `${bkey}:${t.key}` })),

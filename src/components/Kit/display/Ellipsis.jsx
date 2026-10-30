@@ -22,6 +22,18 @@ import { useI18n } from '@i18n'
  *   <Ellipsis lines={2} expandable>很长的文本……</Ellipsis>
  */
 
+/**
+ * 文本省略组件：单行 nowrap / 多行 line-clamp，可配 Tooltip 悬浮全文与「展开/收起」按钮。
+ * @param {ReactNode} children - 要展示的文本内容
+ * @param {number} [lines=1] - 最大显示行数，>1 时用 -webkit-line-clamp 截断
+ * @param {boolean} [tooltip=true] - 溢出且未展开时是否悬浮显示全文
+ * @param {boolean} [expandable=false] - 是否显示展开/收起按钮
+ * @param {string} [expandText] - 展开按钮文案（缺省走 i18n）
+ * @param {string} [collapseText] - 收起按钮文案（缺省走 i18n）
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @param {object} [style] - 追加到根节点的内联样式
+ * @returns {JSX.Element} 省略文本节点
+ */
 export default function Ellipsis({
   children,
   lines = 1,

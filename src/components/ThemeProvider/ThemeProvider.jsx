@@ -1,3 +1,14 @@
+/**
+ * ThemeProvider · 主题 Provider（全站 --c-* 主题 CSS 变量的唯一来源）
+ * ===============================================================
+ * 谁在用它：应用根节点包裹；ThemeToggle / useTheme 消费；所有组件样式里的
+ *   --c-* 变量都由本组件在 <html data-theme> 上驱动的 CSS 变量覆盖决定。
+ * 改坏影响：全站亮暗主题失效——样式变量无来源，整站视觉崩坏。
+ * 数据来源：localStorage（app-theme 键）+ prefers-color-scheme 系统偏好。
+ * 关键约定：三态 light/dark/auto；auto 实时监听系统变化；localStorage 不可用时
+ *   静默降级为会话内生效。零外部依赖，可整目录拷贝复用。
+ * 依赖/插件：react（Hooks）；样式由 ThemeProvider.scss 与各组件 :root token 消费。
+ */
 import './ThemeProvider.scss'
 import { useEffect, useState } from 'react'
 import { THEMES, ThemeContext } from './ThemeContext.js'
@@ -42,6 +53,13 @@ function readStoredTheme() {
  * 零外部依赖，仅依赖 React，可整目录拷贝至任意 React 19 项目复用。
  *
  * @param {{ children: import('react').ReactNode, defaultTheme?: ('light'|'dark'|'auto') }} props
+ * @returns {import('react').ReactElement}
+ */
+/**
+ * 渲染主题 Provider：把解析后的主题写入 <html data-theme>，并提供上下文值。
+ * @param {object} props
+ * @param {import('react').ReactNode} props.children 子节点
+ * @param {('light'|'dark'|'auto')} [props.defaultTheme='light'] 无持久化记录时的初始主题
  * @returns {import('react').ReactElement}
  */
 function ThemeProvider({ children, defaultTheme = 'light' }) {

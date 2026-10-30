@@ -1,3 +1,14 @@
+/**
+ * CompareLayout · React/Vue 双栏对比页容器（utils 级可复用布局）
+ * ===============================================================
+ * 做什么：左栏 live 的 React+antd 演示，右栏 Vue 子应用体验入口 +
+ * 对比表/代码片段；点击入口卡跳 /micro-vue 并定位到对应子页。
+ * 关键约定：vueAppPath 是 vue-app 内部路由；已加载时直接 microApp.update，
+ * 未加载则 requestSubApp 记录定位意图后跳转宿主页自动加载。
+ * 依赖/插件：react-router-dom（useNavigate/useLocation）、antd（React 19 需
+ * v5-patch-for-react-19 补丁）、SubAppContext（qiankun 子应用注册表）。
+ */
+
 import { Button, Divider, Typography, Tag, Row, Col } from 'antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useSubApps } from '../contexts/SubAppContext.jsx'
@@ -21,6 +32,8 @@ const { Title, Paragraph, Text } = Typography
  *   点击入口卡 → 跳转 /micro-vue（vue-app 独立宿主页）→ 自动加载 vue-app → microApp.update 定位到该页
  * @param {Array<{antd:string, vue:string}>} [props.diffRows] 对比点说明
  * @param {{antdCode?: string, vueCode?: string}} [props.code] 示例代码
+ * @param {Array<{label: string, color?: string}>} [props.tags] 页头标签组
+ * @returns {JSX.Element} 双栏对比页
  */
 export default function CompareLayout({
   title,

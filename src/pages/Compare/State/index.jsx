@@ -1,3 +1,13 @@
+/**
+ * Compare/State/index.jsx · 组件对比：全局状态共享（React Context vs Vue provide/inject）
+ * ===============================================================
+ * React 侧用 createContext + CartProvider 搭一个简易购物车 Store，
+ * CartHeader / CartBody 两个互不嵌套的组件共享同一份状态；
+ * Vue 侧经 vueAppPath 在 qiankun 子应用加载 /pattern/state 同题演示。
+ * 数据来源：内置演示商品/钱包数据 + i18n compare.state.* 键（新增键走 scripts/i18n-set.mjs）。
+ * 使用方式：路由 /compare-state。
+ * 依赖/插件：antd（UI）；Vue 部分由 qiankun 子应用（micro-apps/vue-app）运行时提供。
+ */
 import { createContext, useContext, useState, useMemo, useCallback } from 'react'
 import { Button, Input, List, Tag, Card, Space, Divider, Badge, Typography } from 'antd'
 import {
@@ -15,6 +25,11 @@ const { Text } = Typography
 const CartCtx = createContext(null)
 const useCart = () => useContext(CartCtx)
 
+/**
+ * 购物车 Store Provider：持有 items/user 及增删改结操作，值整体下发。
+ * @param {{children: React.ReactNode}} props 子节点
+ * @returns {JSX.Element} CartCtx.Provider 包裹的子树
+ */
 function CartProvider({ children }) {
   const { t } = useI18n()
   const [items, setItems] = useState([
@@ -50,6 +65,10 @@ function CartProvider({ children }) {
 }
 
 /* 两个独立消费组件：Header 与 Body 互不嵌套，但共享状态 */
+/**
+ * 购物车头部消费组件：展示总数量/总金额/钱包并支持结账。
+ * @returns {JSX.Element} 头部卡片
+ */
 function CartHeader() {
   const { t } = useI18n()
   const { totalQty, totalAmt, user, checkout } = useCart()
@@ -75,6 +94,10 @@ function CartHeader() {
     </Card>
   )
 }
+/**
+ * 购物车列表消费组件：新增商品行与数量增减/删除操作。
+ * @returns {JSX.Element} 商品列表卡片
+ */
 function CartBody() {
   const { t } = useI18n()
   const { items, inc, dec, remove, addItem } = useCart()
@@ -120,6 +143,10 @@ function CartBody() {
   )
 }
 
+/**
+ * React 演示区：CartProvider 包裹 Header/Body 两个独立消费组件。
+ * @returns {JSX.Element} 全局状态演示区
+ */
 function ReactDemo() {
   return (
     <CartProvider>
@@ -132,6 +159,10 @@ function ReactDemo() {
 }
 
 /* ========== 页面 ========== */
+/**
+ * 全局状态共享对比页：React 演示 + Vue 子应用 + 差异表 + 代码对照。
+ * @returns {JSX.Element} 对比页
+ */
 export default function CompareState() {
   const { t } = useI18n()
   return (

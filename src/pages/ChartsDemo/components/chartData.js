@@ -1,3 +1,12 @@
+/**
+ * chartData.js · ChartsDemo 演示数据生成器
+ * ===============================================================
+ * 提供各图表组件的随机演示数据：单系列/多系列/二级钻取/仪表盘/雷达等。
+ * 数据来源：全部为 rnd() 随机生成，仅用于演示，无真实数据。
+ * 关键约定：drillSeries 保证子级总和 == 父级值（尾差调整到第一个子级）；
+ * 每次调用 makeData() 都会重新随机，页面刷新即换一组。
+ * 使用方式：ChartsDemo/index.jsx 及 components/ 下的图表组件按需取用。
+ */
 
 export const rnd = (min, max) => Math.round(min + Math.random() * (max - min))
 export const seriesNames = ['本季', '上季', '目标']

@@ -1,3 +1,13 @@
+/**
+ * Clock · 自包含时钟组件（UTC + 北京时间双显示）
+ * ===============================================================
+ * 谁在用它：AstroBoard / GeoBoard / OceanBoard 三块看板（prefix 匹配各自 SCSS 类名）。
+ * 改坏影响：三块看板的时钟全部停摆或样式错位。
+ * 关键约定（时钟隔离）：秒级跳动被隔离在本组件内部自更新——AstroBoard 等父级的
+ *   now 状态不要动、不要上提，否则整页每秒重渲染，性能优化将全部失效。
+ * 数据来源：new Date() 每秒刷新；北京时区用 UTC+8 偏移硬算，不依赖 Intl。
+ * 依赖/插件：react（memo/useEffect/useState），零第三方依赖。
+ */
 import { memo, useEffect, useState } from 'react'
 
 const pad = (n) => String(n).padStart(2, '0')

@@ -9,8 +9,11 @@
    字符串 / 随机
    ===================================================================== */
 
+/** 首字母大写 */
 export const capitalize = (s = '') => String(s).charAt(0).toUpperCase() + String(s).slice(1)
+/** 驼峰 → 短横线：camelToKebab('fooBar') → 'foo-bar' */
 export const camelToKebab = (s = '') => String(s).replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+/** 短横线 → 驼峰：kebabToCamel('foo-bar') → 'fooBar' */
 export const kebabToCamel = (s = '') => String(s).replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())
 
 /** HTML 转义，防 XSS */
@@ -29,8 +32,11 @@ export function hexToRgba(hex = '', alpha = 1) {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
 }
 
+/** [min, max] 闭区间内的随机整数 */
 export const randomInt = (min = 0, max = 100) => Math.floor(Math.random() * (max - min + 1)) + min
+/** 随机取数组中的一个元素（空数组返回 undefined） */
 export const randomPick = (arr = []) => (arr.length ? arr[Math.floor(Math.random() * arr.length)] : undefined)
+/** 生成带前缀的随机 id（36 进制随机段，非全局唯一，仅用于页面内标识） */
 export const randomId = (prefix = 'id') => `${prefix}-${Math.random().toString(36).slice(2, 10)}`
 
 /* =====================================================================

@@ -1,3 +1,12 @@
+/**
+ * useCountUp.js · 数字滚动增长动画 Hook
+ * ===============================================================
+ * 让数字从 0 用 rAF + easeOutCubic 缓动滚到目标值，用于统计卡 / KPI 数字。
+ * 关键约定：尊重系统「减少动效」偏好——开启时直接返回终值，不跑动画；
+ * 未 start 时也直接返回终值，避免首帧闪 0。
+ * 改坏影响：Dashboard 等统计数字显示异常（初值 0 或不再滚动）。
+ * 依赖/插件：仅 react（requestAnimationFrame 驱动，无动画库）。
+ */
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from './useReducedMotion.js'
 

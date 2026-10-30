@@ -1,3 +1,12 @@
+/**
+ * QuickAssistant · 可拖动悬浮快捷助手键（全局助手的总入口）
+ * ===============================================================
+ * 谁在用它：<Assistants /> 挂载；也可独立使用（内部自建开关状态）。
+ * 改坏影响：用户失去唤起 AI Agent / 语音助手的快捷入口。
+ * 数据来源：按钮位置与隐藏状态持久化在 localStorage（assistant.quick.pos / .hidden）。
+ * 关键约定：拖动与点击靠 4px 位移阈值区分；无 Provider 时回退内部状态。
+ * 依赖/插件：react（Hooks）、react-router-dom（useNavigate）、@i18n（多语言文案）。
+ */
 import { clamp } from '../Utils/index.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'

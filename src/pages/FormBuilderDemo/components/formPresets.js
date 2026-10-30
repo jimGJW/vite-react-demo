@@ -1,3 +1,14 @@
+/**
+ * FormBuilderDemo formPresets · antd-form-builder 的控件注册与表单预设
+ * ===============================================================
+ * 做什么：向 FormBuilder 注册 3 种扩展 widget（slider/rate/time-picker），
+ * 并提供 4 套表单 meta 预设（登录/注册/信息登记/问卷）供页面一键切换。
+ * 数据来源：全部硬编码；meta 结构即 antd-form-builder 的 schema
+ * （columns 布局、fields 字段数组、initialValues 初始值）。
+ * 依赖/插件：antd-form-builder（坑：defineWidget 重复注册会抛错，
+ * 需 try-catch 兼容 HMR；内置 widget 12 种，不含 slider/rate/time-picker）、antd 控件。
+ */
+
 import { Slider, Rate, TimePicker } from 'antd'
 import FormBuilder from 'antd-form-builder'
 
@@ -11,6 +22,7 @@ try {
   /* 模块重载时已注册，忽略 */
 }
 
+/** 控件下拉选项：value 需与已注册的 widget 名一致。 */
 export const WIDGET_OPTIONS = [
   { value: 'input', labelKey: 'formbuilder.widgetInput' },
   { value: 'password', labelKey: 'formbuilder.widgetPassword' },
@@ -28,6 +40,7 @@ export const WIDGET_OPTIONS = [
   { value: 'rate', labelKey: 'formbuilder.widgetRate' },
 ]
 
+/** 四套表单预设：key → { label, meta }，meta 可直接传给 <FormBuilder meta={...} />。 */
 export const PRESETS = {
   login: {
     label: '经典登录',
@@ -142,5 +155,6 @@ export const PRESETS = {
   },
 }
 
+/** meta 对象 → 两空格缩进的 JSON 串（meta 面板展示用）。@param {object} meta @returns {string} */
 export const stringifyMeta = (meta) => JSON.stringify(meta, null, 2)
 

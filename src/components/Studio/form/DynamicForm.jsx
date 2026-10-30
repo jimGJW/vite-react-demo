@@ -18,6 +18,7 @@ import { Form, Input, InputNumber, Select, Switch, DatePicker, Radio, Space } fr
  *   <DynamicForm schema={fields} initialValues={data} onChange={setValues} />
  */
 
+/** 按字段类型映射到对应的 antd 输入控件 */
 function renderField(field) {
   switch (field.type) {
     case 'textarea':
@@ -38,11 +39,21 @@ function renderField(field) {
   }
 }
 
+/** 必填字段生成校验规则，非必填返回空数组 */
 function buildRules(field, t) {
   if (!field.required) return []
   return [{ required: true, message: t('studio.comp.formRequired', { label: field.label || field.name }) }]
 }
 
+/**
+ * schema 驱动动态表单：根据字段数组自动生成 antd 表单，支持 7 种通用控件与必填校验。
+ * @param {Array<{name:string, label?:string, type:string, required?:boolean, placeholder?:string, options?:Array}>} schema - 字段描述数组
+ * @param {object} [initialValues] - 表单初始值
+ * @param {Function} [onChange] - 任意字段变化回调 (allValues) => void
+ * @param {boolean} [disabled=false] - 是否整体禁用
+ * @param {'vertical'|'horizontal'|'inline'} [layout='vertical'] - antd 表单布局
+ * @returns {JSX.Element} 动态表单节点
+ */
 export default function DynamicForm({
   schema = [],
   initialValues,

@@ -30,6 +30,15 @@ function orbitPath(r) {
   return `M ${CX - r},${CY} a ${r},${r} 0 1,0 ${2 * r},0 a ${r},${r} 0 1,0 ${-2 * r},0`
 }
 
+/**
+ * 太阳系俯视图组件：地球居中，按对数刻度绘制各行星轨道与当前位置。
+ *
+ * @param {Object} props
+ * @param {Array} props.planets 行星数据列表（含轨道半径 a、日心黄经等）
+ * @param {Function} [props.onSelect] 点击行星时的回调，参数为行星 key
+ * @param {string} [props.selected] 当前选中行星的 key
+ * @returns {JSX.Element} 太阳系视图
+ */
 export default function SolarSystemView({ planets, onSelect, selected }) {
   // 地球在中心，排除掉（它是视角原点）
   const others = useMemo(() => planets.filter((p) => p.key !== 'earth'), [planets])

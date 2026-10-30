@@ -1,5 +1,21 @@
+/**
+ * Co2Trend · 大气 CO₂ 浓度趋势 SVG 折线图（纯手绘，无图表库）
+ * ===============================================================
+ * 数据来源：父级传入的月度 ppm 历史（NOAA GML 观测序列），本组件不发请求。
+ * 关键约定：history 为空时直接返回 null；纵轴范围由数据 min/max 各外扩 1 得出。
+ * 时钟隔离：Clock.jsx 自包含，AstroBoard 的 now 不要动。
+ */
+
 import { useI18n } from '@i18n/index.js'
 
+/**
+ * 手写 SVG 面积折线图，展示 CO₂ 浓度随月度变化并标注最新值。
+ * @param {object} props
+ * @param {Array<{ym: string, ppm: number}>} props.history - 月度观测序列（至少 2 条，用于算 x 坐标）
+ * @param {{ym: string, ppm: number}} props.latest - 最新一条观测，用于末点标注
+ * @param {number} [props.growthPerYear] - 年均增速（ppm/年），缺失时标题显示占位符
+ * @returns {JSX.Element|null} 图表；history 为空时返回 null
+ */
 export function Co2Trend({ history, latest, growthPerYear }) {
   const { t } = useI18n()
   if (!history?.length) return null

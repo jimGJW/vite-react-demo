@@ -26,6 +26,10 @@ import { useI18n } from '@i18n'
  *   />
  */
 
+/**
+ * 单个 Tab 里的通知列表：空态展示 Empty，否则渲染带已读标记的通知项，
+ * 支持点击与键盘 Enter 两种触发方式。
+ */
 function NoticeList({ items, emptyText, onItemClick }) {
   if (!items?.length) {
     return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={emptyText} />
@@ -55,6 +59,21 @@ function NoticeList({ items, emptyText, onItemClick }) {
   )
 }
 
+/**
+ * 通知面板：铃铛触发器 + Popover 弹层，单 Tab 直列、多 Tab 用 Tabs 分组，底部提供「清空」。
+ * @param {Array<{key:string,title:string,count?:number,items?:Array,emptyText?:string}>} tabs - 通知分组配置
+ * @param {number} [count] - 触发器上的总角标数，缺省时按各 Tab count 求和
+ * @param {string} [placement='bottomRight'] - Popover 弹出方位
+ * @param {number} [width=320] - 弹层宽度
+ * @param {number} [listHeight=300] - 列表区最大高度（像素）
+ * @param {string} [emptyText] - 空态文案（缺省走 i18n）
+ * @param {string} [clearText] - 清空按钮文案（缺省走 i18n）
+ * @param {Function} [onItemClick] - 点击单条通知的回调，参数为该条 item
+ * @param {Function} [onClear] - 清空回调，参数为当前 Tab key；二次确认请在此自行弹框并返回 Promise
+ * @param {ReactNode} [children] - 自定义触发器节点，缺省渲染铃铛按钮
+ * @param {string} [className=''] - 追加到 Popover 的类名
+ * @returns {JSX.Element} 通知面板节点
+ */
 export default function NoticePanel({
   tabs = [],
   count,

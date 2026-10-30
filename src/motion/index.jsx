@@ -14,11 +14,17 @@ import { Animate, ANIMATE_EFFECTS } from './animate/index.jsx'
 /* —— 全局动效配置（可选；不包也可用，走默认值） —— */
 const MotionCtx = createContext({ speed: 'normal', reduced: false })
 
+/**
+ * 全局动效配置 Provider：下发全局速度档（speed），
+ * 并监听系统「减弱动态效果」偏好（reduced）供各动效组件降级。
+ * 不包裹时走 MotionCtx 的默认值，可选安装。
+ */
 export function MotionProvider({ speed = 'normal', children }) {
   const reduced = useReducedMotion()
   return <MotionCtx.Provider value={{ speed, reduced }}>{children}</MotionCtx.Provider>
 }
 
+/** 读取全局动效配置（{ speed, reduced }），供各动效组件取当前档位 */
 export const useMotion = () => useContext(MotionCtx)
 
 /**

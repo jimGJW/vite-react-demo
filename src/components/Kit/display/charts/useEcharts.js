@@ -21,6 +21,16 @@ import echarts from '@lib/echarts.js'
  *   - option 必须用 useMemo 包一层，否则每次渲染都会 setOption
  */
 
+/**
+ * ECharts 生命周期 Hook：init / ResizeObserver 自适应 / setOption / dispose 全托管。
+ * @param {React.RefObject<HTMLElement>} elRef - 图表容器 ref，容器必须始终渲染且有确定高度
+ * @param {object} option - ECharts 配置项，调用方须用 useMemo 包裹避免重复 setOption
+ * @param {object} [opts] - 附加配置
+ * @param {string} [opts.theme] - ECharts 主题名
+ * @param {Object<string, Function>} [opts.onEvents] - 事件表：事件名 -> 处理函数（经 ref 转发，变更不触发重建）
+ * @param {boolean} [opts.notMerge=false] - setOption 是否不与上次配置合并
+ * @returns {void}
+ */
 export function useEcharts(elRef, option, { theme, onEvents, notMerge = false } = {}) {
   const chartRef = useRef(null)
   const onEventsRef = useRef(onEvents)

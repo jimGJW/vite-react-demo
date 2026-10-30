@@ -13,6 +13,9 @@ const { Title, Paragraph, Text } = Typography
  *
  * 进入页面即自动加载对应子应用并挂载到唯一容器；
  * 子应用自身的功能菜单会在 mount 时注册到左侧边栏对应分组。
+ *
+ * 依赖/插件：qiankun（经 useSubAppLoader 封装 load/unload）、
+ * antd（React 19 需 v5-patch-for-react-19 补丁）。
  */
 export default function SubAppPage({ appKey }) {
   const { t } = useI18n()

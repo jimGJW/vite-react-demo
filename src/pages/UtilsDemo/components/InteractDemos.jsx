@@ -1,3 +1,12 @@
+/**
+ * InteractDemos · 交互与 DOM 演示
+ * ===============================================================
+ * 演示六个 DOM 向 Hook：水印（useWatermark 传入容器 ref 与文字数组）、
+ * 点击外部关闭（useClickOutside）、悬停（useHover）、尺寸监听（useSize）、
+ * 单键快捷键（useKeyPress）、剪贴板复制（useCopy，copied 短暂置真用于反馈）。
+ * 全部作用于本组件内的 useRef 目标元素，即挂即生效。
+ * 依赖/插件：antd（Button/Space/Typography）。
+ */
 import { useRef, useState } from 'react'
 import { Button, Space, Typography } from 'antd'
 import {

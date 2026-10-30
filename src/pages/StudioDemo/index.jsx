@@ -1,3 +1,12 @@
+/**
+ * StudioDemo · 创意工作室演示主页
+ * ===============================================================
+ * 做什么：左侧分组菜单（screen/chart/map 等）+ 右侧 Tab 演示卡，
+ * 每个演示带说明、渲染区与用法代码块。
+ * 数据来源：CATEGORIES 与各 demo 的渲染/用法代码都在 StudioDemos.jsx。
+ * 依赖/插件：antd（React 19 需 v5-patch-for-react-19 补丁）。
+ */
+
 import { useState } from 'react'
 import { Menu, Tabs, Card, Typography } from 'antd'
 import { CodepenOutlined } from '@ant-design/icons'
@@ -7,6 +16,10 @@ import './StudioDemo.scss'
 
 const { Title, Paragraph, Text } = Typography
 
+/**
+ * 演示主页：分组菜单 + 当前分组的演示 Tab 列表。
+ * @returns {JSX.Element} 工作室演示页
+ */
 export default function StudioDemo() {
   const { t } = useI18n()
   const [cat, setCat] = useState('screen')

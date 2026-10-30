@@ -1,3 +1,13 @@
+/**
+ * MultiLineChart · 多维折线图（多系列，首系列渐变面积填充）
+ * ===============================================================
+ * 谁在用它：多系列趋势对比场景的页面/Dashboard。
+ * 改坏影响：多系列折线渲染异常、图例联动失效。
+ * 数据来源：props.series = [{ name, color?, data: [{label, value}] }]，所有系列共享同一组 X 标签。
+ * 关键约定：本项目 Charts/ 目录全部为手写 SVG 实现（零图表库依赖）；
+ *   若需 echarts，唯一注册点在 src/lib/echarts.js，与本目录组件无关。
+ * 依赖/插件：react（Hooks）；共享工具来自 ./shared.jsx（PALETTE/niceBounds 等）。
+ */
 import { useId, useState } from 'react'
 import {
   useMounted, niceBounds, ChartEmpty, ChartSkeleton, ChartHeader,

@@ -1,3 +1,13 @@
+/**
+ * ThemeToggle · 三态主题切换按钮（light → dark → auto 循环）
+ * ===============================================================
+ * 谁在用它：顶部导航/设置区；点击循环切换主题并持久化。
+ * 改坏影响：用户无法手动切换主题。
+ * 关键约定：必须置于 <ThemeProvider> 之内（内部用 useTheme，缺 Provider 会抛错）；
+ *   图标为内联 SVG，零外部依赖。
+ * 数据来源：useTheme 上下文（theme / setTheme）。
+ * 依赖/插件：react；仅依赖同目录 useTheme.js。
+ */
 import { useTheme } from './useTheme.js'
 
 /** 三态切换顺序：亮 → 暗 → 跟随系统 → 亮 */

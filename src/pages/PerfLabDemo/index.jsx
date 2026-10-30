@@ -1,3 +1,11 @@
+/**
+ * PerfLabDemo · 性能实验室演示主页
+ * ===============================================================
+ * 做什么：四个性能实验 Tab——虚拟滚动列表、实时帧率、Web Worker 卸载、
+ * 重渲染计数，组件源码在 src/components/PerfLab/。
+ * 依赖/插件：antd（React 19 需 v5-patch-for-react-19 补丁）。
+ */
+
 import { Card, Tabs, Typography } from 'antd'
 import { ThunderboltOutlined } from '@ant-design/icons'
 import VirtualScrollCase from './VirtualScrollCase.jsx'

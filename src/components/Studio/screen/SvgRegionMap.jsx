@@ -56,6 +56,16 @@ function layoutNodes(nodes, regions) {
   return placed
 }
 
+/**
+ * 数据驱动区域图组件：纯 SVG 三层结构（底板 / 区域块 / 标记气泡），viewBox 原生等比缩放。
+ * @param {Array<{id:string, name:string, x:number, y:number, w:number, h:number, active?:boolean}>} regions - 区域块（viewBox 坐标系）
+ * @param {Array<{id:string, regionId:string, type:string, count:number, label?:string}>} nodes - 标记节点，按区域自动排成网格
+ * @param {number} [width=800] - viewBox 宽度（逻辑坐标，非像素）
+ * @param {number} [height=520] - viewBox 高度（逻辑坐标，非像素）
+ * @param {Function} [onRegionClick] - 区域点击回调 (region) => void
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 区域图节点
+ */
 export default function SvgRegionMap({
   regions = [],
   nodes = [],

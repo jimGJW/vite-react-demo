@@ -33,6 +33,12 @@ function MsgRow({ msg }) {
   )
 }
 
+/**
+ * 单策略面板：构建 400 条消息后实测两个指标——真实 DOM 行节点数 / 构建耗时。
+ * virtual 模式由 onScroll 按固定行高换算可视窗口（上下各留缓冲行），
+ * 行用 absolute 定位 + 总高度占位撑起滚动；测量放在双 rAF 中
+ * （先滚到底，下一帧再读 DOM），避免在 effect 体内直接 setState。
+ */
 function ListPanel({ mode, messages }) {
   const { t } = useI18n()
   const [built, setBuilt] = useState(false)
@@ -139,6 +145,7 @@ function ListPanel({ mode, messages }) {
 
 const MemoPanel = memo(ListPanel)
 
+/** 演示六入口：技能勾选条 + 三种渲染策略面板并排（对比结论：虚拟滚动 DOM 恒定，指标直接写在面板右上角） */
 function LongListDemo() {
   const { t } = useI18n()
   const messages = useMemo(() => buildMessages(N), [])

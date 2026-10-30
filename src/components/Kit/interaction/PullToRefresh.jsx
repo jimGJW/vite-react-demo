@@ -22,6 +22,20 @@ import { useI18n } from '@i18n'
 
 const PHASE = { IDLE: 'idle', PULLING: 'pulling', READY: 'ready', REFRESHING: 'refreshing' }
 
+/**
+ * 下拉刷新容器：触屏/鼠标拖拽下拉触发 onRefresh，带阻尼与阶段提示。
+ * @param {Function} onRefresh - 松手后的刷新回调（可为异步，完成前保持刷新态）
+ * @param {number} [height=320] - 容器高度（像素）
+ * @param {number} [threshold=56] - 触发刷新的下拉阈值（像素）
+ * @param {number} [resistence=2.5] - 阻尼系数，越大下拉越「沉」
+ * @param {boolean} [disabled=false] - 是否禁用下拉
+ * @param {string} [pullText] - 「下拉刷新」文案（缺省走 i18n）
+ * @param {string} [releaseText] - 「松手刷新」文案（缺省走 i18n）
+ * @param {string} [refreshingText] - 「刷新中」文案（缺省走 i18n）
+ * @param {ReactNode} children - 可滚动内容
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 下拉刷新容器节点
+ */
 export default function PullToRefresh({
   onRefresh,
   height = 320,

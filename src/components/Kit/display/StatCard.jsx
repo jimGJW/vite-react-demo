@@ -17,6 +17,24 @@ import { formatNumber } from '../utils.js'
  *   <StatCard title="在线设备" value={312} chart={<MiniArea data={points} />} />
  */
 
+/**
+ * 指标卡组件：标题 + 大数字 + 单位 + 升降趋势 + 迷你图 + 页脚的完整展示卡。
+ * @param {ReactNode} title - 指标标题
+ * @param {number|string} value - 主数值（数字时按 precision 格式化）
+ * @param {ReactNode} [prefix] - 数值前缀
+ * @param {ReactNode} [suffix] - 数值后缀（单位）
+ * @param {number} [precision=0] - 数值保留小数位
+ * @param {'up'|'down'} [status] - 趋势方向，缺省不渲染趋势
+ * @param {number|string} [trend] - 趋势幅度（数字时取绝对值格式化）
+ * @param {string} [trendSuffix='%'] - 趋势幅度后缀
+ * @param {ReactNode} [subTitle] - 副标题
+ * @param {ReactNode} [footer] - 页脚内容
+ * @param {ReactNode} [chart] - 迷你图节点（如 MiniArea）
+ * @param {boolean} [loading=false] - 加载态，数值显示为 --
+ * @param {'cn'|'us'} [colorMode='cn'] - 涨跌配色：cn 为涨红跌绿，us 为涨绿跌红
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 指标卡节点
+ */
 export default function StatCard({
   title,
   value,

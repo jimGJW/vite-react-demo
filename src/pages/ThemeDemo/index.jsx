@@ -1,3 +1,12 @@
+/**
+ * ThemeDemo · 主题系统演示页
+ * ===============================================================
+ * 做什么：主题切换、当前上下文值展示、用法代码块、三种模式说明与色板预览。
+ * 关键约定：本页自带独立 ThemeProvider（defaultTheme="auto"，随系统
+ * prefers-color-scheme），主题落在 <html data-theme> 上。
+ * 依赖/插件：@components/ThemeProvider 自研主题上下文。
+ */
+
 import { ThemeProvider, ThemeToggle, useTheme } from '@components/ThemeProvider'
 import { useI18n } from '@i18n/index.js'
 import './index.scss'
@@ -24,6 +33,10 @@ function ThemeState() {
   )
 }
 
+/**
+ * 演示主页：切换 + 状态 + 文档 + 色板。
+ * @returns {JSX.Element} 主题演示页
+ */
 function ThemeDemo() {
   const { t } = useI18n()
   return (

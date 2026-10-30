@@ -1,3 +1,13 @@
+/**
+ * EChartsDemo · ECharts 图表示例主页
+ * ===============================================================
+ * 做什么：网格布局展示五张图表卡片（柱/折线/饼/雷达/散点），实现在 echartsParts.jsx。
+ * 关键约定：本文件与 echartsParts.jsx 各自做了一次按需 echarts.use（入口与组件层
+ * 都能独立工作，注册重复无害）；演示数据为静态/模块级随机，不发请求。
+ * 依赖/插件：echarts/core 按需引入（坑：必须 echarts.use 注册用到的图表与组件，
+ * 缺注册不报错但图空白）；antd（React 19 需 v5-patch-for-react-19 补丁）。
+ */
+
 import * as echarts from 'echarts/core'
 import { BarChart, LineChart, PieChart, RadarChart, ScatterChart } from 'echarts/charts'
 import {
@@ -22,6 +32,10 @@ const { Title, Paragraph } = Typography
 
 import {  BarChartCard, LineChartCard, PieChartCard, RadarChartCard, ScatterChartCard } from './components/echartsParts.jsx'
 
+/**
+ * 示例主页：标题区 + 五张图表卡片网格，图表实现全部在 echartsParts.jsx。
+ * @returns {JSX.Element} ECharts 演示页
+ */
 export default function EChartsDemo() {
   const { t } = useI18n()
   return (

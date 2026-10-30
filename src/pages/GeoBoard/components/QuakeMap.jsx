@@ -1,8 +1,23 @@
+/**
+ * QuakeMap · 近 7 天全球地震分布 SVG 地图
+ * ===============================================================
+ * 数据来源：父级传入的 USGS 地震列表（经 vite-astro/geo/ocean-proxy.mjs 代理绕 CORS）。
+ * 地图投影/陆地位图复用 @components/AstroBoard/mapProjection.js，两看板共享同一套投影。
+ * 颜色语义只留一处：震源深度分档色由 @lib/earth/glossary.js 的 depthClass 计算。
+ * 时钟隔离：Clock.jsx 自包含，AstroBoard 的 now 不要动。
+ */
+
 import { useMemo } from 'react'
 import { project, landPath, MAP_W, MAP_H } from '@components/AstroBoard/mapProjection.js'
 import { depthClass, fmtBJT } from './ui.jsx'
 import { useI18n } from '@i18n/index.js'
 
+/**
+ * 世界地图底图上叠画震中圆点，半径随震级、颜色随深度分档。
+ * @param {object} props
+ * @param {Array<{id: string|number, lat: number, lon: number, mag: number, depth: number, place: string, time: number}>} props.quakes - 地震列表
+ * @returns {JSX.Element} 含经纬网、震中点与深度图例的 SVG 地图
+ */
 export function QuakeMap({ quakes }) {
   const { t } = useI18n()
   const land = useMemo(() => landPath(), [])

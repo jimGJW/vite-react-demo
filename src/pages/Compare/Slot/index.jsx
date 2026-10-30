@@ -1,3 +1,13 @@
+/**
+ * Compare/Slot/index.jsx · 组件对比：插槽 children/named/render-prop（React vs Vue）
+ * ===============================================================
+ * React 侧同时演示三种插槽形态：默认插槽（children）、命名插槽（多 ReactNode props）、
+ * 作用域插槽（renderItem render-prop）；Vue 侧经 vueAppPath 在 qiankun 子应用
+ * 加载 /pattern/slot 同题演示（slot/name/scope）。
+ * 数据来源：内置演示商品数据 + i18n compare.slot.* 键（新增键走 scripts/i18n-set.mjs）。
+ * 使用方式：路由 /compare-slot。
+ * 依赖/插件：antd（UI）；Vue 部分由 qiankun 子应用（micro-apps/vue-app）运行时提供。
+ */
 import { useState } from 'react'
 import { Button, Space, Tag, Typography, Rate, Avatar } from 'antd'
 import {
@@ -17,6 +27,11 @@ const { Text } = Typography
    ===================================================================== */
 
 // 1. 默认插槽
+/**
+ * 默认插槽容器：children 作为正文分发（对应 Vue 的 <slot />）。
+ * @param {{title?: React.ReactNode, children?: React.ReactNode, style?: object}} props 容器标题与内容
+ * @returns {JSX.Element} 卡片容器
+ */
 function CardContainer({ title, children, style }) {
   return (
     <div className="slot-card" style={style}>
@@ -27,6 +42,11 @@ function CardContainer({ title, children, style }) {
 }
 
 // 2. 命名插槽（用多个 prop 代替 named slot）
+/**
+ * 命名插槽容器：title/extra/footer 等多个 ReactNode props 对应 Vue 命名插槽。
+ * @param {{title?: React.ReactNode, subtitle?: React.ReactNode, extra?: React.ReactNode, children?: React.ReactNode, footer?: React.ReactNode, avatar?: React.ReactNode}} props 各插槽内容
+ * @returns {JSX.Element} 头部/正文/底部三段卡片
+ */
 function PageCard({ title, subtitle, extra, children, footer, avatar }) {
   return (
     <div className="slot-pagecard">
@@ -47,6 +67,11 @@ function PageCard({ title, subtitle, extra, children, footer, avatar }) {
 }
 
 // 3. 作用域插槽（render-item / render prop）
+/**
+ * 作用域插槽容器：把 row/index 回传给父组件的 renderItem 渲染函数。
+ * @param {{dataSource?: Array, renderItem?: Function, empty?: React.ReactNode}} props 数据源、行渲染函数与空态文案
+ * @returns {JSX.Element} 数据列表
+ */
 function DataList({ dataSource, renderItem, empty }) {
   const { t } = useI18n()
   if (!dataSource?.length) return <div className="slot-empty">{empty ?? t('compare.slot.noData')}</div>
@@ -61,6 +86,10 @@ function DataList({ dataSource, renderItem, empty }) {
   )
 }
 
+/**
+ * React 演示区：默认/命名/作用域三种插槽形态各一段。
+ * @returns {JSX.Element} 插槽演示区
+ */
 function ReactDemo() {
   const { t } = useI18n()
   const [liked, setLiked] = useState(false)
@@ -148,6 +177,10 @@ function ReactDemo() {
 }
 
 /* ========== 页面 ========== */
+/**
+ * 插槽对比页：React 演示 + Vue 子应用 + 差异表 + 代码对照。
+ * @returns {JSX.Element} 对比页
+ */
 export default function CompareSlot() {
   const { t } = useI18n()
   return (

@@ -1,3 +1,11 @@
+/**
+ * shareParts.jsx · 分享页演示常量与水印部件
+ * ===============================================================
+ * 导出 USAGE（5 种接入方式示例）、CONTRACT（分享/落地/续写三段接口协议）、
+ * PITFALLS（实现踩坑清单）与 WatermarkLayer（平铺水印层）。
+ * 数据来源：均为展示用常量，协议描述与 @components/ChatBot 的 SharedConversationView 对齐。
+ * 使用方式：ChatBotShare/index.jsx 渲染到说明卡片中。
+ */
 export const DEFAULT_SHARE_ID = 'demo-share'
 
 export const USAGE = `// 1) 最小可用：注入请求实例与接口地址
@@ -38,6 +46,11 @@ export const PITFALLS = [
   ['分享链接硬编码', '组件不产出任何链接，续写交给 onContinue 回调。'],
 ]
 
+/**
+ * 平铺水印层：30 份重复文字铺满背景（纯装饰，aria-hidden）。
+ * @param {{text: string}} props 水印文字
+ * @returns {JSX.Element} 水印网格
+ */
 export function WatermarkLayer({ text }) {
   return (
     <div className="share-demo__wm-grid" aria-hidden="true">

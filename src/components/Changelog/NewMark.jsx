@@ -1,3 +1,12 @@
+/**
+ * NewMark · 「新」红标徽标（钉在新功能内容处）
+ * ===============================================================
+ * 谁在用它：各页面在新功能块的标题/容器旁标注 <NewMark route="/xxx" />。
+ * 改坏影响：新功能失去醒目提示（影响小，但判定逻辑须与 PeriodTag 一致）。
+ * 数据来源：releases.js 的 ROUTE_LATEST / getRelease / isFreshRelease。
+ * 关键约定：仅当路由最近批次处于 FRESH_DAYS（7 天）窗口内才渲染，过窗自动消失。
+ * 依赖/插件：react、@i18n；样式复用 Changelog.scss。
+ */
 import { useI18n } from '@i18n/index.js'
 import { ROUTE_LATEST, getRelease, isFreshRelease } from './releases.js'
 import './Changelog.scss'
@@ -14,6 +23,14 @@ import './Changelog.scss'
  *  - route: 功能所在路由（据此查最近批次与日期）
  *  - releaseId: 直接指定批次 id（可选，覆盖 route 推导）
  *  - inline: true 时渲染为行内小徽标（默认块级，适合标题旁）
+ */
+/**
+ * 渲染「新」徽标：批次过窗后返回 null，页面代码无需回头摘除。
+ * @param {object} props
+ * @param {string} [props.route] 功能所在路由（据此查最近批次与日期）
+ * @param {string} [props.releaseId] 直接指定批次 id（可选，覆盖 route 推导）
+ * @param {boolean} [props.inline=false] true 时渲染为行内小徽标
+ * @returns {JSX.Element|null}
  */
 export function NewMark({ route, releaseId, inline = false }) {
   const { t } = useI18n()

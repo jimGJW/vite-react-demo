@@ -1,3 +1,10 @@
+/**
+ * AgentHeader.jsx · Agent 控制台顶部标题栏
+ * ===============================================================
+ * 显示标题、在线脉冲点与当前模式徽标，并提供 direct/iframe 模式切换按钮。
+ * 使用方式：仅被 UniversalPageAgent 组装使用；memo 化避免无关重渲染。
+ * 文案走 i18n agent.console.* 键（新增键走 scripts/i18n-set.mjs）。
+ */
 import { memo } from 'react'
 import { useI18n } from '@i18n/index.js'
 

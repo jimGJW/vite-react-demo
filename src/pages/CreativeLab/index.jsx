@@ -1,3 +1,12 @@
+/**
+ * CreativeLab/index.jsx · 创意实验室（React 主应用版）
+ * ===============================================================
+ * 与两个 qiankun 子应用的创意页对称：同一批 demo 三端各写一遍，横向对照写法差异。
+ * 数据来源：creativeData.js 静态常量；粒子星轨由 canvas 自绘（rAF 驱动，指针引力场）。
+ * 关键约定：刻意不含命令面板（主应用已有 /command-palette 独立页与可复用组件）。
+ * 改坏影响：创意页六个动效演示（星轨/打字机/聚光/翻转/涟漪/磁性）异常。
+ * 依赖/插件：仅 react（canvas 2D + rAF + CSS 变量，无动画库）。
+ */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './index.scss'
@@ -16,6 +25,10 @@ import './index.scss'
 
 import { TYPE_LINES, SPOTLIGHT_CARDS, FLIP_CARDS, RIPPLE_BUTTONS } from './components/creativeData.js'
 
+/**
+ * 创意实验室页组件：六个动效 demo 分区（粒子星轨为 canvas 实现）。
+ * @returns {JSX.Element} 创意实验室内容
+ */
 export default function CreativeLab() {
   /* ==================== 粒子星轨 ==================== */
   const canvasRef = useRef(null)

@@ -21,6 +21,13 @@ const TYPE_MS = 150
 const GAP_MS = 400
 const TAIL_MS = 1100
 
+/**
+ * 防抖节流播放器：按 150ms/击的节奏模拟输入，按 mode 决定每次击键是否真正发请求。
+ * debounce 用 dbTimerRef 每击重置（停手 400ms 才发）；throttle（leading）用
+ * lastReqAtRef 判断距上次请求是否已过间隔，未到则丢弃本次触发。
+ * @param {{mode: 'none'|'debounce'|'throttle'}} props 触发策略
+ * @returns {{typedLen: number, requests: Array<{id: number, prefix: string}>, done: boolean, start: Function, reset: Function}} 状态与控制句柄
+ */
 function useDbPlayer({ mode }) {
   const { t } = useI18n()
   const [typedLen, setTypedLen] = useState(0)
@@ -84,6 +91,7 @@ function useDbPlayer({ mode }) {
   return { typedLen, requests, done, start, reset }
 }
 
+/** 单策略面板：打字回显（带光标）+ 请求日志（非最后一条标 ✕ 浪费）+ 请求数/浪费/有效统计条 */
 function DbPanel({ mode }) {
   const { t } = useI18n()
   const { typedLen, requests, done, start, reset } = useDbPlayer({ mode })
@@ -124,6 +132,7 @@ function DbPanel({ mode }) {
 
 const MemoPanel = memo(DbPanel)
 
+/** 演示十二入口：技能勾选条 + 三种触发策略面板并排（对比结论：搜索框选防抖、需持续反馈选节流） */
 function DebounceDemo() {
   const { t } = useI18n()
   const [picked, setPicked] = useState(STRATS)

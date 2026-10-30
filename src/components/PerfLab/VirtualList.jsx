@@ -1,3 +1,13 @@
+/**
+ * VirtualList · 定高虚拟滚动列表（PerfLab 性能演示核心）
+ * ===============================================================
+ * 谁在用它：PerfLab 页面的大数据量演示（10 万行只渲染视口内约 20 行）。
+ * 改坏影响：大列表演示退化为全量渲染，页面卡顿。
+ * 数据来源：props.items（纯前端传入）；可见区间算法在 ./virtual.js 的纯函数里。
+ * 关键约定：renderItem 返回元素必须自带业务 key（勿用下标）；
+ *   onStatsChange 依赖只放 rendered，避免滚动期高频通知调用方。
+ * 依赖/插件：react（Hooks）、./virtual.js（computeVisibleRange）。
+ */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { computeVisibleRange } from './virtual.js'
 import './PerfLab.scss'

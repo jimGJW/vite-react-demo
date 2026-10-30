@@ -1,3 +1,10 @@
+/**
+ * AgentInputRow.jsx · Agent 指令输入行
+ * ===============================================================
+ * 麦克风按钮（useWhisperRecorder 录音/识别）+ 多行输入框 + 执行按钮。
+ * 关键约定：Enter 执行、Shift+Enter 换行；识别中/不支持时禁用麦克风。
+ * 文案走 i18n agent.input.* 键（新增键走 scripts/i18n-set.mjs）。
+ */
 import { memo } from 'react'
 import { useI18n } from '@i18n/index.js'
 

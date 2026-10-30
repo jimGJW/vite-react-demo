@@ -27,6 +27,7 @@ export const PROVENANCE = {
   star: { label: '星官实名', hint: '本就是《史记·天官书》《晋书·天文志》等星图上的名字。' },
 }
 
+/** 可核程度 → 展示文案 */
 export const RANK_LABEL = {
   1: '原文可核',
   2: '字句待核',
@@ -36,6 +37,7 @@ export const RANK_LABEL = {
 /** 全表：365 条 */
 export const BEASTS = [...SHAN_JING, ...BEASTS_LEGACY]
 
+/** 兽表总数（应恒等于 365，与周天星数 1:1 对位） */
 export const BEAST_COUNT = BEASTS.length
 
 /** 按来源分组计数，供 HUD「原典/后世/星官」三档占比使用 */

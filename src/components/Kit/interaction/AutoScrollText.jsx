@@ -15,6 +15,14 @@ import { useEffect, useRef, useState } from 'react'
  *   <AutoScrollText text="很长的标题……" speed={60} />
  */
 
+/**
+ * 超宽跑马灯：内容超宽时用 CSS 动画横向滚动，否则保持静态，随尺寸变化重新测量。
+ * @param {ReactNode} text - 要展示的内容（通常为字符串）
+ * @param {number} [speed=60] - 滚动速度（像素/秒），时长按超出像素换算
+ * @param {number} [gap=48] - 首尾衔接的间隔像素
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 跑马灯节点
+ */
 export default function AutoScrollText({
   text,
   speed = 60,

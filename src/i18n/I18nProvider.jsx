@@ -1,3 +1,13 @@
+/**
+ * I18nProvider.jsx · 多语言 Provider
+ * ===============================================================
+ * 全 App 最外层的语言状态管理者（挂载于 main.jsx）：持有当前语种、持久化选择，
+ * 并同步 <html lang>、document.title 与 meta description（这些不在 React 树内，只能手动刷）。
+ * 语言包装载策略：zh-CN eager 内置即用；其余 9 个语种经 ensureLang 动态 import 按需装载，
+ * 未就绪期间 t() 自动回退简体中文（translate 的兜底链），装载完成后无闪烁切换。
+ * ⚠ 新增/修改翻译键一律走 scripts/i18n-set.mjs，不要手改语言包文件。
+ * 改坏影响：全站文案回退异常、切语言闪烁或 title/lang 不同步。
+ */
 import { useEffect, useRef, useState } from 'react'
 import {
   I18nContext, DEFAULT_LANG, isSupportedLang, translate, MESSAGES,

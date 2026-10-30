@@ -1,6 +1,23 @@
+/**
+ * TideCurve · 潮位站 48h 实测潮位曲线（纯手绘 SVG）
+ * ===============================================================
+ * 数据来源：父级传入的 NOAA 潮位站序列（经 vite-astro/geo/ocean-proxy.mjs 代理），
+ * series 为 {t, v} 点串，t 是站点本地时间字符串（非时间戳）。
+ * 关键约定：零潮位基准为 MLLW（美国站通用）；纵轴按 0.5m 对齐并外扩 0.25m。
+ * 时钟隔离：Clock.jsx 自包含，AstroBoard 的 now 不要动。
+ */
+
 import { useI18n } from '@i18n/index.js'
 import { fmtSiteDay, fmtSiteTime } from './ui.jsx'
 
+/**
+ * 面积折线图画潮位变化，标注最新潮位与站点名，附 MLLW 基准虚线。
+ * @param {object} props
+ * @param {Array<{t: string, v: number}>} props.series - 潮位点串（至少 2 条）
+ * @param {{t: string, v: number}} props.latest - 最新潮位点，用于末点标注
+ * @param {{name?: string}} [props.station] - 潮位站信息，缺省时用旧金山站名兜底
+ * @returns {JSX.Element|null} 潮位曲线；series 为空时返回 null
+ */
 export function TideCurve({ series, latest, station }) {
   const { t } = useI18n()
   if (!series?.length) return null

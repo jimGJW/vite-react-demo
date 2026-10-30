@@ -1,3 +1,14 @@
+/**
+ * SwitchableChart · 可切换类型的统一图表（line/bar/pie/radar）
+ * ===============================================================
+ * 谁在用它：同一份数据想在多种图表形态间切换的页面。
+ * 改坏影响：图表类型切换失效或入场动画不重放。
+ * 数据来源：统一格式 props.data = [{ label, value, max?, color? }]，内部适配为各底层图表所需结构。
+ * 关键约定：本项目 Charts/ 目录全部为手写 SVG 实现（零图表库依赖）；
+ *   若需 echarts，唯一注册点在 src/lib/echarts.js，与本目录组件无关；
+ *   切换类型靠 key 重挂载底层图表来重放入场动画。
+ * 依赖/插件：react（Hooks）；内部组合 LineChart/BarChart/PieChart/RadarChart 与 shared.jsx。
+ */
 import { useMemo, useState, useId } from 'react'
 import {
   useMounted, ChartEmpty, ChartSkeleton, ChartHeader,

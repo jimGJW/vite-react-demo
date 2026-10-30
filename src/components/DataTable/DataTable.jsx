@@ -1,3 +1,12 @@
+/**
+ * DataTable · 高级数据表格（排序/筛选/分页/行选择）
+ * ===============================================================
+ * 谁在用它：需要数据表格的页面（列表展示、管理后台式交互）。
+ * 改坏影响：表格排序、筛选、分页、行选择全部失效。
+ * 数据来源：props.data（纯前端传入）+ columns 列定义；文案走 @i18n 的 dataTable.* 键。
+ * 关键约定：筛选/排序/分页纯内存实现；pageSize 变化时渲染期直接重置页码。
+ * 依赖/插件：react（Hooks）、@i18n；零第三方 UI 库（复选框为原生 input 自绘）。
+ */
 import { useMemo, useState } from 'react'
 import { useI18n } from '@i18n/index.js'
 import './DataTable.scss'

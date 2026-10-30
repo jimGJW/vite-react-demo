@@ -13,6 +13,18 @@ import { useI18n } from '@i18n'
  *   <MiniProgress percent={72} target={85} label="本月完成度" />
  */
 
+/**
+ * 细进度条组件：纯 DOM/CSS 实现，可显示目标值刻度与底部标签/百分比。
+ * @param {number} [percent=0] - 当前进度（0~100，越界自动收敛）
+ * @param {number} [target] - 目标值刻度位置（0~100），缺省不显示刻度
+ * @param {string} [color] - 填充色，缺省走主题变量
+ * @param {number} [height=8] - 轨道高度（像素）
+ * @param {boolean} [showTarget=true] - 是否显示目标刻度
+ * @param {ReactNode} [label] - 底部左侧标签文案
+ * @param {string} [targetText] - 目标提示前缀文案（缺省走 i18n）
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 进度条节点
+ */
 export default function MiniProgress({
   percent = 0,
   target,

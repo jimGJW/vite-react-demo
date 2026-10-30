@@ -135,5 +135,8 @@ function generateToCount(target) {
   return out
 }
 
+/** 周天星表：56 颗具名亮星 + 补足到 365 颗的真实星座成员星 */
 export const STARS = [...NAMED, ...generateToCount(365)]
+
+/** 星表总数（对应周天 365 度） */
 export const TOTAL_DEGREES = STARS.length // 365

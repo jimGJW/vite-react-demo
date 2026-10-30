@@ -11,7 +11,11 @@
 
 const ua = () => (typeof navigator === 'undefined' ? '' : navigator.userAgent || '')
 
+/** 是否移动端 UA */
 export const isMobile = () => /Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(ua())
+/** 是否 iOS 设备 */
 export const isIOS = () => /iPhone|iPad|iPod/i.test(ua())
+/** 是否 Android 设备 */
 export const isAndroid = () => /Android/i.test(ua())
+/** 是否微信内置浏览器 */
 export const isWeixin = () => /MicroMessenger/i.test(ua())

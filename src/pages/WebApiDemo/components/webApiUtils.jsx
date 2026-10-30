@@ -1,6 +1,20 @@
+/**
+ * WebApiDemo webApiUtils · 浏览器 API 演示的表格列与环境探测工具
+ * ===============================================================
+ * 做什么：能力探测表格列工厂（makeCapabilityColumns）与一次性环境快照
+ * （readEnv：全屏/唤醒锁/定位/通知/分享/网络/剪贴板/震动）。
+ * 关键约定：所有探测都做 SSR/沙箱防御（typeof 判断），浏览器不支持的
+ * 能力明确返回 false 而不是抛错。
+ * 依赖/插件：antd（Tag 支持/不支持徽标）。
+ */
+
 import { Tag } from 'antd'
 
-/** 能力探测表格列：文案走 t()，随语言切换（表头 + 支持/不支持徽标） */
+/**
+ * 能力探测表格列工厂。
+ * @param {Function} t - i18n 翻译函数（表头与徽标文案随语言切换）
+ * @returns {Array<object>} antd Table 的 columns 配置
+ */
 export function makeCapabilityColumns(t) {
   return [
     { title: t('webApi.colCapability'), dataIndex: 'name', key: 'name', width: 150 },
@@ -16,6 +30,10 @@ export function makeCapabilityColumns(t) {
 }
 
 /* 环境快照：一次性读取，不随渲染变化 */
+/**
+ * 读取当前环境的八项浏览器能力支持情况。
+ * @returns {Record<string, boolean>} 能力名 → 是否支持
+ */
 export function readEnv() {
   const hasNav = typeof navigator !== 'undefined'
   const hasDoc = typeof document !== 'undefined'

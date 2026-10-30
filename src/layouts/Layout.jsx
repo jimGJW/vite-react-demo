@@ -1,3 +1,16 @@
+/**
+ * Layout.jsx · 全局布局框架（顶栏 + 侧边栏 + 内容区）
+ * ===============================================================
+ * navItems 是全站侧边栏导航的唯一来源：新增页面务必在 buildNavItems 里补菜单项，
+ * 否则路由可访问但入口不可见（路由本体注册在 App.jsx）。
+ * 关键约定：菜单 label 一律走 i18n t()（新增键走 scripts/i18n-set.mjs）；
+ * 分组展开态/侧边栏三态/顶栏显隐持久化在 localStorage（app.layout.v1），
+ * 新分组需同步登记进 NAV_GROUP_KEYS 才会自动为老用户展开。
+ * 子应用功能菜单由 qiankun props.registerMenu 动态注册，离开宿主页即清空。
+ * 改坏影响：全站导航、页面标题、阅读进度条与子应用联动同时失效。
+ * 依赖/插件：antd + @ant-design/icons（菜单/按钮/下拉等 UI；React 19 需
+ * v5-patch-for-react-19 补丁，已在 main.jsx 引入）。
+ */
 import { useEffect, useMemo, useRef, useState, Fragment } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Menu, Button, Avatar, Dropdown, Typography, Tooltip, Badge } from 'antd'
@@ -45,6 +58,11 @@ const NAV_GROUP_KEYS = [
 ]
 
 /* —— 导航配置：icon 全部用 antd 图标组件，label 经 t() 取多语言文案 —— */
+/**
+ * 构建侧边栏导航树（navItems）——全站导航唯一来源，改坏则对应入口不可见。
+ * @param {Function} t i18n 翻译函数，label 全部经它取多语言文案
+ * @returns {Array} antd Menu items 结构的导航树（含分组、分隔符与子应用入口）
+ */
 function buildNavItems(t) {
   return [
     { key: '/', icon: <HomeOutlined />, label: t('nav.home') },

@@ -28,6 +28,14 @@ const STATE_META = {
   rolled: { tone: 'fail', key: 'agent.optRolledBack' },
 }
 
+/**
+ * 乐观更新播放器：以 states 数组编排三条消息的六态流转
+ * （hidden/queued/pending/confirmed/failed/rolled）。
+ * wait 模式等 ack 才上屏；optimistic 先 pending、失败就地回滚；queue 串行链失败即暂停。
+ * 第 2 条（FAIL_IDX）首次必失败，重试后 retriedRef 置位放行。
+ * @param {{mode: 'wait'|'optimistic'|'queue'}} props 上屏策略
+ * @returns {{states: string[], paused: boolean, start: Function, retry: Function, reset: Function}} 状态与控制句柄
+ */
 function useOptPlayer({ mode }) {
   const [states, setStates] = useState(['hidden', 'hidden', 'hidden'])
   const [paused, setPaused] = useState(false)
@@ -111,6 +119,7 @@ function useOptPlayer({ mode }) {
   return { states, paused, start, retry, reset }
 }
 
+/** 单策略面板：三条消息各挂状态徽章 + 发送/重试/重置；右上角徽章实时汇总「已确认 n/3」 */
 function OptPanel({ mode }) {
   const { t } = useI18n()
   const { states, paused, start, retry, reset } = useOptPlayer({ mode })
@@ -160,6 +169,7 @@ function OptPanel({ mode }) {
 
 const MemoPanel = memo(OptPanel)
 
+/** 演示十入口：技能勾选条 + 三种上屏策略面板并排（对比结论：乐观上屏首字最快，失败要配回滚与重试） */
 function OptimisticDemo() {
   const { t } = useI18n()
   const [picked, setPicked] = useState(STRATS)

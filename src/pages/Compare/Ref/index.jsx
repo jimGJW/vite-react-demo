@@ -1,3 +1,13 @@
+/**
+ * Compare/Ref/index.jsx · 组件对比：Ref / DOM 操作与命令式 API（React vs Vue）
+ * ===============================================================
+ * React 侧演示 ① useRef 直取 DOM（focus/select/滚动/倒转）② forwardRef +
+ * useImperativeHandle 暴露 VideoPlayer 的 play/pause/seek/reset/getState；
+ * Vue 侧经 vueAppPath 在 qiankun 子应用加载 /pattern/ref 同题演示（defineExpose）。
+ * 数据来源：内置定时器模拟播放进度 + i18n compare.ref.* 键（新增键走 scripts/i18n-set.mjs）。
+ * 使用方式：路由 /compare-ref。
+ * 依赖/插件：antd（UI）；Vue 部分由 qiankun 子应用（micro-apps/vue-app）运行时提供。
+ */
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { Button, Space, Input, Tag, Card, Divider, Typography, Progress } from 'antd'
 import {
@@ -15,6 +25,12 @@ const { Text, Paragraph } = Typography
    ===================================================================== */
 
 // 2. 自定义组件：VideoPlayer（模拟）—— 暴露 { play, pause, seek, getState } 命令式方法
+/**
+ * 模拟播放器组件（forwardRef）：经 useImperativeHandle 暴露命令式 API。
+ * @param {{title?: string, duration?: number}} props 片名与总时长（秒）
+ * @param {React.Ref} ref 外部转发 ref，绑定后可调用 play/pause/seek/reset/getState
+ * @returns {JSX.Element} 播放器 UI
+ */
 const VideoPlayer = forwardRef(function VideoPlayer({ title, duration = 120 }, ref) {
   const { t } = useI18n()
   const playerTitle = title || t('compare.ref.videoTitle')
@@ -89,6 +105,10 @@ const VideoPlayer = forwardRef(function VideoPlayer({ title, duration = 120 }, r
   )
 })
 
+/**
+ * React 演示区：DOM ref 卡片（聚焦/倒转/滚动日志）+ 命令式播放器卡片。
+ * @returns {JSX.Element} 双卡片演示区
+ */
 function ReactDemo() {
   const { t } = useI18n()
   // 1. DOM 引用
@@ -163,6 +183,10 @@ function ReactDemo() {
 }
 
 /* ========== 页面 ========== */
+/**
+ * Ref/DOM 操作对比页：React 演示 + Vue 子应用 + 差异表 + 代码对照。
+ * @returns {JSX.Element} 对比页
+ */
 export default function CompareRef() {
   const { t } = useI18n()
   return (

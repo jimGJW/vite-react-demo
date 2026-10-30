@@ -1,3 +1,13 @@
+/**
+ * AssistantContext · 助手中心全局状态（AI Agent / 语音助手面板的统一开关）
+ * ===============================================================
+ * 谁在用它：<Assistants />、QuickAssistant、VoiceAssistantPanel、GlobalAgent，
+ * 以及任意页面通过 useAssistants() / openAssistant() 唤起面板。
+ * 改坏影响：两个全局弹窗打不开、快捷助手键状态不同步。
+ * 数据来源：纯前端状态 + window CustomEvent（供非 React 环境调用）。
+ * 关键约定：同一时刻只允许一个面板处于打开状态；Provider 必须放在 Router 内部。
+ * 依赖/插件：react（createContext 等 Hooks）、react-router-dom（useNavigate）。
+ */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -28,8 +38,11 @@ export function controlAssistant(target = TARGET.AGENT, action = 'open', payload
   window.dispatchEvent(new CustomEvent(ASSISTANT_EVENT, { detail: { target, action, payload } }))
 }
 
+/** 打开指定助手面板（命令式封装，等同 controlAssistant(target, 'open', payload)） */
 export const openAssistant = (target, payload) => controlAssistant(target, 'open', payload)
+/** 关闭指定助手面板 */
 export const closeAssistant = (target) => controlAssistant(target, 'close')
+/** 开关切换指定助手面板 */
 export const toggleAssistant = (target) => controlAssistant(target, 'toggle')
 
 const AssistantContext = createContext(null)

@@ -1,3 +1,12 @@
+/**
+ * ChatBotDemo/index.jsx · ChatBot 组件演示页
+ * ===============================================================
+ * 左侧渲染完整 ChatBot（流式输出/markdown/卡片/历史/反馈），右侧展示
+ * 能力清单、接入示例（USAGE）与流式协议说明（PROTOCOL）。
+ * 数据来源：@components/ChatBot 内置模拟后端（mock），无需真实网关。
+ * 使用方式：路由 /chatbot；文案走 i18n chatbot.* 键（新增键走 scripts/i18n-set.mjs）。
+ * 依赖/插件：antd（布局/排版）。
+ */
 import { Alert, Card, Col, Row, Space, Tag, Typography } from 'antd'
 import { ChatBot } from '@components/ChatBot/index.js'
 import { NewMark } from '@components/Changelog/NewMark.jsx'
@@ -9,6 +18,10 @@ const { Title, Paragraph, Text } = Typography
 
 import { USAGE, PROTOCOL } from './components/chatbotConsts.js'
 
+/**
+ * ChatBot 演示页组件：真机演示 + 能力/协议说明双栏布局。
+ * @returns {JSX.Element} 演示页内容
+ */
 export default function ChatBotDemo() {
   const { t } = useI18n()
   return (

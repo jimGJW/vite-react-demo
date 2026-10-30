@@ -1,3 +1,12 @@
+/**
+ * antdSections.jsx · antd 演示页各分区组件与表格数据
+ * ===============================================================
+ * 导出 tableData / getColumns / StatCards / FormSection / StepsSection / FeedbackSection，
+ * 由 AntdDemo/index.jsx 的四个页签引用。
+ * 数据来源：tableData 为内置演示数据；文案全部走 i18n antd.* 键（新增键走 scripts/i18n-set.mjs）。
+ * 关键约定：message 弹窗须用 message.useMessage() 局部实例（React 19 兼容），勿用静态方法。
+ * 依赖/插件：antd（UI；React 19 需 v5-patch-for-react-19 补丁）+ @ant-design/icons。
+ */
 import { useState } from 'react'
 import {
   Card, Form, Input, InputNumber, Select, Switch,
@@ -14,6 +23,7 @@ import { useI18n } from '@i18n/index.js'
 /* Typography 家族按解构取用：Paragraph / Text 是本页主力排版组件 */
 const { Paragraph, Text } = Typography
 
+/** 演示表格的内置数据源（4 条用户记录） */
 export const tableData = [
   { key: '1', name: '胡彦祖', age: 32, address: '北京市海淀区中关村大街1号', status: 'active' },
   { key: '2', name: '李大嘴', age: 28, address: '上海市浦东新区张江路100号', status: 'inactive' },
@@ -21,6 +31,11 @@ export const tableData = [
   { key: '4', name: '赵小满', age: 22, address: '广州市天河区珠江新城花城广场', status: 'pending' },
 ]
 
+/**
+ * 构建演示表格列定义（含年龄排序、状态 Tag 映射、操作列）。
+ * @param {Function} t i18n 翻译函数
+ * @returns {Array} antd Table 的 columns 配置
+ */
 export function getColumns(t) {
   return [
     { title: t('antd.table.colName'), dataIndex: 'name', key: 'name', render: (text) => <a>{text}</a> },
@@ -51,6 +66,10 @@ export function getColumns(t) {
 }
 
 /* —— 统计卡片 —— */
+/**
+ * 统计卡片分区：四张 Statistic 卡片（用户数/订单量/转化率/耗时）。
+ * @returns {JSX.Element} 响应式栅格卡片组
+ */
 export function StatCards() {
   const { t } = useI18n()
   return (
@@ -80,6 +99,10 @@ export function StatCards() {
 }
 
 /* —— 表单区 —— */
+/**
+ * 表单分区：完整 antd Form 演示（校验/多控件/重置），提交经 message 提示。
+ * @returns {JSX.Element} 表单卡片
+ */
 export function FormSection() {
   const { t } = useI18n()
   const [form] = Form.useForm()
@@ -149,6 +172,10 @@ export function FormSection() {
 }
 
 /* —— 步骤 + 面包屑 —— */
+/**
+ * 步骤条分区：可点切换的 Steps + 面包屑 + 两种 Progress 进度展示。
+ * @returns {JSX.Element} 步骤条卡片
+ */
 export function StepsSection() {
   const { t } = useI18n()
   const [current, setCurrent] = useState(1)
@@ -188,6 +215,10 @@ export function StepsSection() {
 }
 
 /* —— 模态框 + 消息 —— */
+/**
+ * 反馈分区：message 消息（成功/警告/错误/loading）与 Modal + Badge 演示。
+ * @returns {JSX.Element} 反馈交互卡片
+ */
 export function FeedbackSection() {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)

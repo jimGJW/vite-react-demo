@@ -19,6 +19,16 @@ import { clamp } from '@components/Kit/utils.js'
  *   <WaterWave percent={68} title="完成率" />
  */
 
+/**
+ * 水波纹进度球：Canvas 2D 正弦波动画，逐帧缓动逼近目标水位。
+ * @param {number} [percent=0] - 目标百分比（0~100）
+ * @param {number} [size=160] - 球体尺寸（像素，正方形）
+ * @param {string} [title=''] - 球内标题文案
+ * @param {string} [color='#4f46e5'] - 波浪填充色
+ * @param {boolean} [animated=true] - 是否持续做波浪动画；false 时到位后停帧省 CPU
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 水波球节点
+ */
 export default function WaterWave({
   percent = 0,
   size = 160,

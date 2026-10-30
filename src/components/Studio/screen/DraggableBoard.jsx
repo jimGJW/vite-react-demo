@@ -39,6 +39,18 @@ function isOverlap(a, b, gap = 0.6) {
   )
 }
 
+/**
+ * 可编排看板组件：卡片百分比定位，标题栏拖动 / 右下角缩放，碰撞非法位置禁止落位。
+ * @param {Array<{id:string, title?:ReactNode, x:number, y:number, w:number, h:number}>} items - 卡片布局（0~100 百分比坐标）
+ * @param {boolean} [editable=false] - 是否进入编辑态（可拖拽）
+ * @param {Function} [onChange] - 合法落位后的布局回调 (newItems) => void
+ * @param {number} [minW=12] - 卡片最小宽度（百分比）
+ * @param {number} [minH=14] - 卡片最小高度（百分比）
+ * @param {number} [aspect=0.42] - 看板高宽比（padding-top 撑高）
+ * @param {Function} [renderItem] - 卡片内容渲染 (item) => ReactNode
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 看板节点
+ */
 export default function DraggableBoard({
   items = [],
   editable = false,

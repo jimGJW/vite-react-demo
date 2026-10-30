@@ -1,3 +1,12 @@
+/**
+ * FreqDemos · 频率控制演示
+ * ===============================================================
+ * 分两层演示：Hook 层（useDebounce/useThrottle 直接吃 state 值，随输入/点击联动）、
+ * 函数层（debounce/throttle 包装回调，支持 cancel/flush；实例必须 useMemo 固定，
+ * 否则每次渲染重建、防抖形同虚设——这是本页的隐含考点）。
+ * retry 卡模拟「前两次必失败、第三次成功」，展示 times/delay 参数与 sleep 的配合。
+ * 依赖/插件：antd（Input/Button/Space/Typography）。
+ */
 import { useMemo, useState } from 'react'
 import { Input, Button, Space, Typography } from 'antd'
 import { debounce, throttle, retry, sleep, useDebounce, useThrottle } from '@components/Utils/index.js'

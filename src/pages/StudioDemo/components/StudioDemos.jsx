@@ -1,3 +1,13 @@
+/**
+ * StudioDemo StudioDemos · 工作室组件的演示数据工厂与分组清单
+ * ===============================================================
+ * 做什么：每个演示用的数据都以 (t) => [...] 工厂导出（渲染期按当前语种生成
+ * i18n 文案），CATEGORIES(t) 是分组/demos 总清单，CodeBlock 是用法代码块。
+ * 关键约定：数据工厂在每次渲染时调用（含 i18n），不要在模块顶层求值；
+ * 组件本体来自 @components/Studio 自研库。
+ * 依赖/插件：antd（React 19 需 v5-patch-for-react-19 补丁）。
+ */
+
 import { useState } from 'react'
 import { Typography, Switch, Space, Tag, Button, Input, message } from 'antd'
 import {
@@ -190,6 +200,7 @@ export const CTX_MENU = (t) => ([
 
 /* ============ 用法代码片段（可一键复制） ============ */
 
+/** 用法代码块：等宽展示 + 折叠/复制由 Studio 库实现。@param {{code: string}} props */
 export function CodeBlock({ code }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
@@ -216,6 +227,7 @@ export function CodeBlock({ code }) {
 
 /* ============ 分类 → 组件演示 配置 ============ */
 
+/** 分组总清单：每项 { key, icon, label, demos: [{key, title, desc, render, usage}] }。 */
 export const CATEGORIES = (t) => ([
   {
     key: 'screen', label: t('studio.cat.screen'), icon: <FundProjectionScreenOutlined />,

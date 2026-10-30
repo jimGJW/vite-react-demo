@@ -24,6 +24,19 @@ const { Text } = Typography
  * 交互：横向拖拽图表 → 把选中的 Y 区间折叠成断轴；点「重置断轴」恢复。
  */
 
+/**
+ * 断轴柱状图：高低值分挂双 Y 轴，自动/框选在主轴折叠空白区间，让大小值同屏可读。
+ * @param {string[]} categories - x 轴类目
+ * @param {number[]} values - 与类目一一对应的数值
+ * @param {number} [threshold] - 高低值分界线，缺省取最小/最大值中点
+ * @param {number} [height=300] - 图表高度（像素）
+ * @param {string} [unit=''] - 数值单位，拼在坐标轴与提示里
+ * @param {ReactNode} [title] - 标题
+ * @param {boolean} [autoBreak=true] - 是否启用自动断轴
+ * @param {number} [maxBreaks=3] - 断轴区间数量上限
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 断轴柱状图节点
+ */
 export default function AxisBreakBar({
   categories = [],
   values = [],

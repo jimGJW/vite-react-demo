@@ -1,3 +1,12 @@
+/**
+ * CalcKitDemos · 数值 / 集合 / 对象路径 / 日期演示
+ * ===============================================================
+ * 四张卡覆盖 Utils 计算族：统计（sum/avg/median/percentOf…）、集合运算与取样
+ * （chunk/range/shuffle/difference…）、对象路径读写（get/set/has/invert…）、
+ * 日期增强（startOfDay/addDays/daysInMonth/isLeapYear…）。
+ * 骰子区用 useState 持有当前数组，shuffle/sample/move 按钮顺带演示「返回新数组、不改原数组」。
+ * 依赖/插件：antd（Button/Space 交互）；日期演示统一基于 sampleData 的 BASE_DATE，结果可复现。
+ */
 import { useState } from 'react'
 import { Button, Space } from 'antd'
 import {

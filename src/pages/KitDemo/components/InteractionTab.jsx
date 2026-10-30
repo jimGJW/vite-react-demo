@@ -1,3 +1,14 @@
+/**
+ * KitDemo InteractionTab · 交互类 Kit 组件演示（6 个）
+ * ===============================================================
+ * 做什么：SignaturePad 手写签名、PullToRefresh 下拉刷新、InfiniteScroll 无限滚动、
+ * SortableList 拖拽排序、AutoScrollText 跑马灯、FloatingBall 可拖浮球。
+ * 数据来源：本地 state 模拟（makeRows/INITIAL_CARDS 来自 KitData.js），
+ * 刷新/加载用 setTimeout 模拟网络延迟。
+ * 依赖/插件：antd（React 19 需 v5-patch-for-react-19 补丁）；
+ * @components/Kit 自研组件库（FloatingBall 位置经 storageKey 持久化）。
+ */
+
 import { useState } from 'react'
 import { Card, Col, Row, Space, Switch, Tag, Typography } from 'antd'
 const { Paragraph, Text } = Typography
@@ -10,6 +21,10 @@ import { INITIAL_CARDS, makeRows } from './KitData.js'
 import { ArrowUpOutlined } from '@ant-design/icons'
 import { useI18n, pickLang } from '@i18n/index.js'
 
+/**
+ * 交互类组件演示页：签名/下拉刷新/无限滚动/拖拽排序/跑马灯/浮球六块。
+ * @returns {JSX.Element} 交互类演示 Tab
+ */
 export default function InteractionTab() {
   const { t, lang } = useI18n()
   const [signature, setSignature] = useState('')
@@ -25,6 +40,7 @@ export default function InteractionTab() {
 
   const hasMore = rows.length < 36
 
+  /** 下拉刷新回调：900ms 后在列表头插入一条带时间的记录。@returns {Promise<void>} */
   const handleRefresh = () =>
     new Promise((resolve) => {
       setTimeout(() => {
@@ -36,6 +52,7 @@ export default function InteractionTab() {
       }, 900)
     })
 
+  /** 加载更多：800ms 后追加 6 行，最多 36 行（hasMore 为 false 后显示结束文案）。 */
   const handleLoadMore = () => {
     if (loadingMore || !hasMore) return Promise.resolve()
     setLoadingMore(true)

@@ -1,3 +1,12 @@
+/**
+ * CaseTab · 海洋看板「真实案例」页签组件
+ * ===============================================================
+ * 数据来源：案例数值为 NOAA / NHC 等机构历史通报硬编码，不走网络请求；
+ * 波高分档色经 @lib/earth/glossary.js 的 waveLevel 计算。
+ * 关键约定：CASES 里所有文字字段都是 i18n key（与 GeoBoard 的键引用约定一致）。
+ * 时钟隔离：Clock.jsx 自包含，AstroBoard 的 now 不要动（本页签不持有任何时钟）。
+ */
+
 import { Panel, Metric } from './ui.jsx'
 import { waveLevel } from '@lib/earth/glossary.js'
 import { getTerm } from '@lib/boards/relations.js'
@@ -9,6 +18,10 @@ import KeyTermCard from '@components/KeyTermCard/KeyTermCard.jsx'
  * 解读真实海洋事件。数值取自 NOAA / NHC / 各国机构的历史通报。
  */
 
+/**
+ * 真实海洋事件列表（静态数据）：飓风 Ian / 2023 厄尔尼诺 / 印度洋海啸。
+ * title/source/metrics 里存 i18n key；tone 存分档色或语义色（红=高危）。
+ */
 const CASES = [
   {
     id: 'ian-2022',
@@ -51,6 +64,12 @@ const CASES = [
   },
 ]
 
+/**
+ * 渲染三个真实海洋事件卡片，附「有效波高」名词解释卡。
+ * @param {object} props
+ * @param {string} [props.theme='dark'] - 主题名，透传给 KeyTermCard
+ * @returns {JSX.Element} 名词卡 + 案例面板列表
+ */
 export default function CaseTab({ theme = 'dark' }) {
   const { t, lang } = useI18n()
   const keyTerm = getTerm('earth', 'waveHeight', lang)

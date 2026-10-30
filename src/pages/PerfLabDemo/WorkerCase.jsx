@@ -27,6 +27,7 @@ export default function WorkerCase() {
   const [busy, setBusy] = useState(null)   // 'main' | 'worker' | null
   const [log, setLog] = useState([])       // [{ mode, ms, error? }]
 
+  /** 追加一条计时记录到日志（保留最近 6 条）。@param {{mode: string, ms: number, error?: string}} entry */
   const pushLog = (entry) => setLog((l) => [entry, ...l].slice(0, 6))
 
   /* 主线程：先让浏览器画出一帧「计算中」，再同步阻塞，

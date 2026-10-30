@@ -23,6 +23,13 @@ const TTL_MS = 5000
 const SCRIPT = [1, 2, 1, 1, 3, 1]
 const QKEYS = { 1: 'agent.cacheQ1', 2: 'agent.cacheQ2', 3: 'agent.cacheQ3' }
 
+/**
+ * 缓存播放器：按 SCRIPT 逐步「提问」，ask 内按 mode 走三条路径并记日志——
+ * ttl 先查缓存（未过期直接命中）、dedup 查 in-flight 表（进行中合并）、否则真实请求。
+ * 请求 700ms 后 settle：移出 in-flight，ttl 模式写入过期时间。
+ * @param {{mode: 'none'|'dedup'|'ttl'}} props 请求策略
+ * @returns {{log: Array<{n: number, q: number, via: string}>, done: boolean, start: Function, reset: Function}} 日志（via: net|dedup|cache）与控制句柄
+ */
 function useCachePlayer({ mode }) {
   const [log, setLog] = useState([]) // { q, via } via: net | dedup | cache
   const [done, setDone] = useState(false)
@@ -82,6 +89,7 @@ function useCachePlayer({ mode }) {
   return { log, done, start, reset }
 }
 
+/** 单策略面板：逐步日志标注每步走的路径（net 红 / dedup 灰 / cache 绿）+ 请求数/命中数统计条 */
 function CachePanel({ mode }) {
   const { t } = useI18n()
   const { log, done, start, reset } = useCachePlayer({ mode })
@@ -119,6 +127,7 @@ function CachePanel({ mode }) {
 
 const MemoPanel = memo(CachePanel)
 
+/** 演示十三入口：技能勾选条 + 三种请求策略面板并排（对比结论：TTL 缓存网络请求最少） */
 function CacheDemo() {
   const { t } = useI18n()
   const [picked, setPicked] = useState(STRATS)

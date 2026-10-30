@@ -23,6 +23,18 @@ import { useI18n } from '@i18n'
 
 const LEGEND_COLOR = '#94a3b8'
 
+/**
+ * 双折线时间趋势图：两条 series 分别读数据的 y1/y2 字段，内置图例与时间轴缩放滑块。
+ * @param {Array<{x:string, y1:number, y2:number}>} data - 按时间排好的数据点
+ * @param {number} [height=260] - 图表高度（像素）
+ * @param {string[]} [seriesNames] - 两条线的名称，缺省走 i18n
+ * @param {string[]} [colors] - 两条线的颜色
+ * @param {boolean} [smooth=true] - 是否平滑曲线
+ * @param {boolean} [showZoom=true] - 是否显示 dataZoom 缩放滑块
+ * @param {boolean} [showLegend=true] - 是否显示图例
+ * @param {string} [className=''] - 追加到容器的类名
+ * @returns {JSX.Element} 图表容器节点
+ */
 export default function TimelineChart({
   data = [],
   height = 260,

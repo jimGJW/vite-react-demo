@@ -1,3 +1,13 @@
+/**
+ * DrilledBarChart · 二级柱状图（点击钻取 Drill-down）
+ * ===============================================================
+ * 谁在用它：需要「一级分类 → 二级明细」下钻展示的页面。
+ * 改坏影响：钻取/返回（面包屑）失效，二级数据无法查看。
+ * 数据来源：props.data 一级每项带 children 数组作为二级数据（约定见下方 JSDoc）。
+ * 关键约定：本项目 Charts/ 目录全部为手写 SVG 实现（零图表库依赖）；
+ *   若需 echarts，唯一注册点在 src/lib/echarts.js，与本目录组件无关。
+ * 依赖/插件：react（Hooks）；共享工具来自 ./shared.jsx（PALETTE/niceBounds 等）。
+ */
 import { useState, useMemo, useId } from 'react'
 import {
   useMounted, niceBounds, ChartEmpty, ChartSkeleton, ChartHeader,

@@ -1,3 +1,14 @@
+/**
+ * NotificationProvider · 通知中心 Provider（Toast 堆叠 + 历史抽屉）
+ * ===============================================================
+ * 谁在用它：应用根节点包裹；页面用 useNotification() 发通知，
+ *   Header 挂 NotificationDrawer 展示历史与未读徽标。
+ * 改坏影响：全站通知弹不出、历史与未读状态丢失。
+ * 数据来源：纯前端内存状态（通知条目数组 + 计时器 Map），刷新即清空。
+ * 关键约定：Toast 与抽屉都经 createPortal 挂到 document.body；
+ *   duration=0 表示常驻；卸载时统一清理计时器避免泄漏。
+ * 依赖/插件：react（Hooks）、react-dom（createPortal）、@i18n；零第三方 UI 库。
+ */
 import './Notification.scss'
 import {
   useCallback,

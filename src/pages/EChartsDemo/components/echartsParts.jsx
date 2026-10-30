@@ -1,3 +1,13 @@
+/**
+ * EChartsDemo echartsParts · 五张示例图表卡片与挂载 Hook
+ * ===============================================================
+ * 做什么：柱/折线/饼/雷达/散点五张 Card + useChart（实例生命周期与自适应）。
+ * 关键约定：echarts 按需注册（echarts.use 只列本页用到的模块，包体更小）；
+ * option 一律 useMemo 包裹，避免每次渲染触发 setOption 全量重绘。
+ * 依赖/插件：echarts/core 按需引入（图表/组件/渲染器分别 import）；
+ * antd（Card/Segmented；React 19 需 v5-patch-for-react-19 补丁）。
+ */
+
 import { useEffect, useRef, useState, useMemo } from 'react'
 import * as echarts from 'echarts/core'
 import { BarChart, LineChart, PieChart, RadarChart, ScatterChart } from 'echarts/charts'
@@ -9,6 +19,7 @@ import { CanvasRenderer } from 'echarts/renderers'
 import { Card, Segmented } from 'antd'
 import { useI18n } from '@i18n/index.js'
 
+// 按需注册：本文件五张图用到的图表类型、组件与渲染器（缺一项对应能力就静默不显示）
 echarts.use([
   BarChart, LineChart, PieChart, RadarChart, ScatterChart,
   TitleComponent, TooltipComponent, GridComponent, LegendComponent,
@@ -16,6 +27,7 @@ echarts.use([
   CanvasRenderer,
 ])
 
+/** 散点图演示数据（50 个 [x, y, size]）：模块级生成一次，随页面刷新而变。 */
 export const SCATTER_DATA = (() => {
   const d = []
   for (let i = 0; i < 50; i++) {
@@ -29,6 +41,11 @@ export const SCATTER_DATA = (() => {
 })()
 
 /* —— 通用 Hook：挂载 echarts 实例，resize 自适应 —— */
+/**
+ * 创建 echarts 实例并绑定容器，监听 window resize 与容器尺寸变化，卸载时 dispose。
+ * @param {object} option - echarts 配置项；引用变化即 setOption(notMerge: true) 全量替换
+ * @returns {React.RefObject<HTMLDivElement>} 挂到图表容器 div 上的 ref
+ */
 export function useChart(option) {
   const ref = useRef(null)
   const chartRef = useRef(null)
@@ -58,6 +75,7 @@ export function useChart(option) {
 }
 
 /* —— 1. 柱状图 —— */
+/** 柱状图卡片：三产品四季销量，Segmented 切换分组/堆叠（stack: 'total'）。 */
 export function BarChartCard() {
   const { t } = useI18n()
   const [stack, setStack] = useState(false)
@@ -86,6 +104,7 @@ export function BarChartCard() {
 }
 
 /* —— 2. 折线图 —— */
+/** 折线图卡片：实际 vs 预测双系列，Segmented 切换平滑/折直（smooth）。 */
 export function LineChartCard() {
   const { t } = useI18n()
   const [smooth, setSmooth] = useState(true)
@@ -113,6 +132,7 @@ export function LineChartCard() {
 }
 
 /* —— 3. 饼图 —— */
+/** 饼图卡片：访问来源占比，Segmented 切换环形/实心（radius 数组 vs 单值）。 */
 export function PieChartCard() {
   const { t } = useI18n()
   const [ring, setRing] = useState(true)
@@ -146,6 +166,7 @@ export function PieChartCard() {
 }
 
 /* —— 4. 雷达图 —— */
+/** 雷达图卡片：六维预算 vs 实际开销，静态 option（useMemo 依赖为空数组）。 */
 export function RadarChartCard() {
   const { t } = useI18n()
   const option = useMemo(() => ({
@@ -179,6 +200,7 @@ export function RadarChartCard() {
 }
 
 /* —— 5. 散点图 —— */
+/** 散点图卡片：三值数据 [x, y, size]，气泡大小由第三维 symbolSize 函数映射。 */
 export function ScatterChartCard() {
   const { t } = useI18n()
   const data = SCATTER_DATA

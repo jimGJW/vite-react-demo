@@ -1,3 +1,11 @@
+/**
+ * FormatDemos · 格式化与脱敏演示
+ * ===============================================================
+ * 演示 Utils 格式化族：日期模板、相对时间、天数差、文件体积、千分位、百分比、mask 打码。
+ * 相对时间卡用固定 now（2024-01-10 12:00）保证结果不随真实时间漂移；
+ * 脱敏卡用受控 Input 实时看 mask 效果（13800138000 → 138****8000 样式）。
+ * 依赖/插件：antd（Input/Space/Tag）。
+ */
 import { useState } from 'react'
 import { Input, Space, Tag } from 'antd'
 import {

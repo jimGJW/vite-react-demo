@@ -19,6 +19,7 @@ const STEPS = [
 ]
 
 /* —— 形态②：脉冲思考点 —— */
+/** 形态②实现：运行中 900ms 轮询点亮当前步骤，已完成步骤标灰，停止/重置回到第 0 步 */
 function PulseThinking() {
   const { t } = useI18n()
   const [active, setActive] = useState(0)
@@ -53,6 +54,7 @@ function PulseThinking() {
 
 const FORMS = ['static', 'pulse', 'timeline']
 
+/** 演示三入口：技能勾选条 + 三种思考链形态面板并排（复用 ChatBot 实装的 ThinkingStrip 作基准形态） */
 function ThinkingDemo() {
   const { t } = useI18n()
   const elapsedMs = useMemo(() => STEPS.reduce((n, s) => n + s.ms, 0), [])

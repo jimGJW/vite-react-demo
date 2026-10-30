@@ -154,6 +154,12 @@ export const NLP_RULES = [
     } },
 ]
 
+/**
+ * 自然语言指令 → 结构化 action：按 NLP_RULES 顺序逐条试匹配（顺序即优先级），
+ * 命中即由 rule.extract 填充参数；全部未命中返回 { type: 'unknown', raw }。
+ * @param {string} text 用户指令（建议先经 normalizeVoiceText 归一化）
+ * @returns {object} action 对象（type + 类型相关的参数字段）
+ */
 export function parseNaturalLanguage(text) {
     for (const rule of NLP_RULES) {
         const m = text.match(rule.pattern)

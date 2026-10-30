@@ -25,6 +25,19 @@ import { useI18n } from '@i18n/index.js'
 
 const DEFAULTS = { rowHeight: 36, speed: 28, maxHeight: 220 }
 
+/**
+ * 无缝滚动榜单：内容超出容器高度时垂直循环滚动，悬停暂停，尺寸变化自动重算。
+ * @param {Array} items - 榜单数据
+ * @param {number} [rowHeight=36] - 单行高度（像素）
+ * @param {number} [speed=28] - 滚动速度（像素/秒），时长随位移等比换算
+ * @param {number} [maxHeight=220] - 容器最大高度（像素）
+ * @param {number} [gap=0] - 行间距（像素）
+ * @param {boolean} [pauseOnHover=true] - 鼠标悬停是否暂停滚动
+ * @param {string} [emptyText] - 空态文案（缺省走 i18n）
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @param {Function} [renderItem] - 自定义行渲染 (item, index) => ReactNode
+ * @returns {JSX.Element} 滚动榜单节点
+ */
 export default function AutoScrollList({
   items = [],
   rowHeight = DEFAULTS.rowHeight,

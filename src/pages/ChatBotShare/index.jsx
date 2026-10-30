@@ -1,3 +1,13 @@
+/**
+ * ChatBotShare/index.jsx · 会话分享落地页（SharedConversationView 演示）
+ * ===============================================================
+ * 经 userShareId 查询参数渲染分享会话只读视图，支持「生成新分享 ID /
+ * 卡片渲染开关 / 水印开关 / 续写回流（onContinue → 主聊天页）」等演示开关。
+ * 数据来源：createMockApi 内置模拟数据（toShareRequest 包装成分享请求）。
+ * 使用方式：路由 /share?userShareId=xxx；缺省用 DEFAULT_SHARE_ID。
+ * 改坏影响：分享页白屏或续写回流断链（分享组件本体在 @components/ChatBot）。
+ * 依赖/插件：antd（布局/开关/弹窗）+ react-router-dom（查询参数）。
+ */
 import { useCallback, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
@@ -34,6 +44,10 @@ const { Title, Paragraph, Text } = Typography
 
 import { DEFAULT_SHARE_ID, USAGE, CONTRACT, PITFALLS, WatermarkLayer } from './components/shareParts.jsx'
 
+/**
+ * 会话分享落地页组件：演示开关 + SharedConversationView + 协议/踩坑说明。
+ * @returns {JSX.Element} 分享落地页内容
+ */
 export default function ChatBotShareDemo() {
   const { t } = useI18n()
   const navigate = useNavigate()

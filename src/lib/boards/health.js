@@ -9,6 +9,11 @@
  * 刚发起请求还没回来的（无 data 也无 error）不算正常，也不算故障——那是「等待」。
  */
 
+/**
+ * 汇总本看板各数据源 hook 的状态为 { ok, total }。
+ * @param {Array<{data?: object, error?: object}>} states 各源的状态对象列表
+ * @returns {{ok: number, total: number}} ok = 正常源数（有数据、无报错、未被标 stale）
+ */
 export function healthOf(states) {
   const total = states.length
   const ok = states.filter((s) => s && s.data && !s.error && !s.data.stale).length

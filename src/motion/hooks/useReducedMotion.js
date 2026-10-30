@@ -1,3 +1,12 @@
+/**
+ * useReducedMotion.js · 系统减少动效偏好监听 Hook
+ * ===============================================================
+ * 监听 prefers-reduced-motion: reduce 媒体查询，供其余动效 hooks 判断是否降级。
+ * 数据来源：window.matchMedia；CSS 侧降级统一在 motion.scss 的媒体查询里做。
+ * 关键约定：初值同步读取 matchMedia，避免首帧 false 再翻转造成的动画闪现。
+ * 改坏影响：所有依赖它的动效（useCountUp/useTilt 等）不再尊重无障碍偏好。
+ * 依赖/插件：仅 react（matchMedia 为浏览器原生 API）。
+ */
 import { useEffect, useState } from 'react'
 
 /**

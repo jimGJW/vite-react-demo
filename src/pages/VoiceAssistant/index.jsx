@@ -11,6 +11,8 @@ import './index.scss'
  * 区别只在于渲染形态：页面内嵌 vs 浮层弹窗。
  *
  * 点「交给 AI Agent →」会把识别出的文字转交全局 AI Agent 执行。
+ *
+ * @returns {JSX.Element} 语音助手页
  */
 export default function VoiceAssistant() {
   const assistants = useAssistants()

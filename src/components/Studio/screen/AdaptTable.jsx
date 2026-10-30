@@ -21,6 +21,19 @@ import { useI18n } from '@i18n/index.js'
  */
 
 
+/**
+ * 大屏自适应表格：列宽百分比平分且可拖拽调整、行高可拖拽、单元格超宽自动跑马灯。
+ * @param {Array<{key:string, title:ReactNode, width?:number, render?:(value,row,index)=>ReactNode}>} columns - 列定义（width 为相对权重，可缺省）
+ * @param {Array<object>} dataSource - 行数据
+ * @param {number} [rowHeight=38] - 初始行高（像素）
+ * @param {number} [headerHeight=42] - 表头高度（像素）
+ * @param {boolean} [marquee=true] - 内容超宽时是否启用跑马灯
+ * @param {boolean} [autoScroll=false] - 行数超出时是否整表自动滚动
+ * @param {number} [maxBodyHeight=240] - 表体最大高度（像素）
+ * @param {string} [emptyText] - 空态文案（缺省走 i18n）
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 表格节点
+ */
 export default function AdaptTable({
   columns = [],
   dataSource = [],

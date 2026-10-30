@@ -1,3 +1,13 @@
+/**
+ * OrbitLab · 星际轨道实验室（Canvas 2D 太阳系模拟主页）
+ * ===============================================================
+ * 数据来源：orbitData.js——scripts/orbit-data.py 用 JPL J2000 轨道要素预采样
+ * 的三维坐标点，前端只做压缩/投影/动画，不跑任何天体力学方程。
+ * 关键约定：模拟时钟权威副本在 simRef（rAF 闭包读），state 仅供控件渲染；
+ * 面板动态读数经 data-live 直写 DOM，绕开 React 渲染循环。
+ * 时钟隔离：Clock.jsx 自包含，AstroBoard 的 now 不要动（本页时钟是 simRef.days）。
+ */
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   meta, SUN, BODIES, DEFAULT_PICK, COMPRESS, SCALE_MODES, MAX_COMPRESSED,
@@ -10,6 +20,12 @@ import './index.scss'
 
 /* ============================ 组件 ============================ */
 
+/**
+ * 页面主组件：星空背景 + 八大行星轨道 Canvas 动画 + 信息面板与控制条。
+ * 双轨状态设计：simRef 是模拟运行的唯一权威（rAF 闭包直接读），
+ * 同名 useState 只服务控件 UI；点击/悬停经 hitTest 换算屏幕坐标选星。
+ * @returns {JSX.Element} 轨道实验室整页
+ */
 export default function OrbitLab() {
   const rootRef = useRef(null)
   const stageRef = useRef(null)

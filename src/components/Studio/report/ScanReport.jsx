@@ -33,6 +33,12 @@ const SEV_LABEL = {
   info: 'studio.comp.sevInfo',
 }
 
+/**
+ * 安全扫描报告卡片：严重度分布条 + 风险评分仪表盘 + 可按严重度过滤的明细列表。
+ * @param {{title?:string, findings:Array<{id:string, severity:'critical'|'high'|'medium'|'low'|'info', title:string, location?:string, detail?:string}>}} report - 结构化扫描报告
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 报告卡片节点
+ */
 export default function ScanReport({ report, className = '' }) {
   const { t } = useI18n()
   const findings = useMemo(() => report?.findings || [], [report])

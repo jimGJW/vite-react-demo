@@ -1,3 +1,12 @@
+/**
+ * ChangelogDrawer · 功能版本时间轴抽屉（改动详情展示）
+ * ===============================================================
+ * 谁在用它：Header 的 ChangelogMenu 下拉选中后由 ChangelogContext 控制开合。
+ * 改坏影响：版本时间轴抽屉打不开或批次筛选失效。
+ * 数据来源：releases.js 的 RELEASES / getRelease / isFreshRelease（批次与 FRESH_DAYS 窗口）。
+ * 关键约定：selected='all' 展示全部批次；「新」批次整组标红并挂徽标。
+ * 依赖/插件：antd（Drawer/Segmented/Timeline/Tag，React 19 需 v5-patch-for-react-19 补丁）、@i18n。
+ */
 import { Drawer, Segmented, Timeline, Tag } from 'antd'
 import { RELEASES, getRelease, isFreshRelease } from './releases.js'
 import { useChangelog } from '@/contexts/ChangelogContext.jsx'
@@ -11,6 +20,10 @@ import './Changelog.scss'
  * - 按批次分组，每组用 antd Timeline 列出该批次的全部改动及其改动时间。
  * - 「新」批次（FRESH_DAYS 窗口内）：整组标红——日期/标题/条目红色强调，
  *   并挂「新」徽标；过窗自动恢复批次原色。
+ */
+/**
+ * 渲染功能版本时间轴抽屉（受 ChangelogContext 控制开合与批次筛选）。
+ * @returns {JSX.Element}
  */
 export function ChangelogDrawer() {
   const { open, closeChangelog, selected, setSelected } = useChangelog()

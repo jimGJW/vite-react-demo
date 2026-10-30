@@ -1,9 +1,28 @@
+/**
+ * PieChart · 饼图（扇区 + 图例）
+ * ===============================================================
+ * 谁在用它：占比构成展示场景；也被 SwitchableChart 内嵌调用（pie 类型）。
+ * 改坏影响：饼图渲染异常或扇区 hover 位移失效。
+ * 数据来源：props.data = [{ label, value, color? }]，纯前端传入。
+ * 关键约定：本项目 Charts/ 目录全部为手写 SVG 实现（零图表库依赖）；
+ *   若需 echarts，唯一注册点在 src/lib/echarts.js，与本目录组件无关。
+ * 依赖/插件：react（Hooks）；共享工具来自 ./shared.jsx（polar/PALETTE 等）。
+ */
 import { useState } from 'react'
 import {
   useMounted, polar, ChartEmpty, ChartSkeleton, ChartHeader,
   Tooltip, PALETTE, DEFAULT_FORMAT,
 } from './shared.jsx'
 
+/**
+ * 生成饼图扇区 SVG 路径（起止角为角度制，-90° 为 12 点方向）。
+ * @param {number} cx 圆心 x
+ * @param {number} cy 圆心 y
+ * @param {number} r 扇区半径
+ * @param {number} a0 起始角（度）
+ * @param {number} a1 结束角（度）
+ * @returns {string} SVG path d 属性字符串
+ */
 function sectorPath(cx, cy, r, a0, a1) {
   const start = polar(cx, cy, r, a0)
   const end = polar(cx, cy, r, a1)

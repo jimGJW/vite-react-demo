@@ -13,6 +13,7 @@ import SkillPicker from './SkillPicker.jsx'
 const MODES = ['instant', 'char', 'word']
 const SPEEDS = [30, 55, 90]
 
+/** 单形态面板：instant 直接整段显示，char/word 走 useSimulatedStream 打字机输出，附进度条与百分比 */
 function RenderPane({ mode, text, speed }) {
   const { t } = useI18n()
   const { out, running, done, start, stop, reset } = useSimulatedStream({ text, mode, speed })
@@ -41,6 +42,7 @@ function RenderPane({ mode, text, speed }) {
 
 const MemoPane = memo(RenderPane)
 
+/** 演示二入口：速度档位（慢/中/快）+ 技能勾选条 + 三种渲染形态面板并排 */
 function RenderModeDemo() {
   const { lang, t } = useI18n()
   const text = pickText(STREAM_TEXT, lang)

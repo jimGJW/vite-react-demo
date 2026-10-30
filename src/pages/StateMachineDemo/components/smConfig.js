@@ -1,4 +1,14 @@
+/**
+ * StateMachineDemo smConfig · 工单状态机定义与状态图坐标
+ * ===============================================================
+ * 做什么：TICKET 工单流转机（draft→reviewing→approved/rejected→archived，
+ * 含 REVOKE/REEDIT 回退）、事件名多语标签、SVG 状态图节点坐标。
+ * 数据来源：全部硬编码；机器由 @components/StateMachine/machine.js 的
+ * createMachine 创建，非法流转由 transition() 拦截返回 { ok: false }。
+ */
+
 import { createMachine } from "@components/StateMachine/machine.js"
+/** 工单状态机：每个 state 带 label/desc（多语结构）与 on（事件 → 次态）。 */
 export const TICKET = createMachine({
   initial: 'draft',
   states: {
@@ -10,6 +20,7 @@ export const TICKET = createMachine({
   },
 })
 
+/** 事件名 → 多语按钮文案；ALL_EVENTS 是其 key 列表（按钮渲染顺序）。 */
 export const EVENT_LABEL = {
   SUBMIT: { 'zh-CN': '提交审核', en: 'Submit for review' },
   APPROVE: { 'zh-CN': '审批通过', en: 'Approve' },

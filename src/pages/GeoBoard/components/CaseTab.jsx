@@ -1,3 +1,12 @@
+/**
+ * CaseTab · 地球看板「真实案例」页签组件
+ * ===============================================================
+ * 数据来源：案例数值为公开史料硬编码（USGS / EMSC / JMA / NOAA 历史记录），
+ * 不走网络请求；颜色分档经 @lib/earth/glossary.js 词典计算。
+ * 时钟隔离：Clock.jsx 自包含，AstroBoard 的 now 不要动（本页签也不持有任何时钟）。
+ * 渲染方式：所有面向用户的文案都是 i18n key，经 useI18n().t() 解析。
+ */
+
 import { Panel, Metric } from './ui.jsx'
 import { magBand, depthClass } from '@lib/earth/glossary.js'
 import { getTerm } from '@lib/boards/relations.js'
@@ -12,6 +21,10 @@ import { useI18n } from '@i18n/index.js'
  * CASES 只存「键引用 + 非译值」（M7.8 / RED 等），面向用户的文字在组件内经 t() 解析。
  */
 
+/**
+ * 真实案例列表（静态数据）。metrics.tone 存的是「分档色」（经 magBand/depthClass 计算），
+ * value 存非译值原文（如 M7.8 / RED），只有 valueKey 指向的值需要走 i18n。
+ */
 const CASES = [
   {
     id: 'turkey-2023',
@@ -54,6 +67,12 @@ const CASES = [
   },
 ]
 
+/**
+ * 渲染三个真实历史事件卡片（土耳其双震 / 汤加火山 / 东日本大地震）。
+ * @param {object} props
+ * @param {string} [props.theme='dark'] - 主题名，透传给 KeyTermCard 控制配色
+ * @returns {JSX.Element} 名词卡片 + 案例面板列表
+ */
 export default function CaseTab({ theme = 'dark' }) {
   const { t, lang } = useI18n()
   const keyTerm = getTerm('earth', 'depth', lang)

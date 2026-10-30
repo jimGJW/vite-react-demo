@@ -1,3 +1,13 @@
+/**
+ * KitDemo FormTab · 表单类 Kit 组件演示（3 个）
+ * ===============================================================
+ * 做什么：TagInput 标签输入、AsyncSelect 异步搜索下拉（单选/多选/autoLoad）、
+ * TimeRangeInput 时间段列表（含 maxHours 重叠校验演示）。
+ * 数据来源：初始值与异步 loadDevices 来自 KitData.js（模拟接口）。
+ * 依赖/插件：antd（React 19 需 v5-patch-for-react-19 补丁）；
+ * @components/Kit 自研组件库。
+ */
+
 import { useState } from 'react'
 import { Button, Card, Col, Row, Space, Tag, Typography } from 'antd'
 const { Paragraph } = Typography
@@ -9,6 +19,10 @@ import {
 import { DEFAULT_RANGES, OVERLAP_RANGES, INITIAL_TAGS, loadDevices } from './KitData.js'
 import { useI18n } from '@i18n/index.js'
 
+/**
+ * 表单类组件演示页：标签输入 / 异步下拉 / 时间段输入三块。
+ * @returns {JSX.Element} 表单类演示 Tab
+ */
 export default function FormTab() {
   const { t } = useI18n()
   const [tags, setTags] = useState(INITIAL_TAGS)

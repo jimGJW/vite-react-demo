@@ -1,3 +1,13 @@
+/**
+ * LanguageSwitch · 顶栏语言切换下拉（多语言入口）
+ * ===============================================================
+ * 谁在用它：顶部导航右侧；语言列表来自 @i18n 的 LANGUAGES。
+ * 改坏影响：全站多语言切换入口失效。
+ * 数据来源：@i18n 的 LANGUAGES（含 flag/color/mark 元数据）与 useI18n 上下文。
+ * 关键约定：无国旗 emoji 的语种回退为字母徽标；切换时国旗 key 变化触发 pop 动画。
+ * 依赖/插件：antd（Dropdown/Tooltip，React 19 需 v5-patch-for-react-19 补丁）、
+ *   @ant-design/icons（CheckOutlined）、@i18n。
+ */
 import { useMemo } from 'react'
 import { Dropdown, Tooltip } from 'antd'
 import { CheckOutlined } from '@ant-design/icons'

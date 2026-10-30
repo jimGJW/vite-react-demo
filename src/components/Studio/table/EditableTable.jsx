@@ -6,6 +6,13 @@ import { useI18n } from '@i18n/index.js'
  * 行内编辑表格：点击「编辑」整行切换为输入框 / 下拉，保存即写回。
  * 来自某存量后台项目的行内编辑思路，去 redux / antd3 重写。
  */
+/**
+ * 行内编辑表格组件：整行进入编辑态，可编辑列按类型渲染输入框/下拉，保存/取消以备份行回滚。
+ * @param {Array<{key:string, title:ReactNode, editable?:boolean|'select', options?:Array, render?:(value,row)=>ReactNode}>} columns - 列定义，editable 为 'select' 时用下拉
+ * @param {Array<object>} data - 初始行数据（组件内部维护可编辑副本）
+ * @param {string} [rowKey='id'] - 行唯一键字段名
+ * @returns {JSX.Element} 行内编辑表格节点
+ */
 export default function EditableTable({ columns = [], data = [], rowKey = 'id' }) {
   const { t } = useI18n()
   const [rows, setRows] = useState(() => data.map((r) => ({ ...r })))

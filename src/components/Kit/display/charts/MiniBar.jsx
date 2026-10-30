@@ -14,6 +14,18 @@ import { AXIS_LINE, SPLIT_LINE, baseGrid, tooltipBase } from './chartBase.js'
  *   <MiniBar data={[{ x: '一', y: 8 }, ...]} height={80} showLabel />
  */
 
+/**
+ * 迷你柱状图：圆角柱 + 可选顶部数值标签，适合分布类数据。
+ * @param {Array<{x:string|number, y:number}>} data - 数据点数组
+ * @param {number} [height=80] - 图表高度（像素）
+ * @param {string} [color='#4f46e5'] - 柱子与标签颜色
+ * @param {boolean} [showAxis=true] - 是否显示坐标轴
+ * @param {boolean} [showLabel=false] - 是否在柱顶显示数值
+ * @param {boolean} [showTooltip=true] - 是否启用悬浮提示
+ * @param {number} [min] - y 轴固定下界，缺省自动
+ * @param {string} [className=''] - 追加到容器的类名
+ * @returns {JSX.Element} 图表容器节点
+ */
 export default function MiniBar({
   data = [],
   height = 80,

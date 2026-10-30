@@ -1,3 +1,13 @@
+/**
+ * useWebQrScanner.jsx · 摄像头扫码命令式入口
+ * ===============================================================
+ * 提供 openQrScanner：拉起全屏扫码遮罩，识别成功回调后自动销毁；
+ * 同一时刻仅允许一个扫码弹窗（模块级 scanningLock 互斥）。
+ * 另兼容旧名 useWebQrScanner 导出——它并非 Hook（内部不用任何 Hook）。
+ * 数据来源：摄像头视频流（qr-scanner 解码），并支持上传图片静态识别。
+ * 改坏影响：ScanDemo 等扫码功能完全失效；锁未释放会导致扫码再也打不开。
+ * 依赖/插件：qr-scanner（扫码解码库，含 Worker 资源；摄像头需 https/localhost 环境）。
+ */
 import { createRoot } from 'react-dom/client'
 import QrScanner from 'qr-scanner'
 import { ScannerOverlay } from './QrScannerOverlay.jsx'
@@ -36,6 +46,11 @@ function readPersistedLang() {
   return DEFAULT_LANG
 }
 
+/**
+ * 拉起全屏摄像头扫码弹窗（命令式，非 Hook）。
+ * @param {{onSuccess?: Function, onCancel?: Function, onError?: Function}} options 识别成功/取消/出错回调
+ * @returns {Function} 清理函数：调用即销毁弹窗（等同用户取消）
+ */
 export function openQrScanner({ onSuccess, onCancel, onError }) {
   const lang = readPersistedLang()
   const t = (key) => translate(MESSAGES, lang, key)

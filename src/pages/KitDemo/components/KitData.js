@@ -314,6 +314,7 @@ export const INITIAL_TAGS = ['周巡检', '月校准', '季度保养']
 /** 倒计时目标写在模块级：渲染期调用 Date.now() 会被判为不纯函数 */
 export const COUNTDOWN_TARGET = Date.now() + 2 * 3600 * 1000 + 45 * 1000
 
+/** 生成分页演示用的行数据：从 start 起连续 count 行，编号与时间为合成值 */
 export function makeRows(start, count) {
   return Array.from({ length: count }, (_, i) => ({
     id: `r_${start + i}`,

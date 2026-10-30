@@ -1,3 +1,11 @@
+/**
+ * NewHookDemos · 新增 Hook 演示
+ * ===============================================================
+ * 演示 useNow（1s 心跳时钟）、useCountdown（启 / 停 / 重置三态控制）、
+ * useSet（多选集合，toggle/has/clear/toArray）、useUpdate（强制重渲染）、
+ * useEventListener（声明式监听，组件卸载自动解绑——keydown 实时记录最后按键）。
+ * 依赖/插件：antd（Button/Space）；日期展示复用 formatDate/weekdayOf。
+ */
 import { useState } from 'react'
 import { Button, Space } from 'antd'
 import { formatDate, weekdayOf, useNow, useCountdown, useSet, useUpdate, useEventListener } from '@components/Utils/index.js'

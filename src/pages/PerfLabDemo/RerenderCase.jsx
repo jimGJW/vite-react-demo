@@ -20,6 +20,14 @@ const INITIAL_ITEMS = [
 ]
 
 /* 三者共用同一个渲染体，唯一区别是外层有没有 memo、props 是不是稳定引用 */
+/**
+ * 三个实验组的共用渲染体：标题 + RenderTally 渲染计数 + 选项按钮组。
+ * @param {object} props
+ * @param {{title: object, note: object}} props.variant - 组别文案（多语结构）
+ * @param {{label: string, items: Array<{id: string, name: object}>}} props.data - 列表数据
+ * @param {Function} props.onPick - 选中某项的回调
+ * @returns {JSX.Element}
+ */
 function ChildBody({ variant, data, onPick }) {
   const { t, lang } = useI18n()
   const nameText = (name) => (typeof name === 'string' ? name : pickLang(name, lang))

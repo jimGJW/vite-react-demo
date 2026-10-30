@@ -1,3 +1,11 @@
+/**
+ * StorageDemos · 存储与环境演示
+ * ===============================================================
+ * 演示 useLocalStorage（用法同 useState，写入即持久化、刷新不丢，可带 expire 过期）、
+ * useOnline（navigator.onLine + 事件监听的网络状态）、
+ * useMediaQuery（响应式断点，随窗口宽度实时翻转）。
+ * 依赖/插件：antd（Input/Tag）。
+ */
 import { Input, Tag } from 'antd'
 import { useLocalStorage, useOnline, useMediaQuery } from '@components/Utils/index.js'
 import DemoCard from './DemoCard.jsx'

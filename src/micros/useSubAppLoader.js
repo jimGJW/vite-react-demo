@@ -1,3 +1,15 @@
+/**
+ * useSubAppLoader.js · qiankun 子应用装载器 Hook
+ * ===============================================================
+ * 封装单个子应用的加载/卸载/状态机（idle/loading/loaded/error）与容器 ref。
+ * 数据来源：micros/config.js 注册表 + qiankunHost.loadMicro（qiankun 微前端内核）。
+ * 关键约定：同一时刻只能有一个子应用处于加载流程（生命周期桥全局单例，并发互覆）；
+ * 子应用菜单经 registerMenu 注册进 SubAppContext，离开宿主页自动卸载清空。
+ * 改坏影响：micro-vue / micro-angular / micro-frontend 宿主页无法装载子应用，
+ * 侧边栏动态菜单与内部路由高亮联动一并失效。
+ * 依赖/插件：qiankun + vite-plugin-qiankun（微前端：主应用 :5173，vue :7101，
+ * angular :7102；宿主页每页只加载一个子应用）。
+ */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MICRO_APPS } from './config.js'
 import { loadMicro } from './qiankunHost.js'

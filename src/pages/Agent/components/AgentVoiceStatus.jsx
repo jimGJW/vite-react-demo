@@ -1,3 +1,10 @@
+/**
+ * AgentVoiceStatus.jsx · Agent 语音状态条
+ * ===============================================================
+ * 展示录音中（波形动画）/ 本地识别中 / 首次下载 Whisper 模型进度三种互斥状态，
+ * 均不活跃时由父级（UniversalPageAgent）不渲染本组件。
+ * 文案走 i18n agent.voice.* 键（新增键走 scripts/i18n-set.mjs）。
+ */
 import { memo } from 'react'
 import { useI18n } from '@i18n/index.js'
 

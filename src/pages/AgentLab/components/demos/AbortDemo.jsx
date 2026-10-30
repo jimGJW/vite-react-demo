@@ -24,6 +24,13 @@ const CHARS = 42
 const TICK_MS = 100
 const TICK_CHARS = 3
 
+/**
+ * 单面板播放器：按 mode 驱动一条模拟流式请求的输出与取消。
+ * 所有定时器收进 timersRef 批量清理，重开/重置先 clearAll，切走面板卸载即停。
+ * 中断语义：abort 后已输出字符保留（n 不回退），仅状态记为 canceled。
+ * @param {{mode: 'manual'|'timeout'|'stale'}} props 演示的取消策略
+ * @returns {{status: string, chars: number, log: Array, start: Function, stop: Function, reset: Function}} 状态与控制句柄
+ */
 function useAbortPlayer({ mode }) {
   const { t } = useI18n()
   const [status, setStatus] = useState('idle') // idle | streaming | canceled | ok
@@ -124,6 +131,7 @@ function useAbortPlayer({ mode }) {
   return { status, chars, log, start, stop, reset }
 }
 
+/** 单策略面板：进度条 + 事件日志 + 开始/停止/重置，memo 化避免兄弟面板联动重渲染 */
 function AbortPanel({ mode }) {
   const { t } = useI18n()
   const { status, chars, log, start, stop, reset } = useAbortPlayer({ mode })
@@ -163,6 +171,7 @@ function AbortPanel({ mode }) {
 
 const MemoPanel = memo(AbortPanel)
 
+/** 演示九入口：技能勾选条（取消勾选即整块卸载、定时器随之清理）+ 三种取消策略面板并排 */
 function AbortDemo() {
   const { t } = useI18n()
   const [picked, setPicked] = useState(STRATS)

@@ -21,6 +21,7 @@ const GROUPS = [
 ]
 
 /* 造数据：10 万行也能在百毫秒内生成完 */
+/** 批量生成演示行；value 用质数取模散列，避免肉眼可察的规律。 */
 function buildRows(n, lang) {
   const rows = new Array(n)
   for (let i = 0; i < n; i += 1) {

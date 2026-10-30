@@ -1,3 +1,13 @@
+/**
+ * Compare/TwoWay/index.jsx · 组件对比：双向绑定 受控组件 vs v-model
+ * ===============================================================
+ * React 侧演示受控组件约定（value + onChange）：输入框/开关/滑块/自定义 Counter；
+ * Vue 侧经 vueAppPath 在 qiankun 子应用加载 /pattern/two-way 同题演示
+ * （v-model 与 3.4+ defineModel）。
+ * 数据来源：内置演示状态 + i18n compare.twoWay.* 键（新增键走 scripts/i18n-set.mjs）。
+ * 使用方式：路由 /compare-two-way。
+ * 依赖/插件：antd（UI）；Vue 部分由 qiankun 子应用（micro-apps/vue-app）运行时提供。
+ */
 import { useState } from 'react'
 import { Input, Switch, Slider, Space, Tag, Divider, Typography } from 'antd'
 import CompareLayout from '@/utils/CompareLayout.jsx'
@@ -13,6 +23,11 @@ const { Text } = Typography
    - 滑块
    - 自定义组件：实现类似 v-model 的 value/onChange 约定
    ===================================================================== */
+/**
+ * 自定义受控组件：实现 value/onChange 约定（对应 Vue 的 v-model 糖）。
+ * @param {{value: number, onChange?: Function, label?: string}} props 当前值、变更回调与标签
+ * @returns {JSX.Element} 计数器
+ */
 function CustomCounter({ value, onChange, label }) {
   const { t } = useI18n()
   const dec = () => onChange?.(value - 1)
@@ -27,6 +42,10 @@ function CustomCounter({ value, onChange, label }) {
   )
 }
 
+/**
+ * React 演示区：三种受控控件 + 自定义受控组件，全部状态提升到本组件。
+ * @returns {JSX.Element} 双向绑定演示区
+ */
 function ReactDemo() {
   const { t } = useI18n()
   const [name, setName] = useState(t('compare.twoWay.demoName'))
@@ -83,6 +102,10 @@ function ReactDemo() {
 }
 
 /* ========== 页面 ========== */
+/**
+ * 双向绑定对比页：React 演示 + Vue 子应用 + 差异表 + 代码对照。
+ * @returns {JSX.Element} 对比页
+ */
 export default function CompareTwoWay() {
   const { t } = useI18n()
   return (

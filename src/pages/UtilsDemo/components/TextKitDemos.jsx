@@ -1,3 +1,12 @@
+/**
+ * TextKitDemos · 字符串 / 校验 / 配色演示
+ * ===============================================================
+ * 三张卡：字符串增强（截断/字数/全半角/trimAll/slug/initials/正则转义）、
+ * 常用格式校验（绿标签即通过，可试手机号/邮箱/身份证/URL/数字/纯中文）、
+ * 稳定配色（colorFromString 同名同色 + contrastColor 按背景亮度自动黑/白前景）。
+ * 三张卡均为受控 Input 实时联动，输入即见输出。
+ * 依赖/插件：antd（Input/Space/Tag）。
+ */
 import { useState } from 'react'
 import { Input, Space, Tag } from 'antd'
 import {

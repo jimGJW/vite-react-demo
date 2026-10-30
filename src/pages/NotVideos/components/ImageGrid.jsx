@@ -17,6 +17,12 @@ import { fmtSize } from './notVideoUtils.js'
 const PAGE = 48
 const NEAR_BOTTOM = 400
 
+/**
+ * 图片网格实现：首屏 PAGE 张，滚动近底部增量追加。
+ * @param {object} props
+ * @param {Array<{rel: string, url: string, size: number}>} props.images - 图片列表（rel 相对路径）
+ * @returns {JSX.Element|null} 网格；images 为空时返回 null
+ */
 function ImageGridImpl({ images }) {
   const { t } = useI18n()
   const [shown, setShown] = useState(PAGE)

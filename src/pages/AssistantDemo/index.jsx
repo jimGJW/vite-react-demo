@@ -1,3 +1,13 @@
+/**
+ * AssistantDemo/index.jsx · 快捷助手接入方式演示页
+ * ===============================================================
+ * 演示在其他页面唤起语音助手 / AI Agent 的 4 种方式：
+ * ① useAssistants() Hook ② openAssistant/closeAssistant/controlAssistant 命令式 API
+ * ③ window 自定义事件 app:assistant ④ 独立挂载 VoiceAssistantPanel。
+ * 数据来源：@components/Assistants 的全局助手中心（Provider 已挂 App.jsx）。
+ * 使用方式：路由 /assistant-demo；各小节由 assistantParts.jsx 的 Method 容器渲染。
+ * 依赖/插件：antd（排版/按钮）。
+ */
 import { useState } from 'react'
 import { Button, Tag, Typography } from 'antd'
 import {
@@ -15,6 +25,10 @@ const { Paragraph, Text, Title } = Typography
 
 import {  Method } from './components/assistantParts.jsx'
 
+/**
+ * 助手接入方式演示页组件：四种唤起方式各一个小节，按钮即真实可用的演示。
+ * @returns {JSX.Element} 演示页内容
+ */
 export default function AssistantDemo() {
   const { t } = useI18n()
   const assistants = useAssistants()

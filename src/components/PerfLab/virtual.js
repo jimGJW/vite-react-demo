@@ -1,3 +1,14 @@
+/**
+ * PerfLab/virtual · 虚拟滚动与帧率统计的纯函数工具集
+ * ===============================================================
+ * 谁在用它：VirtualList（computeVisibleRange）、PerfLab 页面（summarizeFrames /
+ *   toPolylinePoints 画 FPS 折线）。
+ * 改坏影响：虚拟滚动区间计算错位、FPS 统计与折线渲染失真。
+ * 关键约定：全部零依赖纯函数，不碰 DOM / React，可用 node 直接跑断言
+ *   （见 tests/unit/perf-lab.test.mjs）。
+ * 数据来源：调用方传入的滚动位置 / 帧间隔数组。
+ * 依赖/插件：仅复用 ../Utils/index.js 的 clamp。
+ */
 import { clamp } from '../Utils/index.js'
 
 export { clamp }

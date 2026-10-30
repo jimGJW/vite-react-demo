@@ -1,3 +1,13 @@
+/**
+ * NestedPieChart · 二级饼图（点击钻取 Drill-down，支持 donut 环形）
+ * ===============================================================
+ * 谁在用它：需要「一级构成 → 二级明细」下钻展示的页面。
+ * 改坏影响：钻取/返回失效，donut 模式中心标签错位。
+ * 数据来源：props.data 一级每项带 children 数组作为二级数据（约定见下方 JSDoc）。
+ * 关键约定：本项目 Charts/ 目录全部为手写 SVG 实现（零图表库依赖）；
+ *   若需 echarts，唯一注册点在 src/lib/echarts.js，与本目录组件无关。
+ * 依赖/插件：react（Hooks）；共享工具来自 ./shared.jsx（polar/PALETTE 等）。
+ */
 import { useState, useMemo } from 'react'
 import {
   useMounted, polar, ChartEmpty, ChartSkeleton, ChartHeader,

@@ -1,3 +1,14 @@
+/**
+ * OrbitLab orbitCore · 行星轨道模拟的核心纯函数与常量
+ * ===============================================================
+ * 做什么：太阳系八大行星的位置插值、速度估算、径向压缩、命中测试等纯函数集。
+ * 数据来源：orbitData.js 的 ORBIT_DATA——由 Python 脚本预采样的轨道点
+ * （每颗星体 SAMPLES 个 xyz 采样点），本文件不做任何实时轨道方程求解。
+ * 关键约定：phase ∈ [0,1) 表示公转周期的比例位置；「按时间均匀 = 按下标均匀」
+ * 依赖平近点角与时间成正比这一性质。性能敏感处（rAF）调用，全部保持纯函数。
+ * 依赖/插件：无第三方依赖，仅复用 @components/Utils 的 clamp。
+ */
+
 import { ORBIT_DATA } from '../orbitData.js'
 
 import { clamp } from '@components/Utils/index.js'
@@ -17,6 +28,7 @@ export const DEFAULT_PICK = 2
 
 /* ============================ 纯函数 ============================ */
 
+/** 线性插值：t=0 返回 a，t=1 返回 b。@param {number} t ∈ [0,1] @returns {number} */
 export const lerp = (a, b, t) => a + (b - a) * t
 
 /** #rrggbb → rgba(...) */
@@ -74,6 +86,7 @@ export const positionAt = (body, phase) => {
   }
 }
 
+/** 点到日心的欧氏距离（AU）。@param {{x:number,y:number,z:number}} p @returns {number} */
 export const radiusOf = (p) => Math.hypot(p.x, p.y, p.z)
 
 /**
@@ -105,6 +118,7 @@ export const simDate = (days) => {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`
 }
 
+/** 已流逝天数 → 人类可读时长（天/年/千年三档）。@param {number} days @returns {string} */
 export const formatDays = (days) => {
   const d = Math.max(0, days)
   if (d < 1000) return `${d.toFixed(1)} 天`

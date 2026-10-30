@@ -1,9 +1,18 @@
+/**
+ * WaveForecast · 国内 5 个冲浪点 24h 浪高预报多线图（纯手绘 SVG）
+ * ===============================================================
+ * 数据来源：父级传入的各点预报序列（经 vite-astro/geo/ocean-proxy.mjs 代理）。
+ * 关键约定：站名 → 线色映射在 SPOT_COLORS 硬编码；缺失色时回落天蓝。
+ * 时钟隔离：Clock.jsx 自包含，AstroBoard 的 now 不要动。
+ */
+
 import { useMemo } from 'react'
 import { useI18n } from '@i18n/index.js'
 import { fmtSiteTime } from './ui.jsx'
 
 /* ---------- 24h 浪高预报（5 站多线，自绘 SVG） ---------- */
 
+/** 冲浪点 key → 线色；新增站点不在此列则统一回落 #0ea5e9 */
 const SPOT_COLORS = {
   qingdao: '#0ea5e9',
   yangtze: '#06b6d4',
@@ -12,6 +21,12 @@ const SPOT_COLORS = {
   sanya: '#6366f1',
 }
 
+/**
+ * 五站 24h 浪高预报折线图，底部附站点色例。
+ * @param {object} props
+ * @param {Array<{key: string, name: string, forecast: Array<{t: string, h: number}>}>} props.spots - 各站预报数据，forecast 少于 2 点的站会被过滤
+ * @returns {JSX.Element|null} 多线图；无有效站时返回 null
+ */
 export function WaveForecast({ spots }) {
   const { t } = useI18n()
   const series = useMemo(

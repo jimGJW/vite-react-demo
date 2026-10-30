@@ -1,3 +1,11 @@
+/**
+ * ArrayDemos · 数组与对象演示
+ * ===============================================================
+ * 演示 @components/Utils 的分组 / 去重 / 排序 / 建索引 / 扁平化 / 深合并 / 裁剪，
+ * 数据来自 ./sampleData.js 的 SAMPLE_ROWS，渲染期直接调用、无内部状态，
+ * 输出即文档：每张卡的 usage 字段给出可直接抄走的调用写法。
+ * 依赖/插件：antd 无（卡片外壳由 DemoCard 提供）；工具函数统一从 @components/Utils/index.js 引入。
+ */
 import { groupBy, unique, sortBy, arrayToObject, flatten, deepMerge, pick, omit } from '@components/Utils/index.js'
 import DemoCard from './DemoCard.jsx'
 import { SAMPLE_ROWS } from './sampleData.js'

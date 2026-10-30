@@ -1,8 +1,20 @@
+/**
+ * NotifyDemo notifyInner · 通知演示页内部内容
+ * ===============================================================
+ * 做什么：触发各类型 Toast（success/error/warning/info/常驻/对象参数）、
+ * 连发压力演示、NotificationDrawer 通知抽屉，并附 API 速查代码块。
+ * 关键约定：useNotification 必须在 NotificationProvider 内使用（外层 index.jsx 已包好）。
+ * 依赖/插件：@components/Notification 自研通知系统（createPortal 挂 document.body）。
+ */
+
 import { NotificationDrawer, useNotification } from '@components/Notification'
 import { useI18n } from '@i18n/index.js'
 
 /** 演示页内容：必须在 Provider 内调用 useNotification，因此拆出内部组件 */
-
+/**
+ * 通知演示内容：类型按钮区 + 连发区 + 抽屉入口 + API 文档。
+ * @returns {JSX.Element} 演示面板
+ */
 export function NotifyDemoInner() {
   const { t } = useI18n()
   const { notify, success, error, warning, info, removeAll } = useNotification()

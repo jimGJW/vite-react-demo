@@ -1,3 +1,12 @@
+/**
+ * KnowledgeTab · 知识点页签
+ * ===============================================================
+ * 前端 AI 知识卡片墙：Segmented 分类筛选 + 关键词搜索 + 点击弹窗看要点清单。
+ * 数据来自 ../agentData.js 的 KNOWLEDGE 常量（name/alias/desc/points 均双语）；
+ * 搜索是对名称/别名/描述/要点的本地全文 includes，无远程请求。
+ * 卡片 memo 化：筛选/搜索时未命中变化的卡片不重渲染。
+ * 依赖/插件：antd（Card/Segmented/Input/Modal/Typography）、@ant-design/icons（Fire/Search 图标）。
+ */
 import { Card, Empty, Input, Modal, Segmented, Space, Tag, Typography } from 'antd'
 import { memo, useCallback, useMemo, useState } from 'react'
 import { FireOutlined, SearchOutlined } from '@ant-design/icons'

@@ -1,3 +1,11 @@
+/**
+ * chatbotConsts.js · ChatBot 演示页展示用常量
+ * ===============================================================
+ * 仅存两段「给用户看的」多行代码文本：USAGE（三种接入方式示例）与
+ * PROTOCOL（SSE 流式响应帧格式与累积规则说明）。
+ * 注意：这些是模板字符串常量，仅作展示，不是可执行代码。
+ * 使用方式：ChatBotDemo/index.jsx 渲染到代码块中。
+ */
 export const USAGE = `// 1) 开箱即用：内置模拟后端，直接渲染即可
 import { ChatBot } from '@/pages/components/ChatBot'
 <ChatBot title="AI 助手" height={620} />

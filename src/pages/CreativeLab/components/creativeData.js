@@ -1,3 +1,11 @@
+/**
+ * creativeData.js · 创意实验室页静态数据
+ * ===============================================================
+ * 存放四个动效演示区的展示文案：TYPE_LINES（打字机行）、SPOTLIGHT_CARDS
+ * （指针光斑卡）、FLIP_CARDS（翻转卡）、RIPPLE_BUTTONS（涟漪按钮）。
+ * 数据来源：内置常量，仅演示用途，无外部请求。
+ * 使用方式：CreativeLab/index.jsx 各动效小节按需取用。
+ */
 export const TYPE_LINES = [
   'React 19 · Vite · antd 5',
   '三个项目 · 一套设计令牌',

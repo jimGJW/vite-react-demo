@@ -11,6 +11,16 @@ import echarts from '@lib/echarts.js'
  * 判为「渲染期读取 ref」。改由调用方在自己的 ref 里接管，符合本项目约定。
  */
 
+/**
+ * ECharts 生命周期 Hook（Studio 版）：在 Kit 的 useEcharts 基础上增加 onReady 回调。
+ * @param {React.RefObject<HTMLElement>} elRef - 图表容器 ref，容器必须始终渲染且有确定高度
+ * @param {object} option - ECharts 配置项，调用方须用 useMemo 包裹
+ * @param {object} [opts] - 附加配置
+ * @param {Object<string, Function>} [opts.onEvents] - 事件表：事件名 -> 处理函数
+ * @param {Function} [opts.onReady] - init 完成后回调 (chart) => void，供调用方持有实例
+ * @param {boolean} [opts.notMerge=false] - setOption 是否不与上次配置合并
+ * @returns {void}
+ */
 export function useChart(elRef, option, { onEvents, onReady, notMerge = false } = {}) {
   const chartRef = useRef(null)
   const eventsRef = useRef(onEvents)

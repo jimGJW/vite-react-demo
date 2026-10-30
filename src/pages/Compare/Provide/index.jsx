@@ -1,3 +1,13 @@
+/**
+ * Compare/Provide/index.jsx · 组件对比：跨层传值 Provide/Inject vs Context
+ * ===============================================================
+ * React 侧用 createContext + Provider + useContext 演示 3 层穿透
+ * （GrandPa → Father → Child，孙组件直接读 Context）；Vue 侧经 vueAppPath
+ * 在 qiankun 子应用加载 /pattern/provide 同题演示。
+ * 数据来源：内置演示状态 + i18n compare.provide.* 键（新增键走 scripts/i18n-set.mjs）。
+ * 使用方式：路由 /compare-provide。
+ * 依赖/插件：antd（UI）；Vue 部分由 qiankun 子应用（micro-apps/vue-app）运行时提供。
+ */
 import { createContext, useContext, useState } from 'react'
 import { Button, Space, Card, Typography, Tag } from 'antd'
 import CompareLayout from '@/utils/CompareLayout.jsx'
@@ -18,6 +28,10 @@ const ThemeContext = createContext({
 const useThemeCtx = () => useContext(ThemeContext)
 
 /* —— 子组件（第 3 层）：直接用 useContext，不用逐层 props —— */
+/**
+ * 第 3 层子组件：直接消费 ThemeContext（theme/user/toggleTheme）。
+ * @returns {JSX.Element} 孙组件卡片
+ */
 function Child() {
   const { t } = useI18n()
   const { theme, user, toggleTheme } = useThemeCtx()
@@ -38,6 +52,10 @@ function Child() {
   )
 }
 /* —— 第 2 层：完全不关心 props —— */
+/**
+ * 第 2 层父组件：纯透传容器，展示 Context 可跳过中间层。
+ * @returns {JSX.Element} 中间层卡片
+ */
 function Father() {
   const { t } = useI18n()
   return (
@@ -48,6 +66,10 @@ function Father() {
   )
 }
 
+/**
+ * 顶层 Provider 演示：持有 theme/user 状态并经 ThemeContext.Provider 下发。
+ * @returns {JSX.Element} 顶层卡片（内嵌 Father → Child 三层结构）
+ */
 function ReactDemo() {
   const { t } = useI18n()
   const [theme, setTheme] = useState('light')
@@ -80,6 +102,10 @@ function ReactDemo() {
 }
 
 /* ========== 页面 ========== */
+/**
+ * Provide/Inject 对比页：React Context 演示 + Vue 子应用 + 差异表 + 代码对照。
+ * @returns {JSX.Element} 对比页
+ */
 export default function CompareProvide() {
   const { t } = useI18n()
   return (

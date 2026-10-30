@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useState } from 'react'
 import { useI18n } from '@i18n/index.js'
 import { fmtSize, splitArgs } from './notVideoUtils.js'
 
+/** 运行参数区/解释器下拉的候选与超时档位；POLL_MS 为任务状态轮询间隔（毫秒）。 */
 const TIMEOUT_OPTIONS = [
   { v: 60, label: '60 秒', labelKey: 'notvideos.to60' },
   { v: 180, label: '3 分钟', labelKey: 'notvideos.to180' },
@@ -62,6 +63,7 @@ function PythonRunnerImpl({ pythons, dir, onRefresh }) {
   }, [dir, t])
 
   /* ---------- 运行：POST 起任务，拿 jobId 后转入轮询 ---------- */
+  /** POST /api/run-python 起异步任务；成功只存 jobId，状态交给下方轮询 effect。 */
   const run = useCallback(
     async (rel) => {
       setErr('')

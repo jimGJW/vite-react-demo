@@ -13,6 +13,7 @@ import SkillPicker from './SkillPicker.jsx'
 
 const SPEEDS = [40, 70, 110]
 
+/** 单通道面板：char 模式模拟流式输出，输出区 + 进度条 + 字符数/速率/耗时实时表头 */
 function ChannelPanel({ channel, text, speed }) {
   const { lang, t } = useI18n()
   const { out, running, done, elapsed, progress, cps, start, stop, reset } = useSimulatedStream({
@@ -58,6 +59,7 @@ function ChannelPanel({ channel, text, speed }) {
 
 const MemoPanel = memo(ChannelPanel)
 
+/** 演示一入口：速度档位 + 技能勾选条 + 三通道面板并排，特性矩阵表的列随勾选联动增减 */
 function StreamChannelDemo() {
   const { lang, t } = useI18n()
   const text = pickText(STREAM_TEXT, lang)

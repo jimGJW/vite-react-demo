@@ -1,3 +1,12 @@
+/**
+ * ReactHooksDemo ApiBasics · 四大核心 API 逐个演示（createContext/useContext/useMemo/useCallback）
+ * ===============================================================
+ * 做什么：四个 ApiSection，各带可交互用例与代码示例；渲染计数用 RenderBadge 可视化。
+ * 关键约定：本文件的 Context 全部在模块顶层创建且不 export（react-refresh 单导出约束）；
+ * i18n key 用 API_KEYS 静态映射，避免动态拼 key。
+ * 依赖/插件：antd（React 19 需 v5-patch-for-react-19 补丁）。
+ */
+
 import { createContext, memo, useCallback, useContext, useMemo, useState } from 'react'
 import { Button, Switch, Tag, message } from 'antd'
 import RenderBadge from './RenderBadge.jsx'
@@ -253,6 +262,10 @@ function ApiSection({ index, name, usage, children }) {
   )
 }
 
+/**
+ * 核心 API 演示 Tab：四个 ApiSection（createContext / useContext / useMemo / useCallback）。
+ * @returns {JSX.Element}
+ */
 export default function ApiBasics() {
   const { t } = useI18n()
   return (

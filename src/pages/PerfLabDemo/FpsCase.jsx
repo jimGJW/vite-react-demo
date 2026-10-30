@@ -8,6 +8,7 @@ import './index.scss'
 
 const { Text } = Typography
 
+/** 帧率曲线 SVG 的视口尺寸。 */
 const BOX = { width: 240, height: 48 }
 
 /**

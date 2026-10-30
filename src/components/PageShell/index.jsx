@@ -1,3 +1,13 @@
+/**
+ * PageShell · 全站统一页面外壳（Page / Section / Kpi 三件套）
+ * ===============================================================
+ * 谁在用它：所有标准页面（页面只喂内容，视觉节奏由外壳保证）。
+ * 改坏影响：全站页面布局、标题层级、KPI 数字滚动同时失效。
+ * 数据来源：props 传入标题/描述/动作；KPI 数值来自调用方数据。
+ * 关键约定：卡片请用 .page-card 或 antd Card，本外壳不另造第二套卡片；
+ *   Kpi 配合父级 .pg-kpis.m-stagger 得到错峰入场。
+ * 依赖/插件：@/motion（Animate、useCountUp 与 m-* 工具类）、pageShellStyle.js、@i18n 之外的样式 token。
+ */
 import { Animate, useCountUp } from '@/motion/index.jsx'
 import { shellStyle, stagger, isCountable } from './pageShellStyle.js'
 import './PageShell.scss'
@@ -55,6 +65,16 @@ export function Page({
 }
 
 /** 分节：标题（左强调条）+ 描述 + 右侧操作区 */
+/**
+ * 分节容器：标题（左强调条）+ 描述 + 右侧操作区，包裹页面内一个内容块。
+ * @param {object} props
+ * @param {import('react').ReactNode} [props.title] 分节标题
+ * @param {import('react').ReactNode} [props.desc] 分节描述
+ * @param {import('react').ReactNode} [props.extra] 标题右侧操作区
+ * @param {import('react').ReactNode} props.children 内容
+ * @param {string} [props.className] 额外类名
+ * @returns {JSX.Element}
+ */
 export function Section({ title, desc, extra, children, className = '', ...rest }) {
   return (
     <section className={`pg-section ${className}`.trim()} {...rest}>

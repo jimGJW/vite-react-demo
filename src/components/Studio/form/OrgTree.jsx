@@ -17,6 +17,7 @@ import { DownOutlined, RightOutlined, TeamOutlined } from '@ant-design/icons'
  *   <OrgTree data={tree} selectedId={id} onSelect={fn} />
  */
 
+/** 深度优先收集树里全部节点 id（用于「全部展开」） */
 function collectIds(nodes, acc = []) {
   nodes.forEach((n) => {
     acc.push(n.id)
@@ -25,6 +26,7 @@ function collectIds(nodes, acc = []) {
   return acc
 }
 
+/** 单个树节点：按深度缩进，有子节点渲染展开箭头，可选中 */
 function TreeNode({ node, depth, selectedId, expanded, onToggle, onSelect }) {
   const hasChild = node.children?.length > 0
   const open = expanded.has(node.id)
@@ -72,6 +74,15 @@ function TreeNode({ node, depth, selectedId, expanded, onToggle, onSelect }) {
   )
 }
 
+/**
+ * 层级组织树：可逐级展开/收起、单选高亮、按名称检索过滤，附「全部展开/收起」按钮。
+ * @param {Array<{id:string, name:string, tag?:string, children?:Array}>} data - 递归树数据
+ * @param {string} [selectedId] - 当前选中节点 id
+ * @param {boolean} [defaultExpanded=true] - 首次渲染是否全部展开
+ * @param {Function} [onSelect] - 节点点击回调 (node) => void
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 组织树节点
+ */
 export default function OrgTree({ data = [], selectedId, defaultExpanded = true, onSelect, className = '' }) {
   const { t } = useI18n()
   const allIds = useMemo(() => collectIds(data), [data])

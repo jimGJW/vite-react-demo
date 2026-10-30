@@ -1,3 +1,13 @@
+/**
+ * StackedBarChart · 堆叠柱状图（每个类别多系列自底向上累计堆叠）
+ * ===============================================================
+ * 谁在用它：构成/累计对比场景（如各渠道贡献堆叠）。
+ * 改坏影响：堆叠顺序错乱、图例联动高亮失效。
+ * 数据来源：props.series = [{ name, color?, data: [{label, value}] }]，纯前端传入。
+ * 关键约定：本项目 Charts/ 目录全部为手写 SVG 实现（零图表库依赖）；
+ *   若需 echarts，唯一注册点在 src/lib/echarts.js，与本目录组件无关。
+ * 依赖/插件：react（Hooks）；共享工具来自 ./shared.jsx（PALETTE/niceBounds 等）。
+ */
 import { useState } from 'react'
 import {
   useMounted, niceBounds, ChartEmpty, ChartSkeleton, ChartHeader,

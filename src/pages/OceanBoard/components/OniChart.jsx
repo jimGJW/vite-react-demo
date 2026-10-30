@@ -1,5 +1,22 @@
+/**
+ * OniChart · ONI（Oceanic Niño Index）厄尔尼诺指数柱状图（纯手绘 SVG）
+ * ===============================================================
+ * 数据来源：父级传入的 NOAA 季度 ONI 序列（经 vite-astro/geo/ocean-proxy.mjs 代理）。
+ * 关键约定：y 值域固定 -2.5 ~ +2.5；柱色分档（≥2 深红 … ≤-2 深蓝）为本文件内
+ * colorAt 独有——ONI 语义不在 glossary 词典里，勿与地震/海况词典混用。
+ * 时钟隔离：Clock.jsx 自包含，AstroBoard 的 now 不要动。
+ */
+
 import { useI18n } from '@i18n/index.js'
 
+/**
+ * 按季度绘制 ONI 距平柱（零轴上红下蓝），底部标注最新状态（如「强厄尔尼诺」）。
+ * @param {object} props
+ * @param {Array<{year: number, season: string, anom: number, sst: number}>} props.history - 季度 ONI 序列
+ * @param {{year: number, season: string, anom: number}} props.latest - 最新季度，用于末点标注
+ * @param {string} props.state - 最新一季的中文状态名（父级据阈值算好）
+ * @returns {JSX.Element|null} 柱状图；history 为空时返回 null
+ */
 export function OniChart({ history, latest, state }) {
   const { t } = useI18n()
   if (!history?.length) return null

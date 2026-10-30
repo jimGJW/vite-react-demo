@@ -40,6 +40,24 @@ const ALT_CIRCLES = [0, 30, 60]
 const AZ_STEPS = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
 const AZ_LABELS = { 0: '北', 90: '东', 180: '南', 270: '西' }
 
+/**
+ * 全天星图组件：把星表投影到以观测者为中心的天顶投影 SVG 上。
+ *
+ * @param {Object} props
+ * @param {Object} props.catalog 恒星/星座连线/深空天体目录数据
+ * @param {Date} props.now 当前时刻，驱动所有天体位置计算
+ * @param {number} props.lat 观测地纬度（度）
+ * @param {number} props.lon 观测地经度（度）
+ * @param {Object|null} props.sun 太阳的地平坐标
+ * @param {Object|null} props.moon 月亮的地平坐标与相位
+ * @param {Array} props.planets 五大行星的地平坐标列表
+ * @param {number} [props.magLimit=4.5] 星等显示极限，越小说画的星越少
+ * @param {boolean} [props.showLines=true] 是否绘制星座连线
+ * @param {boolean} [props.showDso=true] 是否绘制深空天体
+ * @param {boolean} [props.showLabels=true] 是否显示名称标签
+ * @param {number} [props.size=520] SVG 画布边长（像素）
+ * @returns {JSX.Element} 星图视图
+ */
 export default function SkyChart({
   catalog,
   now,

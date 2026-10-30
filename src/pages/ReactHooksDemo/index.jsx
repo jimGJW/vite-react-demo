@@ -1,3 +1,11 @@
+/**
+ * ReactHooksDemo · React Hooks 教学演示主页
+ * ===============================================================
+ * 做什么：三个 Tab——Context 综合案例（ContextCase）、核心 API 逐讲（ApiBasics）、
+ * 新特性（NewFeatures），配合 TodoProvider/todoContext 的 TodoMVC 演示。
+ * 依赖/插件：antd（Tabs；React 19 需 v5-patch-for-react-19 补丁）。
+ */
+
 import { Tabs } from 'antd'
 import ContextCase from './ContextCase.jsx'
 import ApiBasics from './ApiBasics.jsx'
@@ -5,6 +13,7 @@ import NewFeatures from './NewFeatures.jsx'
 import { useI18n } from '@i18n/index.js'
 import './index.scss'
 
+/** 页头展示的核心 API 清单（name + i18n 说明 key）。 */
 const CORE_APIS = [
   { name: 'createContext', descKey: 'hooks.index.coreApis.createContext' },
   { name: 'useContext', descKey: 'hooks.index.coreApis.useContext' },
@@ -12,6 +21,10 @@ const CORE_APIS = [
   { name: 'useCallback', descKey: 'hooks.index.coreApis.useCallback' },
 ]
 
+/**
+ * 演示主页：核心 API 标签 + 三 Tab 切换。
+ * @returns {JSX.Element} Hooks 演示页
+ */
 export default function ReactHooksDemo() {
   const { t } = useI18n()
   const items = [

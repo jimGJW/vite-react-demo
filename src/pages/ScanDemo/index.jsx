@@ -1,13 +1,27 @@
+/**
+ * ScanDemo · 二维码扫码演示页
+ * ===============================================================
+ * 做什么：两种触发方式（默认按钮/自定义触发器）调起摄像头扫码，
+ * 结果区分 URL 与文本展示，并保留最近 10 条历史。
+ * 依赖/插件：@components/QrScanBtn（内部基于 qr-scanner 摄像头扫码库，
+ * 需 https 或 localhost 才能访问摄像头）。
+ */
+
 import { useState } from 'react'
 import QrScanBtn from '@components/QrScanBtn'
 import { useI18n } from '@i18n'
 import './index.scss'
 
+/**
+ * 演示主页：扫码按钮 + 最近结果 + 历史列表。
+ * @returns {JSX.Element} 扫码演示页
+ */
 export default function ScanDemo() {
   const { t, lang } = useI18n()
   const [lastResult, setLastResult] = useState(null)
   const [history, setHistory] = useState([])
 
+  /** 扫码成功：更新最近结果并压入历史（保留 10 条）。@param {string} text 扫码内容 */
   const handleSuccess = (text) => {
     setLastResult(text)
     setHistory((prev) => [
@@ -24,6 +38,7 @@ export default function ScanDemo() {
     console.error('扫码异常', err)
   }
 
+  /** 判断字符串是否为 http(s) URL（结果区决定渲染成链接还是代码）。 */
   const isUrl = (str) => {
     try {
       const u = new URL(str)

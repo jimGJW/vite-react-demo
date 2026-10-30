@@ -1,5 +1,25 @@
+/**
+ * SeaIceTrend · 海冰面积年度柱状图（北极/南极通用）
+ * ===============================================================
+ * 数据来源：父级传入的 NSIDC 海冰范围年度序列（经 vite-astro/geo/ocean-proxy.mjs 代理）。
+ * 关键约定：柱色按年份从冷蓝插值到暖红（纯 RGB 线性插值，非词典色）；纵轴固定从 0 起。
+ * 时钟隔离：Clock.jsx 自包含，AstroBoard 的 now 不要动。
+ */
+
 import { useI18n } from '@i18n/index.js'
 
+/**
+ * 年度海冰范围柱状图，附 1980s / 2010s 两个十年均值虚线参考线。
+ * @param {object} props
+ * @param {Array<{year: number, extent: number}>} props.history - 年度海冰范围（百万 km²）序列
+ * @param {{year: number, extent: number}} props.latest - 最新一年数据（用于 x 轴止点标签）
+ * @param {number} [props.avg1980s] - 1980s 均值参考线（百万 km²）
+ * @param {number} [props.avg2010s] - 2010s 均值参考线（百万 km²）
+ * @param {number} [props.declinePct] - 相对参考期的变化百分比，<=0 视为缩减
+ * @param {string} [props.zh='北极'] - 极区中文名（i18n caption 用）
+ * @param {string} [props.monthLabel='9 月'] - 观测月份标签（如南极取 2 月）
+ * @returns {JSX.Element|null} 柱状图；history 为空时返回 null
+ */
 export function SeaIceTrend({ history, latest, avg1980s, avg2010s, declinePct, zh = '北极', monthLabel = '9 月' }) {
   const { t } = useI18n()
   if (!history?.length) return null

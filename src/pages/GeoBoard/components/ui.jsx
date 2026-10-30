@@ -1,3 +1,14 @@
+/**
+ * GeoBoard ui · 地球看板共用 UI 原子组件与格式化小工具
+ * ===============================================================
+ * 做什么：Panel（卡片外壳）、Metric（数值块）两个展示组件 + 主题/时间/配色小工具，
+ * 供 GeoBoard 各页签与图表复用，与 AstroBoard 的同类组件保持同构但独立。
+ * 数据来源：不做网络请求；阈值/分档色全部来自 @lib/earth/glossary.js 词典（唯一真源）。
+ * 关键约定：主题持久化在 localStorage（geoboard.theme），默认 light（与 /astro 的 dark 相对）。
+ * 时钟隔离：Clock.jsx 自包含，AstroBoard 的 now 不要动。
+ * 依赖/插件：antd（Tooltip/Spin/Tag 展示组件；React 19 需配 v5-patch-for-react-19 补丁）。
+ */
+
 import { Spin, Tag, Tooltip } from 'antd'
 // 震源深度分带 / AQI 分级 / 震级分档的阈值统一定义在词典里（唯一真源），
 // 这里只做转发——否则「名词解释」写的阈值和页面上的颜色会各说各话。
@@ -11,6 +22,7 @@ const pad = (n) => String(n).padStart(2, '0')
 /** 主题 localStorage 键。默认白昼——地球看板的底色。 */
 const THEME_KEY = 'geoboard.theme'
 
+/** 从 localStorage 读主题；异常或非法值一律回落 light。@returns {'dark'|'light'} */
 function readTheme() {
   try {
     const v = localStorage.getItem(THEME_KEY)
@@ -27,6 +39,7 @@ function fmtBJT(ms) {
   return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`
 }
 
+/** Date → UTC 时间 HH:mm:ss（非 Date 或 NaN 显示占位符）。@param {Date} d @returns {string} */
 function fmtUTC(d) {
   if (!(d instanceof Date) || Number.isNaN(d.getTime())) return '--:--:--'
   return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`
@@ -39,7 +52,18 @@ function magColor(mag, lang = 'zh-CN') {
 
 export { depthClass, aqiLevel }
 
-/** 卡片外壳：与 AstroBoard 的 Panel 同构（class 前缀 g-） */
+/**
+ * 卡片外壳：与 AstroBoard 的 Panel 同构（class 前缀 g-）。标题/图标/数据源标签 + 加载/错误/内容三态切换。
+ * @param {object} props
+ * @param {React.ReactNode} props.title - 标题内容
+ * @param {string} [props.source] - 数据源说明，有值才显示「数据源」标签
+ * @param {React.ReactNode} [props.icon] - 标题图标
+ * @param {boolean} [props.loading] - 加载中则显示 Spin
+ * @param {string} [props.error] - 错误信息，优先于 loading 展示
+ * @param {React.ReactNode} [props.extra] - 头部右侧附加内容
+ * @param {React.ReactNode} props.children - 卡片正文
+ * @returns {JSX.Element}
+ */
 function Panel({ title, source, icon, loading, error, children, extra }) {
   const { t } = useI18n()
   return (

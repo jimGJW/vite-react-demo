@@ -1,3 +1,12 @@
+/**
+ * Assistants · 助手中心组合件（对外统一出口）
+ * ===============================================================
+ * 谁在它：Layout 挂 <Assistants />；页面层用 useAssistants() / openAssistant()。
+ * 改坏影响：AI Agent 与语音助手两个全局面板整体不可用。
+ * 结构：AssistantHost 渲染 GlobalAgent + VoiceAssistantPanel + QuickAssistant 三件套；
+ * 外层无 AssistantProvider 时会自建一个，保证单独使用也能跑。
+ * 依赖/插件：react（Hooks）；本目录内 AssistantContext / GlobalAgent / VoiceAssistantPanel / QuickAssistant。
+ */
 import { useCallback } from 'react'
 import { AssistantProvider, useAssistants, TARGET } from './AssistantContext.jsx'
 
@@ -5,6 +14,14 @@ import GlobalAgent from '../GlobalAgent/index.jsx'
 import VoiceAssistantPanel from './VoiceAssistantPanel.jsx'
 import QuickAssistant from './QuickAssistant.jsx'
 
+/**
+ * 内部宿主：消费助手中心上下文，把状态接到两个面板与快捷键上。
+ * @param {object} props
+ * @param {Array<{to:string,label?:string,icon?:string}>} [props.pages] 快捷助手键的跳转页面列表
+ * @param {Array<object>} [props.quickItems] 完全自定义快捷助手键菜单项
+ * @param {object} [props.voiceProps] 透传给 VoiceAssistantPanel 的额外属性
+ * @returns {JSX.Element}
+ */
 function AssistantHost({ pages, quickItems, voiceProps }) {
   const { active, close, toggle, agentTask, consumeAgentTask, sendToAgent } = useAssistants()
 

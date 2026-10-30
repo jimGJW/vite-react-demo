@@ -1,3 +1,13 @@
+/**
+ * TestCenter · 测试中心（页面内置通用测试运行器）
+ * ===============================================================
+ * 谁在用它：需要「页面自检」的演示页（传入 cases 用例数组即可复用）。
+ * 改坏影响：页面自检跑不起来、结果统计/进度条失效。
+ * 数据来源：props.cases（run() 为异步断言，返回 { pass, detail? }）；
+ *   pythonScript/runCommand 为配套脚本展示。
+ * 关键约定：用例串行执行避免互相干扰；分组标题与用例名走 @i18n（t(group)/t(nameKey)）。
+ * 依赖/插件：react（Hooks）、@i18n；零第三方依赖，样式消费项目 CSS 变量。
+ */
 import { useCallback, useMemo, useState } from 'react'
 import './TestCenter.scss'
 import { useI18n } from '@i18n/index.js'

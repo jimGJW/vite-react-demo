@@ -1,3 +1,11 @@
+/**
+ * ReactHooksDemo todoContext · Context 定义与消费 Hook
+ * ===============================================================
+ * 做什么：创建 TodoContext 并导出带校验的 useTodos。
+ * 关键约定：Context 必须在模块顶层创建（组件内创建会导致下游反复重挂载）；
+ * React 19 起 <TodoContext value> 可直接当 Provider。
+ */
+
 import { createContext, useContext } from 'react'
 
 /**

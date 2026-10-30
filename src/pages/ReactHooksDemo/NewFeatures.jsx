@@ -1,3 +1,13 @@
+/**
+ * ReactHooksDemo NewFeatures · React 19 新特性演示
+ * ===============================================================
+ * 做什么：useOptimistic / useActionState / use / useId / useTransition /
+ * useDeferredValue / useSyncExternalStore / useEffectEvent / ref as prop
+ * 九个可跑通的案例卡。
+ * 关键约定：i18n key 用 FEATURE_KEYS 静态映射（禁止变量拼 key）。
+ * 依赖/插件：antd（React 19 需 v5-patch-for-react-19 补丁）。
+ */
+
 import { Suspense, use, useActionState, useDeferredValue, useEffect, useEffectEvent, useId, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from 'react'
 import { Button, Tag } from 'antd'
 import CodeBlock from './CodeBlock.jsx'
@@ -315,6 +325,10 @@ function FeatureCard({ tag, usage, children }) {
   )
 }
 
+/**
+ * 新特性演示 Tab：九个 React 19 API 案例卡。
+ * @returns {JSX.Element}
+ */
 export default function NewFeatures() {
   const { t } = useI18n()
   return (

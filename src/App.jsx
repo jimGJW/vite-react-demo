@@ -1,3 +1,14 @@
+/**
+ * App.jsx · 应用路由总表
+ * ===============================================================
+ * 声明全站所有页面路由（React Router）：/login 独立渲染，其余包在
+ * RequireAuth（路由守卫）+ Layout（全局布局）内。
+ * 所有页面经 React.lazy 按需加载（每页独立 chunk），并在空闲时统一预热，
+ * 消除跳转等待；新增页面需三步：注册 loadXxx → lazy → <Route>，缺一不可。
+ * 全局 Provider 层级：ChangelogProvider > SubAppProvider > AssistantProvider。
+ * 改坏影响：路由表写错会整站白屏/404；预热逻辑失败无碍（已被 try/catch 吞掉）。
+ * 依赖/插件：react（lazy/Suspense 懒加载）、react-router-dom（路由与重定向）。
+ */
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './contexts/useAuth.js'
@@ -165,6 +176,10 @@ function RequireAuth({ children }) {
   return children
 }
 
+/**
+ * 应用根组件：装配全局 Provider 与路由表。
+ * @returns {JSX.Element} 含全部 Provider 包裹与 <Routes> 的应用路由树
+ */
 function App() {
   const handleAgentExecute = (task, result) => {
     console.log('Agent 执行完成:', task, result)

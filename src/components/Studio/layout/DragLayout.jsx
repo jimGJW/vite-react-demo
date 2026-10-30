@@ -7,6 +7,14 @@ import { useEffect, useRef, useState } from 'react'
  * 思路来自某大屏搭建项目的自由拖拽布局，去 dva / ReactDOM.render 重写。
  * 适合做轻量「低代码仪表盘」或可视化编辑场景。
  */
+/**
+ * 自由拖拽布局组件：卡片百分比定位 + 标题栏拖动 + 右下角缩放，松手后回调最新布局。
+ * @param {Array<{id:string, title?:ReactNode, content?:ReactNode, x:number, y:number, w:number, h:number}>} items - 初始卡片布局（百分比坐标）
+ * @param {boolean} [editable=true] - 是否允许拖动/缩放；false 时只作展示
+ * @param {number} [gap=8] - 卡片间距（像素，经 CSS 变量注入）
+ * @param {Function} [onLayoutChange] - 每次拖拽/缩放结束后的布局回调 (cards) => void
+ * @returns {JSX.Element} 布局容器节点
+ */
 export default function DragLayout({ items = [], editable = true, gap = 8, onLayoutChange }) {
   const [cards, setCards] = useState(() => items.map((c) => ({ ...c })))
   const containerRef = useRef(null)

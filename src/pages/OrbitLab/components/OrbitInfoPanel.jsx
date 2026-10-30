@@ -1,6 +1,21 @@
+/**
+ * OrbitLab OrbitInfoPanel · 被选中/悬停星体的实时参数面板
+ * ===============================================================
+ * 做什么：展示星体的日心距、瞬时速度、轨道根数（a/e/i/P）、速度区间等。
+ * 数据来源：focused/pinned 由父级传入的 ORBIT_DATA 星体对象；
+ * 日心距/速度/区段三格在 rAF 中直写 data-live 节点，不经 React 重渲染。
+ * 时钟隔离：Clock.jsx 自包含，AstroBoard 的 now 不要动。
+ */
+
 import { positionAt, radiusOf, instantSpeed } from './orbitCore.js'
 
-/** 锁定/悬停星体的参数面板（真实量，由 rAF 直写 data-live 节点） */
+/**
+ * 星体参数面板；静态轨道根数随星体切换重渲染，动态量由 rAF 直写 DOM。
+ * @param {object} props
+ * @param {object} props.focused - 当前展示的星体对象（orbitData.js 的一条）
+ * @param {boolean} props.pinned - 是否处于锁定态（显示「已锁定」徽标）
+ * @returns {JSX.Element}
+ */
 export default function OrbitInfoPanel({ focused, pinned }) {
   return (
     <div className="ol-panel">

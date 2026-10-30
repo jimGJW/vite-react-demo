@@ -19,6 +19,7 @@ const IDS = [1, 2, 3, 4, 5]
 const BAD_ID = 3
 const COLORS = { page: '#fa541c', group: '#722ed1', bubble: '#13c2c2' }
 
+/** 单条消息；bad 且为 #3 时在渲染期抛错，充当错误边界的「引爆点」（抛错点刻意放在渲染期而非事件回调） */
 function Bubble({ id, bad }) {
   const { t } = useI18n()
   if (bad && id === BAD_ID) throw new Error('simulated render crash')
@@ -31,6 +32,7 @@ function Bubble({ id, bad }) {
   )
 }
 
+/** 降级占位盒：由各粒度的 ErrorBoundary fallback 渲染，提供一键修复（onRepair 后再 reset 边界） */
 function FallbackBox({ reset, onRepair }) {
   const { t } = useI18n()
   return (
@@ -47,6 +49,7 @@ function FallbackBox({ reset, onRepair }) {
   )
 }
 
+/** 单粒度面板：按 mode 决定 ErrorBoundary 圈多大——页级包全部 / 分组级按轮次分两圈 / 消息级每条一圈 */
 function ScopePanel({ mode, bad, onRepair }) {
   const { t } = useI18n()
   const fb = useCallback((b) => <FallbackBox reset={b.reset} onRepair={onRepair} />, [onRepair])
@@ -93,6 +96,7 @@ function ScopePanel({ mode, bad, onRepair }) {
 
 const MemoPanel = memo(ScopePanel)
 
+/** 演示七入口：坏消息开关（#3 抛错）+ 技能勾选条 + 三种边界粒度面板并排（对比结论：粒度越细，崩溃面越小） */
 function ErrorIsolationDemo() {
   const { t } = useI18n()
   const [bad, setBad] = useState(false)

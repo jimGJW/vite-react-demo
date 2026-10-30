@@ -1,3 +1,14 @@
+/**
+ * KitDemo DisplayTab · 展示类 Kit 组件演示（9 个）
+ * ===============================================================
+ * 做什么：Ellipsis 多行省略、Countdown 倒计时、StatCard/MiniArea/MiniBar/
+ * MiniProgress/WaterWave 数据卡、TimelineChart 时间线、NoticePanel 通知面板。
+ * 数据来源：演示数据来自 KitData.js（STAT_AREA/STAT_BAR 等是 { '<lang>': text }
+ * 多语结构，渲染前用 pickLang 挑出当前语种字符串）。
+ * 依赖/插件：antd（React 19 需 v5-patch-for-react-19 补丁）；
+ * @components/Kit 自研组件库（图表内部走 src/lib/echarts.js 唯一注册点）。
+ */
+
 import { useMemo, useState } from 'react'
 import { Button, Card, Col, Row, Space, Tag, Typography } from 'antd'
 const { Paragraph, Text } = Typography
@@ -10,6 +21,10 @@ import { STAT_AREA, STAT_BAR, TIMELINE, NOTICE_TABS, COUNTDOWN_TARGET } from './
 import { ReloadOutlined } from '@ant-design/icons'
 import { useI18n, pickLang } from '@i18n/index.js'
 
+/**
+ * 展示类组件演示页：省略/倒计时/统计卡组/时间线/通知面板五块布局。
+ * @returns {JSX.Element} 展示类演示 Tab
+ */
 export default function DisplayTab() {
   const { t, lang } = useI18n()
   const [range, setRange] = useState('week')

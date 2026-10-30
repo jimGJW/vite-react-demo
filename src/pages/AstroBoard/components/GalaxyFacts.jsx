@@ -1,9 +1,21 @@
+/**
+ * GalaxyFacts.jsx · 深空看板银河系参数表
+ * ===============================================================
+ * 展示银河系基本参数（类型/直径/恒星数/太阳位置与公转速度等）。
+ * 数据来源：@lib/astro/orbital.js 的 GALAXY 常量 + i18n astro.gf* 键；
+ * 星系类型经 @lib/astro/glossary 的 zhGalaxyType 按语种本地化。
+ * 改坏影响：深空看板「银河系档案」区块空白或单位显示异常。
+ */
 import { GALAXY } from "@lib/astro/orbital.js"
 import { zhGalaxyType } from "@lib/astro/glossary"
 import { useI18n } from '@i18n/index.js'
 
 /* ---------- 银河系数据表 ---------- */
 
+/**
+ * 银河系参数表组件：逐行渲染「参数名 - 值」列表与星系类型说明。
+ * @returns {JSX.Element} 参数表与描述
+ */
 export function GalaxyFacts() {
   const { t, lang } = useI18n()
   const gType = zhGalaxyType(GALAXY.type, lang)

@@ -1,3 +1,12 @@
+/**
+ * KitDemo · 自研 Kit 组件库演示主页
+ * ===============================================================
+ * 做什么：三个 Tab 分别演示交互类（6）、展示类（9）、表单类（3）Kit 组件，
+ * 具体用例在 components/ 下三个 Tab 文件中，组件源码见 src/components/Kit/。
+ * 依赖/插件：antd（Tabs/Typography；React 19 需 v5-patch-for-react-19 补丁）、
+ * @ant-design/icons 图标。
+ */
+
 import { Tabs, Typography } from 'antd'
 import { ThunderboltOutlined } from '@ant-design/icons'
 import InteractionTab from './components/InteractionTab.jsx'
@@ -8,6 +17,10 @@ import './index.scss'
 
 const { Paragraph, Text } = Typography
 
+/**
+ * 演示主页：Hero 说明 + 三个 Kit 组件演示 Tab。
+ * @returns {JSX.Element} Kit 组件库演示页
+ */
 export default function KitDemo() {
   const { t } = useI18n()
   return (

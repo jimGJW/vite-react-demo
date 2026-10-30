@@ -4,6 +4,14 @@ import { useEffect, useRef, useState } from 'react'
  * 3D 卡片轮播：手势方向判定（|dy|/|dx| 夹角 > 45° 让位给页面纵向滚动），
  * 卡片按相对位置做 Z 轴景深与旋转切换。思路来自某资讯项目的卡片轮播，去 ReactDOM.render 重写。
  */
+/**
+ * 3D 卡片轮播组件：横向拖拽/圆点切页，卡片按相对位置做 Z 轴景深与 rotateY 旋转。
+ * @param {ReactNode[]} items - 卡片内容数组
+ * @param {boolean} [autoPlay=false] - 是否自动轮播
+ * @param {number} [interval=3500] - 自动轮播间隔（毫秒）
+ * @param {number} [height=220] - 容器高度（像素）
+ * @returns {JSX.Element} 轮播节点
+ */
 export default function CardCarousel3D({ items = [], autoPlay = false, interval = 3500, height = 220 }) {
   const [index, setIndex] = useState(0)
   const [offset, setOffset] = useState(0)

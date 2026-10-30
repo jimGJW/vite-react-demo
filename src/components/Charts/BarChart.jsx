@@ -1,3 +1,13 @@
+/**
+ * BarChart · 柱状图（单系列）
+ * ===============================================================
+ * 谁在用它：各页面/Dashboard 的数据可视化区块，也被 SwitchableChart 内嵌调用。
+ * 改坏影响：柱状图渲染异常或入场动画失效。
+ * 数据来源：props.data = [{ label, value }]，纯前端传入。
+ * 关键约定：本项目 Charts/ 目录全部为手写 SVG 实现（零图表库依赖）；
+ *   若需 echarts，唯一注册点在 src/lib/echarts.js，与本目录组件无关。
+ * 依赖/插件：react（Hooks）；共享工具来自 ./shared.jsx（niceBounds/Tooltip/LegendList 等）。
+ */
 import { useState } from 'react'
 import {
   useMounted, niceBounds, ChartEmpty, ChartSkeleton, ChartHeader,
@@ -11,6 +21,18 @@ import {
  * @param {boolean} [props.showAxis=true]   坐标轴标签
  * @param {boolean} [props.showGrid=true]   网格线
  * 其余通用参数见 LineChart。
+ */
+/**
+ * 渲染单系列柱状图（含网格、数值标签、悬浮 tooltip、可选图例）。
+ * @param {object} props
+ * @param {Array<{label:string,value:number}>} [props.data=[]] 数据点
+ * @param {number} [props.height=300] viewBox 高度
+ * @param {string} [props.color] 柱子颜色
+ * @param {boolean} [props.showLabel=false] 柱顶数值标签
+ * @param {boolean} [props.showAxis=true] 坐标轴标签
+ * @param {boolean} [props.showGrid=true] 网格线
+ * @param {(item:object,index:number)=>void} [props.onPointClick] 点击柱子回调
+ * @returns {JSX.Element}
  */
 export default function BarChart({
   data = [], height = 300, color = 'var(--c-primary, #4f46e5)',

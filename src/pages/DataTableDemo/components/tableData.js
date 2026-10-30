@@ -1,3 +1,11 @@
+/**
+ * tableData.js · 数据表格演示页数据源
+ * ===============================================================
+ * 提供 10 语种本地化的状态/部门/职位常量与 makeRows() 行数据生成器。
+ * 数据来源：内置常量；label 为「语种键 → 文案」映射，经 @i18n 的 pickLang 按语种取值。
+ * 关键约定：NAMES 人名不翻译；makeRows(lang) 每次生成 50 行确定性数据。
+ * 使用方式：DataTableDemo/index.jsx 组装列定义与 dataSource。
+ */
 import { pickLang } from '@i18n/index.js'
 
 export const STATUS_LIST = [
@@ -84,6 +92,11 @@ export const ROLES = {
 }
 
 /** 生成 50 行演示数据 */
+/**
+ * 生成 50 行演示用户数据（确定性算法，不随机）。
+ * @param {string} lang 当前语种，用于选取部门/职位文案
+ * @returns {Array<{id:number,name:string,age:number,email:string,dept:string,role:string,salary:number,status:string,createdAt:string}>} 行数据
+ */
 export function makeRows(lang) {
   const depts = pickLang(DEPTS, lang)
   const roles = pickLang(ROLES, lang)

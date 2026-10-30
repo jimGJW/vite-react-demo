@@ -1,3 +1,13 @@
+/**
+ * MultiPieChart · 多维饼图（多组并列对比，共享图例）
+ * ===============================================================
+ * 谁在用它：多组占比对比场景（如各季度构成对比）。
+ * 改坏影响：多组饼图渲染异常、共享图例聚合错误。
+ * 数据来源：props.groups = [{ name, data: [{label, value, color?}] }]，纯前端传入。
+ * 关键约定：本项目 Charts/ 目录全部为手写 SVG 实现（零图表库依赖）；
+ *   若需 echarts，唯一注册点在 src/lib/echarts.js，与本目录组件无关。
+ * 依赖/插件：react（Hooks）；共享工具来自 ./shared.jsx（polar/PALETTE 等）。
+ */
 import { useState } from 'react'
 import {
   useMounted, polar, ChartEmpty, ChartSkeleton, ChartHeader,

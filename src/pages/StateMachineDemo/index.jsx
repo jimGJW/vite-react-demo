@@ -1,3 +1,13 @@
+/**
+ * StateMachineDemo · 有限状态机 + 时间旅行演示主页
+ * ===============================================================
+ * 做什么：左侧 SVG 状态图（非法流转按钮置灰），右侧 undo/redo/jump 时间旅行。
+ * 数据来源：机器与坐标来自 smConfig.js；历史栈由 machine.js 的
+ * createHistory/commit/undo/redo 管理，经 useReducer 接入 React。
+ * 关键约定：reducer 是模块级纯函数；非法流转时返回原 history（状态不变）。
+ * 依赖/插件：antd（React 19 需 v5-patch-for-react-19 补丁）。
+ */
+
 import { useReducer } from 'react'
 import { Button, Card, Slider, Space, Tag, Timeline, Tooltip, Typography } from 'antd'
 import { NodeIndexOutlined } from '@ant-design/icons'
@@ -34,7 +44,13 @@ const STATE_COLOR = {
   archived: '#722ed1',
 }
 
-/* reducer 提到模块级：纯函数，不依赖组件 */
+/**
+ * reducer：UNDO/REDO/JUMP 直接走时间旅行 API，
+ * 其余 action.type 当作状态机事件，非法流转原样返回。
+ * @param {object} history - 历史栈（entries + cursor）
+ * @param {{type: string, index?: number}} action
+ * @returns {object} 新历史栈
+ */
 function reducer(history, action) {
   if (action.type === 'UNDO') return undo(history)
   if (action.type === 'REDO') return redo(history)
@@ -46,6 +62,10 @@ function reducer(history, action) {
   return commit(history, to)
 }
 
+/**
+ * 演示主页：状态图卡片 + 时间旅行卡片。
+ * @returns {JSX.Element} 状态机演示页
+ */
 export default function StateMachineDemo() {
   const { t, lang } = useI18n()
   const [history, dispatch] = useReducer(

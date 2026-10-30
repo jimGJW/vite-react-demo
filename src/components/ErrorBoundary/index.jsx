@@ -1,3 +1,13 @@
+/**
+ * ErrorBoundary · 全局错误边界（渲染错误降级兜底）
+ * ===============================================================
+ * 谁在用它：应用根节点与各关键子树包裹层；fallback 支持 ({ error, info, reset })。
+ * 改坏影响：子树渲染错误将直接白屏（失去最后的降级防线）。
+ * 关键约定：必须为 class 组件（Hook 版尚不存在）；事件/异步错误抓不到，
+ *   需配合 useAsyncError()（见同目录）手动抛到渲染期。
+ * 数据来源：React 渲染期抛出的错误（getDerivedStateFromError / componentDidCatch）。
+ * 依赖/插件：react（Component），零第三方依赖。
+ */
 import { Component } from 'react'
 
 /**

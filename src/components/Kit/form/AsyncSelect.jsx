@@ -28,6 +28,28 @@ import { useI18n } from '@i18n'
  *   />
  */
 
+/**
+ * 异步选择器：防抖搜索 + 请求竞态保护 + 惰性/自动加载，静态与异步数据源共用一套 API。
+ * @param {Function} [load] - 异步取数函数 (keyword) => Promise<item[]>；不传则为静态模式
+ * @param {*} value - 受控值
+ * @param {Function} [onChange] - 值变化回调 (value, option) => void
+ * @param {Array} [options] - 静态模式的选项数组
+ * @param {{value:string, label:string}} [fields] - 选项对象中取值/取名字段
+ * @param {boolean} [multiple=false] - 是否多选
+ * @param {boolean} [labelInValue=false] - onChange 是否回传 {value,label} 对象
+ * @param {number} [debounce=300] - 搜索防抖毫秒数
+ * @param {string} [placeholder] - 占位文案（缺省走 i18n）
+ * @param {string} [emptyText] - 空态文案（缺省走 i18n）
+ * @param {Function} [renderOption] - 自定义选项渲染 (rawItem) => ReactNode
+ * @param {boolean} [allowClear=true] - 是否可清空
+ * @param {boolean} [showSearch=true] - 是否可输入搜索
+ * @param {boolean} [disabled=false] - 是否禁用
+ * @param {boolean} [autoLoad=false] - 挂载后是否立即加载（缺省首次展开下拉才请求）
+ * @param {string} [size] - antd 尺寸
+ * @param {object} [style] - 内联样式
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 选择器节点
+ */
 export default function AsyncSelect({
   load,
   value,

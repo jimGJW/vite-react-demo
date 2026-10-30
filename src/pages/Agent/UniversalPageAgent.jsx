@@ -1,3 +1,15 @@
+/**
+ * UniversalPageAgent.jsx · 通用页面 Agent 控制台（组装与状态编排）
+ * ===============================================================
+ * 自然语言指令 → 解析为 action 列表 → 经桥接层执行并回显历史/统计。
+ * 四类实现各自独立：lib/nlp.js（解析）、lib/dom.js（DOM 原语）、
+ * lib/directBridge.js（直接操作当前页）、lib/iframeBridge.js（postMessage 跨 iframe）。
+ * 数据来源：用户输入文本 + useWhisperRecorder 语音识别结果（本地 Whisper 推理）。
+ * 关键约定：桥接层在执行时才构建（避免渲染期读 ref）；语音/键盘回调经 ref 收编保稳定；
+ * iframe 模式消息带 5s 超时与 AGENT_PROTOCOL 协议头过滤。
+ * 改坏影响：Agent 页核心功能失效；语音助手 pendingTask 消费联动失效。
+ * 依赖/插件：@huggingface/transformers（经 useWhisperRecorder 间接引入，本地 ONNX 推理）。
+ */
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react'
 import useWhisperRecorder from '@/hooks/useWhisperRecorder'
 import { useI18n } from '@i18n/index.js'
@@ -21,6 +33,11 @@ import './index.scss'
  *   · lib/directBridge.js 直接模式（操作当前页）
  *   · lib/iframeBridge.js iframe 模式（postMessage）
  * 两种模式暴露同名动作表，因此执行逻辑无需分支。
+ */
+/**
+ * 通用页面 Agent 控制台组件。
+ * @param {{onExecute?: Function, onAgentExecute?: Function, className?: string, iframeRef?: React.RefObject, mode?: 'direct'|'iframe', router?: object, pendingTask?: string, onPendingTaskConsumed?: Function}} props 执行回调、模式、外部 iframe ref 与待消费任务
+ * @returns {JSX.Element} Agent 控制台
  */
 const UniversalPageAgent = ({
     onExecute,

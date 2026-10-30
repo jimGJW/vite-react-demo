@@ -1,3 +1,11 @@
+/**
+ * TemplatesDemo · 模板画廊主页
+ * ===============================================================
+ * 做什么：分组过滤（Segmented）+ 模板卡片网格 + 各分组全量统计。
+ * 数据来源：TEMPLATES / GROUPS 来自 @components/Templates（静态数据）。
+ * 依赖/插件：antd（React 19 需 v5-patch-for-react-19 补丁）。
+ */
+
 import { useMemo, useState } from 'react'
 import {  Typography, Segmented, Empty } from 'antd'
 import {  AppstoreOutlined } from '@ant-design/icons'
@@ -16,6 +24,10 @@ const GROUP_COUNTS = GROUPS.map((g) => ({
 
 import { TemplateCard } from './components/templateCard.jsx'
 
+/**
+ * 模板画廊主页：分组过滤 + 卡片网格。
+ * @returns {JSX.Element} 模板页
+ */
 export default function TemplatesDemo() {
   const { t } = useI18n()
   const [group, setGroup] = useState('all')

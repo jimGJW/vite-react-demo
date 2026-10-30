@@ -22,6 +22,16 @@ import { arrayMove } from '../utils.js'
  *   />
  */
 
+/**
+ * 拖拽排序列表：手柄 pointer 拖拽 + 上下方向键排序，无第三方拖拽库依赖。
+ * @param {Array} items - 列表数据
+ * @param {Function} [onChange] - 顺序变化回调 (newItems, {from, to}) => void
+ * @param {Function} [renderItem] - 自定义项渲染 (item, index, {dragging}) => ReactNode
+ * @param {Function} [keyOf] - 取项唯一 key，缺省依次回退 item.key / item.id / 下标
+ * @param {boolean} [disabled=false] - 是否禁用排序
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 排序列表节点
+ */
 export default function SortableList({
   items = [],
   onChange,

@@ -1,3 +1,11 @@
+/**
+ * AuthProvider.jsx · 登录态 Provider
+ * ===============================================================
+ * 提供全局登录态：user / login / logout / ready，会话持久化到 localStorage。
+ * 数据来源：localStorage（键名见 AuthContext.js 的 STORAGE_KEY），首次渲染前同步恢复。
+ * 使用方式：main.jsx 最外层挂载，组件内经 useAuth() 消费。
+ * 改坏影响：挂载于 main.jsx，一旦崩溃整站不可用；路由守卫 RequireAuth 等消费方连带失效。
+ */
 import { useCallback, useState } from 'react'
 import { AuthContext, STORAGE_KEY } from './AuthContext.js'
 
@@ -19,6 +27,11 @@ function loadSession() {
   }
 }
 
+/**
+ * 登录态 Provider：写入/清除会话并持久化，向子树提供 useAuth 所需的全部值。
+ * @param {{children: React.ReactNode}} props 子节点
+ * @returns {JSX.Element} AuthContext.Provider 包裹的子树
+ */
 export function AuthProvider({ children }) {
   // 惰性初始化：会话在首次渲染前同步恢复，无需额外的 ready 状态
   const [user, setUser] = useState(loadSession)

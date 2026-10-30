@@ -1,3 +1,14 @@
+/**
+ * GlobalAgent · 全局 AI Agent 浮层（悬浮气泡 + 可拖动面板）
+ * ===============================================================
+ * 谁在用它：独立挂载（自带气泡 + Ctrl/Cmd+Shift+A 快捷键），
+ *   或配合 <Assistants /> 受控模式（hideBubble 隐藏自带气泡）。
+ * 改坏影响：AI Agent 对话入口失效、快捷键冲突或位置丢失。
+ * 数据来源：Agent 能力来自 @/pages/Agent/UniversalPageAgent；位置持久化在 localStorage。
+ * 关键约定：受控/非受控双模式；面板内还接管了 PageUp/PageDown 等滚动快捷键
+ *   （焦点在输入控件时让路，见 isTyping）。
+ * 依赖/插件：react（Hooks）、react-router-dom（useNavigate）、@i18n、UniversalPageAgent。
+ */
 import { useState, useEffect, useRef, useCallback } from 'react'
 import UniversalPageAgent from '@/pages/Agent/UniversalPageAgent'
 import { useNavigate as useReactRouterNavigate } from 'react-router-dom'

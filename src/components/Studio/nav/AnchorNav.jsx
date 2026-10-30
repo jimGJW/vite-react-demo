@@ -5,6 +5,13 @@ import { useEffect, useRef, useState } from 'react'
  * 滚动时自动高亮当前所在版块（滚动监听节流到每帧一次）。
  * 来自某后台项目的锚点滚动导航思路，去业务化重写。
  */
+/**
+ * 锚点滚动导航组件：左侧目录 + 右侧滚动内容区，点击平滑定位，滚动自动高亮。
+ * @param {Array<{id:string, title:string, content:ReactNode}>} sections - 版块配置
+ * @param {number} [height=320] - 整体高度（像素）
+ * @param {number} [navWidth=150] - 左侧目录宽度（像素）
+ * @returns {JSX.Element} 锚点导航节点
+ */
 export default function AnchorNav({ sections = [], height = 320, navWidth = 150 }) {
   const bodyRef = useRef(null)
   const [active, setActive] = useState(sections?.[0]?.id ?? '')

@@ -1,3 +1,13 @@
+/**
+ * ChartsDemo/index.jsx · 自研 SVG 图表组件演示页
+ * ===============================================================
+ * 用 @components/Charts 的 12 种图表（折线/柱/饼/仪表盘/雷达/多系列/堆叠/钻取等）
+ * 组成网格展示，支持骨架屏切换与「刷新数据 + 重放入场动画」。
+ * 数据来源：chartData.js 的 makeData() 随机生成（每次刷新重新随机）。
+ * 关键约定：refreshKey 变化即重挂载 ChartCard，用于重放入场动画。
+ * 改坏影响：图表演示页布局或数据刷新逻辑异常（图表本体在 @components/Charts）。
+ * 依赖/插件：无第三方图表库，全部为项目自研 SVG 图表组件。
+ */
 import { useCallback, useState } from 'react'
 import {
   ChartCard, LineChart, BarChart, PieChart, GaugeChart, RadarChart,
@@ -11,6 +21,10 @@ import './index.scss'
 import {  makeData } from './components/chartData.js'
 import { useI18n } from '@i18n/index.js'
 
+/**
+ * 图表演示页组件：12 张 ChartCard 网格 + 点击点位联动展示。
+ * @returns {JSX.Element} 演示页内容
+ */
 function ChartsDemo() {
   const { t } = useI18n()
   const [data, setData] = useState(makeData)

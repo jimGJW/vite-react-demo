@@ -1,3 +1,15 @@
+/**
+ * ui.jsx · 深空看板（AstroBoard）通用 UI 小件与工具
+ * ===============================================================
+ * 集中导出看板全部基础部件：Panel 卡片外壳、Metric 数值块、KpiHint/KpiCard 释义气泡、
+ * TermTip 术语气泡、MoonSVG 月相、useNow 时钟、useTheme 主题、时间/坐标格式化，
+ * 以及耀斑配色常量（FLARE_TONE/FLARE_LEVELS/flareLevelOf）与 G 级对照表 gScaleRows。
+ * 数据来源：GALAXY/KPI 释义来自 @lib/astro/glossary；颜色约定与 vite-astro-proxy.mjs 对齐。
+ * 关键约定：主题经根节点 data-astro-theme + CSS 变量分流，JSX 不感知主题；
+ * G 级表 label/desc 走 i18n（新增键走 scripts/i18n-set.mjs），range/color 为语言无关常量。
+ * 改坏影响：深空看板全部面板外壳、月相、主题切换与 KPI 释义气泡同时失效。
+ * 依赖/插件：antd（Popover/Tooltip/Spin 等）+ @ant-design/icons。
+ */
 import { useEffect, useState } from 'react'
 import { Button, Popover, Spin, Tag, Tooltip } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
@@ -6,11 +18,13 @@ import { useI18n } from '@i18n/index.js'
 
 /* ---------- 小工具 ---------- */
 
+/** 两位数补零（时间/坐标格式化共用） */
 const pad = (n) => String(n).padStart(2, '0')
 
 /** 主题的 localStorage 键。刻意带作用域前缀，避免和项目其他设置串味。 */
 const THEME_KEY = 'astroboard.theme'
 
+/** UTC 时间 HH:mm:ss（天文数据惯用 UTC 展示），非法日期返回占位符 */
 function fmtUTC(d) {
   if (!(d instanceof Date) || Number.isNaN(d.getTime())) return '--:--:--'
   return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`
@@ -23,6 +37,7 @@ function fmtLocal(d) {
   return `${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}`
 }
 
+/** 纬经度格式化为「12.34°N  56.78°E」样式 */
 function fmtLatLon(lat, lon) {
   const ns = lat >= 0 ? 'N' : 'S'
   const ew = lon >= 0 ? 'E' : 'W'

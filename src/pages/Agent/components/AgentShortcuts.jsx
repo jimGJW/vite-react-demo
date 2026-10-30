@@ -1,3 +1,10 @@
+/**
+ * AgentShortcuts.jsx · Agent 快捷指令条
+ * ===============================================================
+ * 一键执行示例指令，既是快捷入口也是指令语法示例。
+ * 数据来源：lib/actionFormat.js 的 SHORTCUTS 常量。
+ * 文案/标签走 i18n agent.shortcuts.* 键（新增键走 scripts/i18n-set.mjs）。
+ */
 import { memo } from 'react'
 import { SHORTCUTS } from '../lib/actionFormat.js'
 import { useI18n } from '@i18n/index.js'

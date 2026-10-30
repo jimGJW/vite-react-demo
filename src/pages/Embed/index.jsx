@@ -1,9 +1,24 @@
+/**
+ * Embed · 网页内嵌/新窗口预览工具页
+ * ===============================================================
+ * 做什么：输入 URL 后可切换「新窗口」或「iframe 内嵌」两种模式预览，
+ * 支持设备尺寸预设与自定义宽高，并自动探测目标站是否允许被嵌套。
+ * 数据来源：可嵌套性探测走 Vite 中间件 /__frame-check（读目标响应头的
+ * X-Frame-Options 与 CSP frame-ancestors），本页不发其他请求。
+ * 关键约定：URL 归一化时 localhost 默认补 http://（dev server 场景）；
+ * 新窗口记录最多保留 12 条，window.open 的引用存在 windowRefs 供聚焦/关闭。
+ */
+
 import { useState, useRef, useCallback } from 'react'
 import './index.scss'
 import { useI18n } from '@i18n/index.js'
 
 import { devicePresets, MODES } from './components/embedData.js'
 
+/**
+ * 页面主组件：URL 输入、模式切换、frame-check 提示条与设备尺寸选择。
+ * @returns {JSX.Element} 内嵌预览工具页
+ */
 function Embed() {
   const { t } = useI18n()
   const [url, setUrl] = useState('')
@@ -33,6 +48,7 @@ function Embed() {
   const activeWidth = showCustom && customWidth ? Number(customWidth) : activeDevice.width
   const activeHeight = showCustom && customHeight ? Number(customHeight) : activeDevice.height
 
+  /** 请求 /__frame-check 探测目标站是否允许被 iframe 嵌套，结果写入 frameCheck 状态。 */
   const runFrameCheck = useCallback(
     async (target) => {
       setFrameCheck({ checking: true, result: null })

@@ -1,3 +1,14 @@
+/**
+ * FormBuilderDemo · antd-form-builder 可视化配置演示主页
+ * ===============================================================
+ * 做什么：左侧「JSON 配置 / 可视化编辑」双 Tab，右侧实时表单预览 + 提交结果。
+ * 数据来源：表单 meta 全部来自 formPresets.js 的四套预设，可手改 JSON 或增删字段。
+ * 关键约定：meta 是唯一数据源——applyMeta 统一同步 meta、jsonText、表单实例三处；
+ * 手动改 JSON 后 activePreset 置空以脱离预设高亮。
+ * 依赖/插件：antd-form-builder（meta 驱动渲染，扩展 widget 注册在 formPresets.js）、
+ * antd（React 19 需 v5-patch-for-react-19 补丁）。
+ */
+
 import { useState } from 'react'
 import { Form, Button, message, Tabs, Switch, Select, Input, Checkbox, Empty } from 'antd'
 import FormBuilder from 'antd-form-builder'
@@ -6,6 +17,7 @@ import './index.scss'
 
 import { WIDGET_OPTIONS, PRESETS, stringifyMeta } from './components/formPresets.js'
 
+/** 预设名 → i18n key（页头 chip 展示用）。 */
 const PRESET_LABEL_KEYS = {
   login: 'formbuilder.presetLogin',
   register: 'formbuilder.presetRegister',
@@ -13,6 +25,10 @@ const PRESET_LABEL_KEYS = {
   survey: 'formbuilder.presetSurvey',
 }
 
+/**
+ * 演示主页：预设切换 + JSON/可视化配置 + 表单实时预览。
+ * @returns {JSX.Element} 表单构建器演示页
+ */
 function FormBuilderDemo() {
   const { t } = useI18n()
   const [form] = Form.useForm()
@@ -28,6 +44,7 @@ function FormBuilderDemo() {
   const [draft, setDraft] = useState({ key: '', label: '', widget: 'input', required: false, placeholder: '', options: '' })
   const [draftError, setDraftError] = useState('')
 
+  /** 统一应用新 meta：同步 JSON 文本、清错误、重置表单并灌入 initialValues。@param {object} next */
   const applyMeta = (next) => {
     setMeta(next)
     setJsonText(stringifyMeta(next))
@@ -42,6 +59,7 @@ function FormBuilderDemo() {
     applyMeta(PRESETS[key].meta)
   }
 
+  /** 解析 JSON 文本并应用；结构非法（无 fields 数组）时报错并保持原表单。 */
   const applyJson = () => {
     let obj
     try {
@@ -83,6 +101,7 @@ function FormBuilderDemo() {
     updateFields(meta.fields.filter((_, i) => i !== index))
   }
 
+  /** 校验 key 合法性与重复后把 draft 追加进 meta.fields；select 等类型把逗号分隔选项转数组。 */
   const addField = () => {
     const key = draft.key.trim()
     if (!/^[a-zA-Z][\w.-]*$/.test(key)) {

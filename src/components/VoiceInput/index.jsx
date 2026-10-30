@@ -1,3 +1,14 @@
+/**
+ * VoiceInput · 语音输入组件（在线/离线双引擎语音转文字）
+ * ===============================================================
+ * 谁在用它：VoiceAssistantPanel 与 /voice 页面；也可独立嵌入表单。
+ * 改坏影响：语音助手与语音输入页的识别能力整体失效。
+ * 数据来源：在线引擎 = Web Speech API（Chrome 中文依赖 Google 服务，国内可能不可用）；
+ *   离线引擎 = 本地 Whisper 模型（经 useWhisperRecorder，语音不出本机）。
+ * 关键约定：'auto' 模式优先在线、6 秒无结果提示切离线；受控/非受控双模式；
+ *   状态经 onStatusChange 抛出（listening/recording/recognizing/idle）。
+ * 依赖/插件：react（Hooks）、@/hooks/useWhisperRecorder（本地 Whisper 录音识别）、@i18n。
+ */
 import { useEffect, useRef, useState } from 'react'
 import useWhisperRecorder from '@/hooks/useWhisperRecorder.jsx'
 import { useI18n } from '@i18n/index.js'

@@ -23,6 +23,7 @@ const PICKS = [
   { scene: 'guidePickS8', plan: '窗口化虚拟滚动' },
 ]
 
+/** 指南弹窗组件：页面入口按钮 + antd Modal，弹层内四段速查内容全部经 i18n 取词 */
 function GuideModal() {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)

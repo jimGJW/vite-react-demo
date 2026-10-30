@@ -1,3 +1,11 @@
+/**
+ * AgentHistory.jsx · Agent 执行历史列表
+ * ===============================================================
+ * 展示每条指令的执行结果：动作链（成功/失败标记）、汇总徽标、时间；
+ * 支持复制指令、重新执行（onRedo）；空态给出指令语法示例。
+ * 数据来源：UniversalPageAgent 传入的 history 数组（task/actions/results）。
+ * 文案走 i18n agent.history.* 键（新增键走 scripts/i18n-set.mjs）。
+ */
 import { memo } from 'react'
 import { formatActionIcon, formatActionText } from '../lib/actionFormat.js'
 import { useI18n } from '@i18n/index.js'

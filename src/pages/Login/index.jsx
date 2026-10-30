@@ -5,6 +5,18 @@ import { useStyleMode } from '@/contexts/StyleModeContext.jsx'
 import { useI18n } from '@i18n/index.js'
 import './index.scss'
 
+/**
+ * Login · 登录页（星空跃迁主题演示）
+ * ===============================================================
+ * 做什么：假登录表单——1.1s 身份核验写会话、2.2s 跃迁动画后跳回来源页。
+ * 数据来源：无后端，useAuth().login 仅写本地会话；登录成功跳转目标取
+ * location.state.from（路由守卫带过来的受限页路径）。
+ * 关键约定：submittingRef 做同步判重（state 异步，同 tick 连点会重复排定时器）；
+ * 卸载时清理 timersRef 里未完成的定时器，避免离页后强制 navigate。
+ * 依赖/插件：react-router-dom（useNavigate/useLocation）、
+ * @/contexts 的 useAuth 与 useStyleMode（样式模式切换持久化）。
+ */
+
 function Login() {
   const { login } = useAuth()
   const { mode, setMode } = useStyleMode()
@@ -28,6 +40,10 @@ function Login() {
     timersRef.current = []
   }, [])
 
+  /**
+   * 提交：核验（1.1s）→ login 写会话 → 跃迁（1.1s）→ replace 跳回来源页。
+   * @param {React.FormEvent<HTMLFormElement>} e - 表单提交事件
+   */
   const onSubmit = (e) => {
     e.preventDefault()
     if (!form.username || !form.password || submittingRef.current) return

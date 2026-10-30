@@ -4,6 +4,13 @@ import { useEffect, useRef, useState } from 'react'
  * 右键上下文菜单：在包裹区域内右键弹出菜单，点击任意处或滚动即关闭。
  * 思路来自 iws-web 的 ContextMenuWrapper，去业务重写。
  */
+/**
+ * 右键上下文菜单组件：包裹区域内右键弹出自定义菜单，全局点击/再右键/滚动即关闭。
+ * @param {Array<{key:string, label:ReactNode, onClick?:Function}>} [menu] - 菜单项
+ * @param {ReactNode} children - 被包裹的触发区域
+ * @param {string} [className] - 追加到根节点的类名
+ * @returns {JSX.Element} 右键菜单包裹节点
+ */
 export default function ContextMenu({ menu = [], children, className }) {
   const [pos, setPos] = useState(null)
 

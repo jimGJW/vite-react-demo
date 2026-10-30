@@ -74,6 +74,7 @@ function sliceSummary(msgs) {
 
 const SLICERS = { recent: sliceRecent, middle: sliceMiddle, summary: sliceSummary }
 
+/** 单策略面板：色带按 flexGrow 展示 18 条消息的去留（保留/丢弃/摘要），日志给出预算占用与裁剪统计 */
 function ContextPanel({ mode, msgs }) {
   const { t } = useI18n()
   const plan = useMemo(() => SLICERS[mode](msgs), [mode, msgs])
@@ -111,6 +112,7 @@ function ContextPanel({ mode, msgs }) {
 
 const MemoPanel = memo(ContextPanel)
 
+/** 演示八入口：技能勾选条 + 三种裁剪策略面板并排；线程只建一次由三面板共享，切分纯静态无定时器 */
 function ContextDemo() {
   const { t } = useI18n()
   const [picked, setPicked] = useState(STRATS)

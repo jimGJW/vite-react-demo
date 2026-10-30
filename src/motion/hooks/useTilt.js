@@ -1,3 +1,12 @@
+/**
+ * useTilt.js · 鼠标跟随 3D 倾斜微交互 Hook
+ * ===============================================================
+ * pointermove 驱动元素 3D 倾斜 + 悬停放大，用于卡片 / 头像 / 徽标。
+ * 关键约定：只返回 ref（监听器内部自绑）；高频事件用 rAF 合并；
+ * 自动尊重「减少动效」偏好，卸载/降级时复位 transform。
+ * 改坏影响：卡片悬停倾斜特效失效，或 transform 残留导致布局异常。
+ * 依赖/插件：仅 react（pointer events + requestAnimationFrame，无动画库）。
+ */
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from './useReducedMotion.js'
 

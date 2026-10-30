@@ -22,6 +22,13 @@ const PAYLOAD_CHARS = 42
 
 const STRAT_COLORS = { none: '#fa541c', fixed: '#722ed1', backoff: '#13c2c2' }
 
+/**
+ * 重连播放器：connect 递归排程——每次尝试 300ms，前两次必失败、之后成功。
+ * none 失败即停；fixed 每 800ms 固定重试；backoff 以 400ms 起步按 2^n 逐次翻倍。
+ * 单定时器槽 timerRef 即可：任意时刻至多只有一个「连接或等待重试」在计时。
+ * @param {{mode: 'none'|'fixed'|'backoff'}} props 重试策略
+ * @returns {{status: string, attempt: number, log: Array, elapsedMs: number|null, start: Function, reset: Function}} 状态与控制句柄
+ */
 function useRetryPlayer({ mode }) {
   const [status, setStatus] = useState('idle') // idle | connecting | failed | ok
   const [attempt, setAttempt] = useState(0)
@@ -76,6 +83,7 @@ function useRetryPlayer({ mode }) {
   return { status, attempt, log, elapsedMs, start, reset }
 }
 
+/** 单策略面板：尝试日志（成功/失败着色）+ 恢复耗时 + 状态徽章，重试过程全程可见 */
 function RetryPanel({ mode }) {
   const { t } = useI18n()
   const { status, log, elapsedMs, start, reset } = useRetryPlayer({ mode })
@@ -127,6 +135,7 @@ function RetryPanel({ mode }) {
 
 const MemoPanel = memo(RetryPanel)
 
+/** 演示五入口：技能勾选条 + 三种重试策略面板并排（对比结论：指数退避恢复更快且不制造重试风暴） */
 function RetryDemo() {
   const { t } = useI18n()
   const [picked, setPicked] = useState(STRATS)

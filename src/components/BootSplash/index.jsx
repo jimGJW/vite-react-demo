@@ -1,3 +1,13 @@
+/**
+ * BootSplash · 首屏启动动画（星野跃迁 Splash）
+ * ===============================================================
+ * 谁在用它：应用入口包裹整个 App；离场后 children 正常接管。
+ * 改坏影响：首屏白屏或覆盖层永不消失、挡住全部交互。
+ * 数据来源：文案来自 @i18n 的 loading.* 键；动画节奏纯前端定时器。
+ * 关键约定：三阶段 in → leaving → gone，gone 后从 DOM 移除；
+ *   prefers-reduced-motion 时缩短停留时间。
+ * 依赖/插件：react（Hooks）、@i18n；动画全部由 SCSS 实现。
+ */
 import { useCallback, useEffect, useState } from 'react'
 import { useI18n } from '@i18n/index.js'
 import './index.scss'

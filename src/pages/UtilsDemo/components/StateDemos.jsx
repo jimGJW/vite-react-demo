@@ -1,3 +1,10 @@
+/**
+ * StateDemos · 状态小工具演示
+ * ===============================================================
+ * 演示三个状态 Hook：useToggle（布尔开关）、useCounter（带 min/max 边界的计数器，
+ * 越界调用被静默截断）、useInterval（delay 传 null 即暂停——运行开关直接控制节拍）。
+ * 依赖/插件：antd（Switch/Button/Space/Tag/Typography）。
+ */
 import { useState } from 'react'
 import { Button, Space, Switch, Tag, Typography } from 'antd'
 import { useToggle, useCounter, useInterval } from '@components/Utils/index.js'

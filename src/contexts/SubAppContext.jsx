@@ -1,3 +1,13 @@
+/**
+ * SubAppContext.jsx · qiankun 子应用注册表上下文
+ * ===============================================================
+ * 全局保存子应用（vue :7101 / angular :7102）的菜单、实例句柄与内部路由状态。
+ * 数据来源：子应用 mount 时经 qiankun props.registerMenu / onRouteChange 回传，
+ * 以及宿主侧 requestSubApp / update({ path }) 主动写入。
+ * 使用方式：Layout 侧边栏据此渲染「已加载子应用」分组并高亮；
+ * 宿主页（SubAppPage / MicroFrontendDemo）经 consumePendingPath 取定位意图。
+ * 改坏影响：子应用菜单、侧边栏高亮与「在子应用中打开」联动全部失效。
+ */
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 
 /**
@@ -22,6 +32,12 @@ import { createContext, useCallback, useContext, useMemo, useState } from 'react
  */
 const SubAppContext = createContext(null)
 
+/**
+ * 子应用注册表 Provider：向子树提供 subApps 状态及菜单注册、实例句柄、
+ * 路由回传、定位意图调度等方法（值经 useMemo 缓存）。
+ * @param {{children: React.ReactNode}} props 子节点
+ * @returns {JSX.Element} SubAppContext.Provider 包裹的子树
+ */
 export function SubAppProvider({ children }) {
   const [subApps, setSubApps] = useState({})
 
@@ -115,6 +131,11 @@ export function SubAppProvider({ children }) {
   return <SubAppContext.Provider value={value}>{children}</SubAppContext.Provider>
 }
 
+/**
+ * 读取子应用注册表上下文。
+ * @returns {object} { subApps, registerMenus, unregister, setMicroApp, requestSubApp, consumePendingPath, setCurrentPath }
+ * @throws {Error} 未在 <SubAppProvider> 内调用时抛出
+ */
 export function useSubApps() {
   const ctx = useContext(SubAppContext)
   if (!ctx) throw new Error('useSubApps 必须在 <SubAppProvider> 内使用')

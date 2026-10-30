@@ -1,3 +1,13 @@
+/**
+ * ReactHooksDemo ContextCase · Context 综合案例（TodoMVC 三层组件树）
+ * ===============================================================
+ * 做什么：LayerOne/LayerTwo/LayerThree 三层消费同一 Context，用 RenderBadge
+ * 证明「注入值 memo 化后，无关更新不会击穿下游」。
+ * 数据来源：状态在 TodoProvider（useMemo/useCallback 保持引用稳定），
+ * Context 与 useTodos 定义在 todoContext.js。
+ * 依赖/插件：antd（React 19 需 v5-patch-for-react-19 补丁）。
+ */
+
 import { memo, useState } from 'react'
 import { Button, Input, Segmented, Empty } from 'antd'
 import { PlusOutlined, DeleteOutlined, ClearOutlined, BulbOutlined } from '@ant-design/icons'
@@ -180,6 +190,10 @@ function LayerThree() {
 }
 
 /** 四件套综合案例：一个 Provider 内部同时用上 useMemo / useCallback / useContext */
+/**
+ * 综合案例 Tab：TodoProvider 包裹的三层组件树 + 案例代码展示。
+ * @returns {JSX.Element}
+ */
 export default function ContextCase() {
   const { t } = useI18n()
   return (

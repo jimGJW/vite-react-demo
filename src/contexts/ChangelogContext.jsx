@@ -1,3 +1,12 @@
+/**
+ * ChangelogContext.jsx · 功能版本时间轴上下文
+ * ===============================================================
+ * 管理「功能版本时间轴」抽屉的全局状态：当前选中批次 selected、抽屉开关 open。
+ * 数据来源：selected 对应 components/Changelog/releases.js 里的 release id（或 'all'）。
+ * 使用方式：任意组件 useChangelog() → openChangelog(id) 打开抽屉；
+ * Layout 顶栏下拉与抽屉本体 ChangelogDrawer 经此联动。
+ * 改坏影响：顶栏时间轴入口与抽屉联动失效（不影响各页面自身功能）。
+ */
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 
 /**
@@ -14,6 +23,11 @@ const ChangelogContext = createContext({
   closeChangelog: () => {},
 })
 
+/**
+ * 时间轴状态 Provider：持有选中批次与抽屉开关，值经 useMemo 缓存避免无谓重渲染。
+ * @param {{children: React.ReactNode}} props 子节点
+ * @returns {JSX.Element} ChangelogContext.Provider 包裹的子树
+ */
 export function ChangelogProvider({ children }) {
   const [selected, setSelected] = useState('all')
   const [open, setOpen] = useState(false)
@@ -36,6 +50,10 @@ export function ChangelogProvider({ children }) {
   )
 }
 
+/**
+ * 读取时间轴上下文。
+ * @returns {{selected: string, open: boolean, setSelected: Function, openChangelog: Function, closeChangelog: Function}} 选中批次、开关状态与操作方法
+ */
 export function useChangelog() {
   return useContext(ChangelogContext)
 }

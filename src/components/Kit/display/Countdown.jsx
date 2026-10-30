@@ -17,6 +17,10 @@ import { useI18n } from '@i18n'
  *   <Countdown target={Date.now() + 5 * 60 * 1000} variant="plain" />
  */
 
+/**
+ * 倒计时数字格单元组：根据是否跨天决定展示「天:时:分:秒」还是「时:分:秒」，
+ * 每格数字补零到两位，格子之间用冒号分隔。
+ */
 function Cells({ days, hours, minutes, seconds }) {
   const { t } = useI18n()
   const showDays = days > 0
@@ -46,6 +50,16 @@ function Cells({ days, hours, minutes, seconds }) {
   )
 }
 
+/**
+ * 倒计时组件：基于目标时间戳逐秒重算剩余时间，支持「数字格」与「纯文本」两种形态。
+ * @param {string|number} target - 目标时间（时间戳或可被 Date 解析的字符串）
+ * @param {number} [interval=1000] - 刷新间隔毫秒数
+ * @param {Function} [onEnd] - 倒计时归零后的回调
+ * @param {string} [pattern='HH:mm:ss'] - variant="plain" 时的格式化模板
+ * @param {'cell'|'plain'} [variant='cell'] - 展示形态：数字格 / 纯文本
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 倒计时节点
+ */
 export default function Countdown({
   target,
   interval = 1000,

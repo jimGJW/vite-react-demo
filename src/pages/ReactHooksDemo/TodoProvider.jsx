@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { TodoContext } from './todoContext.js'
 
+/** 初始待办种子数据（nextId 从其长度续起，避免 id 冲突）。 */
 const SEED = [
   { id: 1, text: '阅读 React 19 官方文档', done: true },
   { id: 2, text: '用 useMemo 缓存派生数据', done: false },
@@ -15,6 +16,10 @@ const SEED = [
  *
  * 注：本组件只导出组件本身，Context 对象与消费 Hook 都放在 todoContext.js，
  * 既符合 react-refresh 的单文件导出约束，也是更好的模块边界。
+ *
+ * @param {object} props
+ * @param {React.ReactNode} props.children - 消费 Context 的子树
+ * @returns {JSX.Element} <TodoContext value={...}> 包裹的子树
  */
 export default function TodoProvider({ children }) {
   const [todos, setTodos] = useState(SEED)

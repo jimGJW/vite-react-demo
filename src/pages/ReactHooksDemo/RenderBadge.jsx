@@ -9,6 +9,10 @@ import { useEffect, useRef } from 'react'
  *    放到 effect 里执行才既合法又准确。
  */
 export default function RenderBadge({ name }) {
+  /**
+   * 计数逻辑：effect 每跑一次（= 组件渲染一次）自增并直写 DOM。
+   * name 参数仅用于展示，不参与计数。
+   */
   const countRef = useRef(0)
   const nodeRef = useRef(null)
 

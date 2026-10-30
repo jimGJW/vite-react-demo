@@ -1,3 +1,12 @@
+/**
+ * Compare/ParentChild/index.jsx · 组件对比：父子组件传值（React vs Vue）
+ * ===============================================================
+ * React 侧演示 props 下传 + onXxx 回调上抛的 TodoList；Vue 侧经 CompareLayout
+ * 的 vueAppPath 在 qiankun 子应用中加载对应演示页（/pattern/parent-child）。
+ * 数据来源：内置演示状态 + i18n compare.parentChild.* 键（新增键走 scripts/i18n-set.mjs）。
+ * 使用方式：路由 /compare-parent-child；diffRows 与代码片段为静态对照表。
+ * 依赖/插件：antd（UI）；Vue 部分由 qiankun 子应用（micro-apps/vue-app）运行时提供。
+ */
 import { useState } from 'react'
 import { Input, Button, List, Tag, Divider, message } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
@@ -10,6 +19,11 @@ import { useI18n } from '@i18n/index.js'
    · 父 → 子：props
    · 子 → 父：回调 onXxx
    ===================================================================== */
+/**
+ * React 侧演示：子组件 TodoList（props 下传、回调上抛）。
+ * @param {{title: string, items: string[], onAdd: Function, onRemove: Function}} props 父组件注入
+ * @returns {JSX.Element} 待办列表演示
+ */
 function ReactTodoList({ title, items, onAdd, onRemove }) {
   const { t } = useI18n()
   const [text, setText] = useState('')
@@ -64,6 +78,10 @@ function ReactTodoList({ title, items, onAdd, onRemove }) {
   )
 }
 
+/**
+ * 父组件演示：持有 items 状态，向子组件下发数据并接收回调（状态提升）。
+ * @returns {JSX.Element} 父子传值演示区
+ */
 function ReactDemo() {
   const { t } = useI18n()
   const [title] = useState(t('compare.parentChild.demoTitle'))
@@ -86,6 +104,10 @@ function ReactDemo() {
 }
 
 /* ========== 页面 ========== */
+/**
+ * 父子组件传值对比页：React 演示 + Vue 子应用 + 差异表 + 代码对照。
+ * @returns {JSX.Element} 对比页
+ */
 export default function CompareParentChild() {
   const { t } = useI18n()
   return (

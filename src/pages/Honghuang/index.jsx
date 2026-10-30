@@ -1,3 +1,12 @@
+/**
+ * Honghuang · 洪荒三阵页（周天星斗大阵 / 十二祖巫盘 / 九宫八卦阵）
+ * ===============================================================
+ * 做什么：三块阵图 + 四个考据 Section（宿度骨架、祖巫盘位、365 星来源、九宫阵）。
+ * 数据来源：@components/Honghuang 下的 xingdou-data / zuwu-data / beasts-data，
+ * 星名、宿度、引文全部是古籍/洪荒小说考据文本，整页不做 i18n（保持中文）。
+ * 关键约定：点星看配兽、点祖巫看本宫星区的交互在 HonghuangArray 组件内部实现。
+ */
+
 import { Link } from 'react-router-dom'
 import HonghuangArray from '@components/Honghuang/HonghuangArray.jsx'
 import JiugongArray from '@components/Honghuang/JiugongArray.jsx'
@@ -10,7 +19,9 @@ import { NewMark } from '@components/Changelog/NewMark.jsx'
 import { useI18n } from '@i18n/index.js'
 import './index.scss'
 
+/** 四方象限的展示顺序（东→北→西→南）。 */
 const QUAD_KEYS = ['东', '北', '西', '南']
+/** 按品级统计异兽数量：rank → 条数（来源区展示用）。 */
 const RANK_COUNT = BEASTS.reduce((acc, b) => {
   acc[b.rank] = (acc[b.rank] || 0) + 1
   return acc

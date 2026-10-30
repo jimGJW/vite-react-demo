@@ -12,10 +12,12 @@ const ACTION_ICONS = {
 
 const SCROLL_DIRECTION_TEXT = { top: '顶部', bottom: '底部', up: '向上', down: '向下' }
 
+/** 动作类型 → 展示图标；未收录的类型统一用闪电占位 */
 export function formatActionIcon(type) {
     return ACTION_ICONS[type] || '⚡'
 }
 
+/** 动作对象 → 人话文案（执行列表回显用）；未识别的类型回退到原始指令文本 */
 export function formatActionText(action) {
     switch (action.type) {
         case 'navigate': return `跳转到「${action.target}」`

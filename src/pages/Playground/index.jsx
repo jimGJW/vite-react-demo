@@ -31,6 +31,10 @@ import './index.scss'
 
 import { defaultsFor, GROUP_OF, pad2 } from './components/playgroundUtils.js'
 
+/**
+ * Playground 主组件：手风琴选择器 + canvas 舞台 + 参数/动作控件 + HUD。
+ * @returns {JSX.Element} 创意 Playground 整页
+ */
 export default function Playground() {
   const [active, setActive] = useState(0)
   /* nonce 只用来强制重建实例（「重开」按钮），值本身没有含义 */

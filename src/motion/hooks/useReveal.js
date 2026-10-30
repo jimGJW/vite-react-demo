@@ -1,3 +1,12 @@
+/**
+ * useReveal.js · 进场揭示动画 Hook（IntersectionObserver）
+ * ===============================================================
+ * 元素进入视口时置 visible，配合 motion.scss 的 .m-reveal 做进场动效。
+ * 关键约定：默认 once=true 只揭示一次；环境不支持 IntersectionObserver 时
+ * 首帧即 visible，保证内容始终可达（无障碍兜底）。
+ * 改坏影响：全站进场动画失效或内容不可见（兜底被破坏时）。
+ * 依赖/插件：仅 react（IntersectionObserver 为浏览器原生 API）。
+ */
 import { useEffect, useRef, useState } from 'react'
 
 /**

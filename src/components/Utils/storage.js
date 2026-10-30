@@ -32,6 +32,7 @@ export function getStorage(key, fallback = null) {
   } catch { return fallback }
 }
 
+/** 删除指定 key（即使 localStorage 不可用也不抛错） */
 export function removeStorage(key) {
   try { localStorage.removeItem(key); return true } catch { return false }
 }

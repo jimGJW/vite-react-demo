@@ -1,3 +1,11 @@
+/**
+ * TreeDemos · 树结构演示
+ * ===============================================================
+ * 演示 Utils 树族三件套：treeToArray 拍平、arrayToTree 按 id/parentId 还原
+ * （FLAT_LIST 只建一次并 useMemo 缓存）、findTreeNode 深度查找
+ * （含「查不到返回 null」的对照输出）。
+ * 依赖/插件：antd 无（卡片外壳由 DemoCard 提供）。
+ */
 import { useMemo } from 'react'
 import { treeToArray, arrayToTree, findTreeNode } from '@components/Utils/index.js'
 import DemoCard from './DemoCard.jsx'

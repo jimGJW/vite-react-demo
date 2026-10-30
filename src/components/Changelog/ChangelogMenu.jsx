@@ -1,3 +1,13 @@
+/**
+ * ChangelogMenu · Header 上的功能版本时间轴下拉菜单（入口触发器）
+ * ===============================================================
+ * 谁在用它：顶部 Header 导航右侧的时钟图标按钮。
+ * 改坏影响：用户失去查看功能版本历史的入口。
+ * 数据来源：releases.js 的 RELEASES / TOTAL_CHANGES / isFreshRelease。
+ * 关键约定：点击菜单项调用 ChangelogContext.openChangelog(key) 打开抽屉并筛选批次。
+ * 依赖/插件：antd（Button/Dropdown，React 19 需 v5-patch-for-react-19 补丁）、
+ *   @ant-design/icons（HistoryOutlined）、@i18n。
+ */
 import { Button, Dropdown } from 'antd'
 import { HistoryOutlined } from '@ant-design/icons'
 import { RELEASES, TOTAL_CHANGES, isFreshRelease } from './releases.js'
@@ -10,6 +20,10 @@ import './Changelog.scss'
  * 列出每个批次的 icon（着色点 + 日期 + 标题 + 改动数），外加「全部版本」选项。
  * 选中任一项 → 打开时间轴抽屉并筛选到对应批次；「全部版本」= 默认全选。
  * 「新」批次（FRESH_DAYS 窗口内）整行标红。
+ */
+/**
+ * 渲染版本时间轴下拉触发按钮（含各批次菜单项，「新」批次整行标红）。
+ * @returns {JSX.Element}
  */
 export function ChangelogMenu() {
   const { openChangelog, selected } = useChangelog()

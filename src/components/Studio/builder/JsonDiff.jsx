@@ -74,6 +74,13 @@ function fmt(v) {
   return String(v)
 }
 
+/**
+ * 结构化对象对比组件：展平两棵对象树逐键比较，支持「全部 / 仅变化」两种视图。
+ * @param {object} left - 旧值对象
+ * @param {object} right - 新值对象
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 对比视图节点
+ */
 export default function JsonDiff({ left, right, className = '' }) {
   const { t } = useI18n()
   const rows = useMemo(() => diff(left, right), [left, right])

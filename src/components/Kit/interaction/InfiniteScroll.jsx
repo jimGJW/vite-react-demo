@@ -20,6 +20,18 @@ import { useI18n } from '@i18n'
  *   </InfiniteScroll>
  */
 
+/**
+ * 触底加载容器：哨兵元素进入视口时触发 onLoadMore，带同批次防重复触发。
+ * @param {Function} onLoadMore - 触底回调（可为异步，完成前不会重复触发）
+ * @param {boolean} [hasMore=true] - 是否还有更多数据，false 时显示结尾文案
+ * @param {boolean} [loading=false] - 是否加载中（加载中不触发）
+ * @param {string} [rootMargin='120px'] - IntersectionObserver 提前触发距离
+ * @param {string} [loadingText] - 加载中文案（缺省走 i18n）
+ * @param {string} [endText] - 结尾文案（缺省走 i18n）
+ * @param {ReactNode} children - 列表内容
+ * @param {string} [className=''] - 追加到根节点的类名
+ * @returns {JSX.Element} 触底加载容器节点
+ */
 export default function InfiniteScroll({
   onLoadMore,
   hasMore = true,

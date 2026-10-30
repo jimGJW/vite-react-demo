@@ -1,3 +1,10 @@
+/**
+ * ExportDemos · 导出与下载演示
+ * ===============================================================
+ * 演示 exportCsv（CSV 带 BOM，Excel 直接打开不乱码）与 copyText 剪贴板复制，
+ * 列与行数据来自 sampleData 的 CSV_COLUMNS / SAMPLE_ROWS。
+ * 依赖/插件：antd（Button/Space）、@ant-design/icons（DownloadOutlined）。
+ */
 import { Button, Space } from 'antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import { exportCsv, copyText } from '@components/Utils/index.js'

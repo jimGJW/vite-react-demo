@@ -1,3 +1,11 @@
+/**
+ * CommandPaletteDemo/index.jsx · 命令面板演示页
+ * ===============================================================
+ * 展示 @components/CommandPalette 的接入方式与示例命令（导航/操作/帮助三组）。
+ * 数据来源：组件内 commands 数组（依赖 setLast 等 state，故不放模块级），
+ * 文案走 i18n palette.* 键（新增键走 scripts/i18n-set.mjs）。
+ * 改坏影响：演示页命令执行记录/关闭计数失效（面板本体在 @components）。
+ */
 import { useCallback, useState } from 'react'
 import CommandPalette from '@components/CommandPalette'
 import { useI18n } from '@i18n/index.js'

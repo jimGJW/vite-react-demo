@@ -1,3 +1,13 @@
+/**
+ * Dashboard/index.jsx · 控制台页
+ * ===============================================================
+ * KPI 统计卡 + 纯 SVG 迷你趋势图（sparkline）+ 横向条形对比。
+ * 数据来源：600ms 延时模拟异步请求（stats 为写死的演示值，骨架屏过渡）。
+ * 关键约定：TREND 趋势数组固定不随机，保证每次进入图形一致；
+ * buildPaths 由数值折算 SVG path（折线 + 填充面积两条）。
+ * 改坏影响：控制台骨架屏/KPI/趋势图展示异常。
+ * 依赖/插件：antd（Skeleton 骨架屏）。
+ */
 import { useEffect, useState } from 'react'
 import { Skeleton } from 'antd'
 import { Page, Kpi } from '@components/PageShell/index.jsx'
@@ -7,6 +17,13 @@ import './index.scss'
 /* 固定的示例趋势数据（不随机：每次进入图形一致，避免闪烁观感） */
 const TREND = [18, 26, 22, 34, 30, 42, 38, 52, 46, 60, 55, 68, 62, 74, 70, 82, 78, 88, 84, 92, 88, 96, 94, 100]
 
+/**
+ * 把数值数组折算成 SVG 折线与填充面积两条 path。
+ * @param {number[]} values 归一化前数值（0~100）
+ * @param {number} [width] 视图宽
+ * @param {number} [height] 视图高
+ * @returns {{line: string, area: string}} 折线 path 与面积 path
+ */
 function buildPaths(values, width = 240, height = 80) {
   const step = width / (values.length - 1)
   const points = values.map((v, i) => [i * step, height - (v / 100) * (height - 8) - 4])
@@ -15,6 +32,10 @@ function buildPaths(values, width = 240, height = 80) {
   return { line, area }
 }
 
+/**
+ * 控制台页组件：骨架屏 → KPI 卡 + 趋势 sparkline + 条形对比。
+ * @returns {JSX.Element} 控制台内容
+ */
 function Dashboard() {
   const { t } = useI18n()
   const [stats, setStats] = useState(null)

@@ -1,3 +1,12 @@
+/**
+ * CommandPalette · 全局命令面板（Cmd/Ctrl+K 唤起）
+ * ===============================================================
+ * 谁在用它：Layout 挂载；commands 由调用方传入（页面跳转/主题切换等动作）。
+ * 改坏影响：全局快捷键搜索/执行命令的能力失效。
+ * 数据来源：props.commands（label + keywords 参与模糊匹配，action 为执行回调）。
+ * 关键约定：经 createPortal 挂到 document.body；键盘交互全局监听（焦点无关）。
+ * 依赖/插件：react、react-dom（createPortal）、@i18n；零第三方 UI 依赖。
+ */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useI18n } from '@i18n/index.js'
