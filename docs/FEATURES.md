@@ -121,17 +121,18 @@
 
 ## 4. 工具箱分组
 
-### <span style="color:#e64545">4.0 函数图谱（`/functions` → `src/pages/FunctionAtlas/`，r10 · 10/30 新增）</span>
+### <span style="color:#e64545">4.0 函数图谱（`/functions` → `src/pages/FunctionAtlas/`，r10 · 10/30 新增，r11 · 10/31 完整方法体）</span>
 
 把全站函数定义与注释变成**可检索的一览表**——构建期扫描源码生成索引，页面惰性拉取、进程内缓存：
 
-- **<span style="color:#e64545">索引生成</span>**：`scripts/build-function-index.mjs`（`npm run build:fn-index`）扫描 `src/` 550 个文件，抽出 **2288 个函数定义**（`function` 声明 / 箭头常量 / 类与对象方法），带紧邻注释块、参数、目录归属，外加**函数体源码片段**（按花括号配平抓取，最多 40 行 / 2000 字符，缩进已剥离）；产物 `public/data/function-index.json`（1.6 MB，惰性拉取，与城市词典同一套做法）
+- **<span style="color:#e64545">索引生成</span>**：`scripts/build-function-index.mjs`（`npm run build:fn-index`）扫描 `src/` 550 个文件，抽出 **2290 个函数定义**（`function` 声明 / 箭头常量 / 类与对象方法），带紧邻注释块、参数、目录归属，外加**完整函数体源码**（按花括号配平抓取，上限 600 行 / 24000 字符，缩进已剥离；当前 2290 条**零节选**，最长的 OrbitLab 组件 500 行也完整收录）；产物 `public/data/function-index.json`（2.5 MB / gzip 576 KB，惰性拉取，与城市词典同一套做法）
 - **<span style="color:#e64545">扫描口径</span>**：逐行推进「模板串 / 块注释」两个状态位，把 `usage={\`…\`}`、`vueCode` 这类**教学示例代码排除在外**（否则图谱会混进一堆不存在的函数）；单测用「示例名一个都不出现 + 同名真函数仍在」成对断言防回归
 - **数据层**：`src/lib/functions/functionIndex.js` 纯计算（汇总 / 目录聚合 / 类型聚合 / 四路检索 / 三重过滤 / 排序 / 签名），`useFunctionIndex.js` 单飞加载 + 进程内缓存
 - **页面交互**：KPI 四卡（函数总数 / 源码文件 / 注释覆盖率 / 目录数）+ **类型分布条**（按占比堆叠的色带 + 可点图例，点中即筛选、再点取消）+ 关键词四路检索（名称 / 文件 / 参数 / 注释，走 `useDeferredValue` 降输入抖动）+ 类型（6 类）与目录筛选 + 按名称/文件排序
-- **布局**：左侧目录分布树（带数量条，点击即筛、再点取消），右侧**定高虚拟滚动**卡片列表——2288 条只渲染约 20 个 DOM 行；命中关键词在函数名 / 路径 / 签名 / 注释里**实时高亮**（切片渲染 `<mark>`，不走 innerHTML、也不撑高行），行支持 Enter/空格键盘打开详情抽屉
-- **<span style="color:#e64545">详情抽屉</span>**：点行弹出，**源码块排在最前**（等宽字体、保留缩进、长函数内部滚动），下面是签名与完整注释——点开就能看到这个方法的具体代码，而不只是签名
-- **配套**：`tests/unit/function-atlas.test.mjs`（15 项：产物结构、字段齐备、kind 合法、group 与 file 自洽、无重复条目、排除示例不过头、覆盖率 > 95%、类型分布顺序固定与占比自洽、源码片段齐备且首行即定义、源码含函数体而非只截定义行、纯函数行为）
+- **布局**：左侧目录分布树（带数量条，点击即筛、再点取消），右侧**定高虚拟滚动**卡片列表——2290 条只渲染约 20 个 DOM 行；每行在函数名下**直接贴出方法体前 3 行真实代码**（`文件:行号` 降级为次要信息），命中关键词在函数名 / 路径 / 代码 / 注释里**实时高亮**（切片渲染 `<mark>`，不走 innerHTML、也不撑高行），行支持 Enter/空格键盘打开详情抽屉
+- **<span style="color:#e64545">详情抽屉</span>**：点行弹出 **860px 宽**抽屉，**带真实行号的完整源码块排在最前**（行号取自源文件真实行号，长函数块内滚动、行号栏横向吸附，右上角一键复制），下面是签名与完整注释——点开就是这个方法本身，不是「去哪个文件第几行看」。已被节选的长函数会如实标注「节选 X / 共 Y 行」
+- **<span style="color:#e64545">注释覆盖</span>**：2290 个函数 **100% 带注释**（r11 补齐最后 38 个裸函数），单测钉死「覆盖率必须为 100%、零裸函数、组件类必须完整收尾」
+- **配套**：`tests/unit/function-atlas.test.mjs`（17 项：产物结构、字段齐备、kind 合法、group 与 file 自洽、无重复条目、排除示例不过头、覆盖率 100%、类型分布顺序固定与占比自洽、源码齐备且首行即定义、源码含函数体而非只截定义行、长度标记自洽且零节选、组件类完整收尾、预览与纯函数行为）
 
 ### 4.1 组件工具箱 Kit（`/kit` → `src/components/Kit/`，18 组件 + 4 Hook）
 
@@ -331,6 +332,7 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 | <span style="color:#e64545">r8</span> | <span style="color:#e64545">10/27</span> | <span style="color:#e64545">ChatBot 思考态条 + 输入 4 行 + 裸行推荐（移植自 hc-apm-mobile）+ i18n 按需装载 + ECharts 按需注册 + AI Agent 实验室新页面（同日合并批）</span> | <span style="color:#e64545">6</span> |
 | <span style="color:#e64545">r9</span> | <span style="color:#e64545">10/28</span> | <span style="color:#e64545">前端 AI 开发指南归档 + 页面指南入口弹窗 + /ai-guide 分类展示页</span> | <span style="color:#e64545">3</span> |
 | <span style="color:#e64545">r10</span> | <span style="color:#e64545">10/30</span> | <span style="color:#e64545">AI 开发文档中心（/ai-guide 升级，5 份 docs 一站式）+ 三份新归档文档（知识点手册/易错点档案/问题分诊手册）+ 函数图谱页 /functions（2274 个函数可检索）+ 全项目函数注释补齐（2197 个函数 100% 覆盖，同日合并批）</span> | <span style="color:#e64545">4</span> |
+| <span style="color:#e64545">r11</span> | <span style="color:#e64545">10/31</span> | <span style="color:#e64545">函数图谱完整方法体（抽屉带真实行号源码块 + 复制，索引 2290 条零节选）+ 列表行直贴方法体 + 注释覆盖率 98.3%→100%（补 38 个裸函数）+ App.jsx 51 条懒加载注释改为具体内容</span> | <span style="color:#e64545">4</span> |
 
 ---
 
