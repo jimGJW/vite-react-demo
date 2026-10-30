@@ -15,6 +15,7 @@ import {
   KIND_ORDER,
   KIND_LABEL_KEYS,
   buildGroups,
+  buildKinds,
   filterFunctions,
   matchKeyword,
   signatureOf,
@@ -102,6 +103,21 @@ export default [
     for (let i = 1; i < groups.length; i++) {
       ok(groups[i - 1].count >= groups[i].count, '目录未按数量降序')
     }
+  }],
+
+  ['buildKinds：顺序固定按 KIND_ORDER，计数与占比自洽', () => {
+    const kinds = buildKinds(ALL)
+    length(kinds, KIND_ORDER.length)
+    eq(kinds.map((k) => k.key).join('|'), KIND_ORDER.join('|'), '分布条色块顺序必须固定，否则会随数据跳动')
+    eq(kinds.reduce((n, k) => n + k.count, 0), ALL.length, '类型计数之和应等于总数')
+    const ratioSum = kinds.reduce((n, k) => n + k.ratio, 0)
+    ok(Math.abs(ratioSum - 100) < 1, `占比之和应接近 100，实际 ${ratioSum}`)
+    // 占比与计数一致（允许 0.1 的取整误差）
+    for (const k of kinds) {
+      const expect = Math.round((k.count / ALL.length) * 1000) / 10
+      ok(Math.abs(k.ratio - expect) < 0.05, `${k.key} 占比与计数不符`)
+    }
+    eq(buildKinds([]).every((k) => k.count === 0 && k.ratio === 0), true, '空输入应全 0 且不除零')
   }],
 
   ['matchKeyword 四路命中：名称 / 文件 / 参数 / 注释', () => {

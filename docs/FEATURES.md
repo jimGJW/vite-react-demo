@@ -1,8 +1,8 @@
 # vite-react-demo 全功能说明
 
-> 本文档是项目**全部功能的权威索引**，覆盖 8 大分组共 51 条路由、可复用模块、四块数据看板、微前端、独立 npm 包、i18n、动效系统与五层验证体系。各模块的深入文档见对应目录下的 `README.md`（本文末尾有清单）。
+> 本文档是项目**全部功能的权威索引**，覆盖 8 大分组共 52 条路由、可复用模块、四块数据看板、微前端、独立 npm 包、i18n、动效系统与五层验证体系。各模块的深入文档见对应目录下的 `README.md`（本文末尾有清单）。
 >
-> 更新基准：changelog r10（2026-10-30，commit `a591cf7`）。单测 509/509。
+> 更新基准：changelog r10（2026-10-30，commit `856c8f6`）。单测 522/522。
 >
 > <span style="color:#e64545">**红色 = 最近 7 天内新增/修改的内容**（对应 changelog「新」标红窗口，过窗后应摘除红标）。</span>
 
@@ -120,6 +120,17 @@
 ---
 
 ## 4. 工具箱分组
+
+### <span style="color:#e64545">4.0 函数图谱（`/functions` → `src/pages/FunctionAtlas/`，r10 · 10/30 新增）</span>
+
+把全站函数定义与注释变成**可检索的一览表**——构建期扫描源码生成索引，页面惰性拉取、进程内缓存：
+
+- **<span style="color:#e64545">索引生成</span>**：`scripts/build-function-index.mjs`（`npm run build:fn-index`）扫描 `src/` 547 个文件，抽出 **2274 个函数定义**（`function` 声明 / 箭头常量 / 类与对象方法），带紧邻注释块、参数、目录归属；产物 `public/data/function-index.json`（588 KB，惰性拉取，与城市词典同一套做法）
+- **<span style="color:#e64545">扫描口径</span>**：逐行推进「模板串 / 块注释」两个状态位，把 `usage={\`…\`}`、`vueCode` 这类**教学示例代码排除在外**（否则图谱会混进一堆不存在的函数）；单测用「示例名一个都不出现 + 同名真函数仍在」成对断言防回归
+- **数据层**：`src/lib/functions/functionIndex.js` 纯计算（汇总 / 目录聚合 / 类型聚合 / 四路检索 / 三重过滤 / 排序 / 签名），`useFunctionIndex.js` 单飞加载 + 进程内缓存
+- **页面交互**：KPI 四卡（函数总数 / 源码文件 / 注释覆盖率 / 目录数）+ **类型分布条**（按占比堆叠的色带 + 可点图例，点中即筛选、再点取消）+ 关键词四路检索（名称 / 文件 / 参数 / 注释，走 `useDeferredValue` 降输入抖动）+ 类型（6 类）与目录筛选 + 按名称/文件排序
+- **布局**：左侧目录分布树（带数量条，点击即筛、再点取消），右侧**定高虚拟滚动**卡片列表——2274 条只渲染约 20 个 DOM 行；命中关键词在函数名 / 路径 / 签名 / 注释里**实时高亮**（切片渲染 `<mark>`，不走 innerHTML、也不撑高行），行支持 Enter/空格键盘打开详情抽屉
+- **配套**：`tests/unit/function-atlas.test.mjs`（13 项：产物结构、字段齐备、kind 合法、group 与 file 自洽、无重复条目、排除示例不过头、覆盖率 > 95%、类型分布顺序固定与占比自洽、纯函数行为）
 
 ### 4.1 组件工具箱 Kit（`/kit` → `src/components/Kit/`，18 组件 + 4 Hook）
 
@@ -305,7 +316,7 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 
 ## 14. 功能版本时间轴（r1–r10）
 
-数据：`src/components/Changelog/releases.js`（**52 条变更，共 10 批次**；同一天的多批改动合并为一个批次，批次配色互不相同；近 7 天内的批次在侧边栏 / 时间轴 / 页面内容处统一**红标「新」**）。
+数据：`src/components/Changelog/releases.js`（**54 条变更，共 10 批次**；同一天的多批改动合并为一个批次，批次配色互不相同；近 7 天内的批次在侧边栏 / 时间轴 / 页面内容处统一**红标「新」**）。
 
 | 批次 | 日期 | 主题 | 条数 |
 | --- | --- | --- | --- |
@@ -318,7 +329,7 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 | <span style="color:#e64545">r7</span> | <span style="color:#e64545">10/23</span> | <span style="color:#e64545">时空档案大更新（经纬度检查 + 6.3 万城城市词典）+ 洪荒三阵/周天星辰 + PageShell 全站外壳（同日两批合并）</span> | <span style="color:#e64545">6</span> |
 | <span style="color:#e64545">r8</span> | <span style="color:#e64545">10/27</span> | <span style="color:#e64545">ChatBot 思考态条 + 输入 4 行 + 裸行推荐（移植自 hc-apm-mobile）+ i18n 按需装载 + ECharts 按需注册 + AI Agent 实验室新页面（同日合并批）</span> | <span style="color:#e64545">6</span> |
 | <span style="color:#e64545">r9</span> | <span style="color:#e64545">10/28</span> | <span style="color:#e64545">前端 AI 开发指南归档 + 页面指南入口弹窗 + /ai-guide 分类展示页</span> | <span style="color:#e64545">3</span> |
-| <span style="color:#e64545">r10</span> | <span style="color:#e64545">10/30</span> | <span style="color:#e64545">AI 开发文档中心（/ai-guide 升级，5 份 docs 一站式）+ 三份新归档文档（知识点手册/易错点档案/问题分诊手册）</span> | <span style="color:#e64545">2</span> |
+| <span style="color:#e64545">r10</span> | <span style="color:#e64545">10/30</span> | <span style="color:#e64545">AI 开发文档中心（/ai-guide 升级，5 份 docs 一站式）+ 三份新归档文档（知识点手册/易错点档案/问题分诊手册）+ 函数图谱页 /functions（2274 个函数可检索）+ 全项目函数注释补齐（2197 个函数 100% 覆盖，同日合并批）</span> | <span style="color:#e64545">4</span> |
 
 ---
 

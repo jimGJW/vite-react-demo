@@ -28,6 +28,104 @@
   }
 }
 
+/* ---- 类型分布条 ----
+   色带按各类占比堆叠；图例可点（点中即筛选，再点取消）。
+   颜色与 antd Tag 语义色对齐，统一走带兜底的主题变量 */
+.fn-atlas__dist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fn-atlas__dist-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--c-bg-soft, #fafafa);
+  border: 1px solid var(--c-border-soft, #f0f0f0);
+}
+
+.fn-atlas__dist-seg {
+  height: 100%;
+  min-width: 2px;
+  opacity: 0.75;
+  transition: opacity 0.15s ease;
+}
+
+.fn-atlas__dist-seg:hover,
+.fn-atlas__dist-seg.is-active {
+  opacity: 1;
+}
+
+.fn-atlas__dist-seg--fn { background: var(--c-kind-fn, #1677ff); }
+.fn-atlas__dist-seg--arrow { background: var(--c-kind-arrow, #13c2c2); }
+.fn-atlas__dist-seg--method { background: var(--c-kind-method, #2f54eb); }
+.fn-atlas__dist-seg--hook { background: var(--c-kind-hook, #722ed1); }
+.fn-atlas__dist-seg--handler { background: var(--c-kind-handler, #fa8c16); }
+.fn-atlas__dist-seg--component { background: var(--c-kind-component, #52c41a); }
+
+.fn-atlas__dist-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fn-atlas__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--c-border-soft, #f0f0f0);
+  border-radius: 999px;
+  background: var(--c-card, #fff);
+  color: var(--c-text-1, rgba(0, 0, 0, 0.88));
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.fn-atlas__chip:hover {
+  border-color: var(--c-accent, #722ed1);
+}
+
+.fn-atlas__chip.is-active {
+  border-color: var(--c-accent, #722ed1);
+  background: var(--c-primary-softer, rgba(114, 46, 209, 0.08));
+  font-weight: 600;
+}
+
+.fn-atlas__chip-label {
+  white-space: nowrap;
+}
+
+.fn-atlas__chip-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+}
+
+.fn-atlas__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.fn-atlas__dot--fn { background: var(--c-kind-fn, #1677ff); }
+.fn-atlas__dot--arrow { background: var(--c-kind-arrow, #13c2c2); }
+.fn-atlas__dot--method { background: var(--c-kind-method, #2f54eb); }
+.fn-atlas__dot--hook { background: var(--c-kind-hook, #722ed1); }
+.fn-atlas__dot--handler { background: var(--c-kind-handler, #fa8c16); }
+.fn-atlas__dot--component { background: var(--c-kind-component, #52c41a); }
+
+/* 关键词命中高亮：只在行内染色，不改字号行高（虚拟滚动行高必须恒定） */
+.fn-atlas__mark {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: var(--c-mark, rgba(250, 204, 21, 0.35));
+  color: inherit;
+}
+
 /* ---- 工具栏 ---- */
 .fn-atlas__toolbar {
   display: flex;

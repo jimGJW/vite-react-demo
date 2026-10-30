@@ -61,6 +61,22 @@ export function buildGroups(functions) {
 }
 
 /**
+ * 按类型聚合：产出 [{key, count, ratio}]，顺序固定按 KIND_ORDER（不按数量排序，
+ * 否则分布条的色块顺序会随数据跳动，看不出变化）
+ * @param {Array<object>} functions 函数记录数组
+ * @returns {Array<{key: string, count: number, ratio: number}>} 类型统计列表（ratio 为 0~100）
+ */
+export function buildKinds(functions) {
+  const total = functions.length
+  const map = new Map()
+  for (const f of functions) map.set(f.kind, (map.get(f.kind) || 0) + 1)
+  return KIND_ORDER.map((key) => {
+    const count = map.get(key) || 0
+    return { key, count, ratio: total === 0 ? 0 : Math.round((count / total) * 1000) / 10 }
+  })
+}
+
+/**
  * 单条记录是否命中关键词：名称 / 文件 / 参数 / 注释 四路匹配，大小写不敏感
  * @param {object} fn 函数记录
  * @param {string} keyword 关键词（已 trim）

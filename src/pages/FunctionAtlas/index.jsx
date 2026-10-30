@@ -33,6 +33,7 @@ import {
   KIND_LABEL_KEYS,
   KIND_ORDER,
   buildGroups,
+  buildKinds,
   filterFunctions,
   signatureOf,
   sortFunctions,
@@ -51,10 +52,36 @@ const OVERSCAN = 6
 const KIND_VALUES = ['all', ...KIND_ORDER]
 
 /**
+ * 关键词命中片段高亮
+ * ===============================================================
+ * 用 split 切片渲染 <mark>，不用 innerHTML 注入——既防注入，也保证行高恒定
+ * （虚拟滚动行一旦被撑高就会整体错位）。命中不到就原样返回文本。
+ * @param {{text: string, keyword: string}} props 文本与关键词
+ * @returns {JSX.Element} 带高亮片段的文本
+ */
+function Highlight({ text, keyword }) {
+  const needle = (keyword || '').trim().toLowerCase()
+  if (!needle) return <>{text}</>
+  const hay = String(text || '')
+  const lower = hay.toLowerCase()
+  const parts = []
+  let cursor = 0
+  let hit = lower.indexOf(needle)
+  while (hit !== -1) {
+    if (hit > cursor) parts.push(hay.slice(cursor, hit))
+    parts.push(<mark className="fn-atlas__mark" key={hit}>{hay.slice(hit, hit + needle.length)}</mark>)
+    cursor = hit + needle.length
+    hit = lower.indexOf(needle, cursor)
+  }
+  if (cursor < hay.length) parts.push(hay.slice(cursor))
+  return <>{parts}</>
+}
+
+/**
  * 函数图谱页 · 全站函数检索与注释查阅（/functions）
  * ===============================================================
  * 数据源：public/data/function-index.json（构建期扫描 src/ 生成，惰性拉取）
- * 布局：KPI 四卡 → 检索工具栏 → 左目录树 + 右虚拟滚动列表 → 详情抽屉
+ * 布局：KPI 四卡 → 类型分布条 → 检索工具栏 → 左目录树 + 右虚拟滚动列表 → 详情抽屉
  */
 function FunctionAtlas() {
   const { t } = useI18n()
@@ -74,6 +101,7 @@ function FunctionAtlas() {
   const fns = useMemo(() => index?.functions || [], [index])
   const stats = useMemo(() => summarize(fns), [fns])
   const groups = useMemo(() => buildGroups(fns), [fns])
+  const kinds = useMemo(() => buildKinds(fns), [fns])
 
   const list = useMemo(
     () => sortFunctions(filterFunctions(fns, { keyword: deferredKeyword, kind, group }), sortBy),
@@ -110,6 +138,17 @@ function FunctionAtlas() {
 
   const onOpen = useCallback((fn) => setActive(fn), [])
   const onClose = useCallback(() => setActive(null), [])
+
+  /* 分布条与左树共用「点哪个筛哪个」的语义：再点一次已选中的项就取消筛选 */
+  const onToggleKind = useCallback((key) => setKind((prev) => (prev === key ? 'all' : key)), [])
+  const onToggleGroup = useCallback((key) => setGroup((prev) => (prev === key ? 'all' : key)), [])
+
+  const onRowKeyDown = useCallback((e, fn) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      setActive(fn)
+    }
+  }, [])
 
   const kindOptions = useMemo(
     () => KIND_VALUES.map((v) => ({
@@ -176,6 +215,37 @@ function FunctionAtlas() {
             </div>
           </Section>
 
+          {/* 类型分布：一条按占比堆叠的色带 + 可点图例（点中即筛选，再点取消） */}
+          <Section title={t('functionAtlas.kindDistTitle')}>
+            <div className="fn-atlas__dist">
+              <div className="fn-atlas__dist-bar">
+                {kinds.map((k) => (
+                  <span
+                    key={k.key}
+                    className={`fn-atlas__dist-seg fn-atlas__dist-seg--${k.key}${kind === k.key ? ' is-active' : ''}`}
+                    style={{ width: `${k.ratio}%` }}
+                    title={`${t(KIND_LABEL_KEYS[k.key])} · ${k.count} (${k.ratio}%)`}
+                  />
+                ))}
+              </div>
+              <div className="fn-atlas__dist-legend">
+                {kinds.map((k) => (
+                  <button
+                    type="button"
+                    key={k.key}
+                    className={`fn-atlas__chip${kind === k.key ? ' is-active' : ''}`}
+                    onClick={() => onToggleKind(k.key)}
+                    title={t(KIND_LABEL_KEYS[k.key])}
+                  >
+                    <i className={`fn-atlas__dot fn-atlas__dot--${k.key}`} />
+                    <span className="fn-atlas__chip-label">{t(KIND_LABEL_KEYS[k.key])}</span>
+                    <b className="fn-atlas__chip-count">{k.count}</b>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </Section>
+
           <Section title={t('functionAtlas.browseTitle')}>
             <div className="fn-atlas__toolbar">
               <Input.Search
@@ -229,7 +299,7 @@ function FunctionAtlas() {
                       type="button"
                       key={g.key}
                       className={`fn-atlas__side-item${group === g.key ? ' is-active' : ''}`}
-                      onClick={() => onPickGroup(g.key)}
+                      onClick={() => onToggleGroup(g.key)}
                       title={g.key}
                     >
                       <span className="fn-atlas__side-name">{g.key}</span>
@@ -257,22 +327,29 @@ function FunctionAtlas() {
                           className="fn-atlas__row"
                           style={{ top: (start + i) * ROW_H, height: ROW_H }}
                           onClick={() => onOpen(fn)}
+                          onKeyDown={(e) => onRowKeyDown(e, fn)}
                           role="button"
                           tabIndex={0}
                         >
                           <div className="fn-atlas__row-head">
-                            <code className="fn-atlas__name">{fn.name}</code>
+                            <code className="fn-atlas__name">
+                              <Highlight text={fn.name} keyword={deferredKeyword} />
+                            </code>
                             <Tag color={KIND_COLORS[fn.kind]} className="fn-atlas__tag">
                               {t(KIND_LABEL_KEYS[fn.kind])}
                             </Tag>
                             <Text type="secondary" className="fn-atlas__path">
-                              {fn.file}:{fn.line}
+                              <Highlight text={`${fn.file}:${fn.line}`} keyword={deferredKeyword} />
                             </Text>
                           </div>
-                          <Text type="secondary" className="fn-atlas__sig">{signatureOf(fn)}</Text>
-                          <Paragraph className="fn-atlas__doc" ellipsis={{ rows: 2 }}>
-                            {fn.doc || t('functionAtlas.noDoc')}
-                          </Paragraph>
+                          <Text type="secondary" className="fn-atlas__sig">
+                            <Highlight text={signatureOf(fn)} keyword={deferredKeyword} />
+                          </Text>
+                          <div className="fn-atlas__doc">
+                            {fn.doc
+                              ? <Highlight text={fn.doc} keyword={deferredKeyword} />
+                              : t('functionAtlas.noDoc')}
+                          </div>
                         </div>
                       ))}
                     </div>
