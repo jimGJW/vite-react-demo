@@ -4,7 +4,7 @@
  * 与 useCityGazetteer 同一套做法（静态产物、不轮询、不重试）：
  *   - 模块级单飞 promise，避免多处挂载发多次请求；
  *   - 惰性初始化读缓存结果，命中时首帧就有数据，绕开「effect 里同步 setState」；
- *   - 产物 588KB，只在进入 /functions 页时才拉，不拖慢首屏。
+ *   - 产物约 1.6MB（含函数体源码片段），只在进入 /functions 页时才拉，不拖慢首屏。
  */
 
 import { useEffect, useState } from 'react'

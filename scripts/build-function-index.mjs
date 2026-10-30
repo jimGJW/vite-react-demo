@@ -47,6 +47,10 @@ const SKIP_DIRS = new Set(['node_modules', '__pycache__'])
 const KEYWORDS = /^(if|for|while|switch|catch|return|else|do|function|new|typeof|await|try|finally)$/
 /** 注释长度上限：超长 JSDoc 截断，避免产物膨胀 */
 const DOC_LIMIT = 600
+/** 源码片段：最多取多少行（够看一个方法，又不让产物失控） */
+const CODE_MAX_LINES = 40
+/** 源码片段字符上限 */
+const CODE_LIMIT = 2000
 
 /**
  * 递归收集源码文件
@@ -155,6 +159,49 @@ function collectDoc(lines, from) {
 }
 
 /**
+ * 向下抓取函数体源码：从定义行开始，按花括号配平推进
+ *
+ * 页面抽屉要能直接看到「这个方法的具体代码」，所以每条记录额外带上源码片段。
+ * 三条收敛规则（都是为了不让产物无限膨胀）：
+ *   1. 简明箭头（`const f = () => expr`）：定义行不含未闭合的 `{`，只取该行；
+ *   2. 带函数体：向下推进直到花括号配平，最多 CODE_MAX_LINES 行；
+ *   3. 总长超过 CODE_LIMIT 就截断并加省略标记。
+ * 缩进按首行的前导空格统一剥掉，保证抽屉里的代码左对齐。
+ *
+ * @param {string[]} lines 全文件行
+ * @param {number} from 函数定义行下标
+ * @returns {string} 源码片段（可能带省略标记）
+ */
+function collectCode(lines, from) {
+  const first = lines[from] || ''
+  const count = (s, ch) => (s.match(new RegExp(`\\${ch}`, 'g')) || []).length
+  let depth = count(first, '{') - count(first, '}')
+  let end = from
+  if (depth <= 0) {
+    /* 简明表达式：一行写完，取本行即可 */
+    end = from
+  } else {
+    let i = from + 1
+    while (i < lines.length && i <= from + CODE_MAX_LINES) {
+      const l = lines[i]
+      depth += count(l, '{') - count(l, '}')
+      end = i
+      i += 1
+      if (depth <= 0) break
+    }
+  }
+  const slice = lines.slice(from, end + 1)
+  /* 剥掉公共缩进：以首行缩进为准，逐行去掉同样多的前导空格 */
+  const lead = (first.match(/^\s*/) || [''])[0].length
+  let text = slice
+    .map((l) => (l.length >= lead ? l.slice(lead) : l.trimStart()))
+    .join('\n')
+    .replace(/\s+$/, '')
+  if (text.length > CODE_LIMIT) text = `${text.slice(0, CODE_LIMIT)}…`
+  return text
+}
+
+/**
  * 扫描单个文件，抽出全部函数定义
  * @param {string} file 绝对路径
  * @param {string} rel 相对 src 的路径
@@ -205,6 +252,7 @@ function scanFile(file, rel) {
       kind: kindOf(name, declType, rel),
       params: (params || '').trim(),
       doc: collectDoc(lines, i),
+      code: collectCode(lines, i),
       group: rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '(root)',
     })
   }

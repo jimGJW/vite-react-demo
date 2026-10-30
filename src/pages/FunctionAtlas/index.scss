@@ -360,3 +360,14 @@
   max-height: 50vh;
   overflow: auto;
 }
+
+/* 源码块：等宽 + 保留缩进，长函数内部滚动，不允许撑破抽屉 */
+.fn-atlas__pre--code {
+  max-height: 46vh;
+  overflow: auto;
+  font-size: 0.76rem;
+  line-height: 1.65;
+  tab-size: 2;
+  background: var(--c-code-bg, #f6f8fa);
+  border-color: var(--c-border, #e5e7eb);
+}

@@ -4,7 +4,7 @@
  * 全站函数一览：public/data/function-index.json（scripts/build-function-index.mjs 生成）
  * 为唯一数据源，惰性拉取、进程内缓存。
  * 交互：关键词四路检索（名称/文件/参数/注释）+ 类型筛选 + 目录筛选 + 排序，
- *       结果走定高虚拟滚动（2274 条也只有 ~20 个 DOM 行），点行开详情抽屉看完整注释。
+ *       结果走定高虚拟滚动（2288 条也只有 ~20 个 DOM 行），点行开详情抽屉看源码与完整注释。
  * 关键约定：ROW_H / VIEW_H 是虚拟滚动的定高前提，行内容一律 CSS 截断不换行溢出，
  *           否则行会重叠；筛选变化时必须把 scrollTop 归零，否则会停在空白区。
  * 改坏影响：函数检索与注释查阅失效；虚拟滚动行高写错会出现重叠或大片空白。
@@ -94,7 +94,7 @@ function FunctionAtlas() {
   const [scrollTop, setScrollTop] = useState(0)
   const [active, setActive] = useState(null)
 
-  /* 输入高频更新，检索走延迟值，避免每次按键都重排 2274 条 */
+  /* 输入高频更新，检索走延迟值，避免每次按键都重排 2288 条 */
   const deferredKeyword = useDeferredValue(keyword)
 
   /* 索引未到位时给空数组；包一层 useMemo 保证引用稳定（否则下游 memo 每帧重算） */
@@ -383,6 +383,13 @@ function FunctionAtlas() {
               <Tag color={KIND_COLORS[active.kind]}>{t(KIND_LABEL_KEYS[active.kind])}</Tag>
               <Tag>{active.file}:{active.line}</Tag>
             </Space>
+            {/* 源码放最前：点开抽屉就是想看这个方法的具体代码 */}
+            <div className="fn-atlas__detail-block">
+              <Text strong>{t('functionAtlas.labelCode')}</Text>
+              <pre className="fn-atlas__pre fn-atlas__pre--code">
+                {active.code || t('functionAtlas.noCode')}
+              </pre>
+            </div>
             <div className="fn-atlas__detail-block">
               <Text strong>{t('functionAtlas.labelSignature')}</Text>
               <pre className="fn-atlas__pre">{signatureOf(active)}</pre>

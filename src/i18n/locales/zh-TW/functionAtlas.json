@@ -32,5 +32,7 @@
   "noDoc": "（暫無注釋）",
   "noteTitle": "數據來源",
   "note": "索引由 scripts/build-function-index.mjs 掃描 src 生成，產物 public/data/function-index.json；改動源碼後重跑 npm run build:fn-index 即可刷新。",
-  "kindDistTitle": "類型分布"
+  "kindDistTitle": "類型分布",
+  "labelCode": "源碼",
+  "noCode": "（無源碼）"
 }

@@ -82,6 +82,23 @@ export default [
     ok(hit, `真函数 ${REAL_SAME_NAME.file}:${REAL_SAME_NAME.line} ${REAL_SAME_NAME.name} 被误排除`)
   }],
 
+  ['每条记录都带源码片段，且首行就是该函数的定义', () => {
+    const noCode = ALL.filter((f) => !f.code || !f.code.trim()).map((f) => `${f.file}:${f.name}`)
+    length(noCode, 0)
+    const bad = ALL.filter((f) => !f.code.split('\n')[0].includes(f.name)).map((f) => `${f.file}:${f.name}`)
+    length(bad, 0)
+    const tooLong = ALL.filter((f) => f.code.length > 2001).map((f) => `${f.file}:${f.name}`)
+    length(tooLong, 0)
+  }],
+
+  ['源码片段能看出函数体（不是只截到定义行）', () => {
+    const auth = ALL.find((f) => f.name === 'RequireAuth' && f.file === 'App.jsx')
+    ok(auth, '应能找到 App.jsx 的 RequireAuth')
+    ok(auth.code.includes('function RequireAuth'), '源码应含定义行')
+    ok(auth.code.includes('Navigate'), '源码应含函数体内容')
+    ok(auth.code.trimEnd().endsWith('}'), '源码应在花括号配平处收尾')
+  }],
+
   ['不收测试文件', () => {
     const bad = ALL.filter((f) => f.file.includes('.test.')).map((f) => f.file)
     length(bad, 0)
