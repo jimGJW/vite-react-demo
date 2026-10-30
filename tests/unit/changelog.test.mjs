@@ -15,11 +15,12 @@ const HAS_CJK = /[一-鿿]/
 
 export default [
   ['批次数量与顺序正确', () => {
-    length(RELEASES, 10)
+    length(RELEASES, 11)
     eq(RELEASES[0].id, 'r1')
     eq(RELEASES[7].id, 'r8')
     eq(RELEASES[8].id, 'r9')
     eq(RELEASES[9].id, 'r10')
+    eq(RELEASES[10].id, 'r11')
   }],
   ['getRelease 按 id 查找 / 缺失返回 null', () => {
     eq(pickText(getRelease('r2').title, 'zh-CN'), '核心 API 演示 + 验证体系')
@@ -100,8 +101,8 @@ export default [
     /* r10（10/30 批）AI 开发文档中心 + 三份归档文档，/ai-guide 最新批次升级为 r10 */
     eq(ROUTE_LATEST['/agent-lab'], 'r9')
     eq(ROUTE_LATEST['/ai-guide'], 'r10')
-    /* r10（10/30 批）函数图谱页 /functions 与文档中心同日，合并进 r10 */
-    eq(ROUTE_LATEST['/functions'], 'r10')
+    /* r10（10/30 批）函数图谱页 /functions 与文档中心同日，合并进 r10；r11（10/31）又改了它 */
+    eq(ROUTE_LATEST['/functions'], 'r11')
     eq(ROUTE_LATEST['/home-missing'] === undefined, true)
   }],
   ['ROUTE_RELEASES 路由归属全部批次（/utils 在 r1、r3）', () => {
@@ -111,10 +112,10 @@ export default [
     deepEq(ROUTE_RELEASES['/orbit'], ['r4'])
     eq(ROUTE_RELEASES['/home-missing'] === undefined, true)
   }],
-  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11+3+4=54）', () => {
+  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11+3+4+4=58）', () => {
     const sum = RELEASES.reduce((n, r) => n + r.changes.length, 0)
     eq(sum, TOTAL_CHANGES)
-    eq(TOTAL_CHANGES, 54)
+    eq(TOTAL_CHANGES, 58)
   }],
   ['每条改动都有必填字段', () => {
     for (const r of RELEASES) {
