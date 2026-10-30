@@ -1,14 +1,14 @@
 {
-  "eyebrow": "Knowledge archive · Categorized view",
-  "title": "Frontend AI Development Guide",
-  "subtitle": "How to turn AI capability into a frontend product, broken into a six-layer capability map, 18 points, 14 reusable patterns and quick picks — readable by category, searchable, archivable.",
+  "eyebrow": "Archived docs · Hub",
+  "title": "AI Development Docs Hub",
+  "subtitle": "Five repo documents in one place: AI dev guide, full feature index, knowledge base, pitfall archive and the FAQ triage manual — auto-split into tabs, searchable, always in sync with the docs.",
   "kpiSections": "Sections",
   "kpiTables": "Table rows",
   "kpiLists": "List items",
   "searchTitle": "Search & archive",
-  "searchPlaceholder": "Search points, patterns, anti-patterns… (Abort, cache, virtual scroll)",
+  "searchPlaceholder": "Search any document… (e.g. i18n, qiankun, white screen)",
   "searchHint": "Only matching blocks are shown; section labels show hit counts",
-  "sourceNote": "The body comes from the archived doc docs/FRONTEND-AI-GUIDE.md (single source of truth): sections are derived from its level-2 headings, so the page follows document updates.",
+  "sourceNote": "Content comes from the archived docs/ files (single source of truth, read via Vite ?raw): the page splits chapters by level-2 headings and follows doc updates automatically.",
   "docPath": "Archive path",
   "cloudTag": "Synced to cloud",
   "cloudLink": "Open cloud copy",
@@ -23,5 +23,11 @@
   "secAnti": "⑥ Anti-patterns",
   "secIndex": "⑦ Archive index",
   "secMaintain": "⑧ Archive & maintenance",
-  "secHowTo": "How to read it"
+  "secHowTo": "How to read it",
+  "docSwitch": "Pick a document",
+  "docNameGuide": "🧭 AI Dev Guide",
+  "docNameFeatures": "📘 Feature Index",
+  "docNameKnowledge": "🏥 Knowledge Base",
+  "docNamePitfalls": "📋 Pitfall Archive",
+  "docNameTriage": "🚑 FAQ Triage"
 }

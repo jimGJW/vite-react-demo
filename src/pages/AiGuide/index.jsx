@@ -1,11 +1,15 @@
-import { Button, Card, Empty, Input, Space, Tabs, Tag, Typography } from 'antd'
+import { Button, Card, Empty, Input, Segmented, Space, Tabs, Tag, Typography } from 'antd'
 import { memo, useCallback, useMemo, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Page, Section } from '@components/PageShell/index.jsx'
 import { useI18n } from '@i18n/index.js'
 import { countListItems, countTableRows, filterBlocks, splitBlocks, splitSections } from '@lib/markdownSections.js'
-import rawDoc from '@root/docs/FRONTEND-AI-GUIDE.md?raw'
+import rawGuide from '@root/docs/FRONTEND-AI-GUIDE.md?raw'
+import rawFeatures from '@root/docs/FEATURES.md?raw'
+import rawKnowledge from '@root/docs/AI-KNOWLEDGE-BASE.md?raw'
+import rawPitfalls from '@root/docs/AI-PITFALLS.md?raw'
+import rawTriage from '@root/docs/AI-FAQ-TRIAGE.md?raw'
 import './index.scss'
 
 const { Paragraph, Text } = Typography
@@ -13,11 +17,8 @@ const { Paragraph, Text } = Typography
 /* 插件数组是常量，提到模块级避免每次渲染都新建数组（会让 react-markdown 内部缓存失效） */
 const REMARK_PLUGINS = [remarkGfm]
 
-/** 归档原文（Vite ?raw 导入）—— 文档是唯一真源，页面自动跟随 */
-const DOC = String(rawDoc || '')
-
-/** 章节标签的多语键（按 md 中二级标题顺序；缺失时回落原文标题） */
-const SECTION_LABEL_KEYS = [
+/** FRONTEND-AI-GUIDE 章节标签的多语键（按 md 中二级标题顺序；缺失时回落原文标题） */
+const GUIDE_SECTION_LABEL_KEYS = [
   'aiGuide.secIntro',
   'aiGuide.secHowTo',
   'aiGuide.secMap',
@@ -31,29 +32,83 @@ const SECTION_LABEL_KEYS = [
 ]
 
 /**
- * 前端 AI 开发指南 · 分类展示页
+ * 文档清单（Vite ?raw 导入）—— docs/ 归档文档是唯一真源，页面自动跟随。
+ * sectionLabelKeys：该文档各章节的多语标签键（按二级标题顺序）；缺省回落原文标题。
+ */
+const DOCS = [
+  {
+    key: 'guide',
+    nameKey: 'aiGuide.docNameGuide',
+    path: 'docs/FRONTEND-AI-GUIDE.md',
+    raw: String(rawGuide || ''),
+    sectionLabelKeys: GUIDE_SECTION_LABEL_KEYS,
+  },
+  {
+    key: 'features',
+    nameKey: 'aiGuide.docNameFeatures',
+    path: 'docs/FEATURES.md',
+    raw: String(rawFeatures || ''),
+  },
+  {
+    key: 'knowledge',
+    nameKey: 'aiGuide.docNameKnowledge',
+    path: 'docs/AI-KNOWLEDGE-BASE.md',
+    raw: String(rawKnowledge || ''),
+  },
+  {
+    key: 'pitfalls',
+    nameKey: 'aiGuide.docNamePitfalls',
+    path: 'docs/AI-PITFALLS.md',
+    raw: String(rawPitfalls || ''),
+  },
+  {
+    key: 'triage',
+    nameKey: 'aiGuide.docNameTriage',
+    path: 'docs/AI-FAQ-TRIAGE.md',
+    raw: String(rawTriage || ''),
+  },
+]
+
+/** 分段选择器 options 是静态派生，提到模块级保持引用稳定 */
+const SEGMENT_OPTIONS = DOCS.map((d) => ({ value: d.key, labelKey: d.nameKey }))
+
+/**
+ * AI 开发文档中心 · 分类展示页（/ai-guide）
  * ===============================================================
- * 数据源：docs/FRONTEND-AI-GUIDE.md（唯一真源，?raw 导入）
+ * 数据源：docs/ 下 5 份归档文档（唯一真源，?raw 导入，顶部切换器选择）
  * 分类：按 md 的二级标题自动切分成分页签，文档新增章节 → 页面自动多一个页签
  * 检索：块级过滤（命中才显示），命中数实时统计
  */
 function AiGuide() {
   const { t } = useI18n()
+  const [docKey, setDocKey] = useState('guide')
   const [keyword, setKeyword] = useState('')
 
-  const sections = useMemo(() => splitSections(DOC), [])
-  const kpis = useMemo(() => ({
-    sections: sections.length,
-    tables: countTableRows(DOC),
-    lists: countListItems(DOC),
-    chars: DOC.length,
-  }), [sections])
+  const doc = useMemo(() => DOCS.find((d) => d.key === docKey) || DOCS[0], [docKey])
+
+  const onDocChange = useCallback((key) => {
+    setDocKey(key)
+    setKeyword('')
+  }, [])
 
   const onSearch = useCallback((e) => setKeyword(e.target.value), [])
 
+  const sections = useMemo(() => splitSections(doc.raw), [doc])
+  const kpis = useMemo(() => ({
+    sections: sections.length,
+    tables: countTableRows(doc.raw),
+    lists: countListItems(doc.raw),
+    chars: doc.raw.length,
+  }), [doc, sections])
+
+  const segmentOptions = useMemo(
+    () => SEGMENT_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) })),
+    [t],
+  )
+
   const items = useMemo(() => sections.map((s) => {
     const blocks = filterBlocks(splitBlocks(s.body), keyword)
-    const labelKey = SECTION_LABEL_KEYS[s.index]
+    const labelKey = doc.sectionLabelKeys?.[s.index]
     const label = labelKey ? t(labelKey) : s.title
     const hit = keyword.trim() ? blocks.length : null
     return {
@@ -67,7 +122,7 @@ function AiGuide() {
         </div>
       ),
     }
-  }), [keyword, sections, t])
+  }), [doc, keyword, sections, t])
 
   return (
     <Page
@@ -83,6 +138,10 @@ function AiGuide() {
         </Space>
       )}
     >
+      <Section title={t('aiGuide.docSwitch')}>
+        <Segmented options={segmentOptions} value={docKey} onChange={onDocChange} />
+      </Section>
+
       <Section title={t('aiGuide.searchTitle')}>
         <div className="ai-guide__toolbar">
           <Input.Search
@@ -97,7 +156,7 @@ function AiGuide() {
         <div className="ai-guide__meta">
           <Paragraph type="secondary" style={{ marginBottom: 4 }}>{t('aiGuide.sourceNote')}</Paragraph>
           <Space size={8} wrap>
-            <Tag>{t('aiGuide.docPath')} · docs/FRONTEND-AI-GUIDE.md</Tag>
+            <Tag>{t('aiGuide.docPath')} · {doc.path}</Tag>
             <Tag color="green">{t('aiGuide.cloudTag')}</Tag>
             <Button
               size="small"

@@ -71,6 +71,16 @@ export default [
       eq(keys.length, base.length, `${lang} 的 aiGuide 键数与基准不一致`)
       for (const k of base) ok(keys.includes(k), `${lang} 缺键 ${k}`)
     }
-    length(base, 25)
+    length(base, 31)
+  }],
+  ['文档中心：页面注册 5 份 docs（?raw 导入且文件存在）', () => {
+    const page = fs.readFileSync(path.join(ROOT, 'src', 'pages', 'AiGuide', 'index.jsx'), 'utf8')
+    const DOC_FILES = [
+      'FRONTEND-AI-GUIDE.md', 'FEATURES.md', 'AI-KNOWLEDGE-BASE.md', 'AI-PITFALLS.md', 'AI-FAQ-TRIAGE.md',
+    ]
+    for (const f of DOC_FILES) {
+      ok(fs.existsSync(path.join(ROOT, 'docs', f)), `docs/${f} 不存在`)
+      ok(page.includes(`@root/docs/${f}?raw`), `页面未注册 docs/${f}`)
+    }
   }],
 ]

@@ -1,14 +1,14 @@
 {
-  "eyebrow": "知识归档 · 分类展示",
-  "title": "前端 AI 开发指南",
-  "subtitle": "把「前端怎么把 AI 能力做成产品」拆成六层能力地图、十八个要点、十四个可复用模式与选型速查——按分类阅读、可检索、可归档。",
+  "eyebrow": "知识归档 · 文档中心",
+  "title": "AI 开发文档中心",
+  "subtitle": "五份仓库文档一站式阅读：AI 开发指南、全功能说明、知识点手册、易错点档案、问题分诊手册——按章节分页签、可检索、文档更新后页面自动跟随。",
   "kpiSections": "章节",
   "kpiTables": "表格行",
   "kpiLists": "列表项",
   "searchTitle": "检索与归档",
-  "searchPlaceholder": "搜索要点 / 模式 / 反模式…（如 Abort、缓存、虚拟滚动）",
+  "searchPlaceholder": "搜索任意文档内容…（如 i18n、qiankun、白屏）",
   "searchHint": "命中块才显示；章节标题同步显示命中数",
-  "sourceNote": "正文来自仓库归档文档 docs/FRONTEND-AI-GUIDE.md（唯一真源）：页面按文档二级标题自动分章，文档更新后页面同步生效。",
+  "sourceNote": "正文来自仓库 docs/ 归档文档（唯一真源，Vite ?raw 直读）：页面按文档二级标题自动分章，文档更新后页面同步生效。",
   "docPath": "归档路径",
   "cloudTag": "云端已同步",
   "cloudLink": "打开云端版本",
@@ -23,5 +23,11 @@
   "secAnti": "⑥ 反模式清单",
   "secIndex": "⑦ 归档索引",
   "secMaintain": "⑧ 归档与维护",
-  "secHowTo": "使用方式 · 怎么读"
+  "secHowTo": "使用方式 · 怎么读",
+  "docSwitch": "选择文档",
+  "docNameGuide": "🧭 AI 开发指南",
+  "docNameFeatures": "📘 全功能说明",
+  "docNameKnowledge": "🏥 知识点手册",
+  "docNamePitfalls": "📋 易错点档案",
+  "docNameTriage": "🚑 问题分诊手册"
 }
