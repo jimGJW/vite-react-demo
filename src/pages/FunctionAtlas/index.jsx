@@ -195,6 +195,24 @@ function FunctionAtlas() {
     } catch { /* 剪贴板不可用：保持未复制态 */ }
   }, [active])
 
+  /**
+   * 从「指向型函数」跳到它 import 的那个模块
+   *
+   * 懒加载函数自身只有一行 `() => import('...')`，光看它等于什么都没看到——
+   * 真内容在目标模块里。所以把关键词直接设成目标路径，列表就筛成那个模块
+   * 的全部函数；同时清掉类型/目录筛选，否则会被上一个筛选条件挡掉。
+   */
+  const onJumpTarget = useCallback(() => {
+    const target = active?.target
+    if (!target) return
+    setKeyword(target)
+    setKind('all')
+    setGroup('all')
+    setScrollTop(0)
+    setActive(null)
+    setCopied(false)
+  }, [active])
+
   /* 分布条与左树共用「点哪个筛哪个」的语义：再点一次已选中的项就取消筛选 */
   const onToggleKind = useCallback((key) => setKind((prev) => (prev === key ? 'all' : key)), [])
   const onToggleGroup = useCallback((key) => setGroup((prev) => (prev === key ? 'all' : key)), [])
@@ -397,8 +415,17 @@ function FunctionAtlas() {
                             <Text type="secondary" className="fn-atlas__path">
                               <Highlight text={`${fn.file}:${fn.line}`} keyword={deferredKeyword} />
                             </Text>
+                            {/* 指向哪个模块：并入行头不额外占行——虚拟滚动行高固定，
+                                多出一行就会让所有行逐级错位 */}
+                            {fn.target ? (
+                              <Text type="secondary" className="fn-atlas__row-target">
+                                → {fn.target}
+                              </Text>
+                            ) : null}
                           </div>
-                          {/* 行内直接贴方法体：列表不该只给「文件:行号」这种引用地址 */}
+                          {/* 行内直接贴方法体：列表不该只给「文件:行号」这种引用地址。
+                              指向型函数（函数体就是一句 import）贴路径没有信息量，
+                              改贴目标模块的内容摘要 + 函数清单 */}
                           <pre className="fn-atlas__row-code">
                             <Highlight text={previewCode(fn, PREVIEW_LINES)} keyword={deferredKeyword} />
                           </pre>
@@ -460,6 +487,36 @@ function FunctionAtlas() {
                 </Text>
               ) : null}
             </div>
+            {/* 指向型函数：函数体本身就是一句 import，光给它看等于没给内容——
+                紧接着把目标模块的说明和函数清单摊开，这才是用户想要的「具体内容」 */}
+            {active.target ? (
+              <div className="fn-atlas__detail-block fn-atlas__detail-block--target">
+                <Space wrap size={8} align="center">
+                  <Text strong>{t('functionAtlas.labelTarget')}</Text>
+                  <Tag color="geekblue" className="fn-atlas__target">{active.target}</Tag>
+                  <Button size="small" type="link" onClick={onJumpTarget}>
+                    {t('functionAtlas.jumpTarget', { count: active.targetFnCount })}
+                  </Button>
+                </Space>
+                {active.targetDoc ? (
+                  <Paragraph className="fn-atlas__target-doc">{active.targetDoc}</Paragraph>
+                ) : null}
+                {active.targetFns.length ? (
+                  <div className="fn-atlas__target-fns">
+                    {active.targetFns.map((n) => (
+                      <Tag key={n} className="fn-atlas__fn-tag">{n}</Tag>
+                    ))}
+                    {active.targetFnCount > active.targetFns.length ? (
+                      <Text type="secondary">
+                        +{active.targetFnCount - active.targetFns.length}
+                      </Text>
+                    ) : null}
+                  </div>
+                ) : (
+                  <Paragraph type="secondary">{t('functionAtlas.targetNoFns')}</Paragraph>
+                )}
+              </div>
+            ) : null}
             <div className="fn-atlas__detail-block">
               <Text strong>{t('functionAtlas.labelSignature')}</Text>
               <pre className="fn-atlas__pre">{signatureOf(active)}</pre>

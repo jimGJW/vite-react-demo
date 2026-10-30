@@ -29,7 +29,7 @@
  * 用法：npm run build:fn-index（改了扫描口径重跑即可；产物 public/data/function-index.json）
  */
 
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { dirname, resolve, relative, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -159,13 +159,68 @@ function collectDoc(lines, from) {
 }
 
 /**
- * 向下抓取函数体源码：从定义行开始，按花括号配平推进
+ * 剥掉字符串与行注释，只留「会影响括号配平和续接判断」的语法字符
+ *
+ * 不做这步会出两类错：字符串里的 `{`、`//` 被当成真的括号和注释，
+ * 于是 `const f = () => 'a{b'` 会被误判成未闭合。这里只处理单行内的
+ * 字面量，跨行模板串交给调用方的深度增量兜着（模板串里的括号多数本来就配平）。
+ *
+ * @param {string} s 单行源码
+ * @returns {string} 去掉字符串内容与行注释后的行
+ */
+function stripLiterals(s) {
+  return s
+    .replace(/'(?:[^'\\]|\\.)*'/g, "''")
+    .replace(/"(?:[^"\\]|\\.)*"/g, '""')
+    .replace(/`(?:\\[\s\S]|[^`\\])*`/g, '``')
+    .replace(/\/\/.*$/, '')
+}
+
+/**
+ * 一行的括号净深度：正数为还有没闭合的括号
+ *
+ * 三种括号一起算 —— 只看花括号会漏掉 `const f = (p) => [` 这种
+ * 函数体是数组/链式调用、根本没有花括号的写法。
+ *
+ * @param {string} s 单行源码（已剥字符串与注释）
+ * @returns {number} 净深度
+ */
+function netDepth(s) {
+  const t = stripLiterals(s)
+  let d = 0
+  for (const ch of t) {
+    if (ch === '(' || ch === '[' || ch === '{') d += 1
+    else if (ch === ')' || ch === ']' || ch === '}') d -= 1
+  }
+  return d
+}
+
+/**
+ * 这一行是否明显没写完、下一行还是同一条语句
+ *
+ * 判据是「行尾停在续接符号上」：`=>` 后面必然跟表达式主体，`,` `(` `[`
+ * 后面必然还有内容，运算符与 `.` `?` 后面必然还有操作数。少了这个判断，
+ * `const toggleLabel = (key) =>` 这种把函数体写在下一行的箭头就会被截成
+ * 光秃秃的定义行——页面上看过去就是「只有个名字，没有内容」。
+ *
+ * @param {string} s 单行源码（已剥字符串与注释、已去尾部空白）
+ * @returns {boolean} 是否续接到下一行
+ */
+function continues(s) {
+  const t = stripLiterals(s).trimEnd()
+  if (!t) return false
+  return /(?:=>|[,+\-*/%&|^?:.<([{!=])$/.test(t)
+}
+
+/**
+ * 向下抓取函数体源码：从定义行开始，按「括号配平 + 续接符号」双判据推进
  *
  * 页面抽屉要能直接看到「这个方法的具体代码」，所以每条记录额外带上源码片段。
- * 三条收敛规则（都是为了不让产物无限膨胀）：
- *   1. 简明箭头（`const f = () => expr`）：定义行不含未闭合的 `{`，只取该行；
- *   2. 带函数体：向下推进直到花括号配平，最多 CODE_MAX_LINES 行；
- *   3. 总长超过 CODE_LIMIT 就截断并加省略标记。
+ * 推进规则（每条都在为「不漏内容」和「不让产物失控」之间取舍）：
+ *   1. 带花括号的函数体：向下推进到括号全部配平；
+ *   2. 无花括号的表达式体（`const f = () => expr`）：行尾停在 `=>` `,` `(` `[`
+ *      或运算符上时继续向下，直到语句真正结束；
+ *   3. 最多 CODE_MAX_LINES 行，总长超过 CODE_LIMIT 就截断并加省略标记。
  * 缩进按首行的前导空格统一剥掉，保证抽屉里的代码左对齐。
  *
  * 只要发生了上述任一截断，就置 truncated=true —— 页面要如实告诉用户
@@ -173,24 +228,20 @@ function collectDoc(lines, from) {
  *
  * @param {string[]} lines 全文件行
  * @param {number} from 函数定义行下标
- * @returns {{text: string, truncated: boolean, lineCount: number}} 源码片段与截断标记
+ * @returns {{text: string, truncated: boolean, lineCount: number, totalLines: number}} 源码片段与截断标记
  */
 function collectCode(lines, from) {
   const first = lines[from] || ''
-  const count = (s, ch) => (s.match(new RegExp(`\\${ch}`, 'g')) || []).length
-  let depth = count(first, '{') - count(first, '}')
+  let depth = netDepth(first)
   let end = from
-  if (depth <= 0) {
-    /* 简明表达式：一行写完，取本行即可 */
-    end = from
-  } else {
-    let i = from + 1
-    while (i < lines.length && i <= from + CODE_MAX_LINES) {
-      const l = lines[i]
-      depth += count(l, '{') - count(l, '}')
+  let last = stripLiterals(first).trimEnd()
+  if (depth > 0 || continues(last)) {
+    for (let i = from + 1; i < lines.length && i <= from + CODE_MAX_LINES; i++) {
+      const l = lines[i] || ''
+      depth += netDepth(l)
+      last = stripLiterals(l).trimEnd()
       end = i
-      i += 1
-      if (depth <= 0) break
+      if (depth <= 0 && !continues(last)) break
     }
   }
   const slice = lines.slice(from, end + 1)
@@ -200,26 +251,125 @@ function collectCode(lines, from) {
     .map((l) => (l.length >= lead ? l.slice(lead) : l.trimStart()))
     .join('\n')
     .replace(/\s+$/, '')
-  /* 两种截断：超字符上限，或花括号还没配平就撞到行数上限 */
+  /* 两种截断：超字符上限，或括号还没配平 / 还在续接就撞到行数上限 */
   let truncated = false
   if (text.length > CODE_LIMIT) {
     text = `${text.slice(0, CODE_LIMIT)}…`
     truncated = true
-  } else if (depth > 0 && end >= from + CODE_MAX_LINES) {
+  } else if ((depth !== 0 || continues(last)) && end >= from + CODE_MAX_LINES) {
     /* 行数截断也要留省略标记，否则节选会静静冒充完整实现 */
     truncated = true
     text = `${text}\n…`
   }
-  /* 节选也要说清总量：继续向下数到花括号配平，只为报一个真实行数（不保存文本） */
+  /* 节选也要说清总量：继续向下数到语句收尾，只为报一个真实行数（不保存文本） */
   let totalLines = slice.length
   if (truncated) {
     let d = depth
-    for (let j = end + 1; j < lines.length && d > 0; j++) {
-      d += count(lines[j], '{') - count(lines[j], '}')
+    for (let j = end + 1; j < lines.length; j++) {
+      d += netDepth(lines[j] || '')
       totalLines++
+      if (d <= 0 && !continues(stripLiterals(lines[j] || '').trimEnd())) break
     }
   }
   return { text, truncated, lineCount: slice.length, totalLines }
+}
+
+/**
+ * 把 `import('...')` 里的模块说明符解析成 src 下的真实相对路径
+ *
+ * 存在的理由：路由懒加载那一批函数长这样
+ *   `const loadAntdDemo = () => import('./pages/AntdDemo/index.jsx')`
+ * 函数体只有一行、内容就是一个引用路径 —— 页面上看过去等于什么都没给。
+ * 把这些「指向型函数」的目标模块解析出来，才能顺带展示它到底装了什么。
+ * 只认静态字面量：模板串或变量拼出来的动态 import 解析不了，返回 null。
+ *
+ * @param {string} spec 模块说明符
+ * @param {string} fromRel 发起 import 的文件（相对 src）
+ * @returns {string|null} 目标文件相对 src 的路径，解析不到返回 null
+ */
+function resolveTarget(spec, fromRel) {
+  if (!spec.startsWith('.')) return null // 别名与包名不走文件系统解析
+  const base = resolve(dirname(join(SRC, fromRel)), spec)
+  const cands = [
+    base,
+    `${base}.js`,
+    `${base}.jsx`,
+    `${base}.ts`,
+    `${base}.tsx`,
+    `${base}.vue`,
+    join(base, 'index.js'),
+    join(base, 'index.jsx'),
+    join(base, 'index.ts'),
+    join(base, 'index.tsx'),
+  ]
+  for (const c of cands) {
+    if (existsSync(c) && statSync(c).isFile()) return relative(SRC, c).split('\\').join('/')
+  }
+  return null
+}
+
+/** 模块摘要缓存：同一目标文件会被多个 lazy 函数引用，别重复读盘 */
+const briefCache = new Map()
+
+/**
+ * 读目标文件的头部注释，压成一行摘要
+ *
+ * 页面要拿它回答「这个模块是干什么的」——比干巴巴一个路径有信息量得多。
+ * 定位头部注释时要先跳过开头的 import / 解构常量：很多页面的文件头注释写在
+ * import 之后，只盯第一行会漏掉一大半（VoiceAssistant / DataVizLab 都是这样）。
+ * 压平时顺手滤掉 `====` 分隔线和「依赖/插件」「用法」这类元信息行 —— 它们
+ * 占字数但不回答「这模块是什么」，留着只会把真正的说明挤出预览。
+ *
+ * @param {string} rel 目标文件相对 src 的路径
+ * @returns {string} 单行摘要，读不到或没头部注释则返回空串
+ */
+function readModuleBrief(rel) {
+  if (briefCache.has(rel)) return briefCache.get(rel)
+  let brief = ''
+  try {
+    const lines = readFileSync(join(SRC, rel), 'utf8').split('\n')
+    const HEAD = 40
+    /* 跳过文件开头的 import / export / 常量解构 / 样式导入 */
+    let i = 0
+    while (i < HEAD && i < lines.length) {
+      const t = lines[i].trim()
+      if (!t) { i += 1; continue }
+      if (/^(import|export|const|let|var)\b/.test(t) || /^['"]/.test(t)) { i += 1; continue }
+      break
+    }
+    /* 从这里往下找第一段注释；先撞上实质代码就说明该模块没有头部说明 */
+    for (; i < HEAD && i < lines.length; i++) {
+      const t = lines[i].trim()
+      if (/^\/\*/.test(t) || /^\/\//.test(t)) break
+      if (t) { briefCache.set(rel, ''); return '' }
+    }
+    const out = []
+    if (i < lines.length && /^\s*\/\*/.test(lines[i])) {
+      for (; i < lines.length && out.length < 12; i++) {
+        out.push(lines[i])
+        if (/\*\//.test(lines[i])) break
+      }
+    } else if (i < lines.length && /^\s*\/\//.test(lines[i])) {
+      for (; i < lines.length && /^\s*\/\//.test(lines[i]) && out.length < 12; i++) out.push(lines[i])
+    }
+    brief = out
+      .join('\n')
+      .replace(/^\s*\/\*+/, '')
+      .replace(/\*+\/\s*$/, '')
+      .split('\n')
+      .map((l) => l.replace(/^\s*\*?\s?/, '').trim())
+      .filter(Boolean)
+      /* 分隔线与元信息行不算「内容」：滤掉后预览里留下的才是实质说明 */
+      .filter((l) => !/^[=＝─—\-_*·\s]+$/.test(l))
+      .filter((l) => !/^(依赖|插件|用法|注意|为什么|为什么这么做|怎么做)\s*[/／]?/.test(l))
+      .slice(0, 5)
+      .join(' · ')
+    if (brief.length > 220) brief = `${brief.slice(0, 220)}…`
+  } catch {
+    brief = ''
+  }
+  briefCache.set(rel, brief)
+  return brief
 }
 
 /**
@@ -271,6 +421,9 @@ function scanFile(file, rel) {
 
     const declType = decl ? 'fn' : arrow ? 'arrow' : 'method'
     const body = collectCode(lines, i)
+    /* 指向型函数：函数体就是一句 import()，把目标模块解析出来留给页面展开 */
+    const impSpec = body.text.match(/import\(\s*['"]([^'"]+)['"]\s*\)/)
+    const target = impSpec ? resolveTarget(impSpec[1], rel) : null
     items.push({
       name,
       file: rel,
@@ -283,6 +436,10 @@ function scanFile(file, rel) {
       codeLines: body.lineCount,
       codeTotalLines: body.totalLines,
       group: rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '(root)',
+      target,
+      targetDoc: '',
+      targetFns: [],
+      targetFnCount: 0,
     })
   }
   return items
@@ -296,6 +453,24 @@ for (const file of files) {
   functions.push(...scanFile(file, rel))
 }
 functions.sort((a, b) => (a.file === b.file ? a.line - b.line : a.file.localeCompare(b.file)))
+
+/* 回填「指向型函数」的目标模块详情：这一步必须在全量扫完后做 ——
+   要报目标模块里有多少函数，得先有完整的函数表。 */
+const byFile = new Map()
+for (const f of functions) {
+  const list = byFile.get(f.file)
+  if (list) list.push(f)
+  else byFile.set(f.file, [f])
+}
+let linked = 0
+for (const f of functions) {
+  if (!f.target) continue
+  const list = byFile.get(f.target) || []
+  f.targetDoc = readModuleBrief(f.target)
+  f.targetFnCount = list.length
+  f.targetFns = list.slice(0, 12).map((x) => x.name)
+  linked += 1
+}
 
 const payload = {
   root: 'src',
@@ -311,4 +486,5 @@ writeFileSync(OUT, `${JSON.stringify(payload)}\n`)
 const withDoc = functions.filter((f) => f.doc).length
 console.log(`→ ${OUT}`)
 console.log(`  扫描 ${files.length} 个文件，抽出 ${functions.length} 个函数，带注释 ${withDoc} 个`)
+console.log(`  解析出目标模块的指向型函数 ${linked} 个（在页面里可展开看模块内容）`)
 console.log(`  产物体积 ${(statSync(OUT).size / 1024).toFixed(0)} KB`)

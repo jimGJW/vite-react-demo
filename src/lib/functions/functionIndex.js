@@ -134,17 +134,38 @@ export function signatureOf(fn) {
 }
 
 /**
+ * 指向型函数的行内预览：给出目标模块的内容，而不是那句 import
+ *
+ * 懒加载函数（`const loadHome = () => import('./pages/Home/index.jsx')`）的
+ * 函数体本身就是一个路径 —— 直接贴出来等于什么都没说。对这类函数改给
+ * 「目标模块是干什么的 + 里面有哪些函数」，行内一眼就能看到实质内容。
+ *
+ * @param {object} fn 带 target 的函数记录
+ * @returns {string} 预览文本
+ */
+export function previewTarget(fn) {
+  const head = fn.targetDoc ? `${fn.targetDoc}` : fn.target
+  const shown = fn.targetFns || []
+  if (!shown.length) return head
+  const rest = Math.max(0, (fn.targetFnCount || 0) - shown.length)
+  return `${head}\n${shown.join(' · ')}${rest ? ` +${rest}` : ''}`
+}
+
+/**
  * 列表行的「方法体预览」：截取函数体源码的前若干行
  *
  * 存在的理由：列表只显示文件名与行号等于给了个引用地址，用户得逐个点开才知道
  * 方法长什么样。这里直接在行内贴出定义行 + 紧接着的几行真实代码，扫一眼就能
  * 判断是不是要找的方法。行内定高靠 CSS 截断，超出的部分用省略号提示。
  *
+ * 指向型函数走 previewTarget：贴 import 语句没有信息量，给目标模块的内容才有。
+ *
  * @param {object} fn 函数记录
  * @param {number} maxLines 预览行数（默认 3）
  * @returns {string} 预览源码（可能以 … 结尾）
  */
 export function previewCode(fn, maxLines = 3) {
+  if (fn?.target) return previewTarget(fn)
   const lines = String(fn?.code || '').split('\n')
   if (lines.length <= maxLines) return lines.join('\n')
   return `${lines.slice(0, maxLines).join('\n')}\n…`

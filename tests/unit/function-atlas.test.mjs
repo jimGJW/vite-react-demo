@@ -19,6 +19,7 @@ import {
   filterFunctions,
   matchKeyword,
   previewCode,
+  previewTarget,
   signatureOf,
   sortFunctions,
   summarize,
@@ -117,12 +118,73 @@ export default [
     ok(longest.code.trimEnd().endsWith('}'), `最长组件 ${longest.name} 未在花括号配平处收尾`)
   }],
 
+  ['不允许出现「只有定义行」的残片：行尾停在续接符号上的必须已向下抓全', () => {
+    /* 曾经的坑：只看花括号配平，于是 `const toggleLabel = (key) =>` 这种把函数体
+       写在下一行的箭头被截成光秃秃的定义行——页面上看过去就是「只有名字没内容」。
+       这里反向钉死：任何一条 code 的最后一行都不能停在 => / , / ( / [ 等续接符号上。 */
+    const CONT = /(?:=>|[,+\-*/%&|^?:.<([{!=])$/
+    /* 对象方法收尾是 `},` / `};` —— 那个逗号分号是分隔符不是续接，先剥掉再判。
+       只剥 `,` `;`：连 `)` 一起剥会把 `.getTime()` 削成 `.getTime(` 而误报。 */
+    const tail = (code) => code.split('\n').slice(-1)[0].trimEnd().replace(/[,;]+$/, '')
+    const stubs = ALL.filter((f) => CONT.test(tail(f.code))).map((f) => `${f.file}:${f.line} ${f.name}`)
+    length(stubs, 0)
+    /* 顺带钉住几个当年被截的典型，防止回退 */
+    const cases = [
+      { file: 'components/Assistants/QuickAssistant.jsx', name: 'toggleLabel' },
+      { file: 'components/Honghuang/JiugongArray.jsx', name: 'metaLine' },
+      { file: 'components/Honghuang/xingdou-data.js', name: 'branchOf' },
+    ]
+    for (const c of cases) {
+      const f = ALL.find((x) => x.file === c.file && x.name === c.name)
+      ok(f, `应收录 ${c.file} 的 ${c.name}`)
+      ok(f.codeLines > 1, `${c.name} 仍只有一行：${f.code}`)
+    }
+  }],
+
+  ['指向型函数（函数体就是一句 import）必须解析出目标模块与具体内容', () => {
+    const lazy = ALL.filter((f) => /import\(\s*['"][^'"]+['"]\s*\)/.test(f.code) && f.codeLines <= 1)
+    ok(lazy.length > 40, `懒加载型函数偏少：${lazy.length}`)
+    for (const f of lazy) {
+      ok(typeof f.target === 'string', `target 字段缺失：${f.name}`)
+      ok(f.target && f.target !== f.file, `target 未解析出来：${f.name} → ${f.target}`)
+      ok(fs.existsSync(path.join(HUB, 'src', f.target)), `target 指向不存在的文件：${f.target}`)
+      ok(Array.isArray(f.targetFns), `targetFns 非数组：${f.name}`)
+      ok(f.targetFnCount >= 0, `targetFnCount 非法：${f.name}`)
+      eq(Math.min(f.targetFns.length, 12), f.targetFns.length, `targetFns 超过 12 条上限：${f.name}`)
+      /* 具体内容：目标模块至少要有摘要或函数清单，否则页面还是只剩一个路径 */
+      ok(f.targetDoc || f.targetFns.length > 0, `${f.name} 的目标模块既无摘要也无函数清单`)
+    }
+    /* 抽查一个已知页面，确认拿到的确实是「内容」而不是路劲 */
+    const home = ALL.find((f) => f.name === 'loadHome' && f.file === 'App.jsx')
+    ok(home && home.target === 'pages/Home/index.jsx', `loadHome 目标解析错误：${home?.target}`)
+    ok(home.targetFnCount > 0, 'loadHome 的目标模块应扫描到函数')
+    ok(home.targetFns.includes('Home'), `loadHome 目标函数清单异常：${home.targetFns.join(',')}`)
+  }],
+
   ['previewCode：列表行直接给出方法体，而不是只给引用地址', () => {
     const auth = ALL.find((f) => f.name === 'RequireAuth' && f.file === 'App.jsx')
     ok(previewCode(auth, 3).startsWith('function RequireAuth'), '预览首行应是定义行')
     eq(previewCode({ code: 'a\nb' }, 3), 'a\nb', '短函数不该加省略号')
     eq(previewCode({ code: 'a\nb\nc\nd' }, 3), 'a\nb\nc\n…', '超出行数应提示省略')
     eq(previewCode({ code: '' }, 3), '', '空源码应返回空串')
+  }],
+
+  ['previewCode 对指向型函数给模块内容，而不是那句 import 路径', () => {
+    const home = ALL.find((f) => f.name === 'loadHome' && f.file === 'App.jsx')
+    const pv = previewCode(home, 3)
+    ok(!pv.includes("import("), `预览不该还是 import 语句：${pv}`)
+    /* 要么给模块摘要，要么给函数清单——总之得是内容 */
+    ok(home.targetDoc ? pv.includes(home.targetDoc.slice(0, 20)) : true, '有摘要时应出现在预览里')
+    ok(pv.includes('Home'), `预览应含目标模块的函数名：${pv}`)
+    /* 普通函数仍然贴源码，不能被这条规则误伤 */
+    const auth = ALL.find((f) => f.name === 'RequireAuth' && f.file === 'App.jsx')
+    ok(previewCode(auth, 3).startsWith('function RequireAuth'), '普通函数仍贴源码')
+  }],
+
+  ['previewTarget：摘要缺失时至少回落成模块路径与函数清单', () => {
+    eq(previewTarget({ target: 'a/b.js', targetDoc: '', targetFns: [], targetFnCount: 0 }), 'a/b.js')
+    eq(previewTarget({ target: 'a/b.js', targetDoc: '摘要', targetFns: ['x', 'y'], targetFnCount: 2 }), '摘要\nx · y')
+    eq(previewTarget({ target: 'a/b.js', targetDoc: '摘要', targetFns: ['x'], targetFnCount: 5 }), '摘要\nx +4')
   }],
 
   ['源码片段能看出函数体（不是只截到定义行）', () => {
