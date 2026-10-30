@@ -1,0 +1,264 @@
+/* 函数图谱页（/functions）
+   布局：KPI 四卡 → 检索工具栏 → 左目录树 + 右虚拟滚动列表 → 详情抽屉
+   虚拟滚动前提：行高固定（ROW_H），行内文本一律截断，绝不允许撑高 */
+
+.fn-atlas__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px 0;
+}
+
+/* ---- KPI 四卡 ---- */
+.fn-atlas__kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-md, 12px);
+}
+
+.fn-atlas__kpi {
+  border-left: 3px solid var(--c-accent, #722ed1);
+  background: var(--c-bg-soft, #fafafa);
+}
+
+@media (max-width: 720px) {
+  .fn-atlas__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- 工具栏 ---- */
+.fn-atlas__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+/* ---- 两栏主体：左目录树 / 右列表 ---- */
+.fn-atlas__grid {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: var(--sp-md, 12px);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .fn-atlas__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- 左侧目录树 ---- */
+.fn-atlas__side {
+  border: 1px solid var(--c-border-soft, #f0f0f0);
+  border-radius: var(--r-lg, 10px);
+  background: var(--c-card, #fff);
+  overflow: hidden;
+}
+
+.fn-atlas__side-head {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--c-border-soft, #f0f0f0);
+  background: var(--c-bg-soft, #fafafa);
+}
+
+.fn-atlas__side-list {
+  max-height: 560px;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.fn-atlas__side-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px 8px;
+  border: 0;
+  border-radius: var(--r-sm, 6px);
+  background: transparent;
+  color: var(--c-text-1, rgba(0, 0, 0, 0.88));
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fn-atlas__side-item:hover {
+  background: var(--c-primary-softer, rgba(22, 119, 255, 0.06));
+}
+
+.fn-atlas__side-item.is-active {
+  background: var(--c-primary-softer, rgba(22, 119, 255, 0.1));
+  color: var(--c-primary, #1677ff);
+  font-weight: 600;
+}
+
+.fn-atlas__side-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fn-atlas__side-count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+  font-size: 0.75rem;
+}
+
+/* 数量条：宽度由 JS 按最大目录数量按比例算 */
+.fn-atlas__side-bar {
+  position: absolute;
+  left: 10px;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--c-accent, #722ed1);
+  opacity: 0.45;
+}
+
+/* ---- 右侧：虚拟滚动列表 ---- */
+.fn-atlas__main {
+  min-width: 0;
+}
+
+.fn-atlas__viewport {
+  position: relative;
+  overflow-y: auto;
+  border: 1px solid var(--c-border-soft, #f0f0f0);
+  border-radius: var(--r-lg, 10px);
+  background: var(--c-card, #fff);
+}
+
+.fn-atlas__spacer {
+  position: relative;
+  width: 100%;
+}
+
+.fn-atlas__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.fn-atlas__row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--c-border-soft, #f0f0f0);
+  cursor: pointer;
+}
+
+.fn-atlas__row:hover {
+  background: var(--c-primary-softer, rgba(22, 119, 255, 0.05));
+}
+
+.fn-atlas__row-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fn-atlas__name {
+  flex: none;
+  max-width: 42%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--c-accent, #722ed1);
+}
+
+.fn-atlas__tag {
+  flex: none;
+  margin: 0;
+  font-size: 0.7rem;
+}
+
+.fn-atlas__path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fn-atlas__sig {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 注释摘要：两行截断，保证行高恒定（虚拟滚动的硬前提） */
+.fn-atlas__doc {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fn-atlas__hint {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.75rem;
+}
+
+.fn-atlas__note {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+/* ---- 详情抽屉 ---- */
+.fn-atlas__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fn-atlas__detail-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fn-atlas__pre {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-md, 8px);
+  background: var(--c-bg-soft, #fafafa);
+  border: 1px solid var(--c-border-soft, #f0f0f0);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.fn-atlas__pre--doc {
+  max-height: 50vh;
+  overflow: auto;
+}

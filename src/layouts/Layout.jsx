@@ -34,7 +34,7 @@ import {
   HighlightOutlined, StarOutlined, HeatMapOutlined, CompassOutlined, BlockOutlined,
   VideoCameraOutlined, GlobalOutlined, EnvironmentOutlined, RadarChartOutlined,
   HistoryOutlined, CheckOutlined, MenuOutlined,
-  ReadOutlined,
+  ReadOutlined, FunctionOutlined,
 } from '@ant-design/icons'
 import { useAuth } from '../contexts/useAuth.js'
 import Assistants from '../components/Assistants/index.jsx'
@@ -85,6 +85,7 @@ function buildNavItems(t) {
         { key: '/studio', icon: <CodepenOutlined />, label: t('nav.studio') },
   { key: '/templates', icon: <AppstoreOutlined />, label: t('nav.templates') },
   { key: '/utils', icon: <ToolOutlined />, label: t('nav.utils') },
+  { key: '/functions', icon: <FunctionOutlined />, label: t('nav.functions') },
         { key: '/react-hooks', icon: <BulbOutlined />, label: t('nav.reactHooks') },
         { key: '/embed', icon: <DesktopOutlined />, label: t('nav.embed') },
         { key: '/form-builder', icon: <FormOutlined />, label: t('nav.formBuilder') },

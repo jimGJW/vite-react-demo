@@ -25,6 +25,7 @@
     "i18n:scan": "node scripts/i18n-scan.mjs",
     "sync:demos": "node scripts/sync-creative-demos.mjs",
     "sync:demos:check": "node scripts/sync-creative-demos.mjs --check",
+    "build:fn-index": "node scripts/build-function-index.mjs",
     "preview": "vite preview",
     "test:e2e": "python tests/test_pages.py",
     "test:whisper": "node scripts/test-whisper.mjs",

@@ -1,0 +1,145 @@
+/**
+ * 函数图谱 · 索引产物与纯计算层单测（零依赖）
+ * 覆盖 public/data/function-index.json 与 src/lib/functions/functionIndex.js。
+ *
+ * 为什么这值得单测：索引是构建期扫描出来的，源码改了但忘了重跑 build:fn-index，
+ * 页面不会报错、只会「静静地旧」。所以这里钉两类不变量：
+ *   1. 产物结构——字段齐备、kind 合法、group 与 file 自洽、无重复条目；
+ *   2. 扫描口径——模板串里的示例代码不能被当成真函数收进来（否则图谱会出现
+ *      一堆根本不存在的条目），用几个「只存在于示例代码里」的名字反向断言。
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import {
+  KIND_ORDER,
+  KIND_LABEL_KEYS,
+  buildGroups,
+  filterFunctions,
+  matchKeyword,
+  signatureOf,
+  sortFunctions,
+  summarize,
+} from '../../src/lib/functions/functionIndex.js'
+import { eq, ok, length } from './harness.mjs'
+
+const HUB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
+const PRODUCT = path.join(HUB, 'public/data/function-index.json')
+
+const raw = JSON.parse(fs.readFileSync(PRODUCT, 'utf8'))
+const ALL = raw.functions
+
+/** 只出现在模板串示例代码里、不该被当成真函数的名字（pages/Compare/State 的 vueCode 里） */
+const EXAMPLE_ONLY_NAMES = ['provideCart']
+/** 与示例同名的真函数：用来反向证明「排除没有做过头」 */
+const REAL_SAME_NAME = { name: 'useCart', file: 'pages/Compare/State/index.jsx', line: 27 }
+
+export default [
+  ['产物可读且字段结构完整', () => {
+    eq(raw.root, 'src')
+    ok(raw.fileCount > 400, `扫描文件数偏少：${raw.fileCount}`)
+    ok(Array.isArray(ALL), 'functions 应为数组')
+    eq(raw.count, ALL.length, 'count 与数组长度不一致')
+    ok(ALL.length > 2000, `函数总数偏少：${ALL.length}`)
+  }],
+
+  ['每条记录字段齐备、kind 合法、group 与 file 自洽', () => {
+    const kinds = new Set(KIND_ORDER)
+    for (const f of ALL) {
+      ok(typeof f.name === 'string' && f.name.length > 0, `缺少 name: ${JSON.stringify(f)}`)
+      ok(typeof f.file === 'string' && f.file.length > 0, `缺少 file: ${f.name}`)
+      ok(Number.isInteger(f.line) && f.line > 0, `line 非法: ${f.name}`)
+      ok(kinds.has(f.kind), `未知 kind: ${f.kind}（${f.file}）`)
+      ok(typeof f.params === 'string', `params 非字符串: ${f.name}`)
+      ok(typeof f.doc === 'string', `doc 非字符串: ${f.name}`)
+      ok(KIND_LABEL_KEYS[f.kind], `kind ${f.kind} 缺少 i18n 标签键`)
+      const dir = f.file.includes('/') ? f.file.slice(0, f.file.lastIndexOf('/')) : '(root)'
+      eq(f.group, dir, `group 与 file 不自洽：${f.file}`)
+    }
+  }],
+
+  ['无重复条目（同一文件同行同名只出现一次）', () => {
+    const seen = new Set()
+    const dup = []
+    for (const f of ALL) {
+      const key = `${f.file}:${f.line}:${f.name}`
+      if (seen.has(key)) dup.push(key)
+      seen.add(key)
+    }
+    length(dup, 0)
+  }],
+
+  ['不收模板串里的示例代码（示例名一个都不该出现）', () => {
+    const leaked = ALL.filter((f) => EXAMPLE_ONLY_NAMES.includes(f.name)).map((f) => `${f.file}:${f.name}`)
+    length(leaked, 0)
+  }],
+
+  ['排除没有做过头：与示例同名的真函数仍在索引里', () => {
+    const hit = ALL.find(
+      (f) => f.name === REAL_SAME_NAME.name && f.file === REAL_SAME_NAME.file && f.line === REAL_SAME_NAME.line,
+    )
+    ok(hit, `真函数 ${REAL_SAME_NAME.file}:${REAL_SAME_NAME.line} ${REAL_SAME_NAME.name} 被误排除`)
+  }],
+
+  ['不收测试文件', () => {
+    const bad = ALL.filter((f) => f.file.includes('.test.')).map((f) => f.file)
+    length(bad, 0)
+  }],
+
+  ['注释覆盖率达到 95% 以上', () => {
+    const s = summarize(ALL)
+    ok(s.coverage > 95, `覆盖率只有 ${s.coverage}%`)
+    ok(s.withDoc > ALL.length * 0.95, `带注释数量偏少：${s.withDoc}`)
+  }],
+
+  ['summarize / buildGroups 统计自洽', () => {
+    const s = summarize(ALL)
+    eq(s.total, ALL.length)
+    const groups = buildGroups(ALL)
+    eq(groups.reduce((n, g) => n + g.count, 0), ALL.length, '目录计数之和应等于总数')
+    eq(groups.length, s.groups, '目录数不一致')
+    // 降序排列
+    for (let i = 1; i < groups.length; i++) {
+      ok(groups[i - 1].count >= groups[i].count, '目录未按数量降序')
+    }
+  }],
+
+  ['matchKeyword 四路命中：名称 / 文件 / 参数 / 注释', () => {
+    const sample = ALL.find((f) => f.doc && f.params)
+    ok(sample, '样本不足（需要一条同时带 params 与 doc 的记录）')
+    ok(matchKeyword(sample, sample.name), '名称应命中')
+    ok(matchKeyword(sample, sample.file.slice(0, 6)), '文件应命中')
+    ok(matchKeyword(sample, ''), '空关键词应全部命中')
+    const kw = sample.doc.slice(0, 4).trim()
+    if (kw) ok(matchKeyword(sample, kw), '注释应命中')
+    ok(!matchKeyword(sample, 'zzz-不存在的关键词-zzz'), '无关词不应命中')
+  }],
+
+  ['filterFunctions：类型 / 目录 / 关键词三重过滤', () => {
+    const hooks = filterFunctions(ALL, { kind: 'hook' })
+    ok(hooks.length > 0, '应能筛出 hook')
+    ok(hooks.every((f) => f.kind === 'hook'), '筛出的不全是 hook')
+    const g = ALL[0].group
+    const inGroup = filterFunctions(ALL, { group: g })
+    ok(inGroup.every((f) => f.group === g), '筛出的不全是该目录')
+    const byName = filterFunctions(ALL, { keyword: ALL[0].name })
+    ok(byName.some((f) => f.name === ALL[0].name), '按名搜索应命中自身')
+  }],
+
+  ['sortFunctions：按名称与按文件两种排序都不改原数组', () => {
+    const subset = ALL.slice(0, 40)
+    const snapshot = subset.map((f) => f.name).join('|')
+    const byName = sortFunctions(subset, 'name')
+    eq(subset.map((f) => f.name).join('|'), snapshot, '入参被改动了')
+    for (let i = 1; i < byName.length; i++) {
+      ok(byName[i - 1].name.localeCompare(byName[i].name) <= 0, '未按名称升序')
+    }
+    const byFile = sortFunctions(subset, 'file')
+    length(byFile, subset.length)
+  }],
+
+  ['signatureOf 拼出 name(params)', () => {
+    eq(signatureOf({ name: 'foo', params: 'a, b' }), 'foo(a, b)')
+    eq(signatureOf({ name: 'bar', params: '' }), 'bar()')
+  }],
+]

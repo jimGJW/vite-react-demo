@@ -1,0 +1,118 @@
+/**
+ * 函数图谱 · 索引数据的纯计算层
+ * ===============================================================
+ * 全部是纯函数（不碰 DOM、不发请求），方便单测直接钉行为。
+ * 数据来源：public/data/function-index.json（由 scripts/build-function-index.mjs 生成）。
+ * 关键约定：kind 的取值集合以 KIND_ORDER 为准，页面标签与筛选都从这里派生，
+ *           改这里要同步 build 脚本里的 kindOf 与 i18n 的 functionAtlas.kind* 键。
+ */
+
+/** 函数类型的展示顺序（与筛选下拉顺序一致） */
+export const KIND_ORDER = ['fn', 'arrow', 'method', 'hook', 'handler', 'component']
+
+/** kind → i18n 标签键 */
+export const KIND_LABEL_KEYS = {
+  fn: 'functionAtlas.kindFn',
+  arrow: 'functionAtlas.kindArrow',
+  method: 'functionAtlas.kindMethod',
+  hook: 'functionAtlas.kindHook',
+  handler: 'functionAtlas.kindHandler',
+  component: 'functionAtlas.kindComponent',
+}
+
+/** kind → antd Tag 配色（走语义色，不写死色值） */
+export const KIND_COLORS = {
+  fn: 'blue',
+  arrow: 'cyan',
+  method: 'geekblue',
+  hook: 'purple',
+  handler: 'orange',
+  component: 'green',
+}
+
+/**
+ * 汇总统计：函数总数、带注释数、覆盖率、目录数
+ * @param {Array<object>} functions 函数记录数组
+ * @returns {{total: number, withDoc: number, coverage: number, groups: number}} 统计结果
+ */
+export function summarize(functions) {
+  const total = functions.length
+  const withDoc = functions.filter((f) => f.doc).length
+  const groupSet = new Set(functions.map((f) => f.group))
+  return {
+    total,
+    withDoc,
+    coverage: total === 0 ? 0 : Math.round((withDoc / total) * 1000) / 10,
+    groups: groupSet.size,
+  }
+}
+
+/**
+ * 按目录聚合：产出 [{key, count}]，按数量降序、同数量按名称升序
+ * @param {Array<object>} functions 函数记录数组
+ * @returns {Array<{key: string, count: number}>} 目录统计列表
+ */
+export function buildGroups(functions) {
+  const map = new Map()
+  for (const f of functions) map.set(f.group, (map.get(f.group) || 0) + 1)
+  return [...map.entries()]
+    .map(([key, count]) => ({ key, count }))
+    .sort((a, b) => (b.count - a.count || a.key.localeCompare(b.key)))
+}
+
+/**
+ * 单条记录是否命中关键词：名称 / 文件 / 参数 / 注释 四路匹配，大小写不敏感
+ * @param {object} fn 函数记录
+ * @param {string} keyword 关键词（已 trim）
+ * @returns {boolean} 是否命中
+ */
+export function matchKeyword(fn, keyword) {
+  if (!keyword) return true
+  const k = keyword.toLowerCase()
+  return (
+    fn.name.toLowerCase().includes(k)
+    || fn.file.toLowerCase().includes(k)
+    || fn.params.toLowerCase().includes(k)
+    || fn.doc.toLowerCase().includes(k)
+  )
+}
+
+/**
+ * 按关键词 / 类型 / 目录三重过滤
+ * @param {Array<object>} functions 全量函数记录
+ * @param {{keyword?: string, kind?: string, group?: string}} query 过滤条件
+ * @returns {Array<object>} 命中结果
+ */
+export function filterFunctions(functions, query = {}) {
+  const keyword = (query.keyword || '').trim()
+  const kind = query.kind || 'all'
+  const group = query.group || 'all'
+  return functions.filter(
+    (f) => (kind === 'all' || f.kind === kind) && (group === 'all' || f.group === group) && matchKeyword(f, keyword),
+  )
+}
+
+/**
+ * 排序：按名称（字母序）或按文件（文件路径 + 行号）
+ * @param {Array<object>} list 待排序列表
+ * @param {'name'|'file'} by 排序维度
+ * @returns {Array<object>} 新数组（不改动入参）
+ */
+export function sortFunctions(list, by) {
+  const next = [...list]
+  if (by === 'file') {
+    next.sort((a, b) => (a.file === b.file ? a.line - b.line : a.file.localeCompare(b.file)))
+  } else {
+    next.sort((a, b) => a.name.localeCompare(b.name))
+  }
+  return next
+}
+
+/**
+ * 拼展示用签名，如 `useEcharts(option, deps)`
+ * @param {object} fn 函数记录
+ * @returns {string} 签名字符串
+ */
+export function signatureOf(fn) {
+  return `${fn.name}(${fn.params})`
+}

@@ -35,6 +35,8 @@ const loadAgent = () => import('./pages/Agent/index.jsx')
 const loadAgentLab = () => import('./pages/AgentLab/index.jsx')
 // AI 开发指南 chunk（路由 /ai-guide）
 const loadAiGuide = () => import('./pages/AiGuide/index.jsx')
+// 函数图谱 chunk（路由 /functions）
+const loadFunctionAtlas = () => import('./pages/FunctionAtlas/index.jsx')
 // 语音助手 chunk（路由 /voice）
 const loadVoiceAssistant = () => import('./pages/VoiceAssistant/index.jsx')
 // 表单构建器演示 chunk（路由 /form-builder）
@@ -123,6 +125,7 @@ const Embed = lazy(loadEmbed)
 const Agent = lazy(loadAgent)
 const AgentLab = lazy(loadAgentLab)
 const AiGuide = lazy(loadAiGuide)
+const FunctionAtlas = lazy(loadFunctionAtlas)
 const VoiceAssistant = lazy(loadVoiceAssistant)
 const FormBuilderDemo = lazy(loadFormBuilderDemo)
 const ThemeDemo = lazy(loadThemeDemo)
@@ -178,6 +181,7 @@ const allLoaders = [
   loadHome, loadAbout, loadDashboard, loadScanDemo, loadEmbed, loadAgent,
   loadAgentLab,
   loadAiGuide,
+  loadFunctionAtlas,
   loadVoiceAssistant, loadFormBuilderDemo, loadThemeDemo, loadChartsDemo,
   loadEChartsDemo, loadAntdDemo, loadChatBotDemo, loadChatBotShare,
   loadKitDemo, loadStudioDemo, loadTemplatesDemo, loadUtilsDemo,
@@ -251,6 +255,7 @@ function App() {
           <Route path="agent" element={<Agent onAgentExecute={handleAgentExecute} />} />
           <Route path="agent-lab" element={<AgentLab />} />
           <Route path="ai-guide" element={<AiGuide />} />
+          <Route path="functions" element={<FunctionAtlas />} />
           <Route path="voice" element={<VoiceAssistant />} />
           <Route path="form-builder" element={<FormBuilderDemo />} />
           <Route path="theme" element={<ThemeDemo />} />
