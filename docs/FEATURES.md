@@ -2,7 +2,7 @@
 
 > 本文档是项目**全部功能的权威索引**，覆盖 8 大分组共 51 条路由、可复用模块、四块数据看板、微前端、独立 npm 包、i18n、动效系统与五层验证体系。各模块的深入文档见对应目录下的 `README.md`（本文末尾有清单）。
 >
-> 更新基准：changelog r8（2026-10-27，commit `8696d6b + 663983d`）。单测 502/502。
+> 更新基准：changelog r10（2026-10-30，commit `a591cf7`）。单测 509/509。
 >
 > <span style="color:#e64545">**红色 = 最近 7 天内新增/修改的内容**（对应 changelog「新」标红窗口，过窗后应摘除红标）。</span>
 
@@ -106,15 +106,16 @@
 
 ---
 
-### 3.6 <span style="color:#e64545">前端 AI 开发指南（`/ai-guide` → `src/pages/AiGuide/`，r9 · 10/28 新增）</span>
+### 3.6 <span style="color:#e64545">AI 开发文档中心（`/ai-guide` → `src/pages/AiGuide/`，r10 · 10/30 升级为文档中心）</span>
 
-把归档文档 `docs/FRONTEND-AI-GUIDE.md` 变成**可分类检索的活页面**——文档是唯一真源，页面自动跟随，改文档不用改代码：
+把仓库 docs/ 归档文档变成**可分类检索的活页面**——文档是唯一真源，页面自动跟随，改文档不用改代码：
 
-- **真源直读**：Vite `?raw` 导入归档 Markdown（`@root/docs/FRONTEND-AI-GUIDE.md?raw`），`react-markdown` + `remark-gfm` 渲染（GFM 表格、代码块、引用块全支持，样式走 `--c-*` 主题变量）
-- **自动分章**：`src/lib/markdownSections.js` 纯函数按二级标题切分 → 页签（前言 + 8 章 = 10 个），章节标签多语（`aiGuide.sec*`），文档新增章节页面自动多一个页签
+- **<span style="color:#e64545">文档切换器（r10 新增）</span>**：顶部 `Segmented` 一键切换 5 份文档——🧭 AI 开发指南（`FRONTEND-AI-GUIDE.md`）/ 📘 全功能说明（`FEATURES.md`）/ 🏥 知识点手册（`AI-KNOWLEDGE-BASE.md`）/ 📋 易错点档案（`AI-PITFALLS.md`）/ 🚑 问题分诊手册（`AI-FAQ-TRIAGE.md`），KPI 与章节随文档联动，切换时自动清空搜索词
+- **真源直读**：Vite `?raw` 导入归档 Markdown（`@root/docs/*.md?raw`），`react-markdown` + `remark-gfm` 渲染（GFM 表格、代码块、引用块全支持，样式走 `--c-*` 主题变量）
+- **自动分章**：`src/lib/markdownSections.js` 纯函数按二级标题切分 → 页签，章节标签多语（`aiGuide.sec*`，仅指南文档配多语键，其余回落原文标题），文档新增章节页面自动多一个页签
 - **块级检索**：搜索框命中才显示对应块，页签标题同步显示各章命中数；命中块保留上下文（标题行一并显示）
-- **归档联动**：页面标注归档路径 + 云端知识库副本入口；KPI 实时统计章节数 / 表格行 / 列表项
-- **配套**：`tests/unit/ai-guide.test.mjs`（7 项：文档结构、章节切分、块过滤、slug、KPI 统计、路由注册、10 语种键齐备）
+- **归档联动**：页面标注当前文档归档路径 + 云端知识库副本入口；KPI 实时统计章节数 / 表格行 / 列表项
+- **配套**：`tests/unit/ai-guide.test.mjs`（8 项：文档结构、章节切分、块过滤、slug、KPI 统计、路由注册、10 语种键齐备 31 键、文档中心注册 5 份 docs）
 
 ---
 
@@ -302,9 +303,9 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 
 ---
 
-## 14. 功能版本时间轴（r1–r8）
+## 14. 功能版本时间轴（r1–r10）
 
-数据：`src/components/Changelog/releases.js`（**41 条变更，共 8 批次**；同一天的多批改动合并为一个批次，批次配色互不相同；近 7 天内的批次在侧边栏 / 时间轴 / 页面内容处统一**红标「新」**）。
+数据：`src/components/Changelog/releases.js`（**52 条变更，共 10 批次**；同一天的多批改动合并为一个批次，批次配色互不相同；近 7 天内的批次在侧边栏 / 时间轴 / 页面内容处统一**红标「新」**）。
 
 | 批次 | 日期 | 主题 | 条数 |
 | --- | --- | --- | --- |
@@ -316,6 +317,8 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 | r6 | 10/22 | 海洋看板接入中央气象台台风（CMA 分级对照） | 2 |
 | <span style="color:#e64545">r7</span> | <span style="color:#e64545">10/23</span> | <span style="color:#e64545">时空档案大更新（经纬度检查 + 6.3 万城城市词典）+ 洪荒三阵/周天星辰 + PageShell 全站外壳（同日两批合并）</span> | <span style="color:#e64545">6</span> |
 | <span style="color:#e64545">r8</span> | <span style="color:#e64545">10/27</span> | <span style="color:#e64545">ChatBot 思考态条 + 输入 4 行 + 裸行推荐（移植自 hc-apm-mobile）+ i18n 按需装载 + ECharts 按需注册 + AI Agent 实验室新页面（同日合并批）</span> | <span style="color:#e64545">6</span> |
+| <span style="color:#e64545">r9</span> | <span style="color:#e64545">10/28</span> | <span style="color:#e64545">前端 AI 开发指南归档 + 页面指南入口弹窗 + /ai-guide 分类展示页</span> | <span style="color:#e64545">3</span> |
+| <span style="color:#e64545">r10</span> | <span style="color:#e64545">10/30</span> | <span style="color:#e64545">AI 开发文档中心（/ai-guide 升级，5 份 docs 一站式）+ 三份新归档文档（知识点手册/易错点档案/问题分诊手册）</span> | <span style="color:#e64545">2</span> |
 
 ---
 
@@ -323,6 +326,11 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 
 | 文档 | 内容 |
 | --- | --- |
+| [docs/FEATURES.md](FEATURES.md) | 全功能权威索引（本文件） |
+| [docs/FRONTEND-AI-GUIDE.md](FRONTEND-AI-GUIDE.md) | 前端 AI 开发指南（能力地图/学习/使用/选型/协议/反模式） |
+| <span style="color:#e64545">[docs/AI-KNOWLEDGE-BASE.md](AI-KNOWLEDGE-BASE.md)</span> | <span style="color:#e64545">知识点手册·体检报告（项目统计 + 科室索引）</span> |
+| <span style="color:#e64545">[docs/AI-PITFALLS.md](AI-PITFALLS.md)</span> | <span style="color:#e64545">易错点档案（13 份病历 + 优化处方）</span> |
+| <span style="color:#e64545">[docs/AI-FAQ-TRIAGE.md](AI-FAQ-TRIAGE.md)</span> | <span style="color:#e64545">AI 开发问题分诊手册（14 条分诊 + 总检清单）</span> |
 | [src/components/ChatBot/README.md](../src/components/ChatBot/README.md) | 流式协议 / 卡片格式 / 全部 API |
 | [src/components/ChatBot/sharing/README.md](../src/components/ChatBot/sharing/README.md) | 分享协议 / 接口契约 / 迁移清单 |
 | [src/components/Kit/README.md](../src/components/Kit/README.md) | 选型台账 / 组件 API / 迁移基线 |

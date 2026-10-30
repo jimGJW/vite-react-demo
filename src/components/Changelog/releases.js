@@ -181,6 +181,19 @@ export const RELEASES = [
       { route: '/ai-guide', title: { 'zh-CN': '前端 AI 指南分类展示页', en: 'Frontend AI Guide categorized page' }, desc: { 'zh-CN': '新增 /ai-guide 页面：把归档文档 docs/FRONTEND-AI-GUIDE.md 变成可分类检索的活页面——Vite ?raw 直读文档为唯一真源，react-markdown + remark-gfm 渲染（GFM 表格/代码块/引用块），markdownSections.js 按二级标题自动切分章节生成 10 个多语页签，搜索按块级过滤并实时显示各章命中数，页面标注归档路径与云端知识库副本入口，KPI 实时统计章节数/表格行/列表项', en: 'New /ai-guide page turns the archived docs/FRONTEND-AI-GUIDE.md into a live, categorized, searchable page: the document is the single source of truth (Vite ?raw), rendered with react-markdown + remark-gfm (GFM tables, code blocks, quotes), markdownSections.js splits it by level-2 headings into ten multilingual tabs, search filters at block level with live per-section hit counts, and the page links back to the archive path and the cloud copy while KPIs count sections, table rows and list items' }, changedAt: '2026-10-28' },
     ],
   },
+  {
+    id: 'r10',
+    short: '10/30',
+    label: '2026-10-30',
+    date: '2026-10-30',
+    color: '#a0d911',
+    commit: 'a591cf7',
+    title: { 'zh-CN': 'AI 开发文档中心 + 三份归档文档', en: 'AI Development Docs Hub + three archived docs' },
+    changes: [
+      { route: '/ai-guide', title: { 'zh-CN': '/ai-guide 升级为 AI 开发文档中心', en: '/ai-guide upgraded to an AI Development Docs Hub' }, desc: { 'zh-CN': '页面顶部新增文档切换器（Segmented）：AI 开发指南 / 全功能说明 / 知识点手册 / 易错点档案 / 问题分诊手册五份 docs 一站式展示——全部 Vite ?raw 直读为唯一真源，按二级标题自动分章、块级检索、KPI 统计随文档切换联动，切换文档时自动清空搜索词；i18n aiGuide 命名空间 +6 键 ×10 语种（zh-CN 中文 / zh-TW 繁体 / 其余英文），单测新增「文档中心注册 5 份 docs」不变量', en: 'A document switcher (Segmented) lands at the top of the page: AI dev guide, full feature index, knowledge base, pitfall archive and the FAQ triage manual — five docs in one place, each read via Vite ?raw as the single source of truth, auto-split by level-2 headings with block-level search and KPIs that follow the active doc; the search term clears on switch; six new aiGuide i18n keys across ten languages (zh-CN Chinese, zh-TW traditional, English elsewhere), plus a new unit-test invariant that the hub registers all five docs' }, changedAt: '2026-10-30' },
+      { route: '/ai-guide', title: { 'zh-CN': '归档三份新文档：知识点手册 / 易错点档案 / 问题分诊手册', en: 'Three new archived docs: knowledge base / pitfall archive / FAQ triage manual' }, desc: { 'zh-CN': 'docs/ 新增三份文档：AI-KNOWLEDGE-BASE.md（知识点手册·体检报告：项目统计总览 + 十大知识科室索引 + 跨科室关联）、AI-PITFALLS.md（易错点档案：13 份「症状→根因→检查→处方」病历 + 体检扫描优化处方：SCSS 硬编码色值 505 处收敛、渲染期 Date.now 审查等）、AI-FAQ-TRIAGE.md（问题分诊手册：14 条「症状→检查→处方→预防」分诊 + 交付前总检清单）', en: 'Three documents land in docs/: AI-KNOWLEDGE-BASE.md (a knowledge handbook with project stats, ten topic sections and cross-cutting pointers), AI-PITFALLS.md (13 pitfall records in a symptom-root-cause-check-fix format plus an audit-driven optimization plan such as migrating 505 hardcoded SCSS colors to tokens and reviewing render-time Date.now calls) and AI-FAQ-TRIAGE.md (a 14-entry triage manual of symptom-check-fix-prevent flows with a pre-delivery checklist)' }, changedAt: '2026-10-30' },
+    ],
+  },
 ]
 
 /** 「新功能」标红窗口：最近 N 天内有改动的批次/路由按「新」红标展示（PeriodTag / NewMark / 时间轴抽屉共用） */
