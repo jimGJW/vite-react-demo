@@ -161,6 +161,22 @@ export default [
     ok(home.targetFns.includes('Home'), `loadHome 目标函数清单异常：${home.targetFns.join(',')}`)
   }],
 
+  ['含 import 但函数体较长的函数不被误判为「引用路径」', () => {
+    /* 这些函数内部虽调了 import(...)，但本身有完整逻辑（如 import('qiankun') 做
+       动态加载、checkImport 校验路径），应当正常展示自己的代码，而不是被当成
+       「只引用路径」的薄壳 loader。薄壳闸（body.lineCount <= 4）必须拦住它们。 */
+    const suspects = ['loadMicro', 'registerAllMicroApps', 'FunctionAtlas', 'checkImport', 'loadPipeline']
+    for (const n of suspects) {
+      const f = ALL.find((x) => x.name === n)
+      ok(f, `索引中应有 ${n}`)
+      ok(!f.target && !f.targetNote, `${n} 不应被标记为指向型/动态引用（函数体有真实逻辑）`)
+      ok(f.codeLines > 4, `${n} 函数体应大于 4 行（薄壳闸未生效）`)
+    }
+    /* 反向担保：真薄壳 loader 仍要解析出 target */
+    const home = ALL.find((f) => f.name === 'loadHome' && f.file === 'App.jsx')
+    ok(home.target === 'pages/Home/index.jsx', 'loadHome 仍应解析到目标模块')
+  }],
+
   ['previewCode：列表行直接给出方法体，而不是只给引用地址', () => {
     const auth = ALL.find((f) => f.name === 'RequireAuth' && f.file === 'App.jsx')
     ok(previewCode(auth, 3).startsWith('function RequireAuth'), '预览首行应是定义行')

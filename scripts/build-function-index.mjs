@@ -421,9 +421,29 @@ function scanFile(file, rel) {
 
     const declType = decl ? 'fn' : arrow ? 'arrow' : 'method'
     const body = collectCode(lines, i)
-    /* 指向型函数：函数体就是一句 import()，把目标模块解析出来留给页面展开 */
-    const impSpec = body.text.match(/import\(\s*['"]([^'"]+)['"]\s*\)/)
-    const target = impSpec ? resolveTarget(impSpec[1], rel) : null
+    /* 指向型函数：只有「函数体本身薄到只剩一句 import」才算 —— 通常是
+     *   const loadX = () => import('./pages/X/index.jsx')
+     * 这种薄壳 loader。带缓存/配置逻辑、或函数体较长的封装（哪怕内部也调了
+     * import）一律按普通函数处理，正常展示它自己的代码，别误判成「只引用路径」。
+     * 这里用「函数体 <= 4 行」作硬闸：真实 loader 几乎都是 1 行，而误报项（如
+     * loadMicro / registerAllMicroApps / FunctionAtlas）都在 10 行以上。 */
+    let target = null
+    let targetNote = ''
+    const isThinLoader = body.lineCount <= 4
+    const impLit = isThinLoader ? body.text.match(/import\(\s*['"]([^'"]+)['"]\s*\)/) : null
+    const impDyn = isThinLoader && !impLit && body.text.match(/import\(\s*(?!['"])/)
+    if (impLit) {
+      const spec = impLit[1]
+      if (spec.startsWith('.')) {
+        target = resolveTarget(spec, rel)
+        if (!target) targetNote = `模块未找到：${spec}`
+      } else {
+        targetNote = `外部依赖：${spec.split('/')[0]}（非本项目源码，无法内联函数体）`
+      }
+    } else if (impDyn) {
+      const dynArg = (body.text.match(/import\(\s*([^)\n]+?)\s*\)/) || [])[1] || ''
+      targetNote = `动态加载：路径由运行时决定（${dynArg.trim().slice(0, 40)}）`
+    }
     items.push({
       name,
       file: rel,
@@ -437,6 +457,7 @@ function scanFile(file, rel) {
       codeTotalLines: body.totalLines,
       group: rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '(root)',
       target,
+      targetNote,
       targetDoc: '',
       targetFns: [],
       targetFnCount: 0,

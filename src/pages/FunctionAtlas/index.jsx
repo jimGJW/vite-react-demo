@@ -133,6 +133,18 @@ function FunctionAtlas() {
   /* 输入高频更新，检索走延迟值，避免每次按键都重排 2288 条 */
   const deferredKeyword = useDeferredValue(keyword)
 
+  /* 指向型函数：抽屉里把「被加载模块的真正函数体」摊开，而不是只甩那句 import 路径。
+     全量索引已在内存，按 file 过滤即可，无需在产物里重复内嵌。
+     优先展示组件 / 钩子，最多 8 个，避免抽屉无限拉长。 */
+  const targetFns = useMemo(() => {
+    if (!active?.target || !index) return []
+    const all = index.functions.filter((f) => f.file === active.target)
+    const order = { component: 0, hook: 1, handler: 2, fn: 3, arrow: 4, method: 5 }
+    return all
+      .sort((a, b) => (order[a.kind] ?? 9) - (order[b.kind] ?? 9) || a.line - b.line)
+      .slice(0, 8)
+  }, [active, index])
+
   /* 索引未到位时给空数组；包一层 useMemo 保证引用稳定（否则下游 memo 每帧重算） */
   const fns = useMemo(() => index?.functions || [], [index])
   const stats = useMemo(() => summarize(fns), [fns])
@@ -473,9 +485,12 @@ function FunctionAtlas() {
               <Tag>{active.file}:{active.line}</Tag>
               <Text type="secondary">{active.codeLines} {t('functionAtlas.linesUnit')}</Text>
             </Space>
-            {/* 源码放最前：点开抽屉就是想看这个方法的具体代码，不是想知道它在哪个文件 */}
+            {/* 源码放最前：点开抽屉就是想看这个方法的具体代码，不是想知道它在哪个文件。
+                指向型函数此处只是「加载入口」那一句 import，真正的代码在下面「被加载模块的函数体」里。 */}
             <div className="fn-atlas__detail-block">
-              <Text strong>{t('functionAtlas.labelCode')}</Text>
+              <Text strong>
+                {active.target ? t('functionAtlas.labelEntry') : t('functionAtlas.labelCode')}
+              </Text>
               {active.code ? (
                 <CodeBlock code={active.code} startLine={active.line} keyword={deferredKeyword} />
               ) : (
@@ -487,16 +502,45 @@ function FunctionAtlas() {
                 </Text>
               ) : null}
             </div>
-            {/* 指向型函数：函数体本身就是一句 import，光给它看等于没给内容——
-                紧接着把目标模块的说明和函数清单摊开，这才是用户想要的「具体内容」 */}
+            {/* 指向型函数：把被加载模块的「真实函数体」直接摊开——这才是用户要的「function 内容」，
+                而不是停在 import 路径上。最多 8 个，余下用「查看该模块的 N 个函数」跳到列表筛选。 */}
+            {active.target ? (
+              <div className="fn-atlas__detail-block fn-atlas__detail-block--target">
+                <Space wrap size={8} align="center">
+                  <Text strong>{t('functionAtlas.labelTargetContent')}</Text>
+                  <Tag color="geekblue" className="fn-atlas__target">{active.target}</Tag>
+                  <Text type="secondary">
+                    {t('functionAtlas.targetFnCount', { count: active.targetFnCount })}
+                  </Text>
+                </Space>
+                <Paragraph type="secondary" className="fn-atlas__target-hint">
+                  {t('functionAtlas.targetContentHint')}
+                </Paragraph>
+                {targetFns.map((tf) => (
+                  <div className="fn-atlas__target-fn" key={`${tf.file}:${tf.line}:${tf.name}`}>
+                    <div className="fn-atlas__target-fn-head">
+                      <Tag color={KIND_COLORS[tf.kind]}>{t(KIND_LABEL_KEYS[tf.kind])}</Tag>
+                      <code className="fn-atlas__target-fn-name">{tf.name}</code>
+                      <Text type="secondary" className="fn-atlas__target-fn-loc">
+                        {tf.file}:{tf.line}
+                      </Text>
+                    </div>
+                    <CodeBlock code={tf.code} startLine={tf.line} keyword={deferredKeyword} />
+                  </div>
+                ))}
+                {active.targetFnCount > targetFns.length ? (
+                  <Button size="small" type="link" onClick={onJumpTarget}>
+                    {t('functionAtlas.jumpTarget', { count: active.targetFnCount })}
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+            {/* 模块概览：一句话说明 + 全部函数名清单，与上面的真实代码互为补充 */}
             {active.target ? (
               <div className="fn-atlas__detail-block fn-atlas__detail-block--target">
                 <Space wrap size={8} align="center">
                   <Text strong>{t('functionAtlas.labelTarget')}</Text>
                   <Tag color="geekblue" className="fn-atlas__target">{active.target}</Tag>
-                  <Button size="small" type="link" onClick={onJumpTarget}>
-                    {t('functionAtlas.jumpTarget', { count: active.targetFnCount })}
-                  </Button>
                 </Space>
                 {active.targetDoc ? (
                   <Paragraph className="fn-atlas__target-doc">{active.targetDoc}</Paragraph>
