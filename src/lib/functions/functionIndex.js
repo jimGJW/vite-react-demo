@@ -87,6 +87,7 @@ export function matchKeyword(fn, keyword) {
   const k = keyword.toLowerCase()
   return (
     fn.name.toLowerCase().includes(k)
+    || (fn.cnName || '').toLowerCase().includes(k)
     || fn.file.toLowerCase().includes(k)
     || fn.params.toLowerCase().includes(k)
     || fn.doc.toLowerCase().includes(k)

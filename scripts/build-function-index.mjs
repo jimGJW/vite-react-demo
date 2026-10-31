@@ -116,6 +116,179 @@ function kindOf(name, declType, file) {
 }
 
 /**
+ * 中英函数名词典：把英文函数名译出一个中文名，方便中文检索与阅读
+ * --------------------------------------------------------------
+ * 不是机翻整句，而是按「词素」拼：先把 camelCase / snake_case / kebab 拆成单词，
+ * 逐个查词典（命中给中文，未命中保留原英文），专有名词（Antd/React/URL…）与全大写缩写
+ * 一律保留。这样 loadAntdDemo →「加载 Antd 演示」、useState →「使用 状态」、
+ * handleSubmit →「处理 提交」，扫一眼就知道这函数干嘛的，也顺带让中文检索能命中。
+ * 词典覆盖量有限，翻不出的词会原样保留英文名——绝不会出现空中文名。
+ * @type {Record<string, string>}
+ */
+const CN_DICT = {
+  // —— 动词（多为前缀）——
+  load: '加载', get: '获取', set: '设置', update: '更新', fetch: '拉取',
+  handle: '处理', on: '处理', render: '渲染', use: '使用', create: '创建',
+  build: '构建', compute: '计算', calc: '计算', parse: '解析', format: '格式化',
+  validate: '校验', check: '检查', init: '初始化', open: '打开', close: '关闭',
+  toggle: '切换', show: '显示', hide: '隐藏', save: '保存', delete: '删除',
+  remove: '移除', add: '添加', select: '选择', change: '变更', click: '点击',
+  submit: '提交', reset: '重置', filter: '过滤', sort: '排序', find: '查找',
+  search: '搜索', resolve: '解析', request: '请求', register: '注册',
+  unregister: '注销', connect: '连接', disconnect: '断开', mount: '挂载',
+  unmount: '卸载', draw: '绘制', map: '映射', reduce: '归约', convert: '转换',
+  transform: '转换', encode: '编码', decode: '解码', encrypt: '加密',
+  decrypt: '解密', scroll: '滚动', resize: '缩放', hover: '悬停', focus: '聚焦',
+  blur: '失焦', copy: '复制', paste: '粘贴', upload: '上传', download: '下载',
+  export: '导出', import: '导入', print: '打印', log: '日志', warn: '警告',
+  error: '错误', debug: '调试', start: '启动', stop: '停止', begin: '开始',
+  end: '结束', send: '发送', receive: '接收', read: '读取', write: '写入',
+  push: '压入', pop: '弹出', clear: '清空', refresh: '刷新', reload: '重载',
+  apply: '应用', cancel: '取消', confirm: '确认', dismiss: '关闭', expand: '展开',
+  collapse: '收起', enable: '启用', disable: '禁用', activate: '激活',
+  deactivate: '停用', track: '追踪', watch: '观察', observe: '观测', notify: '通知',
+  emit: '派发', dispatch: '派发', subscribe: '订阅', unsubscribe: '退订',
+  animate: '动画', pause: '暂停', play: '播放', seek: '定位', zoom: '缩放',
+  pan: '平移', highlight: '高亮', deselect: '取消选择', append: '追加',
+  prepend: '前插', merge: '合并', split: '拆分', clone: '克隆', freeze: '冻结',
+  lock: '锁定', unlock: '解锁', wrap: '包裹', unwrap: '拆包', sanitize: '净化',
+  normalize: '归一化', serialize: '序列化', deserialize: '反序列化',
+  aggregate: '聚合', summarize: '汇总', generate: '生成', compose: '组合',
+  assemble: '组装', bootstrap: '引导', configure: '配置', setup: '初始化',
+  teardown: '拆除', destroy: '销毁', recover: '恢复', fallback: '兜底',
+  guard: '守卫', intercept: '拦截', throttle: '节流', debounce: '防抖',
+  memoize: '记忆化', cache: '缓存', flush: '冲刷', sync: '同步', persist: '持久化',
+  restore: '还原', hydrate: '注水', prefetch: '预取', lazy: '懒加载', defer: '延迟',
+  bind: '绑定', unbind: '解绑', attach: '挂载', detach: '卸载', redirect: '重定向',
+  navigate: '导航', render: '渲染', paint: '绘制', tick: '帧', loop: '循环',
+  // —— 名词 / 后缀 ——
+  component: '组件', page: '页面', view: '视图', list: '列表', item: '项',
+  card: '卡片', button: '按钮', input: '输入', modal: '弹窗', dialog: '对话框',
+  panel: '面板', form: '表单', table: '表格', chart: '图表', demo: '演示',
+  example: '示例', util: '工具', helper: '辅助', manager: '管理器', service: '服务',
+  provider: '提供者', context: '上下文', hook: '钩子', store: '存储', state: '状态',
+  config: '配置', setting: '设置', option: '选项', module: '模块', method: '方法',
+  class: '类', interface: '接口', type: '类型', model: '模型', schema: '模式',
+  field: '字段', column: '列', row: '行', cell: '单元格', node: '节点', tree: '树',
+  graph: '图', edge: '边', vertex: '顶点', route: '路由', router: '路由',
+  screen: '屏幕', layout: '布局', header: '头部', footer: '底部', sidebar: '侧栏',
+  menu: '菜单', navbar: '导航栏', tooltip: '提示', popup: '弹层', toast: '轻提示',
+  badge: '徽标', avatar: '头像', icon: '图标', image: '图片', video: '视频',
+  audio: '音频', file: '文件', folder: '文件夹', directory: '目录', session: '会话',
+  cookie: '缓存', token: '令牌', cache: '缓存', queue: '队列', stack: '栈',
+  heap: '堆', buffer: '缓冲', stream: '流', pipeline: '流水线', worker: '工作线程',
+  thread: '线程', channel: '通道', socket: '套接字', server: '服务端', client: '客户端',
+  payload: '载荷', event: '事件', listener: '监听器', observer: '观察者',
+  callback: '回调', promise: '承诺', async: '异步', await: '等待', generator: '生成器',
+  iterator: '迭代器', factory: '工厂', singleton: '单例', prototype: '原型',
+  instance: '实例', object: '对象', array: '数组', string: '字符串', number: '数字',
+  boolean: '布尔', date: '日期', time: '时间', timer: '计时器', interval: '间隔',
+  clock: '时钟', calendar: '日历', locale: '区域', language: '语言', theme: '主题',
+  style: '样式', color: '颜色', font: '字体', size: '尺寸', width: '宽度',
+  height: '高度', position: '位置', offset: '偏移', margin: '外边距',
+  padding: '内边距', border: '边框', radius: '圆角', shadow: '阴影',
+  gradient: '渐变', animation: '动画', transition: '过渡', effect: '副作用',
+  reducer: '归约器', action: '动作', selector: '选择器', middleware: '中间件',
+  plugin: '插件', extension: '扩展', adapter: '适配器', wrapper: '包装器',
+  decorator: '装饰器', proxy: '代理', facade: '门面', strategy: '策略',
+  builder: '构建器', visitor: '访问器', command: '命令', mediator: '中介',
+  template: '模板', repository: '仓储', entity: '实体', value: '值', enum: '枚举',
+  flag: '标志', switch: '开关', toggle: '开关', slider: '滑块', checkbox: '复选框',
+  radio: '单选', dropdown: '下拉', combobox: '组合框', select: '选择', textarea: '文本域',
+  spinner: '加载圈', loader: '加载器', progress: '进度', stepper: '步进器',
+  tabs: '标签页', accordion: '手风琴', carousel: '轮播', pagination: '分页',
+  breadcrumb: '面包屑', steps: '步骤条', timeline: '时间线', datepicker: '日期选择器',
+  timepicker: '时间选择器', colorpicker: '颜色选择器', uploader: '上传器',
+  editor: '编辑器', viewer: '查看器', player: '播放器', recorder: '录制器',
+  scanner: '扫描器', detector: '探测器', recognizer: '识别器', classifier: '分类器',
+  predictor: '预测器', optimizer: '优化器', solver: '求解器', simulator: '模拟器',
+  renderer: '渲染器', composer: '合成器', compiler: '编译器', interpreter: '解释器',
+  parser: '解析器', lexer: '词法器', tokenizer: '分词器', validator: '校验器',
+  formatter: '格式化器', serializer: '序列化器', mapper: '映射器', transformer: '转换器',
+  normalizer: '归一化器', sanitizer: '净化器', comparator: '比较器', sorter: '排序器',
+  filterer: '过滤器', searcher: '搜索器', finder: '查找器', matcher: '匹配器',
+  resolver: '解析器', dispatcher: '派发器', emitter: '派发器', subscriber: '订阅器',
+  controller: '控制器', presenter: '展示器', viewmodel: '视图模型', function: '函数',
+  // —— 常见页面 / 领域词 ——
+  home: '首页', login: '登录', logout: '登出', dashboard: '仪表盘', profile: '个人资料',
+  settings: '设置', admin: '管理', user: '用户', users: '用户', guest: '访客',
+  cart: '购物车', order: '订单', product: '商品', props: '属性', ref: '引用',
+  result: '结果', data: '数据', loading: '加载中', children: '子节点', key: '键',
+  index: '索引', length: '长度', count: '数量', name: '名称', title: '标题',
+  path: '路径', dir: '目录', params: '参数', args: '参数', options: '选项',
+  value: '值', id: '标识', type: '类型',
+}
+
+/** 保留原样的专有名词 / 缩写（大小写不敏感比对，保留原始大小写） */
+const CN_KEEP = new Set([
+  'antd', 'react', 'echarts', 'wechat', 'qq', 'sdk', 'api', 'url', 'json', 'html',
+  'css', 'dom', 'jsx', 'svg', 'canvas', 'http', 'https', 'oauth', 'jwt', 'xml',
+  'yaml', 'csv', 'pdf', 'gps', 'ip', 'tcp', 'udp', 'sql', 'orm', 'ui', 'ux', 'ios',
+  'android', 'app', 'db', 'id', 'uuid', 'qa', 'ai', 'ml', 'nlp', 'ocr', 'tts',
+  'asr', 'llm', 'gpt', 'wasm', 'webgl', 'three', 'd3', 'leaflet', 'mapbox',
+  'openlayers', 'tensorflow', 'pytorch', 'huggingface', 'openai', 'claude', 'ssr',
+  'cdn', 'rpc', 'umd', 'cjs', 'esm', 'npm', 'git', 'css3', 'html5', 'es6', 'ts',
+  'js', 'vue', 'node', 'aws', 'gcp', 'azure', 'graphql', 'rest', 'soap', 'utf8',
+  'base64', 'md5', 'sha', 'rsa', 'aes', 'ssl', 'tls', 'dns', 'dhcp', 'mac', 'ram',
+  'cpu', 'gpu', 'io', 'kv', 'lsm', 'hash', 'regex', 'regexp', 'cli', 'gui',
+  'gpt', 'bert', 'resnet', 'yolo', 'mobilenet', 'cos', 'oss', 's3', 'oss', 'emr',
+])
+
+/** CJK 判定（常用汉字区） */
+const RE_CJK = /[一-鿿]/
+
+/**
+ * 把英文函数名拆词：camelCase / snake_case / kebab-case / 点号都归一成空格
+ * @param {string} name 函数名
+ * @returns {string[]} 单词数组
+ */
+function splitWords(name) {
+  return name
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .replace(/[-_./]+/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+}
+
+/** 全大写缩写（长度≥2）一律保留原样 */
+function isAllCaps(t) {
+  return /^[A-Z0-9]{2,}$/.test(t)
+}
+
+/**
+ * 生成函数中文名
+ * @param {string} name 函数名
+ * @returns {string} 中文名（翻译不出则回落为原英文名，绝不返回空串）
+ */
+function cnNameOf(name) {
+  const words = splitWords(name)
+  if (!words.length) return name
+  const parts = words.map((w) => {
+    const lower = w.toLowerCase()
+    if (CN_KEEP.has(lower)) return w
+    if (isAllCaps(w)) return w
+    if (/^[0-9]+$/.test(w)) return w
+    if (/[^A-Za-z]/.test(w)) return w
+    const zh = CN_DICT[lower]
+    return zh || w
+  })
+  let out = ''
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i]
+    if (i > 0) {
+      const prev = parts[i - 1]
+      const prevCJK = RE_CJK.test(prev.slice(-1))
+      const curCJK = RE_CJK.test(p[0] || '')
+      /* CJK 与非 CJK 之间、两段都是非 CJK 之间都加空格；两段都是中文则连写 */
+      if (prevCJK !== curCJK || (!prevCJK && !curCJK)) out += ' '
+    }
+    out += p
+  }
+  return out.replace(/\s+/g, ' ').trim() || name
+}
+
+/**
  * 向上收集紧邻的注释块（连续 // 行，或紧贴的块注释）
  * @param {string[]} lines 全文件行
  * @param {number} from 函数所在行下标
@@ -446,6 +619,7 @@ function scanFile(file, rel) {
     }
     items.push({
       name,
+      cnName: cnNameOf(name),
       file: rel,
       line: i + 1,
       kind: kindOf(name, declType, rel),

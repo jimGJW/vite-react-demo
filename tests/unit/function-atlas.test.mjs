@@ -72,6 +72,30 @@ export default [
     length(dup, 0)
   }],
 
+  ['每条记录都带中文名 cnName，且非空（绝不返回空串）', () => {
+    for (const f of ALL) {
+      ok(typeof f.cnName === 'string', `cnName 非字符串：${f.name}`)
+      ok(f.cnName.trim().length > 0, `cnName 为空：${f.file}:${f.name}`)
+    }
+  }],
+
+  ['cnName 对常见函数给出可读的中文名', () => {
+    const home = ALL.find((f) => f.name === 'loadHome' && f.file === 'App.jsx')
+    ok(home, '应有 loadHome')
+    ok(home.cnName.includes('加载'), `loadHome 中文名应含「加载」：${home.cnName}`)
+    const submit = ALL.find((f) => f.name === 'handleSubmit')
+    if (submit) ok(submit.cnName.includes('处理'), `handleSubmit 应含「处理」：${submit.cnName}`)
+    const st = ALL.find((f) => f.name === 'useState')
+    if (st) ok(st.cnName.includes('使用'), `useState 应含「使用」：${st.cnName}`)
+  }],
+
+  ['matchKeyword 也能按中文名命中（五路检索之一）', () => {
+    const home = ALL.find((f) => f.name === 'loadHome' && f.file === 'App.jsx')
+    ok(matchKeyword(home, '加载'), '按中文名「加载」应命中 loadHome')
+    ok(matchKeyword(home, home.cnName), '按完整中文名应命中')
+    ok(!matchKeyword(home, '中文名不存在的关键词zzz'), '无关中文不应命中')
+  }],
+
   ['不收模板串里的示例代码（示例名一个都不该出现）', () => {
     const leaked = ALL.filter((f) => EXAMPLE_ONLY_NAMES.includes(f.name)).map((f) => `${f.file}:${f.name}`)
     length(leaked, 0)

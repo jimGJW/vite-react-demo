@@ -421,6 +421,11 @@ function FunctionAtlas() {
                             <code className="fn-atlas__name">
                               <Highlight text={fn.name} keyword={deferredKeyword} />
                             </code>
+                            {fn.cnName && fn.cnName !== fn.name ? (
+                              <Text type="secondary" className="fn-atlas__cn">
+                                <Highlight text={fn.cnName} keyword={deferredKeyword} />
+                              </Text>
+                            ) : null}
                             <Tag color={KIND_COLORS[fn.kind]} className="fn-atlas__tag">
                               {t(KIND_LABEL_KEYS[fn.kind])}
                             </Tag>
@@ -484,6 +489,9 @@ function FunctionAtlas() {
               <Tag color={KIND_COLORS[active.kind]}>{t(KIND_LABEL_KEYS[active.kind])}</Tag>
               <Tag>{active.file}:{active.line}</Tag>
               <Text type="secondary">{active.codeLines} {t('functionAtlas.linesUnit')}</Text>
+              {active.cnName && active.cnName !== active.name ? (
+                <Text type="secondary" className="fn-atlas__cn">{active.cnName}</Text>
+              ) : null}
             </Space>
             {/* 源码放最前：点开抽屉就是想看这个方法的具体代码，不是想知道它在哪个文件。
                 指向型函数此处只是「加载入口」那一句 import，真正的代码在下面「被加载模块的函数体」里。 */}

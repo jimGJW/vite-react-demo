@@ -285,6 +285,17 @@
   color: var(--c-accent, #722ed1);
 }
 
+/* 行头 / 抽屉里的「中文名」：功能性辅助信息，弱化成小字灰字，不抢英文名的主视觉 */
+.fn-atlas__cn {
+  flex: none;
+  max-width: 38%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.74rem;
+  color: var(--c-text-secondary, #8c8c8c);
+}
+
 .fn-atlas__tag {
   flex: none;
   margin: 0;
