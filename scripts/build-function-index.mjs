@@ -546,6 +546,47 @@ function readModuleBrief(rel) {
 }
 
 /**
+ * 按文件路径取分片名：以第一段目录为粒度（pages / components / lib …），
+ * 无斜杠的根文件归到 root。分片太细（按文件）会产生几百个小请求，太粗又失去
+ * 「按需加载」意义；按目录既让首屏只拉轻量索引，又让「打开某函数」只拉它所在目录
+ * 的代码分片，开同一目录下一个函数直接命中缓存。
+ * @param {string} file 相对 src 的路径
+ * @returns {string} 分片名
+ */
+function shardOf(file) {
+  const i = file.indexOf('/')
+  return i === -1 ? 'root' : file.slice(0, i)
+}
+
+/**
+ * 列表行内预览：只取函数体前 3 行并截断到 ~320 字符，够判断「是不是要找的方法」即可。
+ * 全量源码不在轻量索引里（那是 3MB 体的大头），按需在抽屉打开时再按分片拉取。
+ * @param {{text: string, lineCount: number}} body collectCode 的返回
+ * @returns {string} 预览文本
+ */
+function buildPreview(body) {
+  const lines = body.text.split('\n')
+  let p = lines.slice(0, 3).join('\n')
+  if (lines.length > 3) p += '\n…'
+  if (p.length > 320) p = `${p.slice(0, 320)}…`
+  return p
+}
+
+/**
+ * 指向型函数的预览文本（与运行时 previewTarget 等价）：模块摘要 + 函数清单。
+ * 轻量索引不再内嵌完整源码，列表行对懒加载函数就贴这段「它装了什么」。
+ * @param {object} f 已回填 targetDoc/targetFns 的函数记录
+ * @returns {string} 预览文本
+ */
+function previewTargetText(f) {
+  const head = f.targetDoc ? f.targetDoc : f.target
+  const shown = f.targetFns || []
+  if (!shown.length) return head
+  const rest = Math.max(0, (f.targetFnCount || 0) - shown.length)
+  return `${head}\n${shown.join(' · ')}${rest ? ` +${rest}` : ''}`
+}
+
+/**
  * 扫描单个文件，抽出全部函数定义
  * @param {string} file 绝对路径
  * @param {string} rel 相对 src 的路径
@@ -630,6 +671,8 @@ function scanFile(file, rel) {
       codeLines: body.lineCount,
       codeTotalLines: body.totalLines,
       group: rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '(root)',
+      shard: shardOf(rel),
+      preview: target ? '' : buildPreview(body),
       target,
       targetNote,
       targetDoc: '',
@@ -667,6 +710,11 @@ for (const f of functions) {
   linked += 1
 }
 
+/* 指向型函数回填行内预览（模块摘要 + 函数清单，与运行时 previewTarget 等价） */
+for (const f of functions) {
+  if (f.target) f.preview = previewTargetText(f)
+}
+
 const payload = {
   root: 'src',
   fileCount: files.length,
@@ -675,6 +723,29 @@ const payload = {
   functions,
 }
 
+/* —— 源码分片落盘：把完整体从「轻量索引」剥离，按目录分片写入 public/data/function-code/ ——
+   首屏只拉不含源码的索引（体积骤降），抽屉打开某函数时才按它所在分片拉取对应源码，
+   3MB 体被切散、按需加载；同一目录的下一个函数直接命中分片缓存。 */
+const CODE_DIR = join(ROOT, 'public/data/function-code')
+mkdirSync(CODE_DIR, { recursive: true })
+const shards = new Map()
+function codeKey(f) {
+  return `${f.file}#${f.line}#${f.name}`
+}
+for (const f of functions) {
+  let map = shards.get(f.shard)
+  if (!map) { map = {}; shards.set(f.shard, map) }
+  map[codeKey(f)] = f.code
+}
+let shardTotal = 0
+for (const [shard, map] of shards) {
+  const p = join(CODE_DIR, `${shard}.json`)
+  writeFileSync(p, `${JSON.stringify(map)}\n`)
+  shardTotal += statSync(p).size
+}
+/* 剥离索引里的完整源码，只留轻量字段 + 行内预览 */
+for (const f of functions) delete f.code
+
 mkdirSync(dirname(OUT), { recursive: true })
 writeFileSync(OUT, `${JSON.stringify(payload)}\n`)
 
@@ -682,4 +753,5 @@ const withDoc = functions.filter((f) => f.doc).length
 console.log(`→ ${OUT}`)
 console.log(`  扫描 ${files.length} 个文件，抽出 ${functions.length} 个函数，带注释 ${withDoc} 个`)
 console.log(`  解析出目标模块的指向型函数 ${linked} 个（在页面里可展开看模块内容）`)
-console.log(`  产物体积 ${(statSync(OUT).size / 1024).toFixed(0)} KB`)
+console.log(`  轻量索引体积 ${(statSync(OUT).size / 1024).toFixed(0)} KB（不含源码，首屏只拉这份）`)
+console.log(`  源码分片 ${shards.size} 个，合计 ${(shardTotal / 1024).toFixed(0)} KB（按目录切，打开函数时按需拉取）`)

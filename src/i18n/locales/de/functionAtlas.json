@@ -45,5 +45,6 @@
   "labelEntry": "Lade-Einstieg",
   "labelTargetContent": "Funktionen im geladenen Modul",
   "targetContentHint": "Das von diesem Loader geladene Modul mit seinen echten Funktionen (max. 8):",
-  "targetFnCount": "{count} Funktionen"
+  "targetFnCount": "{count} Funktionen",
+  "loadingCode": "Quelle wird geladen…"
 }

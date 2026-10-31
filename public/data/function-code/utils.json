@@ -1,0 +1,1 @@
+{"utils/CompareLayout.jsx#57#openInVueApp":"const openInVueApp = () => {\n  if (loaded && pathname === '/micro-vue') {\n    try { subApps.vue.microApp.update({ path: vueAppPath }) } catch { /* 子应用可能正在卸载 */ }\n  } else {\n    /* 记录定位意图并跳到 vue-app 独立宿主页，进入后自动加载并定位 */\n    requestSubApp('vue', vueAppPath)\n    navigate('/micro-vue')\n  }\n}"}

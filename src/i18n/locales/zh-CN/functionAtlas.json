@@ -45,5 +45,6 @@
   "labelEntry": "加载入口",
   "labelTargetContent": "被加载模块的函数体",
   "targetContentHint": "该加载入口实际拉起的模块，其真实函数体如下（最多展示前 8 个）：",
-  "targetFnCount": "共 {count} 个函数"
+  "targetFnCount": "共 {count} 个函数",
+  "loadingCode": "源码加载中…"
 }

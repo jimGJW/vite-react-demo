@@ -28,7 +28,13 @@ import {
 import { memo, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { Page, Section } from '@components/PageShell/index.jsx'
 import { useI18n } from '@i18n/index.js'
-import { useFunctionIndex } from '@lib/functions/useFunctionIndex.js'
+import {
+  useFunctionIndex,
+  loadFunctionCode,
+  loadFunctionShard,
+  codeKeyOf,
+  shardOfFile,
+} from '@lib/functions/useFunctionIndex.js'
 import {
   KIND_COLORS,
   KIND_LABEL_KEYS,
@@ -129,6 +135,12 @@ function FunctionAtlas() {
   const [active, setActive] = useState(null)
   /** 抽屉里的「复制」按钮态：复制成功后变文案，换方法/关抽屉重置 */
   const [copied, setCopied] = useState(false)
+  /** 抽屉里当前方法的完整源码：从分片异步拉取，null=加载中，''=无/未找到 */
+  const [activeCode, setActiveCode] = useState(null)
+  /** 指向型函数目标模块里各函数的源码表（codeKey → code），按分片按需拉取 */
+  const [targetCodeMap, setTargetCodeMap] = useState(null)
+  /** 目标模块分片加载中 */
+  const [targetLoading, setTargetLoading] = useState(false)
 
   /* 输入高频更新，检索走延迟值，避免每次按键都重排 2288 条 */
   const deferredKeyword = useDeferredValue(keyword)
@@ -187,11 +199,34 @@ function FunctionAtlas() {
   const onOpen = useCallback((fn) => {
     setActive(fn)
     setCopied(false)
+    setActiveCode(null)
+    setTargetCodeMap(null)
+    setTargetLoading(false)
+    /* 完整源码不在轻量索引里：打开抽屉才按分片拉取，避免一进页就扛 3MB 体。
+       非安全上下文或分片缺失都回落为空串，抽屉照常渲染、不崩。 */
+    loadFunctionCode(fn)
+      .then((code) => setActiveCode(code || ''))
+      .catch(() => setActiveCode(''))
+    if (fn.target) {
+      setTargetLoading(true)
+      loadFunctionShard(shardOfFile(fn.target))
+        .then((map) => {
+          setTargetCodeMap(map || {})
+          setTargetLoading(false)
+        })
+        .catch(() => {
+          setTargetCodeMap({})
+          setTargetLoading(false)
+        })
+    }
   }, [])
 
   const onClose = useCallback(() => {
     setActive(null)
     setCopied(false)
+    setActiveCode(null)
+    setTargetCodeMap(null)
+    setTargetLoading(false)
   }, [])
 
   /**
@@ -200,12 +235,12 @@ function FunctionAtlas() {
    * 不能因为复制不了就让整个抽屉崩掉。
    */
   const onCopy = useCallback(() => {
-    const code = active?.code
+    const code = activeCode
     if (!code) return
     try {
       navigator.clipboard?.writeText(code).then(() => setCopied(true), () => setCopied(false))
     } catch { /* 剪贴板不可用：保持未复制态 */ }
-  }, [active])
+  }, [activeCode])
 
   /**
    * 从「指向型函数」跳到它 import 的那个模块
@@ -499,8 +534,10 @@ function FunctionAtlas() {
               <Text strong>
                 {active.target ? t('functionAtlas.labelEntry') : t('functionAtlas.labelCode')}
               </Text>
-              {active.code ? (
-                <CodeBlock code={active.code} startLine={active.line} keyword={deferredKeyword} />
+              {activeCode === null ? (
+                <div className="fn-atlas__loading"><Spin /> <Text type="secondary">{t('functionAtlas.loadingCode')}</Text></div>
+              ) : activeCode ? (
+                <CodeBlock code={activeCode} startLine={active.line} keyword={deferredKeyword} />
               ) : (
                 <Paragraph type="secondary">{t('functionAtlas.noCode')}</Paragraph>
               )}
@@ -524,18 +561,26 @@ function FunctionAtlas() {
                 <Paragraph type="secondary" className="fn-atlas__target-hint">
                   {t('functionAtlas.targetContentHint')}
                 </Paragraph>
-                {targetFns.map((tf) => (
-                  <div className="fn-atlas__target-fn" key={`${tf.file}:${tf.line}:${tf.name}`}>
-                    <div className="fn-atlas__target-fn-head">
-                      <Tag color={KIND_COLORS[tf.kind]}>{t(KIND_LABEL_KEYS[tf.kind])}</Tag>
-                      <code className="fn-atlas__target-fn-name">{tf.name}</code>
-                      <Text type="secondary" className="fn-atlas__target-fn-loc">
-                        {tf.file}:{tf.line}
-                      </Text>
-                    </div>
-                    <CodeBlock code={tf.code} startLine={tf.line} keyword={deferredKeyword} />
-                  </div>
-                ))}
+                {targetLoading ? (
+                  <div className="fn-atlas__loading"><Spin /> <Text type="secondary">{t('functionAtlas.loadingCode')}</Text></div>
+                ) : (
+                  targetFns.map((tf) => {
+                    /* 各被加载函数的源码来自刚才拉取的目标模块分片；分片缺失时回落到行内预览，不让区块开天窗 */
+                    const code = (targetCodeMap && targetCodeMap[codeKeyOf(tf)]) || tf.preview || ''
+                    return (
+                      <div className="fn-atlas__target-fn" key={`${tf.file}:${tf.line}:${tf.name}`}>
+                        <div className="fn-atlas__target-fn-head">
+                          <Tag color={KIND_COLORS[tf.kind]}>{t(KIND_LABEL_KEYS[tf.kind])}</Tag>
+                          <code className="fn-atlas__target-fn-name">{tf.name}</code>
+                          <Text type="secondary" className="fn-atlas__target-fn-loc">
+                            {tf.file}:{tf.line}
+                          </Text>
+                        </div>
+                        <CodeBlock code={code} startLine={tf.line} keyword={deferredKeyword} />
+                      </div>
+                    )
+                  })
+                )}
                 {active.targetFnCount > targetFns.length ? (
                   <Button size="small" type="link" onClick={onJumpTarget}>
                     {t('functionAtlas.jumpTarget', { count: active.targetFnCount })}

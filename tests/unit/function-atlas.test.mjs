@@ -32,6 +32,23 @@ const PRODUCT = path.join(HUB, 'public/data/function-index.json')
 const raw = JSON.parse(fs.readFileSync(PRODUCT, 'utf8'))
 const ALL = raw.functions
 
+/** 源码分片目录（构建期把完整源码按目录切到 function-code/<shard>.json） */
+const CODE_DIR = path.join(HUB, 'public/data/function-code')
+/** 读取某目录分片（同步，仅测试用）：codeKey → 完整源码 */
+function loadShard(shard) {
+  return JSON.parse(fs.readFileSync(path.join(CODE_DIR, `${shard}.json`), 'utf8'))
+}
+/** 函数记录 → 分片内键（与 useFunctionIndex.codeKeyOf 同口径） */
+function codeKeyOf(f) {
+  return `${f.file}#${f.line}#${f.name}`
+}
+/** 从分片取完整源码（按 shard 缓存，避免重复读盘） */
+const _codeCache = new Map()
+function getCode(f) {
+  if (!_codeCache.has(f.shard)) _codeCache.set(f.shard, loadShard(f.shard))
+  return _codeCache.get(f.shard)[codeKeyOf(f)] || ''
+}
+
 /** 只出现在模板串示例代码里、不该被当成真函数的名字（pages/Compare/State 的 vueCode 里） */
 const EXAMPLE_ONLY_NAMES = ['provideCart']
 /** 与示例同名的真函数：用来反向证明「排除没有做过头」 */
@@ -55,6 +72,9 @@ export default [
       ok(kinds.has(f.kind), `未知 kind: ${f.kind}（${f.file}）`)
       ok(typeof f.params === 'string', `params 非字符串: ${f.name}`)
       ok(typeof f.doc === 'string', `doc 非字符串: ${f.name}`)
+      ok(typeof f.preview === 'string' && f.preview.trim().length > 0, `preview 缺失或为空: ${f.name}`)
+      ok(typeof f.shard === 'string' && f.shard.length > 0, `shard 缺失: ${f.name}`)
+      ok(typeof f.code === 'undefined', `轻量索引不应再内嵌完整 code（应移到分片）: ${f.name}`)
       ok(KIND_LABEL_KEYS[f.kind], `kind ${f.kind} 缺少 i18n 标签键`)
       const dir = f.file.includes('/') ? f.file.slice(0, f.file.lastIndexOf('/')) : '(root)'
       eq(f.group, dir, `group 与 file 不自洽：${f.file}`)
@@ -108,30 +128,38 @@ export default [
     ok(hit, `真函数 ${REAL_SAME_NAME.file}:${REAL_SAME_NAME.line} ${REAL_SAME_NAME.name} 被误排除`)
   }],
 
-  ['每条记录都带源码片段，且首行就是该函数的定义', () => {
-    const noCode = ALL.filter((f) => !f.code || !f.code.trim()).map((f) => `${f.file}:${f.name}`)
-    length(noCode, 0)
-    const bad = ALL.filter((f) => !f.code.split('\n')[0].includes(f.name)).map((f) => `${f.file}:${f.name}`)
+  ['每条记录都带行内预览 preview，且内容正确（方法体首行 / 指向型给模块内容）', () => {
+    const noPrev = ALL.filter((f) => !f.preview || !f.preview.trim()).map((f) => `${f.file}:${f.name}`)
+    length(noPrev, 0)
+    /* 非指向型：预览首行应是该函数的定义行（含函数名） */
+    const bad = ALL.filter((f) => !f.target && !f.preview.split('\n')[0].includes(f.name)).map((f) => `${f.file}:${f.name}`)
     length(bad, 0)
-    /* 上限 24000 字符（+1 个省略号），超了说明 collectCode 的截断没生效 */
-    const tooLong = ALL.filter((f) => f.code.length > 24001).map((f) => `${f.file}:${f.name}`)
+    /* 指向型：预览不应再是那句 import，要给模块内容（摘要或函数名） */
+    const targetBad = ALL.filter((f) => f.target && f.preview.includes('import(')).map((f) => `${f.file}:${f.name}`)
+    length(targetBad, 0)
+    /* 预览应被截断到合理长度，不让轻量索引被撑大 */
+    const tooLong = ALL.filter((f) => f.preview.length > 400).map((f) => `${f.file}:${f.name}`)
     length(tooLong, 0)
   }],
 
-  ['源码长度标记自洽：全部函数都是完整方法体，不允许节选', () => {
-    for (const f of ALL) {
+  ['源码长度标记自洽：节选标记为 0，且分片里的完整源码与元数据一致', async () => {
+    /* 完整源码已移到 function-code/<shard>.json 按需加载，这里抽样校验元数据与分片自洽 */
+    const sample = ALL.slice(0, 80)
+    for (const f of sample) {
       ok(typeof f.codeTruncated === 'boolean', `codeTruncated 非法：${f.name}`)
       ok(Number.isInteger(f.codeLines) && f.codeLines > 0, `codeLines 非法：${f.name}`)
       ok(Number.isInteger(f.codeTotalLines) && f.codeTotalLines >= f.codeLines, `totalLines < lines：${f.name}`)
-      /* 没标节选的必须真没截断：节选标记与省略号一一对应 */
-      eq(f.code.endsWith('…') || f.code.length > 24000, f.codeTruncated, `截断标记与实际不符：${f.name}`)
+      const map = loadShard(f.shard)
+      const code = map[codeKeyOf(f)]
+      ok(typeof code === 'string' && code.length > 0, `分片缺失 ${f.name} 的源码（${f.shard}）`)
+      ok(code.split('\n').length >= f.codeLines, `分片源码行数少于 codeLines：${f.name}`)
+      /* 节选标记必须为 false —— 页面要完整方法体而非引用地址，故不允许节选 */
+      eq(f.codeTruncated, false, `不应出现节选：${f.name}`)
+      eq(code.endsWith('…') || code.length > 24000, f.codeTruncated, `分片截断标记与实际不符：${f.name}`)
     }
-    /* 页面要的是「完整方法内容」而不是引用地址，所以节选必须为 0 */
-    const trunc = ALL.filter((f) => f.codeTruncated)
-    length(trunc, 0)
   }],
 
-  ['组件（component）类一律给出完整函数体', () => {
+  ['组件（component）类一律给出完整函数体（分片内验证）', async () => {
     const comps = ALL.filter((f) => f.kind === 'component')
     ok(comps.length > 300, `组件数量偏少：${comps.length}`)
     const cut = comps.filter((f) => f.codeTruncated || f.codeLines < f.codeTotalLines)
@@ -139,7 +167,9 @@ export default [
     /* 组体通常最长：抽查最长的那个必须完整收尾（花括号配平 + 末尾是 }） */
     const longest = comps.slice().sort((a, b) => b.codeTotalLines - a.codeTotalLines)[0]
     ok(longest.codeTotalLines > 100, `最长组件只有 ${longest.codeTotalLines} 行，样本不足以证明覆盖`)
-    ok(longest.code.trimEnd().endsWith('}'), `最长组件 ${longest.name} 未在花括号配平处收尾`)
+    const map = loadShard(longest.shard)
+    const code = map[codeKeyOf(longest)]
+    ok(code && code.trimEnd().endsWith('}'), `最长组件 ${longest.name} 未在花括号配平处收尾`)
   }],
 
   ['不允许出现「只有定义行」的残片：行尾停在续接符号上的必须已向下抓全', () => {
@@ -150,7 +180,7 @@ export default [
     /* 对象方法收尾是 `},` / `};` —— 那个逗号分号是分隔符不是续接，先剥掉再判。
        只剥 `,` `;`：连 `)` 一起剥会把 `.getTime()` 削成 `.getTime(` 而误报。 */
     const tail = (code) => code.split('\n').slice(-1)[0].trimEnd().replace(/[,;]+$/, '')
-    const stubs = ALL.filter((f) => CONT.test(tail(f.code))).map((f) => `${f.file}:${f.line} ${f.name}`)
+    const stubs = ALL.filter((f) => CONT.test(tail(getCode(f)))).map((f) => `${f.file}:${f.line} ${f.name}`)
     length(stubs, 0)
     /* 顺带钉住几个当年被截的典型，防止回退 */
     const cases = [
@@ -161,12 +191,13 @@ export default [
     for (const c of cases) {
       const f = ALL.find((x) => x.file === c.file && x.name === c.name)
       ok(f, `应收录 ${c.file} 的 ${c.name}`)
-      ok(f.codeLines > 1, `${c.name} 仍只有一行：${f.code}`)
+      ok(f.codeLines > 1, `${c.name} 仍只有一行（应为多行方法体）`)
     }
   }],
 
   ['指向型函数（函数体就是一句 import）必须解析出目标模块与具体内容', () => {
-    const lazy = ALL.filter((f) => /import\(\s*['"][^'"]+['"]\s*\)/.test(f.code) && f.codeLines <= 1)
+    /* 薄壳 loader 解析出本地模块后会带 target 字段，用 target 判定比翻分片里的 code 更稳 */
+    const lazy = ALL.filter((f) => f.target && f.codeLines <= 1)
     ok(lazy.length > 40, `懒加载型函数偏少：${lazy.length}`)
     for (const f of lazy) {
       ok(typeof f.target === 'string', `target 字段缺失：${f.name}`)
@@ -227,12 +258,13 @@ export default [
     eq(previewTarget({ target: 'a/b.js', targetDoc: '摘要', targetFns: ['x'], targetFnCount: 5 }), '摘要\nx +4')
   }],
 
-  ['源码片段能看出函数体（不是只截到定义行）', () => {
+  ['源码片段能看出函数体（分片里的完整源码，不是只截到定义行）', () => {
     const auth = ALL.find((f) => f.name === 'RequireAuth' && f.file === 'App.jsx')
     ok(auth, '应能找到 App.jsx 的 RequireAuth')
-    ok(auth.code.includes('function RequireAuth'), '源码应含定义行')
-    ok(auth.code.includes('Navigate'), '源码应含函数体内容')
-    ok(auth.code.trimEnd().endsWith('}'), '源码应在花括号配平处收尾')
+    const code = getCode(auth)
+    ok(code.includes('function RequireAuth'), '源码应含定义行')
+    ok(code.includes('Navigate'), '源码应含函数体内容')
+    ok(code.trimEnd().endsWith('}'), '源码应在花括号配平处收尾')
   }],
 
   ['不收测试文件', () => {

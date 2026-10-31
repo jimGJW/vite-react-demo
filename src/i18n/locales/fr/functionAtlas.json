@@ -45,5 +45,6 @@
   "labelEntry": "Point d'entrée",
   "labelTargetContent": "Fonctions du module chargé",
   "targetContentHint": "Le module réellement chargé par ce loader, avec ses vraies fonctions (8 max) :",
-  "targetFnCount": "{count} fonctions"
+  "targetFnCount": "{count} fonctions",
+  "loadingCode": "Chargement du code…"
 }

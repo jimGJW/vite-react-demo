@@ -153,19 +153,21 @@ export function previewTarget(fn) {
 }
 
 /**
- * 列表行的「方法体预览」：截取函数体源码的前若干行
+ * 列表行的「方法体预览」：优先用构建期预生成的 preview 字段（轻量索引自带），
+ * 仅在缺字段的兜底场景（如测试里的纯对象）才现场切 code。
  *
  * 存在的理由：列表只显示文件名与行号等于给了个引用地址，用户得逐个点开才知道
  * 方法长什么样。这里直接在行内贴出定义行 + 紧接着的几行真实代码，扫一眼就能
  * 判断是不是要找的方法。行内定高靠 CSS 截断，超出的部分用省略号提示。
  *
- * 指向型函数走 previewTarget：贴 import 语句没有信息量，给目标模块的内容才有。
+ * 指向型函数用 previewTarget：贴 import 语句没有信息量，给目标模块的内容才有。
  *
  * @param {object} fn 函数记录
- * @param {number} maxLines 预览行数（默认 3）
+ * @param {number} maxLines 预览行数（默认 3，已内置在 preview 里，仅兜底生效）
  * @returns {string} 预览源码（可能以 … 结尾）
  */
 export function previewCode(fn, maxLines = 3) {
+  if (fn?.preview) return fn.preview
   if (fn?.target) return previewTarget(fn)
   const lines = String(fn?.code || '').split('\n')
   if (lines.length <= maxLines) return lines.join('\n')

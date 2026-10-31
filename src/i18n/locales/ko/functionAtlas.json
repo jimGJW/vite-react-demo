@@ -45,5 +45,6 @@
   "labelEntry": "로드 진입점",
   "labelTargetContent": "로드된 모듈의 함수",
   "targetContentHint": "이 로더가 실제로 불러오는 모듈의 실제 함수 본문（최대 8개）:",
-  "targetFnCount": "{count}개 함수"
+  "targetFnCount": "{count}개 함수",
+  "loadingCode": "소스 로딩 중…"
 }

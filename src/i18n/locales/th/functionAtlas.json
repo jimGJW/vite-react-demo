@@ -45,5 +45,6 @@
   "labelEntry": "จุดโหลด",
   "labelTargetContent": "ฟังก์ชันในโมดูลที่โหลด",
   "targetContentHint": "โมดูลที่โหลดจริงโดยตัวโหลดนี้ พร้อมฟังก์ชันจริง (สูงสุด 8):",
-  "targetFnCount": "{count} ฟังก์ชัน"
+  "targetFnCount": "{count} ฟังก์ชัน",
+  "loadingCode": "กำลังโหลดโค้ด…"
 }

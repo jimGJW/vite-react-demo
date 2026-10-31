@@ -45,5 +45,6 @@
   "labelEntry": "Ачааллын цэг",
   "labelTargetContent": "Ачаалсан модулийн функцүүд",
   "targetContentHint": "Энэ loader-ээр уншигдсан модулийн бодит функцүүд (хамгийн их 8):",
-  "targetFnCount": "{count} функц"
+  "targetFnCount": "{count} функц",
+  "loadingCode": "Код ачаалж байна…"
 }

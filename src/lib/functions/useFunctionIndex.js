@@ -1,25 +1,30 @@
 /**
- * 函数图谱 · 索引加载 hook —— 一次性拉取 public/data/function-index.json，进程内缓存。
+ * 函数图谱 · 索引加载 hook —— 一次性拉取轻量索引 public/data/function-index.json，进程内缓存。
  *
  * 与 useCityGazetteer 同一套做法（静态产物、不轮询、不重试）：
  *   - 模块级单飞 promise，避免多处挂载发多次请求；
  *   - 惰性初始化读缓存结果，命中时首帧就有数据，绕开「effect 里同步 setState」；
- *   - 产物约 1.6MB（含函数体源码片段），只在进入 /functions 页时才拉，不拖慢首屏。
+ *   - 轻量索引不含函数体源码（源码按目录切成 function-code/*.json 分片），首屏只拉这份，
+ *     体积从 ~3MB 降到数百 KB；完整源码在抽屉打开某函数时，按它所在分片按需拉取。
  */
 
 import { useEffect, useState } from 'react'
 
 const INDEX_URL = '/data/function-index.json'
+const SHARD_BASE = '/data/function-code'
 
 /** 模块级缓存：null=未开始，Promise=请求中，对象=已加载成功 */
 let cache = null
 /** 缓存已解析的索引对象（供惰性初始化直接取） */
 let resolved = null
+/** 分片缓存：shard 名 → Promise<{ [codeKey]: string }> */
+const shardCache = new Map()
 
 /** 供测试与手动重载使用 */
 export function resetFunctionIndexCache() {
   cache = null
   resolved = null
+  shardCache.clear()
 }
 
 /**
@@ -53,6 +58,48 @@ function start() {
       })
   }
   return cache
+}
+
+/**
+ * 按文件路径取分片名：与构建脚本 shardOf 同口径（第一段目录 / root）
+ * @param {string} file 相对 src 的路径
+ * @returns {string} 分片名
+ */
+export function shardOfFile(file) {
+  const i = file.indexOf('/')
+  return i === -1 ? 'root' : file.slice(0, i)
+}
+
+/** 函数记录 → 分片内键（同一文件同行同名唯一） */
+export function codeKeyOf(fn) {
+  return `${fn.file}#${fn.line}#${fn.name}`
+}
+
+/**
+ * 拉取单个源码分片（按目录切的 JSON），模块级缓存避免重复请求
+ * @param {string} shard 分片名
+ * @returns {Promise<Record<string, string>>} codeKey → 完整源码
+ */
+export function loadFunctionShard(shard) {
+  if (!shardCache.has(shard)) {
+    shardCache.set(
+      shard,
+      fetch(`${SHARD_BASE}/${encodeURIComponent(shard)}.json`)
+        .then((r) => (r.ok ? r.json() : {}))
+        .catch(() => ({})),
+    )
+  }
+  return shardCache.get(shard)
+}
+
+/**
+ * 按需拉取某个函数的完整源码（来自它所在目录的分片）
+ * @param {object} fn 函数记录（需带 file/line/name/shard）
+ * @returns {Promise<string>} 完整源码；拉取失败时回空串，不抛错
+ */
+export function loadFunctionCode(fn) {
+  if (!fn || !fn.shard) return Promise.resolve('')
+  return loadFunctionShard(fn.shard).then((map) => map[codeKeyOf(fn)] || '')
 }
 
 /**
