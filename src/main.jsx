@@ -11,6 +11,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
+import { ConfigProvider } from 'antd'
 import '@ant-design/v5-patch-for-react-19'
 import { AuthProvider } from './contexts/AuthProvider.jsx'
 import { StyleModeProvider } from './contexts/StyleModeContext.jsx'
@@ -26,7 +27,24 @@ createRoot(document.getElementById('root')).render(
         <BootSplash>
           <AuthProvider>
             <StyleModeProvider>
-              <App />
+              {/* 全局 antd 主题：把「现代精致风」的更宽松圆角 + 略高控件 + 主色下放到 antd 原生组件
+                  （CSS 覆盖改不到 antd 计算出的 token 圆角，故这里集中设一次；局部页面自己的
+                  ConfigProvider，如 /ocean 的深色算法，会按子树覆盖，互不影响） */}
+              <ConfigProvider
+                theme={{
+                  token: {
+                    colorPrimary: '#1677ff',
+                    fontSize: 14,
+                    borderRadius: 8,
+                    borderRadiusLG: 12,
+                    borderRadiusSM: 6,
+                    controlHeight: 34,
+                    colorBgContainer: '#ffffff',
+                  },
+                }}
+              >
+                <App />
+              </ConfigProvider>
             </StyleModeProvider>
           </AuthProvider>
         </BootSplash>

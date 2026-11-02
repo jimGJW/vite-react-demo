@@ -33,7 +33,7 @@
   --c-bg: #f5f5f5;              /* antd colorBgLayout */
   --c-bg-soft: #fafafa;         /* antd colorFillQuaternary */
   --c-card: #ffffff;            /* antd colorBgContainer */
-  --mesh-bg: #f5f5f5;           /* antd 纯色背景，不走渐变 mesh */
+  --mesh-bg: linear-gradient(180deg, #f8fafc 0%, #f3f6fb 100%);  /* 极淡冷调渐变，比纯色更有层次 */
 
   /* —— 描边（antd 色板） —— */
   --c-border: #d9d9d9;          /* antd colorBorder */
@@ -51,24 +51,31 @@
   --c-info: #1677ff;             /* antd blue-6 */
   --c-info-soft: #e6f4ff;
 
-  /* —— 圆角（antd token） —— */
-  --r-sm: 4px;                  /* antd borderRadiusXS */
-  --r-md: 6px;                  /* antd borderRadius */
-  --r-lg: 8px;                  /* antd borderRadiusLG */
-  --r-xl: 8px;                  /* antd 无更大圆角，统一 8px */
+  /* —— 圆角（更宽松的现代尺度，与 antd ConfigProvider borderRadius 对齐） —— */
+  --r-xs: 4px;
+  --r-sm: 6px;                  /* antd borderRadiusSM */
+  --r-md: 8px;                  /* antd borderRadius */
+  --r-lg: 12px;                 /* antd borderRadiusLG：卡片 / 面板 */
+  --r-xl: 16px;                 /* 弹窗 / 抽屉 / 浮层 */
+  --r-2xl: 20px;
   --r-pill: 999px;
 
-  /* —— 阴影（antd boxShadow） —— */
-  --sh-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px 0 rgba(0, 0, 0, 0.02);
-  --sh-md: 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
-  --sh-lg: 0 12px 32px 4px rgba(0, 0, 0, 0.06), 0 8px 20px 0 rgba(0, 0, 0, 0.08);
-  --sh-glass: 0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02);
+  /* —— 阴影（现代分层阴影：低透明度 + 多层级 + 冷调 slate，比纯黑更柔更精致） —— */
+  --sh-color: 15, 23, 42;                       /* slate-900，供 rgba 拼装 */
+  --c-primary-rgb: 22, 119, 255;               /* 主色 RGB，供 rgba 拼装 */
+  --sh-xs: 0 1px 2px rgba(var(--sh-color), 0.04), 0 1px 3px rgba(var(--sh-color), 0.03);
+  --sh-sm: 0 1px 2px rgba(var(--sh-color), 0.04), 0 2px 6px -1px rgba(var(--sh-color), 0.06), 0 4px 8px -4px rgba(var(--sh-color), 0.04);
+  --sh-md: 0 4px 12px -2px rgba(var(--sh-color), 0.08), 0 8px 20px -6px rgba(var(--sh-color), 0.10), 0 14px 30px -10px rgba(var(--sh-color), 0.06);
+  --sh-lg: 0 12px 28px -6px rgba(var(--sh-color), 0.10), 0 18px 44px -14px rgba(var(--sh-color), 0.10), 0 28px 64px -20px rgba(var(--sh-color), 0.08);
+  --sh-pop: 0 6px 16px -4px rgba(var(--sh-color), 0.10), 0 14px 36px -10px rgba(var(--sh-color), 0.12), 0 26px 52px -18px rgba(var(--sh-color), 0.10);
+  --sh-card-hover: 0 8px 24px -6px rgba(var(--c-primary-rgb), 0.16), 0 14px 36px -14px rgba(var(--sh-color), 0.10);
+  --sh-glass: 0 1px 2px rgba(var(--sh-color), 0.04), 0 2px 8px -2px rgba(var(--sh-color), 0.05);
 
-  /* —— 玻璃态（antd 风格：减弱模糊，偏实体） —— */
-  --glass-bg: rgba(255, 255, 255, 0.92);
-  --glass-bg-strong: rgba(255, 255, 255, 0.96);
-  --glass-border: #f0f0f0;
-  --glass-blur: 4px;
+  /* —— 玻璃态（现代：略增磨砂，仍偏实体，避免数据看板可读性下降） —— */
+  --glass-bg: rgba(255, 255, 255, 0.86);
+  --glass-bg-strong: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-blur: 10px;
 
   /* —— 动效（antd motion） —— */
   --t-fast: 0.1s cubic-bezier(0.215, 0.61, 0.355, 1);
@@ -192,15 +199,25 @@ pre {
   box-shadow: var(--focus-ring);
 }
 
-/* —— Card：统一 12px 圆角 + 头部分隔线柔化 —— */
+/* —— Card：统一更宽松圆角 + 精致分层阴影 + 平滑过渡 —— */
 .ant-card {
-  border-radius: var(--r-lg, 8px);
+  border-radius: var(--r-lg, 12px);
+  border-color: var(--c-border-soft, #f0f0f0);
+  box-shadow: var(--sh-sm);
+  transition: box-shadow var(--t), transform var(--t), border-color var(--t);
 
   > .ant-card-head {
     border-bottom-color: var(--c-border-soft, #f0f0f0);
     font-weight: 600;
     min-height: 44px;
   }
+}
+
+/* 浮起类卡片：仅 .ant-card.is-hoverable 才有 hover 浮起，避免误伤静态卡 */
+.ant-card.is-hoverable:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sh-card-hover);
+  border-color: color-mix(in srgb, var(--c-primary, #1677ff) 24%, transparent);
 }
 
 /* —— Tabs：ink bar 用主色渐变，字号层级更清楚 —— */
@@ -248,8 +265,9 @@ pre {
   border-radius: var(--r-md, 6px);
 }
 .ant-tag {
-  border-radius: var(--r-sm, 4px);
+  border-radius: var(--r-sm, 6px);
   line-height: 1.6;
+  padding-inline: 8px;
 }
 
 /* —— Segmented：选中态轻微上浮 —— */
@@ -261,6 +279,81 @@ pre {
 .ant-skeleton-content .ant-skeleton-title,
 .ant-skeleton .ant-skeleton-paragraph > li {
   border-radius: var(--r-sm, 4px);
+}
+
+/* =========================================================
+   现代精致风 · antd 组件统一提质感（按钮 / 表单 / 浮层 / 表格）
+   ========================================================= */
+/* Buttons：平滑过渡 + hover 轻浮 + active 轻压；主按钮带柔光投影 */
+.ant-btn {
+  transition: color var(--t-fast), background var(--t-fast), border-color var(--t-fast),
+              box-shadow var(--t-fast), transform var(--t-fast);
+}
+.ant-btn:not(.ant-btn-link):not(.ant-btn-text):hover {
+  transform: translateY(-1px);
+  box-shadow: var(--sh-sm);
+}
+.ant-btn:not(.ant-btn-link):not(.ant-btn-text):active { transform: translateY(0); }
+.ant-btn-primary {
+  box-shadow: 0 2px 6px -1px rgba(var(--c-primary-rgb), 0.30);
+}
+.ant-btn-primary:hover {
+  box-shadow: 0 6px 16px -4px rgba(var(--c-primary-rgb), 0.45);
+}
+
+/* 表单控件：统一圆角 + hover 边框提亮 + 聚焦柔环（覆盖 antd 默认硬蓝边） */
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-input-number,
+.ant-select-selector,
+.ant-picker,
+.ant-input-textarea textarea {
+  border-radius: var(--r-md, 8px) !important;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast), background var(--t-fast);
+}
+.ant-input:hover,
+.ant-input-affix-wrapper:hover,
+.ant-input-number:hover,
+.ant-select:not(.ant-select-disabled):hover .ant-select-selector,
+.ant-picker:hover {
+  border-color: var(--c-primary, #1677ff);
+}
+.ant-input:focus,
+.ant-input-focused,
+.ant-input-affix-wrapper-focused,
+.ant-input-affix-wrapper:focus,
+.ant-input-number-focused,
+.ant-input-number:focus,
+.ant-select-focused .ant-select-selector,
+.ant-picker-focused {
+  border-color: var(--c-primary, #1677ff) !important;
+  box-shadow: 0 0 0 3px var(--c-primary-ring, rgba(var(--c-primary-rgb), 0.18)) !important;
+}
+
+/* 浮层：弹窗 / 下拉 / 气泡卡统一更大圆角与精致投影 */
+.ant-modal-content,
+.ant-dropdown .ant-dropdown-menu,
+.ant-popover-content .ant-popover-inner {
+  border-radius: var(--r-lg, 12px);
+}
+.ant-modal-content { box-shadow: var(--sh-pop); }
+.ant-drawer-content { box-shadow: var(--sh-lg); }
+.ant-dropdown .ant-dropdown-menu,
+.ant-popover-content .ant-popover-inner {
+  box-shadow: var(--sh-pop);
+  border: 1px solid var(--c-border-soft, #f0f0f0);
+}
+
+/* Segmented：容器补齐圆角（选中项已有上浮） */
+.ant-segmented {
+  border-radius: var(--r-md, 8px);
+  background: var(--c-bg-soft, #fafafa);
+  padding: 2px;
+}
+
+/* Table：行 hover 更柔和明显 */
+.ant-table-tbody > tr:hover > td {
+  background: var(--c-primary-soft, rgba(var(--c-primary-rgb), 0.05)) !important;
 }
 
 /* —— 减少动效守卫 —— */
