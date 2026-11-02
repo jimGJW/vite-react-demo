@@ -28,6 +28,12 @@
   }
 }
 
+@media (max-width: 480px) {
+  .fn-atlas__kpis {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---- 类型分布条 ----
    色带按各类占比堆叠；图例可点（点中即筛选，再点取消）。
    颜色与 antd Tag 语义色对齐，统一走带兜底的主题变量 */
@@ -135,6 +141,37 @@
   margin-bottom: 12px;
 }
 
+/* 工具栏子项：搜索占主要宽度，下拉在窄屏可收缩；窄屏整行换行、搜索与下拉占满 */
+.fn-atlas__search {
+  flex: 1 1 320px;
+  min-width: 0;
+  max-width: 360px;
+}
+
+.fn-atlas__sel {
+  flex: 0 1 auto;
+  min-width: 120px;
+}
+
+.fn-atlas__sel--group {
+  flex: 1 1 200px;
+  min-width: 160px;
+}
+
+.fn-atlas__toolbar .ant-segmented {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 560px) {
+  .fn-atlas__search,
+  .fn-atlas__sel,
+  .fn-atlas__toolbar .ant-segmented {
+    flex: 1 1 100%;
+    max-width: none;
+    width: 100%;
+  }
+}
+
 /* ---- 两栏主体：左目录树 / 右列表 ---- */
 .fn-atlas__grid {
   display: grid;
@@ -146,6 +183,11 @@
 @media (max-width: 900px) {
   .fn-atlas__grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 单栏时左侧目录树不再需要占满半屏高度，压低避免页面被树吃掉 */
+  .fn-atlas__side-list {
+    max-height: 260px;
   }
 }
 
@@ -266,6 +308,11 @@
   background: var(--c-primary-softer, rgba(22, 119, 255, 0.05));
 }
 
+.fn-atlas__row:focus-visible {
+  outline: 2px solid var(--c-primary, #1677ff);
+  outline-offset: -2px;
+}
+
 .fn-atlas__row-head {
   display: flex;
   align-items: center;
@@ -371,6 +418,29 @@
   font-size: 0.8rem;
 }
 
+/* 极窄屏：行头隐藏次要信息（路径 / 指向模块），避免横向溢出；
+   名称与中文名改为可收缩，把空间留给方法体预览与注释 */
+@media (max-width: 640px) {
+  .fn-atlas__path,
+  .fn-atlas__row-target {
+    display: none;
+  }
+
+  .fn-atlas__name {
+    flex: 1 1 auto;
+    max-width: 58%;
+  }
+
+  .fn-atlas__cn {
+    flex: 1 1 auto;
+    max-width: 42%;
+  }
+
+  .fn-atlas__row-code {
+    font-size: 0.68rem;
+  }
+}
+
 /* ---- 详情抽屉 ---- */
 .fn-atlas__detail {
   display: flex;
@@ -434,6 +504,17 @@
   margin: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.72rem;
+}
+
+/* 合并后的「目标模块」区块：函数体清单 + 函数名标签 收在底部一行 */
+.fn-atlas__target-foot {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--c-border-soft, #f0f0f0);
+}
+
+.fn-atlas__target-fns-label {
+  margin-right: 2px;
 }
 
 /* 被加载模块的真实函数体：每个函数一块，带类型/名称/位置头，源码块限高避免抽屉无限拉长 */

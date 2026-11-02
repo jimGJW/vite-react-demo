@@ -25,7 +25,7 @@ import {
   Tag,
   Typography,
 } from 'antd'
-import { memo, useCallback, useDeferredValue, useMemo, useState } from 'react'
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Page, Section } from '@components/PageShell/index.jsx'
 import { useI18n } from '@i18n/index.js'
 import {
@@ -54,10 +54,51 @@ const { Text, Paragraph } = Typography
 /* —— 虚拟滚动三件套：行高固定，才敢用绝对定位算偏移 —— */
 /* 行内要容下「名称 + 三行方法体预览 + 一行注释」，故行高比纯文本行大 */
 const ROW_H = 132
-const VIEW_H = 560
 const OVERSCAN = 6
 /** 列表行里贴几行方法体 */
 const PREVIEW_LINES = 3
+
+/* 列表可视高度随窗口高度自适应：矮屏（笔记本 + 浏览器工具栏）不溢出，
+   高屏也别留一大片空。和虚拟滚动的 viewH 一并参与偏移计算。 */
+function useListHeight() {
+  const calc = () => {
+    if (typeof window === 'undefined') return 560
+    return Math.min(640, Math.max(360, window.innerHeight - 220))
+  }
+  const [h, setH] = useState(calc)
+  useEffect(() => {
+    let raf = 0
+    const onResize = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => setH(calc()))
+    }
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
+  return h
+}
+
+/* 视口宽度：决定抽屉宽度（手机全屏、平板收窄、桌面 860）。
+   rAF 节流避免 resize 抖动触发频繁重渲。 */
+function useViewportWidth() {
+  const [w, setW] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 1280))
+  useEffect(() => {
+    let raf = 0
+    const onResize = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => setW(window.innerWidth))
+    }
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
+  return w
+}
 
 /** 类型下拉的静态骨架（label 运行时经 t() 填） */
 const KIND_VALUES = ['all', ...KIND_ORDER]
@@ -145,6 +186,12 @@ function FunctionAtlas() {
   /* 输入高频更新，检索走延迟值，避免每次按键都重排 2288 条 */
   const deferredKeyword = useDeferredValue(keyword)
 
+  /* 视口自适应：列表高度随窗口变，抽屉宽度随屏宽变（手机全屏 / 平板收窄 / 桌面 860） */
+  const viewH = useListHeight()
+  const vw = useViewportWidth()
+  const drawerWidth = vw < 720 ? '100%' : vw < 1100 ? Math.min(720, Math.round(vw * 0.92)) : 860
+  const hasFilter = Boolean(keyword) || kind !== 'all' || group !== 'all'
+
   /* 指向型函数：抽屉里把「被加载模块的真正函数体」摊开，而不是只甩那句 import 路径。
      全量索引已在内存，按 file 过滤即可，无需在产物里重复内嵌。
      优先展示组件 / 钩子，最多 8 个，避免抽屉无限拉长。 */
@@ -170,6 +217,14 @@ function FunctionAtlas() {
 
   const onSearch = useCallback((e) => {
     setKeyword(e.target.value)
+    setScrollTop(0)
+  }, [])
+
+  /* 一键清空所有筛选（关键词 / 类型 / 目录），回到全量浏览 */
+  const onReset = useCallback(() => {
+    setKeyword('')
+    setKind('all')
+    setGroup('all')
     setScrollTop(0)
   }, [])
 
@@ -288,7 +343,7 @@ function FunctionAtlas() {
 
   /* —— 虚拟窗口：只渲染视口内的行 —— */
   const start = Math.max(0, Math.floor(scrollTop / ROW_H) - OVERSCAN)
-  const end = Math.min(list.length, Math.ceil((scrollTop + VIEW_H) / ROW_H) + OVERSCAN)
+  const end = Math.min(list.length, Math.ceil((scrollTop + viewH) / ROW_H) + OVERSCAN)
   const rows = list.slice(start, end)
 
   return (
@@ -374,13 +429,13 @@ function FunctionAtlas() {
                 value={keyword}
                 onChange={onSearch}
                 placeholder={t('functionAtlas.searchPlaceholder')}
-                style={{ maxWidth: 320 }}
+                className="fn-atlas__search"
               />
               <Select
                 value={kind}
                 onChange={onKindChange}
                 options={kindOptions}
-                style={{ minWidth: 130 }}
+                className="fn-atlas__sel"
                 aria-label={t('functionAtlas.kindLabel')}
               />
               <Select
@@ -388,7 +443,7 @@ function FunctionAtlas() {
                 value={group}
                 onChange={onGroupChange}
                 options={groupOptions}
-                style={{ minWidth: 220 }}
+                className="fn-atlas__sel fn-atlas__sel--group"
                 aria-label={t('functionAtlas.groupLabel')}
               />
               <Segmented
@@ -399,6 +454,9 @@ function FunctionAtlas() {
                   { value: 'name', label: t('functionAtlas.sortName') },
                 ]}
               />
+              {hasFilter ? (
+                <Button size="small" onClick={onReset}>{t('functionAtlas.resetFilters')}</Button>
+              ) : null}
             </div>
 
             <div className="fn-atlas__grid">
@@ -435,7 +493,7 @@ function FunctionAtlas() {
               </aside>
 
               <div className="fn-atlas__main">
-                <div className="fn-atlas__viewport" onScroll={onScroll} style={{ height: VIEW_H }}>
+                <div className="fn-atlas__viewport" onScroll={onScroll} style={{ height: viewH }}>
                   {list.length === 0 ? (
                     <div className="fn-atlas__empty">
                       <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('functionAtlas.empty')} />
@@ -510,7 +568,7 @@ function FunctionAtlas() {
         title={active ? active.name : t('functionAtlas.drawerTitle')}
         open={!!active}
         onClose={onClose}
-        width={860}
+        width={drawerWidth}
         destroyOnHidden
         extra={active ? (
           <Button size="small" type={copied ? 'default' : 'primary'} onClick={onCopy}>
@@ -548,7 +606,8 @@ function FunctionAtlas() {
               ) : null}
             </div>
             {/* 指向型函数：把被加载模块的「真实函数体」直接摊开——这才是用户要的「function 内容」，
-                而不是停在 import 路径上。最多 8 个，余下用「查看该模块的 N 个函数」跳到列表筛选。 */}
+                而不是停在 import 路径上。整合为一块：模块头（路径 + 说明 + 函数清单）+ 至多 8 个函数体，
+                避免原先「函数体块」与「模块概览块」各重复展示一次目标路径。 */}
             {active.target ? (
               <div className="fn-atlas__detail-block fn-atlas__detail-block--target">
                 <Space wrap size={8} align="center">
@@ -558,6 +617,9 @@ function FunctionAtlas() {
                     {t('functionAtlas.targetFnCount', { count: active.targetFnCount })}
                   </Text>
                 </Space>
+                {active.targetDoc ? (
+                  <Paragraph type="secondary" className="fn-atlas__target-doc">{active.targetDoc}</Paragraph>
+                ) : null}
                 <Paragraph type="secondary" className="fn-atlas__target-hint">
                   {t('functionAtlas.targetContentHint')}
                 </Paragraph>
@@ -581,37 +643,28 @@ function FunctionAtlas() {
                     )
                   })
                 )}
-                {active.targetFnCount > targetFns.length ? (
-                  <Button size="small" type="link" onClick={onJumpTarget}>
-                    {t('functionAtlas.jumpTarget', { count: active.targetFnCount })}
-                  </Button>
-                ) : null}
-              </div>
-            ) : null}
-            {/* 模块概览：一句话说明 + 全部函数名清单，与上面的真实代码互为补充 */}
-            {active.target ? (
-              <div className="fn-atlas__detail-block fn-atlas__detail-block--target">
-                <Space wrap size={8} align="center">
-                  <Text strong>{t('functionAtlas.labelTarget')}</Text>
-                  <Tag color="geekblue" className="fn-atlas__target">{active.target}</Tag>
+                <Space wrap size={8} align="center" className="fn-atlas__target-foot">
+                  {active.targetFns.length ? (
+                    <div className="fn-atlas__target-fns">
+                      <Text strong className="fn-atlas__target-fns-label">{t('functionAtlas.labelTarget')}</Text>
+                      {active.targetFns.map((n) => (
+                        <Tag key={n} className="fn-atlas__fn-tag">{n}</Tag>
+                      ))}
+                      {active.targetFnCount > active.targetFns.length ? (
+                        <Text type="secondary">
+                          +{active.targetFnCount - active.targetFns.length}
+                        </Text>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <Paragraph type="secondary">{t('functionAtlas.targetNoFns')}</Paragraph>
+                  )}
+                  {active.targetFnCount > targetFns.length ? (
+                    <Button size="small" type="link" onClick={onJumpTarget}>
+                      {t('functionAtlas.jumpTarget', { count: active.targetFnCount })}
+                    </Button>
+                  ) : null}
                 </Space>
-                {active.targetDoc ? (
-                  <Paragraph className="fn-atlas__target-doc">{active.targetDoc}</Paragraph>
-                ) : null}
-                {active.targetFns.length ? (
-                  <div className="fn-atlas__target-fns">
-                    {active.targetFns.map((n) => (
-                      <Tag key={n} className="fn-atlas__fn-tag">{n}</Tag>
-                    ))}
-                    {active.targetFnCount > active.targetFns.length ? (
-                      <Text type="secondary">
-                        +{active.targetFnCount - active.targetFns.length}
-                      </Text>
-                    ) : null}
-                  </div>
-                ) : (
-                  <Paragraph type="secondary">{t('functionAtlas.targetNoFns')}</Paragraph>
-                )}
               </div>
             ) : null}
             <div className="fn-atlas__detail-block">

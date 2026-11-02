@@ -46,5 +46,6 @@
   "labelTargetContent": "Functions in the loaded module",
   "targetContentHint": "The module actually pulled in by this loader, with its real function bodies (up to 8 shown):",
   "targetFnCount": "{count} functions",
-  "loadingCode": "Loading source…"
+  "loadingCode": "Loading source…",
+  "resetFilters": "Clear filters"
 }

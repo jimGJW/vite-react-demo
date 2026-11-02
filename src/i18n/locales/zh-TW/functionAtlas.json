@@ -46,5 +46,6 @@
   "labelTargetContent": "被載入模組的函數體",
   "targetContentHint": "該載入入口實際拉起的模組，其真實函數體如下（最多展示前 8 個）：",
   "targetFnCount": "共 {count} 個函數",
-  "loadingCode": "源碼載入中…"
+  "loadingCode": "源碼載入中…",
+  "resetFilters": "清除篩選"
 }

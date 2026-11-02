@@ -46,5 +46,6 @@
   "labelTargetContent": "ฟังก์ชันในโมดูลที่โหลด",
   "targetContentHint": "โมดูลที่โหลดจริงโดยตัวโหลดนี้ พร้อมฟังก์ชันจริง (สูงสุด 8):",
   "targetFnCount": "{count} ฟังก์ชัน",
-  "loadingCode": "กำลังโหลดโค้ด…"
+  "loadingCode": "กำลังโหลดโค้ด…",
+  "resetFilters": "ล้างตัวกรอง"
 }
