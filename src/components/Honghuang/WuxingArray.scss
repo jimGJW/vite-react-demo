@@ -61,15 +61,15 @@
       appearance: none;
       border: 0;
       background: transparent;
-      color: #c7d0ee;
+      color: #dbe2fb;
       font: inherit;
       font-size: 0.78rem;
       padding: 5px 12px;
       border-radius: var(--r-md, 8px);
       cursor: pointer;
       transition: background 0.16s ease, color 0.16s ease;
-      &:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
-      &.on { background: var(--pg-accent, #6366f1); color: #fff; }
+      &:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+      &.on { background: var(--pg-accent, #6366f1); color: #fff; box-shadow: 0 0 12px rgba(99, 102, 241, 0.5); }
     }
   }
   &__progress {
@@ -137,8 +137,8 @@
     align-items: center;
     justify-content: center;
     gap: 1px;
-    border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
-    background: color-mix(in srgb, var(--c) 22%, rgba(10, 14, 32, 0.9));
+    border: 1.5px solid color-mix(in srgb, var(--c) 75%, transparent);
+    background: color-mix(in srgb, var(--c) 34%, rgba(10, 14, 32, 0.9));
     color: #fff;
     cursor: pointer;
     transition: left 0.5s cubic-bezier(.22,.61,.36,1), top 0.5s cubic-bezier(.22,.61,.36,1),
@@ -280,10 +280,10 @@
       gap: 3px;
       padding: 3px 9px;
       border-radius: 999px;
-      border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
-      background: color-mix(in srgb, var(--c) 18%, rgba(10, 14, 32, 0.9));
+      border: 1px solid color-mix(in srgb, var(--c) 72%, transparent);
+      background: color-mix(in srgb, var(--c) 30%, rgba(10, 14, 32, 0.9));
       b { font-size: 0.84rem; color: #fff; }
-      i { font-size: 0.6rem; font-style: normal; color: #c7d0ee; }
+      i { font-size: 0.6rem; font-style: normal; color: #e7ecff; }
     }
     &__arrow {
       font-size: 0.7rem;

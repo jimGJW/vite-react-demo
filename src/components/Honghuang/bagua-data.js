@@ -152,6 +152,19 @@ export const GUA_BY_KEY = BAGUA.reduce((acc, g) => {
   acc[g.key] = g
   return acc
 }, {})
+
+/** 八卦配色（八纯卦各取一鲜明色，便于在阵盘与八卦全图里区分彼此） */
+export const GUA_COLOR = {
+  乾: '#fbbf24', // 天/金 · 金
+  兑: '#2dd4bf', // 泽 · 青绿
+  离: '#fb7185', // 火 · 朱红
+  震: '#34d399', // 雷 · 翠绿
+  巽: '#22d3ee', // 风 · 青
+  坎: '#60a5fa', // 水 · 蓝
+  艮: '#a78bfa', // 山 · 紫
+  坤: '#f472b6', // 地 · 粉
+}
+BAGUA.forEach((g) => { g.color = GUA_COLOR[g.key] })
 /** 八纯卦按方位角的排序（用于环布） */
 export const GUA_RING = BAGUA.map((g) => ({ ...g, angle: DIR_ANGLE[g.direction] }))
 

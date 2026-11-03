@@ -14,6 +14,7 @@ import {
   GUA_BY_KEY,
   GUA_RING,
   GUA_DIR,
+  GUA_COLOR,
   LINES_YAO,
   DIR_ANGLE,
   TAIJI,
@@ -58,6 +59,17 @@ export default [
     eq(new Set(angles).size, 8, '卦位角度重合')
     for (const g of GUA_RING) {
       eq(g.angle, DIR_ANGLE[g.direction], `${g.key} 的环布角度与方位不符`)
+    }
+  }],
+
+  ['每卦有鲜明且互不相同的配色（用于阵盘/全图区分）', () => {
+    const hex = /^#[0-9a-fA-F]{6}$/
+    const colors = BAGUA.map((g) => g.color)
+    eq(colors.length, 8, '应有 8 个卦色')
+    ok(colors.every((c) => hex.test(c)), '每卦色必须是合法 #RRGGBB')
+    eq(new Set(colors).size, 8, '八卦配色必须两两不同以便区分')
+    for (const g of BAGUA) {
+      eq(g.color, GUA_COLOR[g.key], `${g.key} 卦色应与 GUA_COLOR 一致`)
     }
   }],
 

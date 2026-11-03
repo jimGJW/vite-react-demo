@@ -176,7 +176,7 @@ function BaguaArray() {
                 key={g.key}
                 type="button"
                 className={`bg__node ${sel === g.key ? 'is-sel' : ''} ${lit.has(g.key) ? 'is-lit' : ''} ${sel && sel !== g.key ? 'is-dim' : ''} ${isRel ? 'is-rel' : ''}`}
-                style={{ left: `${p.x}%`, top: `${p.y}%`, transform: `translate(-50%, -50%) scale(${p.scale})` }}
+                style={{ left: `${p.x}%`, top: `${p.y}%`, '--c': g.color, transform: `translate(-50%, -50%) scale(${p.scale})` }}
                 aria-label={`${g.key}卦 · ${g.direction}`}
                 aria-pressed={sel === g.key}
                 onClick={() => openGua(g.key)}
@@ -217,6 +217,7 @@ function BaguaArray() {
             type="button"
             className={`bg__grid__cell ${sel === g.key ? 'is-sel' : ''}`}
             aria-pressed={sel === g.key}
+            style={{ '--c': g.color }}
             onClick={() => openGua(g.key)}
           >
             <b className="bg__grid__sym">{g.symbol}</b>

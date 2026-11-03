@@ -59,14 +59,14 @@
       appearance: none;
       border: 0;
       background: transparent;
-      color: #c7d0ee;
+      color: #dbe2fb;
       font: inherit;
       font-size: 0.78rem;
       padding: 5px 12px;
       border-radius: var(--r-md, 8px);
       cursor: pointer;
       transition: background 0.16s ease, color 0.16s ease;
-      &:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+      &:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
       &:disabled { opacity: 0.45; cursor: default; }
     }
   }
@@ -122,19 +122,19 @@
     align-items: center;
     justify-content: center;
     gap: 1px;
-    border: 1px solid rgba(165, 180, 252, 0.5);
-    background: rgba(10, 14, 32, 0.9);
+    border: 1.5px solid color-mix(in srgb, var(--c) 65%, transparent);
+    background: color-mix(in srgb, var(--c) 28%, rgba(10, 14, 32, 0.92));
     color: #fff;
     cursor: pointer;
     transition: left 0.5s cubic-bezier(.22,.61,.36,1), top 0.5s cubic-bezier(.22,.61,.36,1),
                 transform 0.5s cubic-bezier(.22,.61,.36,1), box-shadow 0.16s ease, background 0.16s ease, opacity 0.3s ease;
     box-shadow: 0 0 0 0 transparent;
     b { font-size: 1.3rem; line-height: 1; }
-    em { font-size: 0.6rem; font-style: normal; color: #c7d0ee; }
-    &:hover { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 0 18px rgba(165, 180, 252, 0.7); }
-    &.is-sel { box-shadow: 0 0 0 2px #fff, 0 0 22px rgba(165, 180, 252, 0.8); z-index: 3; }
-    &.is-lit { box-shadow: 0 0 22px rgba(165, 180, 252, 0.9); }
-    &.is-dim { opacity: 0.6; }
+    em { font-size: 0.6rem; font-style: normal; color: #eaf0ff; }
+    &:hover { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 70%, transparent); }
+    &.is-sel { box-shadow: 0 0 0 2px #fff, 0 0 22px color-mix(in srgb, var(--c) 85%, transparent); z-index: 3; }
+    &.is-lit { box-shadow: 0 0 22px color-mix(in srgb, var(--c) 90%, transparent); }
+    &.is-dim { opacity: 0.62; }
     &.is-rel { border-color: #fde68a; box-shadow: 0 0 16px rgba(253, 230, 138, 0.7); }
     &__rel {
       position: absolute;
@@ -259,8 +259,8 @@
     @media (max-width: 520px) { grid-template-columns: repeat(2, 1fr); }
     &__cell {
       appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid color-mix(in srgb, var(--c) 52%, transparent);
+      background: color-mix(in srgb, var(--c) 18%, rgba(10, 14, 32, 0.6));
       border-radius: var(--r-lg, 12px);
       padding: 8px 6px 10px;
       display: flex;
@@ -270,10 +270,10 @@
       cursor: pointer;
       color: #e7ecff;
       transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
-      &:hover { border-color: rgba(165, 180, 252, 0.6); background: rgba(255, 255, 255, 0.07); }
-      &.is-sel { border-color: #fde68a; box-shadow: 0 0 16px rgba(253, 230, 138, 0.4); background: rgba(253, 230, 138, 0.08); }
+      &:hover { border-color: color-mix(in srgb, var(--c) 80%, transparent); background: color-mix(in srgb, var(--c) 30%, rgba(10, 14, 32, 0.7)); }
+      &.is-sel { border-color: #fde68a; box-shadow: 0 0 18px rgba(253, 230, 138, 0.5); background: color-mix(in srgb, var(--c) 36%, rgba(10, 14, 32, 0.8)); }
     }
-    &__sym { font-size: 1.5rem; line-height: 1.1; }
+    &__sym { font-size: 1.5rem; line-height: 1.1; color: var(--c); }
     &__name { font-size: 0.74rem; color: #f8faff; }
     &__meta { font-size: 0.62rem; color: #93a0c8; }
   }
