@@ -34,7 +34,7 @@ import {
   HighlightOutlined, StarOutlined, HeatMapOutlined, CompassOutlined, BlockOutlined,
   VideoCameraOutlined, GlobalOutlined, EnvironmentOutlined, RadarChartOutlined,
   HistoryOutlined, CheckOutlined, MenuOutlined,
-  ReadOutlined, FunctionOutlined,
+  ReadOutlined, FunctionOutlined, BookOutlined,
 } from '@ant-design/icons'
 import { useAuth } from '../contexts/useAuth.js'
 import Assistants from '../components/Assistants/index.jsx'
@@ -53,7 +53,7 @@ const { Text } = Typography
 
 /* —— 分组 key 与语言无关（localStorage 迁移逻辑复用），单独抽出 —— */
 const NAV_GROUP_KEYS = [
-  'group-ai', 'group-toolbox', 'group-compare', 'group-case',
+  'group-ai', 'group-learn', 'group-toolbox', 'group-compare', 'group-case',
   'group-creative', 'group-databoards', 'group-micro',
 ]
 
@@ -73,8 +73,20 @@ function buildNavItems(t) {
         { key: '/share', icon: <ShareAltOutlined />, label: t('nav.share') },
         { key: '/voice', icon: <AudioOutlined />, label: t('nav.voice') },
         { key: '/agent', icon: <AimOutlined />, label: t('nav.agent') },
-        { key: '/agent-lab', icon: <ApiOutlined />, label: t('nav.agentLab') },
+      ],
+    },
+    {
+      /* 学习类目：把散落在 AI 与工具箱里的「学习向」入口归并到一处——
+         文档归类（AI 指南）、知识点总结（Agent 实验室）、知识点教学（React Hooks）、
+         函数图谱、以及两类快捷入口（命令面板 / 快捷助手），免得用户到处找。 */
+      key: 'group-learn', icon: <BookOutlined />, label: t('nav.groupLearn'),
+      children: [
         { key: '/ai-guide', icon: <ReadOutlined />, label: t('nav.aiGuide') },
+        { key: '/agent-lab', icon: <ApiOutlined />, label: t('nav.agentLab') },
+        { key: '/react-hooks', icon: <BulbOutlined />, label: t('nav.reactHooks') },
+        { key: '/functions', icon: <FunctionOutlined />, label: t('nav.functions') },
+        { key: '/command-palette', icon: <CodeOutlined />, label: t('nav.commandPalette') },
+        { key: '/assistant-demo', icon: <ThunderboltOutlined />, label: t('nav.assistantDemo') },
       ],
     },
     {
@@ -83,20 +95,16 @@ function buildNavItems(t) {
         { key: '/scan', icon: <ScanOutlined />, label: t('nav.scan') },
         { key: '/kit', icon: <ThunderboltOutlined />, label: t('nav.kit') },
         { key: '/studio', icon: <CodepenOutlined />, label: t('nav.studio') },
-  { key: '/templates', icon: <AppstoreOutlined />, label: t('nav.templates') },
+        { key: '/templates', icon: <AppstoreOutlined />, label: t('nav.templates') },
   { key: '/utils', icon: <ToolOutlined />, label: t('nav.utils') },
-  { key: '/functions', icon: <FunctionOutlined />, label: t('nav.functions') },
-        { key: '/react-hooks', icon: <BulbOutlined />, label: t('nav.reactHooks') },
         { key: '/embed', icon: <DesktopOutlined />, label: t('nav.embed') },
         { key: '/form-builder', icon: <FormOutlined />, label: t('nav.formBuilder') },
         { key: '/theme', icon: <BgColorsOutlined />, label: t('nav.theme') },
         { key: '/charts', icon: <BarChartOutlined />, label: t('nav.charts') },
         { key: '/echarts', icon: <DashboardOutlined />, label: t('nav.echarts') },
-        { key: '/command-palette', icon: <CodeOutlined />, label: t('nav.commandPalette') },
         { key: '/notify', icon: <BellOutlined />, label: t('nav.notify') },
         { key: '/data-table', icon: <TableOutlined />, label: t('nav.dataTable') },
         { key: '/login', icon: <LockOutlined />, label: t('nav.login') },
-        { key: '/assistant-demo', icon: <ThunderboltOutlined />, label: t('nav.assistantDemo') },
       ],
     },
     {
