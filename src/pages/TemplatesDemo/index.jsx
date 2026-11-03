@@ -7,10 +7,11 @@
  */
 
 import { useMemo, useState } from 'react'
-import {  Typography, Segmented, Empty } from 'antd'
-import {  AppstoreOutlined } from '@ant-design/icons'
+import { Typography, Empty } from 'antd'
+import { AppstoreOutlined } from '@ant-design/icons'
 import { TEMPLATES, GROUPS } from '@components/Templates/index.js'
 import { useI18n } from '@i18n/index.js'
+import PageNav from '@components/PageNav/index.jsx'
 import './TemplatesDemo.scss'
 
 const { Title, Paragraph } = Typography
@@ -56,13 +57,12 @@ export default function TemplatesDemo() {
         </div>
       </div>
 
-      <div className="templates-demo__filter">
-        <Segmented
-          options={GROUPS.map((g) => ({ label: t(`templates.groups.${g.labelKey}`), value: g.key }))}
-          value={group}
-          onChange={setGroup}
-        />
-      </div>
+      <PageNav
+        className="templates-demo__filter"
+        options={GROUPS.map((g) => ({ label: t(`templates.groups.${g.labelKey}`), value: g.key }))}
+        value={group}
+        onChange={setGroup}
+      />
 
       {list.length === 0 ? (
         <Empty description={t('templates.empty')} />

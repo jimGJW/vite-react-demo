@@ -1,19 +1,20 @@
 /**
  * UtilsDemo · 工具函数演示页（总编排层）
  * ===============================================================
- * 左侧 Menu 与顶部 Segmented 双导航并存、共用一套分类配置（CATEGORIES），
+ * 左侧 Menu 与顶部 PageNav 双导航并存、共用一套分类配置（CATEGORIES），
  * 切换 cat 单值即渲染对应分类的演示组件（current.render()）。
  * 本文件只做导航与布局；各分类的状态与展示完全内聚在 components/*.jsx。
- * 依赖/插件：antd（Menu/Segmented/Typography）、@ant-design/icons（分类图标）。
+ * 依赖/插件：antd（Menu/Typography）、@ant-design/icons（分类图标）、PageNav（顶部导航）。
  */
 import { useMemo, useState } from 'react'
-import { Menu, Typography, Segmented } from 'antd'
+import { Menu, Typography } from 'antd'
 import {
   FieldTimeOutlined, FontSizeOutlined, AppstoreOutlined,
   ApartmentOutlined, DatabaseOutlined, HighlightOutlined,
   ControlOutlined, DownloadOutlined, FunctionOutlined,
   CalculatorOutlined, ClockCircleOutlined, ThunderboltOutlined,
 } from '@ant-design/icons'
+import PageNav from '@components/PageNav/index.jsx'
 import FreqDemos from './components/FreqDemos.jsx'
 import FormatDemos from './components/FormatDemos.jsx'
 import ArrayDemos from './components/ArrayDemos.jsx'
@@ -77,7 +78,7 @@ export default function UtilsDemo() {
           onClick={({ key }) => setCat(key)}
         />
         <div className="utils-demo__content">
-          <Segmented
+          <PageNav
             className="utils-demo__seg"
             options={CATEGORIES.map((c) => ({ label: t(c.labelKey), value: c.key }))}
             value={cat}

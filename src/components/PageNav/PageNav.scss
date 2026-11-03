@@ -1,0 +1,92 @@
+/* =============================================================
+   PageNav · 通用页面内导航条（顶部主切换器）
+   替代遗留裸 Segmented：玻璃磨砂条 + 强调色选中态，sticky 可吸顶。
+   强调色优先吃 --pg-accent（<Page accent> 注入），否则回落 --c-primary。
+   ============================================================= */
+
+.pg-navbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--c-border-soft, #f0f0f0);
+  border-radius: var(--r-lg, 12px);
+  background: var(--glass-bg, rgba(255, 255, 255, 0.86));
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  box-shadow: var(--sh-sm);
+
+  /* 长文档页吸顶：滚动容器是唯一 overflow 祖先（.app-main-scroll），本元素无 overflow 祖先裁切 */
+  &.is-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  &__label {
+    flex: 0 0 auto;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--c-text-3, rgba(0, 0, 0, 0.45));
+    padding-right: 4px;
+    white-space: nowrap;
+  }
+
+  &__track {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    overflow-x: auto;
+    scrollbar-width: none; /* Firefox */
+
+    &::-webkit-scrollbar { display: none; } /* Chrome / Safari */
+  }
+
+  &__item {
+    flex: 0 0 auto;
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: var(--r-md, 8px);
+    padding: 6px 14px;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease,
+                transform 0.16s ease, box-shadow 0.16s ease;
+
+    &:hover {
+      color: var(--pg-accent, var(--c-primary, #1677ff));
+      background: color-mix(in srgb, var(--pg-accent, #1677ff) 8%, transparent);
+      transform: translateY(-1px);
+    }
+    &:active { transform: translateY(0) scale(0.97); }
+
+    &.is-active {
+      color: #fff;
+      background: var(--pg-accent, var(--c-primary, #1677ff));
+      border-color: var(--pg-accent, var(--c-primary, #1677ff));
+      box-shadow: 0 6px 16px -6px var(--pg-accent, #1677ff);
+    }
+
+    /* 键盘可达性：聚焦环 */
+    &:focus-visible {
+      outline: 2px solid var(--pg-accent, var(--c-primary, #1677ff));
+      outline-offset: 2px;
+    }
+  }
+
+  /* 窄屏：省去标签、收紧间距，切换项横滑 */
+  @media (max-width: 640px) {
+    &__label { display: none; }
+    padding: 6px 8px;
+    gap: 6px;
+
+    &__item { padding: 6px 10px; font-size: 0.8rem; }
+  }
+}

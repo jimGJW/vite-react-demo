@@ -1,5 +1,7 @@
 /* 前端 AI 开发指南 · 分类展示页 */
 
+/* 顶部文档导航条改用全局 <PageNav>（@components/PageNav），样式见 PageNav.scss */
+
 .ai-guide__toolbar {
   display: flex;
   align-items: center;

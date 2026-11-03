@@ -167,7 +167,7 @@
   }
 }
 
-/* 窄屏：左侧菜单收起为横向 Segmented */
+/* 窄屏：隐藏左侧菜单，顶部 PageNav 成为唯一导航 */
 @media (max-width: 900px) {
   .utils-demo {
     &__layout {

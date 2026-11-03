@@ -7,11 +7,12 @@
  * 改坏影响：文档阅读、检索与页签切分全部失效。
  * 依赖/插件：antd（UI）、react-markdown + remark-gfm（GFM 渲染 markdown，插件数组必须引用稳定）。
  */
-import { Button, Card, Empty, Input, Segmented, Space, Tabs, Tag, Typography } from 'antd'
+import { Button, Card, Empty, Input, Space, Tabs, Tag, Typography } from 'antd'
 import { memo, useCallback, useMemo, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Page, Section } from '@components/PageShell/index.jsx'
+import PageNav from '@components/PageNav/index.jsx'
 import { Reveal } from '@/motion/index.jsx'
 import { useI18n } from '@i18n/index.js'
 import { countListItems, countTableRows, filterBlocks, splitBlocks, splitSections } from '@lib/markdownSections.js'
@@ -149,9 +150,13 @@ function AiGuide() {
       )}
     >
       <Reveal type="fade-up">
-        <Section title={t('aiGuide.docSwitch')}>
-          <Segmented options={segmentOptions} value={docKey} onChange={onDocChange} />
-        </Section>
+        <PageNav
+          label={t('aiGuide.docSwitch')}
+          options={segmentOptions}
+          value={docKey}
+          onChange={onDocChange}
+          sticky
+        />
       </Reveal>
 
       <Reveal type="fade-up" delay={0.06}>
