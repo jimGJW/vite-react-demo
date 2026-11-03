@@ -90,6 +90,76 @@ const targets = [
     ['小功能集 Utils', '频率控制', 'useDebounce · 防抖值', 'useThrottle · 节流值',
       'retry / sleep · 异步重试', '格式化 · 脱敏', '数组 · 对象', '树结构', '新增 Hook'],
   ],
+  /* 阵法十一页：每页都注入了 FormationNav（用到 useLocation / useNavigate），
+     必须套一层 MemoryRouter 才能脱离路由树 SSR 渲染。
+     全部断言「阵法穿梭 / 上一阵 / 下一阵」通用导航文案 + 本阵标题；
+     任一阵渲染失败（Hook 误用 / 访问浏览器 API）都会让 renderToString 直接炸。 */
+  [
+    'ZhenYiyuan 一元阵',
+    '/src/pages/ZhenYiyuan/index.jsx',
+    ['阵法穿梭', '上一阵', '下一阵', '一元阵'],
+    { router: true },
+  ],
+  [
+    'ZhenLiangyi 两仪阵',
+    '/src/pages/ZhenLiangyi/index.jsx',
+    ['阵法穿梭', '上一阵', '下一阵', '两仪阵'],
+    { router: true },
+  ],
+  [
+    'ZhenSancai 三才阵',
+    '/src/pages/ZhenSancai/index.jsx',
+    ['阵法穿梭', '上一阵', '下一阵', '三才阵'],
+    { router: true },
+  ],
+  [
+    'ZhenSixiang 四象阵',
+    '/src/pages/ZhenSixiang/index.jsx',
+    ['阵法穿梭', '上一阵', '下一阵', '四象阵'],
+    { router: true },
+  ],
+  [
+    'ZhenWuxing 五行阵',
+    '/src/pages/ZhenWuxing/index.jsx',
+    ['阵法穿梭', '上一阵', '下一阵', '五行阵'],
+    { router: true },
+  ],
+  [
+    'ZhenLiudao 六道阵',
+    '/src/pages/ZhenLiudao/index.jsx',
+    ['阵法穿梭', '上一阵', '下一阵', '六道阵'],
+    { router: true },
+  ],
+  [
+    'ZhenQixing 七星阵',
+    '/src/pages/ZhenQixing/index.jsx',
+    ['阵法穿梭', '上一阵', '下一阵', '七星阵'],
+    { router: true },
+  ],
+  [
+    'ZhenBagua 八卦阵',
+    '/src/pages/ZhenBagua/index.jsx',
+    ['阵法穿梭', '上一阵', '下一阵', '八卦阵'],
+    { router: true },
+  ],
+  [
+    'ZhenJiugong 九宫阵',
+    '/src/pages/ZhenJiugong/index.jsx',
+    ['阵法穿梭', '上一阵', '下一阵', '九宫阵'],
+    { router: true },
+  ],
+  [
+    'ZhenXingdou 周天星斗大阵',
+    '/src/pages/ZhenXingdou/index.jsx',
+    ['阵法穿梭', '上一阵', '下一阵', '周天星斗大阵'],
+    { router: true },
+  ],
+  [
+    'ZhenDutian 十二都天神煞大阵',
+    '/src/pages/ZhenDutian/index.jsx',
+    ['阵法穿梭', '上一阵', '下一阵', '十二都天神煞大阵'],
+    { router: true },
+  ],
 ]
 
 let failed = 0

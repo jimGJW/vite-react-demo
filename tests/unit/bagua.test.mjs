@@ -1,0 +1,73 @@
+/**
+ * 八卦阵 · 数据底座单测（零依赖）
+ *
+ * 八卦阵与「九宫八卦阵」是两件事：本阵突出八卦本身，所以卦符 Unicode 序、
+ * 三爻（自下而上，1 为阳爻）、后天方位三者必须同时正确 —— 错一个，
+ * 盘面上那个卦形画出来就是错的，而肉眼对着卦符很难看出差别。
+ * 「说卦」原文则是阵名「八卦阵」三个字的出处，也一并钉住。
+ */
+import { deepEq, eq, length, ok } from './harness.mjs'
+import {
+  BAGUA,
+  BAGUA_COUNT,
+  BAGUA_ORDER,
+  GUA_BY_KEY,
+  GUA_RING,
+  GUA_DIR,
+  LINES_YAO,
+  DIR_ANGLE,
+  TAIJI,
+} from '../../src/components/Honghuang/bagua-data.js'
+
+export default [
+  ['八卦恰为八纯卦', () => {
+    eq(BAGUA_COUNT, 8, '八卦应为 8 位')
+    length(BAGUA, 8, '八卦数组长度')
+    eq(new Set(BAGUA.map((g) => g.key)).size, 8, '卦名不唯一')
+    deepEq(BAGUA.map((g) => g.key), BAGUA_ORDER, '八卦次序应合 Unicode 卦符序')
+  }],
+
+  ['卦符与三爻正确（自下而上，1 为阳爻）', () => {
+    for (const g of BAGUA) {
+      eq(g.symbol, String.fromCodePoint(0x2630 + BAGUA_ORDER.indexOf(g.key)), `${g.key} 的卦符不对`)
+      eq(g.lines, LINES_YAO[g.key], `${g.key} 三爻应为 ${LINES_YAO[g.key]}`)
+      ok(/^[01]{3}$/.test(g.lines), `${g.key} 三爻必须是三位 0/1`)
+    }
+    eq(new Set(BAGUA.map((g) => g.lines)).size, 8, '三爻不应重复')
+  }],
+
+  ['后天方位依《说卦》：震东、坎北、离南、兑西，四维各居其隅', () => {
+    for (const g of BAGUA) {
+      eq(g.direction, GUA_DIR[g.key], `${g.key} 卦位不是${GUA_DIR[g.key]}`)
+    }
+    eq(GUA_BY_KEY.震.direction, '东')
+    eq(GUA_BY_KEY.坎.direction, '北')
+    eq(GUA_BY_KEY.离.direction, '南')
+    eq(GUA_BY_KEY.兑.direction, '西')
+    eq(GUA_BY_KEY.乾.direction, '西北')
+    eq(GUA_BY_KEY.坤.direction, '西南')
+    eq(GUA_BY_KEY.艮.direction, '东北')
+    eq(GUA_BY_KEY.巽.direction, '东南')
+  }],
+
+  ['环布角度与方位一一对应且互不重合', () => {
+    length(GUA_RING, 8, '环布应为 8 位')
+    const angles = GUA_RING.map((g) => g.angle)
+    eq(new Set(angles).size, 8, '卦位角度重合')
+    for (const g of GUA_RING) {
+      eq(g.angle, DIR_ANGLE[g.direction], `${g.key} 的环布角度与方位不符`)
+    }
+  }],
+
+  ['中宫为太极（无卦居中），八卦各配其象', () => {
+    ok(TAIJI && TAIJI.symbol === '☯', '中宫应为太极')
+    eq(TAIJI.direction, '中', '太极方位应为中')
+    for (const g of BAGUA) {
+      for (const f of ['virtue', 'image', 'family', 'body', 'animal']) {
+        ok(g[f] && String(g[f]).length > 0, `${g.key} 缺 ${f}`)
+      }
+      ok(g.origin && g.quote && g.lore, `${g.key} 的三档诚实分层不全`)
+      ok(g.quote.includes('《周易·说卦》') || g.origin.includes('说卦'), `${g.key} 出处未标明《说卦》`)
+    }
+  }],
+]

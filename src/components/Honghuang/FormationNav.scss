@@ -1,0 +1,126 @@
+/* =====================================================================
+   阵法穿梭导航样式（.zhen-nav 前缀）
+   ---------------------------------------------------------------------
+   深空玻璃风：半透明描边胶囊 + 各自强调色；当前阵高亮，其余 hover
+   发光；附「上一阵 / 下一阵」循环穿梭按钮。与 .fm 阵盘主题同源。
+   ===================================================================== */
+
+.zhen-nav {
+  --zn-border: rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 14px;
+  border-radius: var(--r-lg, 14px);
+  background: rgba(16, 22, 46, 0.72);
+  border: 1px solid var(--zn-border);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.7);
+  margin-bottom: 18px;
+
+  /* ---- 标题徽标 ---- */
+  &__label {
+    flex: 0 0 auto;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    color: #9aa6cf;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--zn-border);
+    background: rgba(255, 255, 255, 0.03);
+    white-space: nowrap;
+  }
+
+  /* ---- 阵法胶囊轨道（可横向滚动） ---- */
+  &__track {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  &__chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+    background: color-mix(in srgb, var(--c) 14%, rgba(10, 14, 32, 0.6));
+    color: #d6ddf6;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+    &:hover {
+      color: #fff;
+      background: color-mix(in srgb, var(--c) 26%, rgba(10, 14, 32, 0.7));
+      box-shadow: 0 0 14px color-mix(in srgb, var(--c) 45%, transparent);
+      transform: translateY(-1px);
+    }
+    &.is-active {
+      color: #fff;
+      background: color-mix(in srgb, var(--c) 32%, rgba(10, 14, 32, 0.82));
+      border-color: color-mix(in srgb, var(--c) 72%, transparent);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 72%, transparent),
+        0 0 16px color-mix(in srgb, var(--c) 52%, transparent);
+      cursor: default;
+    }
+  }
+
+  &__sym {
+    font-size: 0.92rem;
+    line-height: 1;
+    color: var(--c);
+  }
+
+  /* ---- 上一阵 / 下一阵 循环穿梭 ---- */
+  &__switch {
+    flex: 0 0 auto;
+    display: inline-flex;
+    gap: 6px;
+    button {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--zn-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: #c7d0ee;
+      font: inherit;
+      font-size: 0.74rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      &:hover {
+        color: #fff;
+        border-color: var(--c-accent, #6366f1);
+        background: rgba(99, 102, 241, 0.16);
+      }
+    }
+  }
+
+  &__arrow {
+    font-size: 1.05rem;
+    line-height: 1;
+    color: var(--c-accent, #6366f1);
+  }
+}
+
+/* 窄屏：胶囊换行，穿梭按钮仅留箭头，省空间 */
+@media (max-width: 720px) {
+  .zhen-nav {
+    &__label { display: none; }
+    &__switch { width: 100%; justify-content: space-between; }
+    &__stxt { display: none; }
+    &__arrow { font-size: 1.2rem; }
+  }
+}

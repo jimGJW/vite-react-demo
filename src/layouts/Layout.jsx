@@ -35,6 +35,8 @@ import {
   VideoCameraOutlined, GlobalOutlined, EnvironmentOutlined, RadarChartOutlined,
   HistoryOutlined, CheckOutlined, MenuOutlined,
   ReadOutlined, FunctionOutlined, BookOutlined,
+  ClusterOutlined, ApartmentOutlined, BranchesOutlined, GoldOutlined,
+  FireOutlined, SunOutlined, MoonOutlined, NumberOutlined,
 } from '@ant-design/icons'
 import { useAuth } from '../contexts/useAuth.js'
 import Assistants from '../components/Assistants/index.jsx'
@@ -53,7 +55,7 @@ const { Text } = Typography
 
 /* —— 分组 key 与语言无关（localStorage 迁移逻辑复用），单独抽出 —— */
 const NAV_GROUP_KEYS = [
-  'group-ai', 'group-learn', 'group-toolbox', 'group-compare', 'group-case',
+  'group-ai', 'group-learn', 'group-zhen', 'group-toolbox', 'group-compare', 'group-case',
   'group-creative', 'group-databoards', 'group-micro',
 ]
 
@@ -78,6 +80,50 @@ function buildNavItems(t) {
         { key: '/functions', icon: <FunctionOutlined />, label: t('nav.functions') },
         { key: '/command-palette', icon: <CodeOutlined />, label: t('nav.commandPalette') },
         { key: '/assistant-demo', icon: <ThunderboltOutlined />, label: t('nav.assistantDemo') },
+      ],
+    },
+    {
+      /* 阵法（原「洪荒三阵」）：数术序列一元…九宫九阵（太一→阴阳→天地人→太少阴阳→五行→
+         六道→七曜→八卦→洛书九宫）+ 洪荒小说招牌二阵（周天星斗 / 十二都天神煞）。
+         独立成顶级分组：十一座阵各自成页，另有 /honghuang 总览页做入口与考据索引。 */
+      key: 'group-zhen', icon: <ClusterOutlined />, label: t('nav.groupZhen'),
+      children: [
+        { key: '/honghuang', icon: <PartitionOutlined />, label: t('nav.honghuang') },
+        {
+          key: '__sep-zhen-sequence__',
+          disabled: true,
+          className: 'menu-sep-title',
+          label: (
+            <span className="sep-title">
+              <span className="sep-title__line" />
+              <span className="sep-title__text">{t('nav.zhenSequence')}</span>
+              <span className="sep-title__line" />
+            </span>
+          ),
+        },
+        { key: '/zhen-yiyuan', icon: <ClusterOutlined />, label: t('nav.zhenYiyuan') },
+        { key: '/zhen-liangyi', icon: <ApartmentOutlined />, label: t('nav.zhenLiangyi') },
+        { key: '/zhen-sancai', icon: <BranchesOutlined />, label: t('nav.zhenSancai') },
+        { key: '/zhen-sixiang', icon: <GoldOutlined />, label: t('nav.zhenSixiang') },
+        { key: '/zhen-wuxing', icon: <FireOutlined />, label: t('nav.zhenWuxing') },
+        { key: '/zhen-liudao', icon: <NodeIndexOutlined />, label: t('nav.zhenLiudao') },
+        { key: '/zhen-qixing', icon: <SunOutlined />, label: t('nav.zhenQixing') },
+        { key: '/zhen-bagua', icon: <MoonOutlined />, label: t('nav.zhenBagua') },
+        { key: '/zhen-jiugong', icon: <NumberOutlined />, label: t('nav.zhenJiugong') },
+        {
+          key: '__sep-zhen-novel__',
+          disabled: true,
+          className: 'menu-sep-title',
+          label: (
+            <span className="sep-title">
+              <span className="sep-title__line" />
+              <span className="sep-title__text">{t('nav.zhenNovel')}</span>
+              <span className="sep-title__line" />
+            </span>
+          ),
+        },
+        { key: '/zhen-xingdou', icon: <StarOutlined />, label: t('nav.zhenXingdou') },
+        { key: '/zhen-dutian', icon: <BlockOutlined />, label: t('nav.zhenDutian') },
       ],
     },
     {
@@ -148,7 +194,6 @@ function buildNavItems(t) {
         { key: '/creative', icon: <StarOutlined />, label: t('nav.creative') },
         { key: '/data-viz', icon: <HeatMapOutlined />, label: t('nav.dataViz') },
         { key: '/orbit', icon: <CompassOutlined />, label: t('nav.orbit') },
-        { key: '/honghuang', icon: <ThunderboltOutlined />, label: t('nav.honghuang') },
         { key: '/stars', icon: <RadarChartOutlined />, label: t('nav.stars') },
         { key: '/playground', icon: <BlockOutlined />, label: t('nav.playground') },
       ],

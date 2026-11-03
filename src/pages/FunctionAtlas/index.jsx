@@ -62,6 +62,7 @@ const PREVIEW_LINES = 3
 /* 列表可视高度随窗口高度自适应：矮屏（笔记本 + 浏览器工具栏）不溢出，
    高屏也别留一大片空。和虚拟滚动的 viewH 一并参与偏移计算。 */
 function useListHeight() {
+  // 计算列表可视高度：矮屏不溢出、高屏不留大片空白
   const calc = () => {
     if (typeof window === 'undefined') return 560
     return Math.min(640, Math.max(360, window.innerHeight - 220))
@@ -69,6 +70,7 @@ function useListHeight() {
   const [h, setH] = useState(calc)
   useEffect(() => {
     let raf = 0
+    // 窗口尺寸变化：rAF 节流后重算可视高度
     const onResize = () => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => setH(calc()))
@@ -88,6 +90,7 @@ function useViewportWidth() {
   const [w, setW] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 1280))
   useEffect(() => {
     let raf = 0
+    // 窗口尺寸变化：rAF 节流后记录最新视口宽度
     const onResize = () => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => setW(window.innerWidth))

@@ -1,7 +1,85 @@
 /* =====================================================================
-   洪荒三阵页外壳
-   - 盘面组件自带全部视觉，这里只管三块考据表格与两张盘的容器
+   洪荒阵法总览外壳
+   - 入口卡 + 考据表格；盘面组件（各阵独立页）自带全部视觉
    ===================================================================== */
+
+/* —— 十一阵入口卡（数术序列九阵 + 洪荒招牌二阵） —— */
+.zhen-overview__group {
+  & + & {
+    border-top: 1px dashed var(--c-border-soft);
+    margin-top: var(--sp-sm);
+  }
+}
+
+.zhen-overview__group-title {
+  margin: 0;
+  padding: var(--sp-md) var(--sp-md) 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--c-text-2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  &::after {
+    content: '';
+    flex: 1 1 auto;
+    height: 1px;
+    background: linear-gradient(90deg, var(--c-border-soft), transparent);
+  }
+}
+
+.zhen-overview__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--sp-md);
+  padding: var(--sp-md);
+}
+
+.zhen-overview__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.05rem 1.1rem;
+  border: 1px solid var(--c-border-soft);
+  border-radius: var(--r-lg);
+  background: var(--c-bg-soft);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: var(--c-accent-2, var(--c-primary));
+    box-shadow: var(--sh-pop);
+  }
+}
+
+.zhen-overview__symbol {
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--c-accent-2, var(--c-primary));
+  text-shadow: 0 0 14px color-mix(in srgb, var(--c-accent-2, var(--c-primary)) 40%, transparent);
+}
+
+.zhen-overview__title {
+  font-size: 0.98rem;
+  color: var(--c-text-1);
+}
+
+.zhen-overview__desc {
+  font-size: 0.74rem;
+  line-height: 1.65;
+  color: var(--c-text-3);
+}
+
+.zhen-overview__go {
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--c-accent-2, var(--c-primary));
+}
 
 .hh-board {
   overflow: hidden;

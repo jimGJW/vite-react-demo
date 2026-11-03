@@ -1,15 +1,12 @@
 /**
- * Honghuang · 洪荒三阵页（周天星斗大阵 / 十二祖巫盘 / 九宫八卦阵）
+ * Honghuang · 阵法总览页（原「洪荒三阵」改造为阵法总览入口）
  * ===============================================================
- * 做什么：三块阵图 + 四个考据 Section（宿度骨架、祖巫盘位、365 星来源、九宫阵）。
- * 数据来源：@components/Honghuang 下的 xingdou-data / zuwu-data / beasts-data，
- * 星名、宿度、引文全部是古籍/洪荒小说考据文本，整页不做 i18n（保持中文）。
- * 关键约定：点星看配兽、点祖巫看本宫星区的交互在 HonghuangArray 组件内部实现。
+ * 十一阵的独立页面入口 + 考据说明：数术序列一元→九宫九阵，外加洪荒小说招牌二阵。
+ * 星名、宿度、引文全部是古籍／洪荒小说考据文本，整页不做 i18n（保持中文）。
+ * 点星看配兽、点祖巫看本宫星区、点九宫看卦门风节的交互，已拆到各独立页面组件内部。
  */
 
 import { Link } from 'react-router-dom'
-import HonghuangArray from '@components/Honghuang/HonghuangArray.jsx'
-import JiugongArray from '@components/Honghuang/JiugongArray.jsx'
 import { MANSIONS, QUADRANTS, TOTAL_DU } from '@components/Honghuang/xingdou-data.js'
 import { SKY_GATE, ZUWU_LIST } from '@components/Honghuang/zuwu-data.js'
 import { BEASTS, BEAST_ORIGIN_COUNT, PROVENANCE, RANK_LABEL } from '@components/Honghuang/beasts-data.js'
@@ -27,24 +24,77 @@ const RANK_COUNT = BEASTS.reduce((acc, b) => {
   return acc
 }, {})
 
-/* 洪荒三阵：星名 / 宿度 / 祖巫 / 妖兽 / 九宫卦位全部是古籍引文与考据文本，属数据不属文案，
-   整页保持中文（与 StarArray 同一处理）；页面标题复用侧边栏 nav.honghuang。 */
+/** 数术序列九阵入口卡：一元 → 两仪 → 三才 → 四象 → 五行 → 六道 → 七星 → 八卦 → 九宫。 */
+const ZHEN_SEQUENCE = [
+  { to: '/zhen-yiyuan', symbol: '◉', title: '一元阵', desc: '数术之始。太一为北极高名、天地之心，太极为易学未分之态，一炁未分而万化已伏。' },
+  { to: '/zhen-liangyi', symbol: '☯', title: '两仪阵', desc: '《易·系辞》「是生两仪」：阴阳分判，天地日月、刚柔动静皆由此出。' },
+  { to: '/zhen-sancai', symbol: '△', title: '三才阵', desc: '天尊地卑而人居其间，一卦六爻兼三才而两之；阵以天地为势、以人为枢。' },
+  { to: '/zhen-sixiang', symbol: '✧', title: '四象阵', desc: '易家言太阳少阳少阴太阴，天家言苍龙朱雀白虎玄武；本阵取后天四正方位。' },
+  { to: '/zhen-wuxing', symbol: '⬡', title: '五行阵', desc: '五元素按相生序排成五边形，隔一连线即五角星（相克环）；五气朝元归太极。' },
+  { to: '/zhen-liudao', symbol: '☸', title: '六道阵', desc: '佛典六道：前三为天、人、阿修罗三善道，后三为畜生、饿鬼、地狱三恶道，中心轮转。' },
+  { to: '/zhen-qixing', symbol: '✶', title: '七星阵', desc: '《天官书》称「日、月五星」，五星依五行相生相接：金生水、水生木、木生火、火生土、土生金。' },
+  { to: '/zhen-bagua', symbol: '☷', title: '八卦阵', desc: '八纯卦按《说卦》后天方位环布，中心太极；点亮八卦触发「八卦成列」。' },
+  { to: '/zhen-jiugong', symbol: '▦', title: '九宫阵', desc: '三阶洛书幻方，横竖斜八条线各十五；九宫数与卦位可核，八门八风后世术数。' },
+]
+
+/** 洪荒小说招牌二阵入口卡：星斗与都天，非数术序列，属演义设定。 */
+const ZHEN_NOVEL = [
+  { to: '/zhen-xingdou', symbol: '✦', title: '周天星斗大阵', desc: '内盘 365 星，按《汉书·律历志》汉制二十八宿宿度布算，日月绕眼、河图洛书镇眼。' },
+  { to: '/zhen-dutian', symbol: '⚔', title: '十二都天神煞大阵', desc: '外盘十二宫，十一位祖巫环布、戌位虚置天门；点齐十二宫则都天齐聚，凝盘古真身。' },
+]
+
+/**
+ * 阵法入口卡：符号 + 阵名 + 一句考据 + 进入链接。
+ * @param {{c: {to: string, symbol: string, title: string, desc: string}}} props 入口卡数据
+ * @returns {JSX.Element} 入口卡节点
+ */
+function ZhenCard({ c }) {
+  return (
+    <Link to={c.to} className="zhen-overview__card">
+      <span className="zhen-overview__symbol" aria-hidden>{c.symbol}</span>
+      <b className="zhen-overview__title">{c.title}</b>
+      <span className="zhen-overview__desc">{c.desc}</span>
+      <span className="zhen-overview__go">进入演武场 →</span>
+    </Link>
+  )
+}
+
+/**
+ * 洪荒 · 阵法总览页：十一阵入口卡 + 考据。
+ * 数术序列一元→九宫九阵，外加洪荒小说招牌二阵（周天星斗 / 十二都天）。
+ * 星名、宿度、引文为古籍／洪荒小说考据文本，整页保持中文、不做 i18n。
+ */
 function Honghuang() {
   const { t } = useI18n()
 
   return (
     <Page
       className="honghuang"
-      eyebrow="洪荒 · 汉制宿度"
+      eyebrow="阵法 · 总览"
       title={t('nav.honghuang')}
-      subtitle="周天星斗阵内盘三百六十五星按《汉书·律历志》二十八宿宿度布算，盘古阵外盘十二宫按地支排十一位祖巫、戌位虚置天门；第三阵九宫八卦另立一盘 —— 洛书数为骨、横竖斜八线各十五。点星看配兽，点祖巫看本宫星区，点九宫格看它的卦门风节。"
+      subtitle="数术序列一元 → 两仪 → 三才 → 四象 → 五行 → 六道 → 七星 → 八卦 → 九宫共九阵，皆可上溯先秦两汉与佛典原文；另有洪荒小说的招牌二阵（周天星斗 / 十二都天神煞）。点下方任一阵法进入独立演武场，或阅读下方考据。"
       accent="accent"
       shine
       gap="xl"
       actions={<><NewMark route="/honghuang" /><BackButton /></>}
     >
-      <div className="page-card hh-board">
-        <HonghuangArray />
+      <div className="page-card zhen-overview">
+        <div className="zhen-overview__group">
+          <h3 className="zhen-overview__group-title">数术序列 · 一元 → 九宫</h3>
+          <div className="zhen-overview__grid">
+            {ZHEN_SEQUENCE.map((c) => (
+              <ZhenCard key={c.to} c={c} />
+            ))}
+          </div>
+        </div>
+        <div className="zhen-overview__group">
+          <h3 className="zhen-overview__group-title">洪荒小说 · 招牌二阵</h3>
+          <div className="zhen-overview__grid">
+            {ZHEN_NOVEL.map((c) => (
+              <ZhenCard key={c.to} c={c} />
+            ))}
+          </div>
+        </div>
       </div>
 
       <Section
@@ -134,10 +184,6 @@ function Honghuang() {
           想看现代天文学意义上的真实恒星？
           <Link to="/stars">周天星辰（真实星表）</Link>
         </p>
-      </Section>
-
-      <Section className="page-card jg-board">
-        <JiugongArray />
       </Section>
     </Page>
   )

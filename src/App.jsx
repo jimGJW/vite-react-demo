@@ -92,6 +92,29 @@ const loadOrbitLab = () => import('./pages/OrbitLab/index.jsx')
 const loadPlayground = () => import('./pages/Playground/index.jsx')
 // 洪荒三阵页：周天星斗大阵 / 十二祖巫盘 / 九宫八卦阵三块阵图 + 四个考据 Section，古籍文本保持中文不做 i18n
 const loadHonghuang = () => import('./pages/Honghuang/index.jsx')
+// 阵法总览页（/honghuang）：十一阵入口卡 + 考据分区（数术序列一元…九宫 + 洪荒招牌二阵）
+// 周天星斗大阵（/zhen-xingdou）：内盘 365 宿 + 日月阵眼 + 四象弧 + 巡行点星，古籍原文可核
+const loadZhenXingdou = () => import('./pages/ZhenXingdou/index.jsx')
+// 十二都天神煞大阵（/zhen-dutian）：外盘十二宫 + 祖巫星区 + 齐聚凝盘古演出
+const loadZhenDutian = () => import('./pages/ZhenDutian/index.jsx')
+// 一元阵（/zhen-yiyuan）：太一／太极独居盘心，一炁未分
+const loadZhenYiyuan = () => import('./pages/ZhenYiyuan/index.jsx')
+// 两仪阵（/zhen-liangyi）：阴阳分判，太极居中为枢
+const loadZhenLiangyi = () => import('./pages/ZhenLiangyi/index.jsx')
+// 三才阵（/zhen-sancai）：天、地、人三位互参
+const loadZhenSancai = () => import('./pages/ZhenSancai/index.jsx')
+// 四象阵（/zhen-sixiang）：青龙朱雀白虎玄武按后天四正方位环立
+const loadZhenSixiang = () => import('./pages/ZhenSixiang/index.jsx')
+// 五行阵（/zhen-wuxing）：五方相生相克两环 + 中心太极
+const loadZhenWuxing = () => import('./pages/ZhenWuxing/index.jsx')
+// 六道阵（/zhen-liudao）：六道轮转环列，前三善道后三恶道
+const loadZhenLiudao = () => import('./pages/ZhenLiudao/index.jsx')
+// 七星阵（/zhen-qixing）：日月五星七曜环列，五星依五行相生相接
+const loadZhenQixing = () => import('./pages/ZhenQixing/index.jsx')
+// 八卦阵（/zhen-bagua）：八纯卦按《说卦》后天方位环布，中心太极
+const loadZhenBagua = () => import('./pages/ZhenBagua/index.jsx')
+// 九宫阵（/zhen-jiugong）：洛书三阶幻方 + 八卦方位
+const loadZhenJiugong = () => import('./pages/ZhenJiugong/index.jsx')
 // 周天星辰页（/stars）：365 颗真实恒星星阵可视化 + 「天文 vs 阵法」说明区，星名 / 星等 / 距离取自公开星表
 const loadStars = () => import('./pages/Stars/index.jsx')
 // 本地媒体中心（/not-videos）：目录由用户自己选（showDirectoryPicker 客户端直读，受安全限制仅支持视频轮播），不绑定固定路径
@@ -155,6 +178,17 @@ const DataVizLab = lazy(loadDataVizLab)
 const OrbitLab = lazy(loadOrbitLab)
 const Playground = lazy(loadPlayground)
 const Honghuang = lazy(loadHonghuang)
+const ZhenXingdou = lazy(loadZhenXingdou)
+const ZhenDutian = lazy(loadZhenDutian)
+const ZhenYiyuan = lazy(loadZhenYiyuan)
+const ZhenLiangyi = lazy(loadZhenLiangyi)
+const ZhenSancai = lazy(loadZhenSancai)
+const ZhenSixiang = lazy(loadZhenSixiang)
+const ZhenWuxing = lazy(loadZhenWuxing)
+const ZhenLiudao = lazy(loadZhenLiudao)
+const ZhenQixing = lazy(loadZhenQixing)
+const ZhenBagua = lazy(loadZhenBagua)
+const ZhenJiugong = lazy(loadZhenJiugong)
 const Stars = lazy(loadStars)
 const NotVideos = lazy(loadNotVideos)
 const AstroBoard = lazy(() => import('./pages/AstroBoard/index.jsx'))
@@ -193,6 +227,9 @@ const allLoaders = [
   loadDataTableDemo, loadTestCenterDemo, loadAssistantDemo, loadLogin,
   loadCreativeLab, loadDataVizLab, loadOrbitLab, loadPlayground,
   loadHonghuang, loadStars,
+  loadZhenXingdou, loadZhenDutian, loadZhenYiyuan, loadZhenLiangyi,
+  loadZhenSancai, loadZhenSixiang, loadZhenWuxing, loadZhenLiudao,
+  loadZhenQixing, loadZhenBagua, loadZhenJiugong,
   loadNotFound, loadCompareParentChild, loadCompareTwoWay, loadCompareProvide,
   loadCompareState, loadCompareSlot, loadCompareRef,
   loadMicroFrontendDemo,
@@ -295,8 +332,20 @@ function App() {
           <Route path="data-viz" element={<DataVizLab />} />
           <Route path="orbit" element={<OrbitLab />} />
           <Route path="playground" element={<Playground />} />
-          {/* 洪荒三阵（星斗 + 神煞 + 九宫，考据分层）与周天星辰（真实星表）*/}
+          {/* 阵法：数术序列一元…九宫九阵 + 洪荒招牌二阵（周天星斗 / 十二都天），总览见 /honghuang */}
           <Route path="honghuang" element={<Honghuang />} />
+          <Route path="zhen-yiyuan" element={<ZhenYiyuan />} />
+          <Route path="zhen-liangyi" element={<ZhenLiangyi />} />
+          <Route path="zhen-sancai" element={<ZhenSancai />} />
+          <Route path="zhen-sixiang" element={<ZhenSixiang />} />
+          <Route path="zhen-wuxing" element={<ZhenWuxing />} />
+          <Route path="zhen-liudao" element={<ZhenLiudao />} />
+          <Route path="zhen-qixing" element={<ZhenQixing />} />
+          <Route path="zhen-bagua" element={<ZhenBagua />} />
+          <Route path="zhen-jiugong" element={<ZhenJiugong />} />
+          <Route path="zhen-xingdou" element={<ZhenXingdou />} />
+          <Route path="zhen-dutian" element={<ZhenDutian />} />
+          {/* 周天星辰（真实星表）*/}
           <Route path="stars" element={<Stars />} />
           <Route path="astro" element={<AstroBoard />} />
           <Route path="geo" element={<GeoBoard />} />

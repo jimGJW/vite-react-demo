@@ -12,19 +12,21 @@
 
 1. [项目定位与技术栈](#1-项目定位与技术栈)
 2. [功能总览地图](#2-功能总览地图)
-3. [AI 助手分组](#3-ai-助手分组)
-4. [工具箱分组](#4-工具箱分组)
-5. [组件对比中心](#5-组件对比中心)
-6. [进阶案例分组](#6-进阶案例分组)
-7. [创意分组](#7-创意分组)
-8. [数据看板（天 · 地 · 海 · 时间）](#8-数据看板天--地--海--时间)
-9. [子应用与微前端（qiankun）](#9-子应用与微前端qiankun)
-10. [全站基础设施](#10-全站基础设施)
-11. [独立 npm 包（12 个）](#11-独立-npm-包12-个)
-12. [五层验证体系](#12-五层验证体系)
-13. [工程约定速查](#13-工程约定速查)
-14. [功能版本时间轴（r1–r9）](#14-功能版本时间轴r1r9)
-15. [模块级文档索引](#15-模块级文档索引)
+3. [智学馆分组](#3-智学馆分组)
+4. [阵法分组](#4-阵法分组)
+5. [AI 助手分组](#5-ai-助手分组)
+6. [工具箱分组](#6-工具箱分组)
+7. [组件对比中心](#7-组件对比中心)
+8. [进阶案例分组](#8-进阶案例分组)
+9. [创意分组](#9-创意分组)
+10. [数据看板（天 · 地 · 海 · 时间）](#10-数据看板天--地--海--时间)
+11. [子应用与微前端（qiankun）](#11-子应用与微前端qiankun)
+12. [全站基础设施](#12-全站基础设施)
+13. [独立 npm 包（12 个）](#13-独立-npm-包12-个)
+14. [五层验证体系](#14-五层验证体系)
+15. [工程约定速查](#15-工程约定速查)
+16. [功能版本时间轴（r1–r12）](#16-功能版本时间轴r1r12)
+17. [模块级文档索引](#17-模块级文档索引)
 
 ---
 
@@ -49,16 +51,18 @@
 
 ## 2. 功能总览地图
 
-侧边栏按 8 个分组组织（`src/layouts/Layout.jsx` navItems + `src/i18n/locales/*/nav.json`）：
+侧边栏按 9 个分组组织（`src/layouts/Layout.jsx` navItems + `src/i18n/locales/*/nav.json`）：
 
 | 分组 | 页面（路由） |
 | --- | --- |
 | 首页 | 周天星辰大阵 `/` · 关于 `/about` · 控制台 `/dashboard` |
+| 智学馆 | AI 指南 `/ai-guide` · Agent 实验室 `/agent-lab` · React 核心 API `/react-hooks` · 函数图谱 `/functions` · 命令面板 `/command-palette` · 快捷助手 `/assistant-demo` |
+| 阵法 | 阵法总览 `/honghuang` · 一元 `/zhen-yiyuan` · 两仪 `/zhen-liangyi` · 三才 `/zhen-sancai` · 四象 `/zhen-sixiang` · 五行 `/zhen-wuxing` · 六道 `/zhen-liudao` · 七星 `/zhen-qixing` · 八卦 `/zhen-bagua` · 九宫 `/zhen-jiugong` · 周天星斗 `/zhen-xingdou` · 十二都天 `/zhen-dutian` |
 | AI 助手 | ChatBot `/chatbot` · 分享 `/share` · 语音 `/voice` · Agent `/agent` · <span style="color:#e64545">Agent 实验室 `/agent-lab`</span> · <span style="color:#e64545">AI 指南 `/ai-guide`</span> |
 | 工具箱 | Kit `/kit` · Studio `/studio` · Templates `/templates` · Utils `/utils` · React 核心 API `/react-hooks` · 扫码 `/scan` · 嵌套预览 `/embed` · 配置表单 `/form-builder` · 主题 `/theme` · SVG 图表 `/charts` · ECharts `/echarts` · 命令面板 `/command-palette` · 通知 `/notify` · 高级表格 `/data-table` · 快捷助手 `/assistant-demo` |
 | 组件对比中心 | AntD 组件库 `/antd` + 6 个对比专题 `/compare-*` |
 | 进阶案例 | 性能实验室 `/perf-lab` · 错误边界 `/error-boundary` · 状态机 `/state-machine` · 浏览器原生能力 `/web-api` |
-| 创意 | 创意实验室 `/creative` · 可视化 `/data-viz` · 星际轨道 `/orbit` · 洪荒三阵 `/honghuang` · 周天星辰 `/stars` · Playground `/playground` |
+| 创意 | 创意实验室 `/creative` · 可视化 `/data-viz` · 星际轨道 `/orbit` · 周天星辰 `/stars` · Playground `/playground` |
 | 数据看板 | 深空 `/astro` · 地球 `/geo` · 海洋 `/ocean` · 时空档案 `/timeline` |
 | 子应用 (qiankun) | 融合总览 `/micro-frontend` · Vue `/micro-vue` · Angular `/micro-angular` |
 | 其他 | 测试中心 `/test-center` · 星空登录 `/login` · 404 兜底 `/404` · 隐藏页视频轮播 `/not-videos` |
@@ -67,7 +71,47 @@
 
 ---
 
-## 3. AI 助手分组
+## 3. 智学馆分组
+
+散落各处的「学习向」入口归并到一处 —— 文档归类（AI 指南）、知识点总结（Agent 实验室）、知识点教学（React 核心 API）、函数图谱、以及两类快捷入口（命令面板 / 快捷助手），免得用户到处找。
+
+| 路由 | 内容 |
+| --- | --- |
+| `/ai-guide` | AI 开发文档中心：5 份 docs（AI 开发指南 / 全功能说明 / 知识点手册 / 易错点档案 / 问题分诊手册）一站式阅读，`?raw` 直读为唯一真源，按二级标题自动分章 + 块级检索；顶部为吸顶玻璃导航条切换文档（`src/components/PageNav`） |
+| `/agent-lab` | AI Agent 实验室：左侧注入 Agent 主题 mock 后端的 ChatBot，右侧 22 个知识点 / 6 大框架对比 / 5 套提示词模板 + 对比实验室十三组演示 |
+| `/react-hooks` | React 核心 API 教学：Context 综合案例 / 核心 API 逐讲 / 新特性三个 Tab，配 TodoMVC 演示 |
+| `/functions` | 函数图谱：全站函数定义与注释一览，四路检索 + 类型 / 目录筛选 + 虚拟滚动；轻量索引首屏加载，源码按目录分片懒加载 |
+| `/command-palette` | 命令面板演示：导航 / 操作 / 帮助三组示例命令，展示 `@components/CommandPalette` 的接入方式 |
+| `/assistant-demo` | 快捷助手接入演示：`useAssistants` Hook、命令式 API、`window` 事件 `app:assistant`、独立挂载面板四种唤起方式 |
+
+---
+
+## 4. 阵法分组
+
+十一阵：**数术序列**一元 → 两仪 → 三才 → 四象 → 五行 → 六道 → 七星 → 八卦 → 九宫九阵，外加洪荒小说的**招牌二阵**（周天星斗 / 十二都天神煞）。总览页 `/honghuang` 汇总入口与考据。
+
+| 路由 | 内容 | 可核出处 |
+| --- | --- | --- |
+| `/honghuang` | 阵法总览：十一阵入口卡 + 二十八宿宿度 / 十二祖巫盘位 / 三百六十五兽源流三块考据 | — |
+| `/zhen-yiyuan` | 一元阵：太一／太极独居盘心，一炁未分 | 《老子》《淮南子·天文训》《易·系辞》 |
+| `/zhen-liangyi` | 两仪阵：阳东阴西、太极居中为枢 | 《易·系辞上》《易·说卦》 |
+| `/zhen-sancai` | 三才阵：天尊地卑而人居其间，三位互参成闭环 | 《易·说卦》《礼记·中庸》 |
+| `/zhen-sixiang` | 四象阵：青龙朱雀白虎玄武按后天四正方位环立，每象配本方七宿 | 《易·系辞上》《礼记·月令》 |
+| `/zhen-wuxing` | 五行阵：相生五边形 + 相克五角星双环，五气朝元归太极 | 《尚书·洪范》《礼记·月令》《素问》 |
+| `/zhen-liudao` | 六道阵：前三善道后三恶道，环列首尾相衔，中心轮转 | 《阿含经》《地藏菩萨本愿经》 |
+| `/zhen-qixing` | 七星阵：七曜均分环周，五星依五行相生相接 | 《史记·天官书》《汉书·律历志》 |
+| `/zhen-bagua` | 八卦阵：八纯卦按后天方位环布，卦符 / 三爻 / 卦德齐备，中心太极 | 《易·说卦》 |
+| `/zhen-jiugong` | 九宫阵：洛书三阶幻方（八线各十五）+ 八卦方位 / 八门 / 八风 | 《大戴礼记·明堂九室》 |
+| `/zhen-xingdou` | 周天星斗大阵：内盘 365 星按二十八宿宿度布算，日月绕眼，点星看配兽 | 《汉书·律历志》（星度）＋小说设定（阵法） |
+| `/zhen-dutian` | 十二都天神煞大阵：外盘十二宫 + 十一位祖巫，戌位虚置天门，点齐凝盘古真身 | 《山海经》（形貌）＋小说设定（司职） |
+
+**通用阵盘引擎**：新增 `src/components/Honghuang/FormationBoard.jsx` + `formation.scss`，环形阵位 / 多边形骨架 / 连线 / 核心位 / 点选档案 / 点亮进度 / 齐聚演出统一实现，六阵只提供数据与文案，避免六份重复盘面代码。
+
+**诚实分层**：每阵页顶部固定三枚徽标 —— 可核（古籍原文）／通行（后世术数与民间配属）／演绎（演义小说的布阵取用），点任一阵位即在档案面板分三档列出；古籍原文不做 i18n，整页保持中文。
+
+---
+
+## 5. AI 助手分组
 
 ### 3.1 对话助手 ChatBot（`/chatbot` → `src/components/ChatBot/`）
 
@@ -119,7 +163,7 @@
 
 ---
 
-## 4. 工具箱分组
+## 6. 工具箱分组
 
 ### <span style="color:#e64545">4.0 函数图谱（`/functions` → `src/pages/FunctionAtlas/`，r10 · 10/30 新增，r11 · 10/31 完整方法体）</span>
 
@@ -175,7 +219,7 @@ Context 四件套综合案例（带渲染计数徽标）+ 逐 API 讲解 + React
 
 ---
 
-## 5. 组件对比中心
+## 7. 组件对比中心
 
 `/antd`（React 侧 AntD 展示）+ 6 个双栏对比专题（`src/pages/Compare/`，`CompareLayout` 统一容器：双栏演示 + 原理对比表 + 核心代码）：
 
@@ -190,7 +234,7 @@ Context 四件套综合案例（带渲染计数徽标）+ 逐 API 讲解 + React
 
 ---
 
-## 6. 进阶案例分组
+## 8. 进阶案例分组
 
 | 路由 | 模块 | 能力 |
 | --- | --- | --- |
@@ -201,14 +245,13 @@ Context 四件套综合案例（带渲染计数徽标）+ 逐 API 讲解 + React
 
 ---
 
-## 7. 创意分组
+## 9. 创意分组
 
 | 路由 | 内容 |
 | --- | --- |
 | `/creative` | 粒子星轨 / 打字机 / 聚光卡片 / 3D 翻转 / 涟漪 / 磁性按钮（canvas 粒子 + CSS 变量，不驱动框架渲染） |
 | `/data-viz` | 力导向关系图 / 螺旋词云 / 热力矩阵（手写布局算法，零图表库） |
 | `/orbit` | 八大行星**真实轨道要素**：`scripts/orbit-data.py`（零依赖 stdlib）解 Kepler 方程产出数据，前端只做投影与插值；比例模式对照、瞬时速度、倾角可视化 |
-| `/honghuang` | 洪荒三阵：周天星斗 / 十二都天神煞 / 九宫八卦联动（点宫亮星区、Esc 收起） |
 | `/stars` | 周天星辰：基于真实星表（`public/data/star-catalog.json`，`scripts/build-star-catalog.mjs` 重建）的独立页 |
 | `/playground` | **32 个算法 demo · 6 组**（场与流体/元胞自动机/天体力学/几何图案/粒子渲染/数值优化）。唯一真相 `src/creative/demos.js`（零框架 API），Vue/Angular 拷贝由 `npm run sync:demos` 同步，`sync:demos:check` 防漂移 |
 
@@ -216,7 +259,7 @@ Context 四件套综合案例（带渲染计数徽标）+ 逐 API 讲解 + React
 
 ---
 
-## 8. 数据看板（天 · 地 · 海 · 时间）
+## 10. 数据看板（天 · 地 · 海 · 时间）
 
 四块看板共用一套架构：数据源经根目录代理脚本（`vite-astro-proxy.mjs` / `vite-geo-proxy.mjs` / `vite-ocean-proxy.mjs`）服务端转发绕 CORS + 缓存；页签支持 `?tab=` URL 直达；页签间通过 `src/lib/boards/relations.js`（87 条关联，含因果 `why` + `detail` + `terms`）互跳，健康度由 `health.js` 汇总；名词解释由共用词典渲染器 `DictView` 承载，主题以 props 传入。
 
@@ -242,7 +285,7 @@ Context 四件套综合案例（带渲染计数徽标）+ 逐 API 讲解 + React
 
 ---
 
-## 9. 子应用与微前端（qiankun）
+## 11. 子应用与微前端（qiankun）
 
 Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再打包其运行时：
 
@@ -256,7 +299,7 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 
 ---
 
-## 10. 全站基础设施
+## 12. 全站基础设施
 
 | 能力 | 位置 / 说明 |
 | --- | --- |
@@ -274,7 +317,7 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 
 ---
 
-## 11. 独立 npm 包（12 个）
+## 13. 独立 npm 包（12 个）
 
 `packages/@myorg/` 下 6 React + 6 Vue 一一对应，ESM+CJS 双产物 + `style.css` + 类型声明：
 
@@ -291,7 +334,7 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 
 ---
 
-## 12. 五层验证体系
+## 14. 五层验证体系
 
 | 层 | 命令 | 覆盖（当前） |
 | --- | --- | --- |
@@ -305,7 +348,7 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 
 ---
 
-## 13. 工程约定速查
+## 15. 工程约定速查
 
 - **构建/起服务必须**：`env -u NODE_OPTIONS CODEBUDDY_SAFE_DELETE_ENABLED=0 npm run build|dev`
 - **提交纪律**：禁 commit `.tmptest/`；全项目去敏（含注释内项目代号）；双仓库（GitHub ssh:443 + Gitee）origin 双 pushurl 一次推两边；禁 force-push，先 fetch-merge
@@ -316,9 +359,9 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 
 ---
 
-## 14. 功能版本时间轴（r1–r10）
+## 16. 功能版本时间轴（r1–r12）
 
-数据：`src/components/Changelog/releases.js`（**54 条变更，共 10 批次**；同一天的多批改动合并为一个批次，批次配色互不相同；近 7 天内的批次在侧边栏 / 时间轴 / 页面内容处统一**红标「新」**）。
+数据：`src/components/Changelog/releases.js`（**72 条变更，共 12 批次**；同一天的多批改动合并为一个批次，批次配色互不相同；近 7 天内的批次在侧边栏 / 时间轴 / 页面内容处统一**红标「新」**）。
 
 | 批次 | 日期 | 主题 | 条数 |
 | --- | --- | --- | --- |
@@ -333,10 +376,11 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 | <span style="color:#e64545">r9</span> | <span style="color:#e64545">10/28</span> | <span style="color:#e64545">前端 AI 开发指南归档 + 页面指南入口弹窗 + /ai-guide 分类展示页</span> | <span style="color:#e64545">3</span> |
 | <span style="color:#e64545">r10</span> | <span style="color:#e64545">10/30</span> | <span style="color:#e64545">AI 开发文档中心（/ai-guide 升级，5 份 docs 一站式）+ 三份新归档文档（知识点手册/易错点档案/问题分诊手册）+ 函数图谱页 /functions（2274 个函数可检索）+ 全项目函数注释补齐（2197 个函数 100% 覆盖，同日合并批）</span> | <span style="color:#e64545">4</span> |
 | <span style="color:#e64545">r11</span> | <span style="color:#e64545">10/31</span> | <span style="color:#e64545">函数图谱完整方法体（抽屉带真实行号源码块 + 复制，索引 2290 条零节选）+ 列表行直贴方法体 + 注释覆盖率 98.3%→100%（补 38 个裸函数）+ App.jsx 51 条懒加载注释改为具体内容</span> | <span style="color:#e64545">4</span> |
+| <span style="color:#e64545">r12</span> | <span style="color:#e64545">11/3</span> | <span style="color:#e64545">阵法系统重构：「洪荒三阵」改名「阵法」升为顶级分组 + 数术序列一元→九宫九阵 + 洪荒招牌二阵（周天星斗 / 十二都天独立成页）+ 通用阵盘引擎</span> | <span style="color:#e64545">13</span> |
 
 ---
 
-## 15. 模块级文档索引
+## 17. 模块级文档索引
 
 | 文档 | 内容 |
 | --- | --- |

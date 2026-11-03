@@ -1,33 +1,27 @@
 /* =====================================================================
-   洪荒前二阵：周天星斗大阵（内盘 365 星）+ 十二都天神煞大阵（外盘十二宫）
+   周天星斗大阵（内盘 365 星）—— 从原 HonghuangArray 拆出的独立组件
    ---------------------------------------------------------------------
-   一张盘两层阵：
-   - 内盘 365 星，角度 = 《汉书·律历志》汉制宿度占比（井宿 33 度铺得开、
-     觜宿 2 度只占一条），四象异色，阵眼为河图洛书，日月二星绕眼。
-   - 外盘十二宫（子北起、每 30° 一宫），十一位排祖巫、戌位留天门虚位。
-     点一位祖巫 → 它头顶那一扇的星整体亮起。
-   - 十二宫全部点亮过 → 都天神煞齐聚，凝盘古真身（小说设定的演出）。
-   诚实分层常驻盘面：原典 / 待核 / 后世与星官三档，并标明「星↔兽配位为演绎」。
+   一张盘一层阵：内盘 365 星，角度 = 《汉书·律历志》汉制宿度占比
+   （井宿 33 度铺得开、觜宿 2 度只占一条），四象异色，阵眼为河图洛书，
+   日月二星绕眼。点星看配兽、点宿看本宿星区、点日月与阵眼看来历。
 
-   渲染预算：365 颗星每 2.2s 巡行一次，若把游标混进星点 className，
-   整层每次都要重算重挂。故星层单独 memo，游标抽成盘上一枚独立光环 ——
-   巡行时只有光环重渲染，365 个 button 完全不动。
+   外盘十二宫（十二都天神煞大阵）已拆到 DutianArray.jsx，本组件只管星斗。
+
+   渲染预算：365 颗星每 2.2s 巡行一次，星层单独 memo，游标抽成盘上一枚
+   独立光环 —— 巡行时只有光环重渲染，365 个 button 完全不动。
    ===================================================================== */
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ARRAY_EYE,
-  BRANCH,
   MAIN_STARS,
   MANSIONS,
   QUAD_ARCS,
   RINGS,
   STARS,
-  STARS_BY_BRANCH,
   STARS_BY_MANSION,
   TOTAL_DU,
 } from './xingdou-data.js'
-import { BRANCHES, SKY_GATE, ZUWU_BY_BRANCH, ZUWU_LIST } from './zuwu-data.js'
 import { BEAST_ORIGIN_COUNT, PROVENANCE, RANK_LABEL } from './beasts-data.js'
 import './HonghuangArray.scss'
 
@@ -35,28 +29,25 @@ const STAR_TOTAL = STARS.length
 const TOUR_MS = 2200
 
 /**
- * 算出当前应当「点亮」的星集合。
- * @param {number|null} mansionIdx 选中的宿索引，优先于地支
- * @param {string|null} branch 选中的地支宫
- * @returns {Set<string>|null} 星 id 集合；两者都没选时返回 null（表示不高亮任何一扇）
+ * 算出当前应当「点亮」的星集合（按选中的宿）。
+ * @param {number|null} mansionIdx 选中的宿索引
+ * @returns {Set<string>|null}
  */
-function useLitSet(mansionIdx, branch) {
+function useLitSet(mansionIdx) {
   return useMemo(() => {
     if (mansionIdx !== null) return new Set(STARS_BY_MANSION[mansionIdx].map((s) => s.id))
-    if (branch) return new Set(STARS_BY_BRANCH[branch].map((s) => s.id))
     return null
-  }, [mansionIdx, branch])
+  }, [mansionIdx])
 }
 
-/* —— 星层：只在「选中星 / 亮扇区 / 已点亮的宫」变化时重渲染 —— */
-const StarField = memo(function StarField({ litSet, starSel, litBranches, onOpen }) {
+/* —— 星层：只在「选中星 / 亮扇区」变化时重渲染 —— */
+const StarField = memo(function StarField({ litSet, starSel, onOpen }) {
   return STARS.map((s) => {
     const cls = [
       'hh-star',
       s.isMansionHead ? 'is-head' : '',
       starSel === s.id ? 'is-sel' : '',
       litSet ? (litSet.has(s.id) ? 'is-lit' : 'is-dim') : '',
-      litBranches.has(s.branch) ? 'is-glow' : '',
     ]
       .filter(Boolean)
       .join(' ')
@@ -80,59 +71,37 @@ const StarField = memo(function StarField({ litSet, starSel, litBranches, onOpen
 })
 
 /**
- * 洪荒前二阵主组件：内盘周天星斗（365 星）+ 外盘十二都天神煞（十二宫）。
- * 内部维护巡行游标、选中的星 / 祖巫 / 日月 / 宿，以及「已点亮宫」的齐聚进度。
- * @returns {JSX.Element} 大阵整页
+ * 周天星斗大阵主组件：内盘 365 星 + 阵眼河图洛书 + 日月二星。
+ * @returns {JSX.Element} 阵盘节点
  */
-function HonghuangArray() {
-  const [layer, setLayer] = useState('both') // both | xingdou | shensha
+function XingdouArray() {
   const [cursor, setCursor] = useState(0)
   const [paused, setPaused] = useState(false)
   const [starSel, setStarSel] = useState(null)
-  const [zuwuSel, setZuwuSel] = useState(null) // branch key
-  const [eyeSel, setEyeSel] = useState(null) // 'eye' | 'sun' | 'moon'
+  const [eyeSel, setEyeSel] = useState(null)
   const [mansionSel, setMansionSel] = useState(null)
-  const [lit, setLit] = useState(() => new Set()) // 已点亮过的宫（齐聚进度）
-  const [gathering, setGathering] = useState(false)
   const timer = useRef(null)
-  const gatherTimer = useRef(null)
 
-  const assembled = lit.size === 12
-  const cardOpen = starSel !== null || zuwuSel !== null || eyeSel !== null
+  const cardOpen = starSel !== null || eyeSel !== null
 
-  // 巡行游标：每 TOUR_MS 毫秒前进一颗星；暂停或齐聚演出时停止
+  // 巡行游标：每 TOUR_MS 毫秒前进一颗星；暂停时停止
   useEffect(() => {
-    if (paused || gathering) return
+    if (paused) return
     timer.current = setTimeout(() => setCursor((c) => (c + 1) % STAR_TOTAL), TOUR_MS)
     return () => clearTimeout(timer.current)
-  }, [cursor, paused, gathering])
-
-  /* 齐聚演出由「点齐第十二宫」这个动作触发，而不是由 assembled 派生的 effect ——
-     在 effect 里同步 setState 会级联重渲染（eslint react-hooks/set-state-in-effect）。
-     演出放完自己收势，避免无限循环动画一直挂在盘上。 */
-  const triggerGathering = () => {
-    setGathering(true)
-    clearTimeout(gatherTimer.current)
-    gatherTimer.current = setTimeout(() => setGathering(false), 4200)
-  }
-
-  // 卸载时清掉齐聚演出的收势定时器
-  useEffect(() => () => clearTimeout(gatherTimer.current), [])
+  }, [cursor, paused])
 
   // 关闭详情弹窗：清空所有选中态
   const closeCard = useCallback(() => {
     setStarSel(null)
-    setZuwuSel(null)
     setEyeSel(null)
     setMansionSel(null)
   }, [])
 
-  /* 弹窗打开后接管键盘：Esc 收，←→ 按「度」前后换星。
-     放在监听回调里而不是 effect 体内，避免同步 setState。 */
-  // 弹窗打开时接管键盘：Esc 关闭，←→ 按「度」前后换星
+  // 弹窗打开时接管键盘：Esc 收，←→ 按「度」前后换星
   useEffect(() => {
     if (!cardOpen) return
-    // 键盘：Esc 收，←→ 按「度」前后换星
+    // 键盘：Esc 收弹窗，←→ 按「度」前后换星
     const onKey = (e) => {
       if (e.key === 'Escape') {
         closeCard()
@@ -147,7 +116,7 @@ function HonghuangArray() {
     return () => window.removeEventListener('keydown', onKey)
   }, [cardOpen, starSel, closeCard])
 
-  const litSet = useLitSet(mansionSel, zuwuSel)
+  const litSet = useLitSet(mansionSel)
   const activeIdx = starSel ?? cursor
   const star = STARS[activeIdx]
   const beast = star.beast
@@ -165,46 +134,30 @@ function HonghuangArray() {
     [],
   )
 
-  // 选中某颗星：同时定位到它所属的宿，清掉祖巫 / 日月的选中态
+  // 选中某颗星：同时定位到它所属的宿，清掉日月的选中态
   const openStar = useCallback((i) => {
     setStarSel(i)
-    setZuwuSel(null)
     setEyeSel(null)
     setMansionSel(STARS[i].mansionIdx)
   }, [])
 
-  // 选中某宫祖巫：记录已点亮的宫，十二宫点满即触发齐聚演出
-  const openZuwu = (branch) => {
-    setZuwuSel(branch)
-    setStarSel(null)
-    setEyeSel(null)
-    setMansionSel(null)
-    if (lit.has(branch)) return
-    const next = new Set(lit)
-    next.add(branch)
-    setLit(next)
-    if (next.size === 12) triggerGathering()
-  }
-
-  // 选中阵眼或日月：清掉星与祖巫的选中态
+  // 选中阵眼或日月：清掉星的选中态
   const openEye = (which) => {
     setEyeSel(which)
     setStarSel(null)
-    setZuwuSel(null)
     setMansionSel(null)
   }
 
-  const shownZuwu = zuwuSel === SKY_GATE.branch ? SKY_GATE : ZUWU_BY_BRANCH[zuwuSel]
   const shownMain = MAIN_STARS.find((m) => m.id === eyeSel)
   const cursorStar = STARS[activeIdx]
 
   return (
     <section className="hh">
       <div className="hh-head">
-        <h2>周天星斗大阵 · 十二都天神煞大阵</h2>
+        <h2>周天星斗大阵</h2>
         <p>
-          内盘 {STAR_TOTAL} 星按汉制二十八宿宿度布算，四象异色、日月绕眼；外盘十二宫按地支排
-          十一位祖巫、戌位虚置天门。点星看所配妖兽，点祖巫看本宫星区，点日月与阵眼看它们的来历。
+          内盘 {STAR_TOTAL} 星按汉制二十八宿宿度布算，四象异色、日月绕眼、河图洛书镇眼。
+          点星看所配妖兽，点宿看本宿星区，点日月与阵眼看它们的来历。
         </p>
       </div>
 
@@ -223,45 +176,7 @@ function HonghuangArray() {
       </div>
 
       <div className="hh-toolbar">
-        <div className="hh-seg" role="group" aria-label="视图">
-          {[
-            ['both', '双阵合璧'],
-            ['xingdou', '只看星斗'],
-            ['shensha', '只看神煞'],
-          ].map(([k, label]) => (
-            <button
-              key={k}
-              type="button"
-              className={layer === k ? 'on' : ''}
-              aria-pressed={layer === k}
-              onClick={() => setLayer(k)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <div className="hh-seg" role="group" aria-label="齐聚">
-          <span className="hh-progress">
-            神煞 {lit.size}/12 宫
-            <i>
-              {BRANCH.map((b) => (
-                <em key={b} className={lit.has(b) ? 'on' : ''} />
-              ))}
-            </i>
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setLit(new Set(BRANCH))
-              triggerGathering()
-            }}
-            disabled={assembled}
-          >
-            十二齐聚
-          </button>
-          <button type="button" onClick={() => setLit(new Set())} disabled={!lit.size}>
-            复位
-          </button>
+        <div className="hh-seg" role="group" aria-label="巡行">
           <button
             type="button"
             className="hh-play"
@@ -270,10 +185,13 @@ function HonghuangArray() {
           >
             {paused ? '▶' : '⏸'}
           </button>
+          <button type="button" onClick={closeCard} disabled={!cardOpen}>
+            清亮
+          </button>
         </div>
       </div>
 
-      <div className={`hh-stage hh-layer-${layer} ${gathering ? 'is-gathering' : ''}`}>
+      <div className="hh-stage">
         <div className="hh-nebula hh-nebula-1" />
         <div className="hh-nebula hh-nebula-2" />
 
@@ -284,7 +202,7 @@ function HonghuangArray() {
             <span key={r.ring} className="hh-track" style={{ '--ring-frac': r.radius }} />
           ))}
 
-          <StarField litSet={litSet} starSel={starSel} litBranches={lit} onOpen={openStar} />
+          <StarField litSet={litSet} starSel={starSel} onOpen={openStar} />
 
           {/* 巡行游标：独立一枚光环，故 365 星不随每次巡行重渲染 */}
           <span
@@ -310,7 +228,6 @@ function HonghuangArray() {
               title={`${m.name}宿 · ${m.du} 度 · ${m.bird}`}
               onClick={() => {
                 setMansionSel(mansionSel === m.idx ? null : m.idx)
-                setZuwuSel(null)
                 setStarSel(null)
                 setEyeSel(null)
               }}
@@ -347,46 +264,6 @@ function HonghuangArray() {
               />
             ))}
           </span>
-
-          {/* 十二道神煞光柱：齐聚时向阵眼收束 */}
-          <span className="hh-beams" aria-hidden>
-            {BRANCHES.map((b, i) => (
-              <i
-                key={b}
-                className={lit.has(b) ? 'on' : ''}
-                style={{ '--angle': `${i * 30}deg`, '--c': b === SKY_GATE.branch ? '#94a3b8' : ZUWU_BY_BRANCH[b].color }}
-              />
-            ))}
-          </span>
-
-          {gathering && (
-            <span className="hh-pangu">
-              <b>盘古</b>
-              <em>十二都天神煞齐聚 · 真身凝现</em>
-            </span>
-          )}
-        </div>
-
-        {/* 外盘十二宫 */}
-        <div className="hh-plate">
-          {BRANCHES.map((b, i) => {
-            const z = b === SKY_GATE.branch ? SKY_GATE : ZUWU_BY_BRANCH[b]
-            const isGate = b === SKY_GATE.branch
-            return (
-              <button
-                key={b}
-                type="button"
-                className={`hh-node ${isGate ? 'is-gate' : ''} ${lit.has(b) ? 'is-lit' : ''} ${zuwuSel === b ? 'is-sel' : ''}`}
-                style={{ '--angle': `${i * 30}deg`, '--c': isGate ? '#94a3b8' : z.color }}
-                aria-label={`${z.name}，${b}位`}
-                onClick={() => openZuwu(b)}
-              >
-                <span className="hh-node__branch">{b}</span>
-                <span className="hh-node__name">{z.name}</span>
-                <span className="hh-node__office">{isGate ? '虚位' : z.office}</span>
-              </button>
-            )
-          })}
         </div>
       </div>
 
@@ -410,13 +287,8 @@ function HonghuangArray() {
               ? `${MANSIONS[mansionSel].name}宿 ${MANSIONS[mansionSel].du} 度 · ${
                   STARS_BY_MANSION[mansionSel].length
                 } 星`
-              : zuwuSel
-                ? `${zuwuSel} 宫 · ${STARS_BY_BRANCH[zuwuSel].length} 星`
-                : `巡行 ${activeIdx + 1}/${STAR_TOTAL} 度`}
+              : `巡行 ${activeIdx + 1}/${STAR_TOTAL} 度`}
           </span>
-          <button type="button" onClick={closeCard} disabled={mansionSel === null && !zuwuSel && starSel === null && eyeSel === null}>
-            清亮
-          </button>
         </div>
       </div>
 
@@ -472,41 +344,6 @@ function HonghuangArray() {
               </>
             )}
 
-            {zuwuSel !== null && shownZuwu && (
-              <>
-                <div className="hh-card__head">
-                  <span className="hh-card__dot" style={{ background: shownZuwu.color }} />
-                  <div>
-                    <h3>{shownZuwu.name}</h3>
-                    <span className="hh-card__sub">
-                      {shownZuwu.branch}位 · {shownZuwu.title}
-                    </span>
-                  </div>
-                </div>
-                <dl className="hh-grid">
-                  <div>
-                    <dt>{shownZuwu.office ? '司职（小说设定）' : '性质'}</dt>
-                    <dd>{shownZuwu.office || shownZuwu.title}</dd>
-                  </div>
-                  <div>
-                    <dt>本宫星区</dt>
-                    <dd>{STARS_BY_BRANCH[shownZuwu.branch].length} 星</dd>
-                  </div>
-                </dl>
-                <p className="hh-card__note">形象：{shownZuwu.image}</p>
-                <h4 className="hh-card__title">原典</h4>
-                <blockquote className="hh-quote">{shownZuwu.quote}</blockquote>
-                <p className="hh-lore">{shownZuwu.blurb}</p>
-                {shownZuwu.reality && (
-                  <>
-                    <h4 className="hh-card__title">与原典的差别</h4>
-                    <p className="hh-reality">{shownZuwu.reality}</p>
-                  </>
-                )}
-                {shownZuwu.lore && <p className="hh-warn">大阵内的取用：{shownZuwu.lore}</p>}
-              </>
-            )}
-
             {(eyeSel === 'eye' || shownMain) && (
               <>
                 <div className="hh-card__head">
@@ -533,7 +370,7 @@ function HonghuangArray() {
                   {shownMain
                     ? '古籍记的是浴日浴月的神话与时岁之数，「星斗大阵主星」是洪荒流的取用。'
                     : '河图洛书在古籍里是占卜与历法的神物，「阵眼」是小说的派设。'}
-                  </p>
+                </p>
               </>
             )}
 
@@ -543,11 +380,11 @@ function HonghuangArray() {
       )}
 
       <div className="hh-foot">
-        <span>祖巫 {ZUWU_LIST.length} 位 · 天门虚位 1 · 地支十二宫 · 周天 {TOTAL_DU} 度</span>
-        <span>二十八宿宿度：《汉书·律历志》汉制古度</span>
+        <span>周天 {TOTAL_DU} 度 · 二十八宿宿度《汉书·律历志》汉制古度</span>
+        <span>阵眼河图洛书 · 日月二星绕眼 · 365 星为基（小说设定）</span>
       </div>
     </section>
   )
 }
 
-export default HonghuangArray
+export default XingdouArray

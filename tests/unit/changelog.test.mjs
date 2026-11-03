@@ -15,12 +15,13 @@ const HAS_CJK = /[一-鿿]/
 
 export default [
   ['批次数量与顺序正确', () => {
-    length(RELEASES, 11)
+    length(RELEASES, 12)
     eq(RELEASES[0].id, 'r1')
     eq(RELEASES[7].id, 'r8')
     eq(RELEASES[8].id, 'r9')
     eq(RELEASES[9].id, 'r10')
     eq(RELEASES[10].id, 'r11')
+    eq(RELEASES[11].id, 'r12')
   }],
   ['getRelease 按 id 查找 / 缺失返回 null', () => {
     eq(pickText(getRelease('r2').title, 'zh-CN'), '核心 API 演示 + 验证体系')
@@ -90,12 +91,14 @@ export default [
     eq(ROUTE_LATEST['/ocean'], 'r6')
     /* r7（10/23 合并批：经纬度检查 + 城市词典 + 洪荒三阵 + 全站外壳） */
     eq(ROUTE_LATEST['/timeline'], 'r7')
-    eq(ROUTE_LATEST['/honghuang'], 'r7')
     eq(ROUTE_LATEST['/stars'], 'r7')
-    /* r7（10/23 合并批）时空档案大更新 + 洪荒三阵 */
-    eq(ROUTE_LATEST['/timeline'], 'r7')
-    eq(ROUTE_LATEST['/honghuang'], 'r7')
-    eq(ROUTE_LATEST['/stars'], 'r7')
+    /* r12（11/3 批：阵法系统重构 + 十一阵）—— /honghuang 最新批次已升级为 r12 */
+    eq(ROUTE_LATEST['/honghuang'], 'r12')
+    for (const z of ['/zhen-yiyuan', '/zhen-liangyi', '/zhen-sancai', '/zhen-sixiang',
+      '/zhen-wuxing', '/zhen-liudao', '/zhen-qixing', '/zhen-bagua', '/zhen-jiugong',
+      '/zhen-xingdou', '/zhen-dutian']) {
+      eq(ROUTE_LATEST[z], 'r12', `${z} 未登记到 r12`)
+    }
     /* r8（10/27 合并批）ChatBot 思考态体验 + 全项目性能优化 + AI Agent 实验室 */
     eq(ROUTE_LATEST['/chatbot'], 'r8')
     /* r10（10/30 批）AI 开发文档中心 + 三份归档文档，/ai-guide 最新批次升级为 r10 */
@@ -112,10 +115,10 @@ export default [
     deepEq(ROUTE_RELEASES['/orbit'], ['r4'])
     eq(ROUTE_RELEASES['/home-missing'] === undefined, true)
   }],
-  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11+3+4+5=59）', () => {
+  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11+3+4+5+13=72）', () => {
     const sum = RELEASES.reduce((n, r) => n + r.changes.length, 0)
     eq(sum, TOTAL_CHANGES)
-    eq(TOTAL_CHANGES, 59)
+    eq(TOTAL_CHANGES, 72)
   }],
   ['每条改动都有必填字段', () => {
     for (const r of RELEASES) {

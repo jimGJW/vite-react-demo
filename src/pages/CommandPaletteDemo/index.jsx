@@ -114,6 +114,7 @@ export default function CommandPaletteDemo() {
 
   /* 两处参数表改用 antd Table，数据驱动、排序/响应式由 antd 接管（不再手写 <table>） */
   const { propColumns, propData, fieldColumns, fieldData } = useMemo(() => {
+    // 单元格渲染器：把字段值包成等宽 code 标签
     const code = (v) => <code>{v}</code>
     const propColumns = [
       { title: t('palette.demo.thProp'), dataIndex: 'prop', key: 'prop', width: 140, render: code },

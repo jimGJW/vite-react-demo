@@ -1,0 +1,261 @@
+/* =====================================================================
+   数术阵法通用盘面样式（.fm- 前缀）
+   ---------------------------------------------------------------------
+   与 .wx（五行）/ .bg（八卦）/ .jg（九宫）/ .hh（洪荒）同系：深空星盘 +
+   玻璃 HUD + 强调色选中态。六阵（一元/两仪/三才/四象/六道/七星）共用本文件，
+   各自只提供数据与少量差异样式，避免六份重复的盘面代码。
+   ===================================================================== */
+
+.fm {
+  --fm-bg: radial-gradient(circle at 50% 38%, #1b2540 0%, #0e1430 55%, #070b1c 100%);
+  --fm-accent: #6366f1;
+  --fm-glow: rgba(99, 102, 241, 0.5);
+  color: #e7ecff;
+  display: block;
+
+  /* ---- 标题与导语 ---- */
+  &__head {
+    text-align: center;
+    h2 {
+      margin: 0 0 6px;
+      font-size: 1.18rem;
+      letter-spacing: 0.06em;
+      color: #f8faff;
+    }
+    p {
+      margin: 0 auto;
+      max-width: 660px;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #aab4d6;
+    }
+  }
+
+  /* ---- 诚实分层徽标 ---- */
+  &__truth {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin: 14px 0 6px;
+    font-size: 0.72rem;
+  }
+  &__tier {
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: #c7d0ee;
+    &--2 { color: #fde68a; border-color: rgba(251, 191, 36, 0.4); }
+    &--3 { color: #fda4af; border-color: rgba(251, 113, 133, 0.4); }
+  }
+
+  /* ---- 工具条 ---- */
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin: 10px 0 14px;
+  }
+  &__seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--r-lg, 12px);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: #c7d0ee;
+      font: inherit;
+      font-size: 0.78rem;
+      padding: 5px 12px;
+      border-radius: var(--r-md, 8px);
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+      &:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+      &.on { background: var(--fm-accent, #6366f1); color: #fff; }
+    }
+  }
+  &__progress {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    color: #aab4d6;
+    i { display: inline-flex; gap: 3px; }
+    em {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+      &.on { background: var(--fm-accent, #6366f1); box-shadow: 0 0 8px var(--fm-accent, #6366f1); }
+    }
+  }
+
+  /* ---- 盘面 ---- */
+  &__stage {
+    position: relative;
+    margin: 0 auto;
+    max-width: 540px;
+  }
+  &__nebula {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    filter: blur(40px);
+    opacity: 0.5;
+    pointer-events: none;
+    &-1 { background: radial-gradient(circle at 30% 30%, var(--fm-glow), transparent 60%); }
+    &-2 { background: radial-gradient(circle at 70% 70%, rgba(236, 72, 153, 0.34), transparent 60%); }
+  }
+  &__ring {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: var(--fm-bg);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.6), inset 0 0 60px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+  }
+  &__lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  &__line {
+    stroke-width: 0.7;
+    fill: none;
+    opacity: 0.5;
+    &--solid { stroke: var(--fm-accent, #6366f1); }
+    &--dash { stroke: #fde68a; stroke-dasharray: 2 1.6; }
+  }
+  &__frame {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.14);
+    stroke-width: 0.5;
+  }
+
+  /* ---- 阵位节点 ---- */
+  &__node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+    background: color-mix(in srgb, var(--c) 22%, rgba(10, 14, 32, 0.9));
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    box-shadow: 0 0 0 0 transparent;
+    b { font-size: 1rem; line-height: 1.1; }
+    em { font-size: 0.6rem; font-style: normal; color: #d6ddf6; }
+    &:hover { transform: translate(-50%, -50%) scale(1.06); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 60%, transparent); }
+    &.is-sel { box-shadow: 0 0 0 2px #fff, 0 0 22px color-mix(in srgb, var(--c) 70%, transparent); }
+    &.is-lit { box-shadow: 0 0 22px color-mix(in srgb, var(--c) 80%, transparent); }
+    &:focus-visible { outline: 2px solid var(--fm-accent, #6366f1); outline-offset: 3px; }
+  }
+
+  /* ---- 核心（太极 / 中宫 / 极元） ---- */
+  &__core {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    min-width: 56px;
+    height: 56px;
+    padding: 0 8px;
+    border-radius: 999px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(10, 14, 32, 0.85);
+    color: #fde68a;
+    cursor: default;
+    b { font-size: 0.95rem; line-height: 1.1; }
+    em { font-size: 0.58rem; font-style: normal; color: #c7d0ee; }
+  }
+
+  /* ---- 齐聚演出 ---- */
+  &__unify {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: radial-gradient(circle, color-mix(in srgb, var(--fm-accent, #6366f1) 30%, transparent), transparent 65%);
+    pointer-events: none;
+    animation: fm-glow 1.4s ease-in-out infinite alternate;
+    b { font-size: 1.35rem; color: #fff; letter-spacing: 0.2em; }
+    em { font-size: 0.74rem; font-style: normal; color: #fde68a; }
+  }
+  @keyframes fm-glow {
+    from { opacity: 0.5; }
+    to { opacity: 1; }
+  }
+
+  /* ---- HUD 读数 ---- */
+  &__hud {
+    margin: 14px auto 0;
+    max-width: 660px;
+    min-height: 48px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: #aab4d6;
+    &__main { display: flex; flex-direction: column; gap: 3px; }
+    &__facts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 2px; }
+    &__fact {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 0.7rem;
+      color: #d6ddf6;
+    }
+    &__hint { color: #8b96bd; }
+  }
+
+  /* ---- 档案面板 ---- */
+  &__detail {
+    margin: 10px auto 0;
+    max-width: 660px;
+    padding: 12px 14px;
+    border-radius: var(--r-lg, 12px);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.78rem;
+    line-height: 1.6;
+    &__row { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+    &__src { color: #93a0c8; }
+    &__quote { color: #e7ecff; font-style: italic; flex: 1 1 100%; }
+    &__common { color: #fde68a; margin: 6px 0 0; }
+    &__lore { color: #93a0c8; margin: 4px 0 0; }
+  }
+
+  /* ---- 页脚 ---- */
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    justify-content: center;
+    margin-top: 16px;
+    font-size: 0.72rem;
+    color: #7c87b0;
+  }
+}
