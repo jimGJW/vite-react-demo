@@ -17,6 +17,8 @@ import {
   LINES_YAO,
   DIR_ANGLE,
   TAIJI,
+  guaCuo,
+  guaZong,
 } from '../../src/components/Honghuang/bagua-data.js'
 
 export default [
@@ -68,6 +70,32 @@ export default [
       }
       ok(g.origin && g.quote && g.lore, `${g.key} 的三档诚实分层不全`)
       ok(g.quote.includes('《周易·说卦》') || g.origin.includes('说卦'), `${g.key} 出处未标明《说卦》`)
+    }
+  }],
+
+  ['错卦（六爻全反）正确且互逆', () => {
+    const pairs = [['乾', '坤'], ['兑', '艮'], ['离', '坎'], ['震', '巽']]
+    for (const [a, b] of pairs) {
+      eq(guaCuo(a), b, `${a} 错卦应为 ${b}`)
+      eq(guaCuo(b), a, `${b} 错卦应为 ${a}`)
+    }
+    // 错卦结果必为合法卦名
+    for (const g of BAGUA) {
+      ok(GUA_BY_KEY[guaCuo(g.key)] !== undefined, `${g.key} 错卦越界`)
+    }
+  }],
+
+  ['综卦（上下倒置）正确，部分纯卦为自身', () => {
+    eq(guaZong('乾'), '乾', '乾 综自身')
+    eq(guaZong('坤'), '坤', '坤 综自身')
+    eq(guaZong('离'), '离', '离 综自身')
+    eq(guaZong('坎'), '坎', '坎 综自身')
+    eq(guaZong('兑'), '巽', '兑 综巽')
+    eq(guaZong('巽'), '兑', '巽 综兑')
+    eq(guaZong('震'), '艮', '震 综艮')
+    eq(guaZong('艮'), '震', '艮 综震')
+    for (const g of BAGUA) {
+      ok(GUA_BY_KEY[guaZong(g.key)] !== undefined, `${g.key} 综卦越界`)
     }
   }],
 ]

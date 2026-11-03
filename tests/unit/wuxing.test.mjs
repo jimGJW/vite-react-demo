@@ -17,6 +17,10 @@ import {
   CENTER_KEY,
   WUXING_BY_KEY,
   DIR_ANGLE,
+  wuxingRelation,
+  REL_KIND,
+  SHENG_CYCLE,
+  KE_CYCLE,
 } from '../../src/components/Honghuang/wuxing-data.js'
 
 const KEYS = ['mu', 'huo', 'tu', 'jin', 'shui']
@@ -86,5 +90,27 @@ export default [
       eq(animals.filter((x) => x.includes(a)).length, 1, `${a} 应只配一行`)
     }
     ok(animals.some((x) => x.includes('黄龙')), '中土应配黄龙／后土')
+  }],
+
+  ['wuxingRelation 四向关系正确（以木为主体）', () => {
+    eq(wuxingRelation('mu', 'shui'), '生我', '水生木 → 生我')
+    eq(wuxingRelation('mu', 'huo'), '我生', '木生火 → 我生')
+    eq(wuxingRelation('mu', 'jin'), '克我', '金克木 → 克我')
+    eq(wuxingRelation('mu', 'tu'), '我克', '木克土 → 我克')
+    eq(wuxingRelation('mu', 'mu'), null, '自身无关系')
+    // 任意元素对四向关系应覆盖其余四行且互斥
+    for (const w of WUXING) {
+      const rels = WUXING.filter((o) => o.key !== w.key).map((o) => wuxingRelation(w.key, o.key))
+      deepEq([...rels].sort(), ['克我', '我克', '我生', '生我'], `${w.name} 的四向关系应齐备`)
+    }
+  }],
+
+  ['REL_KIND 生系／克系归类与两环图例序正确', () => {
+    eq(REL_KIND['生我'], 'sheng')
+    eq(REL_KIND['我生'], 'sheng')
+    eq(REL_KIND['克我'], 'ke')
+    eq(REL_KIND['我克'], 'ke')
+    deepEq(SHENG_CYCLE, ['mu', 'huo', 'tu', 'jin', 'shui'], '相生图例序')
+    deepEq(KE_CYCLE, ['mu', 'tu', 'shui', 'huo', 'jin'], '相克图例序')
   }],
 ]

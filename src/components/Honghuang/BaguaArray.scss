@@ -126,13 +126,29 @@
     background: rgba(10, 14, 32, 0.9);
     color: #fff;
     cursor: pointer;
-    transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    transition: left 0.5s cubic-bezier(.22,.61,.36,1), top 0.5s cubic-bezier(.22,.61,.36,1),
+                transform 0.5s cubic-bezier(.22,.61,.36,1), box-shadow 0.16s ease, background 0.16s ease, opacity 0.3s ease;
     box-shadow: 0 0 0 0 transparent;
     b { font-size: 1.3rem; line-height: 1; }
     em { font-size: 0.6rem; font-style: normal; color: #c7d0ee; }
     &:hover { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 0 18px rgba(165, 180, 252, 0.7); }
-    &.is-sel { box-shadow: 0 0 0 2px #fff, 0 0 22px rgba(165, 180, 252, 0.8); }
+    &.is-sel { box-shadow: 0 0 0 2px #fff, 0 0 22px rgba(165, 180, 252, 0.8); z-index: 3; }
     &.is-lit { box-shadow: 0 0 22px rgba(165, 180, 252, 0.9); }
+    &.is-dim { opacity: 0.6; }
+    &.is-rel { border-color: #fde68a; box-shadow: 0 0 16px rgba(253, 230, 138, 0.7); }
+    &__rel {
+      position: absolute;
+      bottom: -15px;
+      font-size: 0.58rem;
+      font-style: normal;
+      line-height: 1;
+      padding: 1px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: rgba(10, 14, 32, 0.92);
+      border: 1px solid rgba(253, 230, 138, 0.6);
+      color: #fde68a;
+    }
   }
   &__core {
     position: absolute;
@@ -148,9 +164,15 @@
     background: rgba(10, 14, 32, 0.85);
     color: #fde68a;
     cursor: default;
+    transition: opacity 0.3s ease;
     &__taiji { font-size: 1.6rem; line-height: 1; }
     em { font-size: 0.6rem; font-style: normal; color: #c7d0ee; }
+    &.is-dim { opacity: 0.32; }
   }
+  &__lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+  &__line { stroke-width: 0.7; fill: none; opacity: 0.85; }
+  &__line--cuo { stroke: #fde68a; stroke-dasharray: 2 1.4; }
+  &__line--zong { stroke: #818cf8; stroke-dasharray: 2 1.4; }
   &__arrange {
     position: absolute;
     inset: 0;
@@ -205,5 +227,54 @@
     margin-top: 16px;
     font-size: 0.72rem;
     color: #7c87b0;
+  }
+
+  /* 三爻条（阳爻实、阴爻断） */
+  &__yao {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    margin-top: 2px;
+    &__line {
+      width: 22px;
+      height: 4px;
+      border-radius: 2px;
+      display: flex;
+      gap: 0;
+      background: #fde68a;
+      i { display: block; height: 4px; flex: 1 1 50%; border-radius: 2px; background: #fde68a; }
+      &.is-yin { gap: 5px; background: transparent; i { background: #9aa6cf; } }
+    }
+    &.is-big &__line { width: 30px; height: 5px; }
+  }
+
+  /* 常驻：八卦全图网格 */
+  &__grid {
+    margin: 14px auto 0;
+    max-width: 680px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    @media (max-width: 520px) { grid-template-columns: repeat(2, 1fr); }
+    &__cell {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: var(--r-lg, 12px);
+      padding: 8px 6px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      cursor: pointer;
+      color: #e7ecff;
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+      &:hover { border-color: rgba(165, 180, 252, 0.6); background: rgba(255, 255, 255, 0.07); }
+      &.is-sel { border-color: #fde68a; box-shadow: 0 0 16px rgba(253, 230, 138, 0.4); background: rgba(253, 230, 138, 0.08); }
+    }
+    &__sym { font-size: 1.5rem; line-height: 1.1; }
+    &__name { font-size: 0.74rem; color: #f8faff; }
+    &__meta { font-size: 0.62rem; color: #93a0c8; }
   }
 }

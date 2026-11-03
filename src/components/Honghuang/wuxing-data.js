@@ -125,6 +125,11 @@ export const WUXING = [
   },
 ]
 
+/** 相生序（木→火→土→金→水→木），用于常驻「两环」图例与重布局 */
+export const SHENG_CYCLE = ['mu', 'huo', 'tu', 'jin', 'shui']
+/** 相克序（木→土→水→火→金→木），用于常驻「两环」图例与重布局 */
+export const KE_CYCLE = ['mu', 'tu', 'shui', 'huo', 'jin']
+
 /** 五行的相生环（闭链，依次相邻） */
 export const SHENG = [
   { from: 'mu', to: 'huo' },
@@ -156,3 +161,26 @@ export const WUXING_BY_KEY = WUXING.reduce((acc, w) => {
 
 /** 方位 → 角度（度）：北在上、顺时针（与星斗盘／九宫盘同向） */
 export const DIR_ANGLE = { 北: 0, 东: 90, 南: 180, 西: 270, 中: 0 }
+
+/**
+ * 两元素间的关系（以 selKey 为主体）。
+ * 返回 '生我'（selKey 被 otherKey 生）/ '我生'（selKey 生 otherKey）/
+ * '克我'（selKey 被 otherKey 克）/ '我克'（selKey 克 otherKey）/ null（同一元素）。
+ * 数据源自每个元素的 sheng / ke 字段，与 SHENG / KE 两环自洽。
+ * @param {string} selKey 主体元素 key
+ * @param {string} otherKey 另一元素 key
+ * @returns {('生我'|'我生'|'克我'|'我克'|null)} 关系标签
+ */
+export const wuxingRelation = (selKey, otherKey) => {
+  if (selKey === otherKey) return null
+  const s = WUXING_BY_KEY[selKey]
+  if (!s) return null
+  if (s.sheng.to === otherKey) return '我生'
+  if (s.sheng.from === otherKey) return '生我'
+  if (s.ke.to === otherKey) return '我克'
+  if (s.ke.from === otherKey) return '克我'
+  return null
+}
+
+/** 关系 → 类别（生系／克系），用于连线着色 */
+export const REL_KIND = { 生我: 'sheng', 我生: 'sheng', 克我: 'ke', 我克: 'ke' }

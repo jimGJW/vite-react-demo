@@ -154,3 +154,29 @@ export const GUA_BY_KEY = BAGUA.reduce((acc, g) => {
 }, {})
 /** 八纯卦按方位角的排序（用于环布） */
 export const GUA_RING = BAGUA.map((g) => ({ ...g, angle: DIR_ANGLE[g.direction] }))
+
+/** 三爻取反（阳↔阴），即「错卦」算法：乾☰(111) 错 坤☷(000) */
+const invertLines = (lines) => lines.split('').map((c) => (c === '1' ? '0' : '1')).join('')
+/** 三爻倒置（自下而上 ↔ 自上而下），即「综卦」算法：震☳(100) 综 艮☶(001) */
+const reverseLines = (lines) => lines.split('').reverse().join('')
+
+/**
+ * 错卦（对卦）：六爻全反，纯卦层面即三爻全反。
+ * @param {string} key 卦名
+ * @returns {string} 错卦名
+ */
+export const guaCuo = (key) => {
+  const target = invertLines(GUA_BY_KEY[key].lines)
+  return BAGUA.find((g) => g.lines === target).key
+}
+
+/**
+ * 综卦（覆卦）：整卦上下倒置。部分纯卦倒置后仍是自身（乾/离/坎/坤）。
+ * @param {string} key 卦名
+ * @returns {string} 综卦名（若为自身则返回同 key）
+ */
+export const guaZong = (key) => {
+  const target = reverseLines(GUA_BY_KEY[key].lines)
+  const g = BAGUA.find((x) => x.lines === target)
+  return g ? g.key : key
+}
