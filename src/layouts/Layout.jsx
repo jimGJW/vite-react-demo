@@ -67,17 +67,8 @@ function buildNavItems(t) {
   return [
     { key: '/', icon: <HomeOutlined />, label: t('nav.home') },
     {
-      key: 'group-ai', icon: <RobotOutlined />, label: t('nav.groupAi'),
-      children: [
-        { key: '/chatbot', icon: <MessageOutlined />, label: t('nav.chatbot') },
-        { key: '/share', icon: <ShareAltOutlined />, label: t('nav.share') },
-        { key: '/voice', icon: <AudioOutlined />, label: t('nav.voice') },
-        { key: '/agent', icon: <AimOutlined />, label: t('nav.agent') },
-      ],
-    },
-    {
-      /* 学习类目：把散落在 AI 与工具箱里的「学习向」入口归并到一处——
-         文档归类（AI 指南）、知识点总结（Agent 实验室）、知识点教学（React Hooks）、
+      /* 智学馆（原「学习类目」）：置于菜单最顶层，把散落在 AI 与工具箱里的「学习向」入口
+         归并到一处——文档归类（AI 指南）、知识点总结（Agent 实验室）、知识点教学（React Hooks）、
          函数图谱、以及两类快捷入口（命令面板 / 快捷助手），免得用户到处找。 */
       key: 'group-learn', icon: <BookOutlined />, label: t('nav.groupLearn'),
       children: [
@@ -87,6 +78,15 @@ function buildNavItems(t) {
         { key: '/functions', icon: <FunctionOutlined />, label: t('nav.functions') },
         { key: '/command-palette', icon: <CodeOutlined />, label: t('nav.commandPalette') },
         { key: '/assistant-demo', icon: <ThunderboltOutlined />, label: t('nav.assistantDemo') },
+      ],
+    },
+    {
+      key: 'group-ai', icon: <RobotOutlined />, label: t('nav.groupAi'),
+      children: [
+        { key: '/chatbot', icon: <MessageOutlined />, label: t('nav.chatbot') },
+        { key: '/share', icon: <ShareAltOutlined />, label: t('nav.share') },
+        { key: '/voice', icon: <AudioOutlined />, label: t('nav.voice') },
+        { key: '/agent', icon: <AimOutlined />, label: t('nav.agent') },
       ],
     },
     {

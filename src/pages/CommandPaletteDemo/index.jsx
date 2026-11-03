@@ -6,9 +6,11 @@
  * 文案走 i18n palette.* 键（新增键走 scripts/i18n-set.mjs）。
  * 改坏影响：演示页命令执行记录/关闭计数失效（面板本体在 @components）。
  */
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { Card, Statistic, Table } from 'antd'
 import CommandPalette from '@components/CommandPalette'
 import { useI18n } from '@i18n/index.js'
+import { Reveal } from '@/motion/index.jsx'
 import './index.scss'
 
 /**
@@ -110,54 +112,99 @@ export default function CommandPaletteDemo() {
     setCloseCount((c) => c + 1)
   }, [])
 
+  /* 两处参数表改用 antd Table，数据驱动、排序/响应式由 antd 接管（不再手写 <table>） */
+  const { propColumns, propData, fieldColumns, fieldData } = useMemo(() => {
+    const code = (v) => <code>{v}</code>
+    const propColumns = [
+      { title: t('palette.demo.thProp'), dataIndex: 'prop', key: 'prop', width: 140, render: code },
+      { title: t('palette.demo.thType'), dataIndex: 'type', key: 'type', width: 130, render: code },
+      { title: t('palette.demo.thDesc'), dataIndex: 'desc', key: 'desc' },
+    ]
+    const propData = [
+      {
+        key: 'commands',
+        prop: 'commands',
+        type: 'array',
+        desc: (
+          <>
+            {t('palette.demo.propCommands')}
+            <code>id</code> / <code>label</code> / <code>group</code> /{' '}
+            <code>icon</code> / <code>keywords</code> / <code>action</code>
+          </>
+        ),
+      },
+      { key: 'placeholder', prop: 'placeholder', type: 'string', desc: t('palette.demo.propPlaceholder') },
+      { key: 'onClose', prop: 'onClose', type: 'function', desc: t('palette.demo.propOnClose') },
+    ]
+    const fieldColumns = [
+      { title: t('palette.demo.thField'), dataIndex: 'field', key: 'field', width: 140, render: code },
+      { title: t('palette.demo.thType'), dataIndex: 'type', key: 'type', width: 150, render: code },
+      { title: t('palette.demo.thDesc'), dataIndex: 'desc', key: 'desc' },
+    ]
+    const fieldData = [
+      { key: 'id', field: 'id', type: 'string', desc: t('palette.demo.fieldId') },
+      { key: 'label', field: 'label', type: 'string', desc: t('palette.demo.fieldLabel') },
+      { key: 'group', field: 'group', type: 'string', desc: t('palette.demo.fieldGroup') },
+      { key: 'icon', field: 'icon', type: 'any', desc: t('palette.demo.fieldIcon') },
+      { key: 'keywords', field: 'keywords', type: 'string | string[]', desc: t('palette.demo.fieldKeywords') },
+      { key: 'action', field: 'action', type: '(cmd) => void', desc: t('palette.demo.fieldAction') },
+    ]
+    return { propColumns, propData, fieldColumns, fieldData }
+  }, [t])
+
   return (
     <div className="page-card command-palette-demo">
-      <h1>{t('palette.demo.title')}</h1>
-      <p className="demo-lead">
-        {t('palette.demo.leadBefore')}
-        <kbd>⌘K</kbd>
-        {t('palette.demo.leadMac')}
-        <kbd>Ctrl K</kbd>
-        {t('palette.demo.leadWin')}
-        <kbd>↑</kbd>
-        <kbd>↓</kbd>
-        {t('palette.demo.leadSelect')}
-        <kbd>↵</kbd>
-        {t('palette.demo.leadRun')}
-        <kbd>ESC</kbd>
-        {t('palette.demo.leadClose')}
-      </p>
+      <Reveal type="fade-up">
+        <h1>{t('palette.demo.title')}</h1>
+        <p className="demo-lead">
+          {t('palette.demo.leadBefore')}
+          <kbd>⌘K</kbd>
+          {t('palette.demo.leadMac')}
+          <kbd>Ctrl K</kbd>
+          {t('palette.demo.leadWin')}
+          <kbd>↑</kbd>
+          <kbd>↓</kbd>
+          {t('palette.demo.leadSelect')}
+          <kbd>↵</kbd>
+          {t('palette.demo.leadRun')}
+          <kbd>ESC</kbd>
+          {t('palette.demo.leadClose')}
+        </p>
 
-      <div className="demo-hint-box">
-        <span className="demo-hint-keys">
-          <kbd>⌘</kbd>
-          <kbd>K</kbd>
-        </span>
-        <span className="demo-hint-text">{t('palette.demo.hintText')}</span>
-      </div>
-
-      <CommandPalette
-        commands={commands}
-        placeholder={t('palette.demo.placeholder')}
-        onClose={handleClose}
-      />
-
-      <h2>{t('palette.demo.feedbackTitle')}</h2>
-      <div className="demo-state">
-        <div className="demo-state-card">
-          <div className="demo-state-label">{t('palette.demo.lastCommand')}</div>
-          <div className="demo-state-value">
-            {last ? last.label : t('palette.demo.none')}
-          </div>
+        <div className="demo-hint-box">
+          <span className="demo-hint-keys">
+            <kbd>⌘</kbd>
+            <kbd>K</kbd>
+          </span>
+          <span className="demo-hint-text">{t('palette.demo.hintText')}</span>
         </div>
-        <div className="demo-state-card">
-          <div className="demo-state-label">{t('palette.demo.closeCount')}</div>
-          <div className="demo-state-value">{closeCount}</div>
-        </div>
-      </div>
 
-      <h2>{t('palette.demo.usageTitle')}</h2>
-      <pre className="demo-code">{`import CommandPalette from '../components/CommandPalette'
+        <CommandPalette
+          commands={commands}
+          placeholder={t('palette.demo.placeholder')}
+          onClose={handleClose}
+        />
+      </Reveal>
+
+      <Reveal type="fade-up" delay={0.04}>
+        <h2>{t('palette.demo.feedbackTitle')}</h2>
+        <div className="demo-state" style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+          <Card size="small" className="demo-state-card" style={{ flex: '1 1 200px' }}>
+            <div className="demo-state-label">{t('palette.demo.lastCommand')}</div>
+            <div className="demo-state-value">
+              {last ? last.label : t('palette.demo.none')}
+            </div>
+          </Card>
+          <Card size="small" className="demo-state-card" style={{ flex: '1 1 200px' }}>
+            <Statistic title={t('palette.demo.closeCount')} value={closeCount} />
+          </Card>
+        </div>
+      </Reveal>
+
+      <Reveal type="fade-up" delay={0.08}>
+        <h2>{t('palette.demo.usageTitle')}</h2>
+        <Card size="small" className="demo-code-card">
+          <pre className="demo-code">{`import CommandPalette from '../components/CommandPalette'
 
 
 <CommandPalette
@@ -165,99 +212,30 @@ export default function CommandPaletteDemo() {
   placeholder="搜索命令…"
   onClose={() => console.log('closed')}
 />`}</pre>
+        </Card>
+      </Reveal>
 
-      <h2>{t('palette.demo.propsTitle')}</h2>
-      <table className="demo-table">
-        <thead>
-          <tr>
-            <th>{t('palette.demo.thProp')}</th>
-            <th>{t('palette.demo.thType')}</th>
-            <th>{t('palette.demo.thDesc')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <code>commands</code>
-            </td>
-            <td>array</td>
-            <td>
-              {t('palette.demo.propCommands')}
-              <code>id</code> / <code>label</code> / <code>group</code> /{' '}
-              <code>icon</code> / <code>keywords</code> / <code>action</code>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <code>placeholder</code>
-            </td>
-            <td>string</td>
-            <td>{t('palette.demo.propPlaceholder')}</td>
-          </tr>
-          <tr>
-            <td>
-              <code>onClose</code>
-            </td>
-            <td>function</td>
-            <td>{t('palette.demo.propOnClose')}</td>
-          </tr>
-        </tbody>
-      </table>
+      <Reveal type="fade-up" delay={0.12}>
+        <h2>{t('palette.demo.propsTitle')}</h2>
+        <Table
+          size="small"
+          columns={propColumns}
+          dataSource={propData}
+          pagination={false}
+          bordered
+        />
+      </Reveal>
 
-      <h2>{t('palette.demo.cmdFieldsTitle')}</h2>
-      <table className="demo-table">
-        <thead>
-          <tr>
-            <th>{t('palette.demo.thField')}</th>
-            <th>{t('palette.demo.thType')}</th>
-            <th>{t('palette.demo.thDesc')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <code>id</code>
-            </td>
-            <td>string</td>
-            <td>{t('palette.demo.fieldId')}</td>
-          </tr>
-          <tr>
-            <td>
-              <code>label</code>
-            </td>
-            <td>string</td>
-            <td>{t('palette.demo.fieldLabel')}</td>
-          </tr>
-          <tr>
-            <td>
-              <code>group</code>
-            </td>
-            <td>string</td>
-            <td>{t('palette.demo.fieldGroup')}</td>
-          </tr>
-          <tr>
-            <td>
-              <code>icon</code>
-            </td>
-            <td>any</td>
-            <td>{t('palette.demo.fieldIcon')}</td>
-          </tr>
-          <tr>
-            <td>
-              <code>keywords</code>
-            </td>
-            <td>string | string[]</td>
-            <td>{t('palette.demo.fieldKeywords')}</td>
-          </tr>
-          <tr>
-            <td>
-              <code>action</code>
-            </td>
-            <td>(cmd) =&gt; void</td>
-            <td>{t('palette.demo.fieldAction')}</td>
-          </tr>
-        </tbody>
-      </table>
+      <Reveal type="fade-up" delay={0.16}>
+        <h2>{t('palette.demo.cmdFieldsTitle')}</h2>
+        <Table
+          size="small"
+          columns={fieldColumns}
+          dataSource={fieldData}
+          pagination={false}
+          bordered
+        />
+      </Reveal>
     </div>
   )
 }

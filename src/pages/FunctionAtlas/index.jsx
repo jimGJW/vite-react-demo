@@ -27,6 +27,7 @@ import {
 } from 'antd'
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Page, Section } from '@components/PageShell/index.jsx'
+import { Reveal } from '@/motion/index.jsx'
 import { useI18n } from '@i18n/index.js'
 import {
   useFunctionIndex,
@@ -369,6 +370,7 @@ function FunctionAtlas() {
 
       {index ? (
         <>
+          <Reveal type="fade-up">
           <Section title={t('functionAtlas.kpiTitle')}>
             <div className="fn-atlas__kpis">
               <Card size="small" className="fn-atlas__kpi">
@@ -390,8 +392,10 @@ function FunctionAtlas() {
               </Card>
             </div>
           </Section>
+          </Reveal>
 
           {/* 类型分布：一条按占比堆叠的色带 + 可点图例（点中即筛选，再点取消） */}
+          <Reveal type="fade-up" delay={0.05}>
           <Section title={t('functionAtlas.kindDistTitle')}>
             <div className="fn-atlas__dist">
               <div className="fn-atlas__dist-bar">
@@ -421,7 +425,9 @@ function FunctionAtlas() {
               </div>
             </div>
           </Section>
+          </Reveal>
 
+          <Reveal type="fade-up" delay={0.1}>
           <Section title={t('functionAtlas.browseTitle')}>
             <div className="fn-atlas__toolbar">
               <Input.Search
@@ -555,12 +561,15 @@ function FunctionAtlas() {
               </div>
             </div>
           </Section>
+          </Reveal>
 
+          <Reveal type="fade-up" delay={0.15}>
           <Section title={t('functionAtlas.noteTitle')}>
             <Paragraph type="secondary" className="fn-atlas__note">
               {t('functionAtlas.note')}
             </Paragraph>
           </Section>
+          </Reveal>
         </>
       ) : null}
 

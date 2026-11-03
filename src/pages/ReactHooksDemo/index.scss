@@ -651,3 +651,17 @@
   .rh-metrics > .rh-metric { animation: none !important; }
   .rh-api:hover { padding-inline: 0; }
 }
+
+/* —— 核心 API 卡片（antd Card 容器，仅补充代码/描述排版） —— */
+.rh-api-card__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+  font-size: 0.86rem;
+  color: var(--c-accent, #722ed1);
+}
+
+.rh-api-card__desc {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--c-text-3, #888);
+}

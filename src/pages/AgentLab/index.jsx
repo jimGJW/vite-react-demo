@@ -1,17 +1,24 @@
-import { Card, Col, Row, Space, Tag, Typography } from 'antd'
+import { Card, Col, Row, Space, Spin, Tag, Typography } from 'antd'
 import { Tabs } from 'antd'
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { ChatBot, createMockApi } from '@components/ChatBot/index.js'
 import { NewMark } from '@components/Changelog/NewMark.jsx'
 import { useI18n } from '@i18n/index.js'
-import CompareLab from './components/CompareLab.jsx'
-import FrameworkTab from './components/FrameworkTab.jsx'
 import GuideModal from './components/GuideModal.jsx'
-import KnowledgeTab from './components/KnowledgeTab.jsx'
-import PromptTab from './components/PromptTab.jsx'
+import { Reveal } from '@/motion/index.jsx'
 import { FRAMEWORKS, KNOWLEDGE, PROMPTS } from './agentData.js'
 import { agentAnswers } from './agentAnswers.js'
 import './index.scss'
+
+/* 知识点 / 框架 / 提示词三页签与对比实验室各自独立成块，按需懒加载——
+   首屏只进当前页签 + ChatBot，把 20+ demo 组件挡在初始 chunk 之外（资源优化） */
+const KnowledgeTab = lazy(() => import('./components/KnowledgeTab.jsx'))
+const FrameworkTab = lazy(() => import('./components/FrameworkTab.jsx'))
+const PromptTab = lazy(() => import('./components/PromptTab.jsx'))
+const CompareLab = lazy(() => import('./components/CompareLab.jsx'))
+
+/* 懒加载占位：模块级常量，引用稳定，避免每次渲染重建触发 hook 依赖告警 */
+const TAB_FALLBACK = <div style={{ padding: 24, textAlign: 'center' }}><Spin /></div>
 
 const { Title, Paragraph } = Typography
 
@@ -42,44 +49,52 @@ export default function AgentLab() {
   ], [t])
 
   const tabItems = useMemo(() => [
-    { key: 'knowledge', label: t('agent.tabKnowledge'), children: <KnowledgeTab /> },
-    { key: 'frameworks', label: t('agent.tabFrameworks'), children: <FrameworkTab /> },
-    { key: 'prompts', label: t('agent.tabPrompts'), children: <PromptTab /> },
+    { key: 'knowledge', label: t('agent.tabKnowledge'), children: <Suspense fallback={TAB_FALLBACK}><KnowledgeTab /></Suspense> },
+    { key: 'frameworks', label: t('agent.tabFrameworks'), children: <Suspense fallback={TAB_FALLBACK}><FrameworkTab /></Suspense> },
+    { key: 'prompts', label: t('agent.tabPrompts'), children: <Suspense fallback={TAB_FALLBACK}><PromptTab /></Suspense> },
   ], [t])
 
   return (
     <div className="agent-lab">
-      <div className="agent-lab__head page-hero">
-        <Title level={3} style={{ marginBottom: 6 }}>
-          {t('agent.title')} <NewMark route="/agent-lab" />
-        </Title>
-        <Paragraph type="secondary" style={{ marginBottom: 10 }}>{t('agent.desc')}</Paragraph>
-        <Space wrap size={6} style={{ marginBottom: 4 }}>
-          {kpis.map((k) => (
-            <Tag key={k.label} color="geekblue">{`${k.label} · ${k.n}`}</Tag>
-          ))}
-          <GuideModal />
-        </Space>
-      </div>
+      <Reveal type="fade-up">
+        <div className="agent-lab__head page-hero">
+          <Title level={3} style={{ marginBottom: 6 }}>
+            {t('agent.title')} <NewMark route="/agent-lab" />
+          </Title>
+          <Paragraph type="secondary" style={{ marginBottom: 10 }}>{t('agent.desc')}</Paragraph>
+          <Space wrap size={6} style={{ marginBottom: 4 }}>
+            {kpis.map((k) => (
+              <Tag key={k.label} color="geekblue">{`${k.label} · ${k.n}`}</Tag>
+            ))}
+            <GuideModal />
+          </Space>
+        </div>
+      </Reveal>
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} xl={13}>
-          <ChatBot
-            api={api}
-            title={t('agent.chatTitle')}
-            subtitle={t('agent.chatSubtitle')}
-            height={680}
-            recommend={recommend}
-          />
-        </Col>
-        <Col xs={24} xl={11}>
-          <Card size="small" className="agent-lab__panel">
-            <Tabs items={tabItems} size="small" destroyOnHidden />
-          </Card>
-        </Col>
-      </Row>
+      <Reveal type="fade-up" delay={0.06}>
+        <Row gutter={[16, 16]}>
+          <Col xs={24} xl={13}>
+            <ChatBot
+              api={api}
+              title={t('agent.chatTitle')}
+              subtitle={t('agent.chatSubtitle')}
+              height={680}
+              recommend={recommend}
+            />
+          </Col>
+          <Col xs={24} xl={11}>
+            <Card size="small" className="agent-lab__panel">
+              <Tabs items={tabItems} size="small" destroyOnHidden />
+            </Card>
+          </Col>
+        </Row>
+      </Reveal>
 
-      <CompareLab />
+      <Reveal type="fade-up" delay={0.12}>
+        <Suspense fallback={<div style={{ padding: 32, textAlign: 'center' }}><Spin /></div>}>
+          <CompareLab />
+        </Suspense>
+      </Reveal>
     </div>
   )
 }

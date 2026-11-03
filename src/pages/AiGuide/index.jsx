@@ -12,6 +12,7 @@ import { memo, useCallback, useMemo, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Page, Section } from '@components/PageShell/index.jsx'
+import { Reveal } from '@/motion/index.jsx'
 import { useI18n } from '@i18n/index.js'
 import { countListItems, countTableRows, filterBlocks, splitBlocks, splitSections } from '@lib/markdownSections.js'
 import rawGuide from '@root/docs/FRONTEND-AI-GUIDE.md?raw'
@@ -147,44 +148,50 @@ function AiGuide() {
         </Space>
       )}
     >
-      <Section title={t('aiGuide.docSwitch')}>
-        <Segmented options={segmentOptions} value={docKey} onChange={onDocChange} />
-      </Section>
+      <Reveal type="fade-up">
+        <Section title={t('aiGuide.docSwitch')}>
+          <Segmented options={segmentOptions} value={docKey} onChange={onDocChange} />
+        </Section>
+      </Reveal>
 
-      <Section title={t('aiGuide.searchTitle')}>
-        <div className="ai-guide__toolbar">
-          <Input.Search
-            allowClear
-            value={keyword}
-            onChange={onSearch}
-            placeholder={t('aiGuide.searchPlaceholder')}
-            style={{ maxWidth: 420 }}
-          />
-          <Text type="secondary" className="ai-guide__hint">{t('aiGuide.searchHint')}</Text>
-        </div>
-        <div className="ai-guide__meta">
-          <Paragraph type="secondary" style={{ marginBottom: 4 }}>{t('aiGuide.sourceNote')}</Paragraph>
-          <Space size={8} wrap>
-            <Tag>{t('aiGuide.docPath')} · {doc.path}</Tag>
-            <Tag color="green">{t('aiGuide.cloudTag')}</Tag>
-            <Button
-              size="small"
-              type="link"
-              href="https://www.workbuddy.cn/space/d/raWWCkyihtVX5kMUt4O8op"
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t('aiGuide.cloudLink')}
-            </Button>
-          </Space>
-        </div>
-      </Section>
+      <Reveal type="fade-up" delay={0.06}>
+        <Section title={t('aiGuide.searchTitle')}>
+          <div className="ai-guide__toolbar">
+            <Input.Search
+              allowClear
+              value={keyword}
+              onChange={onSearch}
+              placeholder={t('aiGuide.searchPlaceholder')}
+              style={{ maxWidth: 420 }}
+            />
+            <Text type="secondary" className="ai-guide__hint">{t('aiGuide.searchHint')}</Text>
+          </div>
+          <div className="ai-guide__meta">
+            <Paragraph type="secondary" style={{ marginBottom: 4 }}>{t('aiGuide.sourceNote')}</Paragraph>
+            <Space size={8} wrap>
+              <Tag>{t('aiGuide.docPath')} · {doc.path}</Tag>
+              <Tag color="green">{t('aiGuide.cloudTag')}</Tag>
+              <Button
+                size="small"
+                type="link"
+                href="https://www.workbuddy.cn/space/d/raWWCkyihtVX5kMUt4O8op"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t('aiGuide.cloudLink')}
+              </Button>
+            </Space>
+          </div>
+        </Section>
+      </Reveal>
 
-      <Section title={t('aiGuide.contentTitle')}>
-        <Card size="small" className="ai-guide__card">
-          <Tabs items={items} size="small" destroyOnHidden />
-        </Card>
-      </Section>
+      <Reveal type="fade-up" delay={0.12}>
+        <Section title={t('aiGuide.contentTitle')}>
+          <Card size="small" className="ai-guide__card">
+            <Tabs items={items} size="small" destroyOnHidden />
+          </Card>
+        </Section>
+      </Reveal>
     </Page>
   )
 }
