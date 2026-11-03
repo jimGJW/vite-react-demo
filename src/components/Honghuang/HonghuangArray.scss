@@ -195,12 +195,12 @@
   width: min(480px, 74vw);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, #1e1b4b 0%, #0f172a 52%, #020617 100%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: radial-gradient(circle at 50% 50%, #2a2756 0%, #181d3c 52%, #0e1630 100%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow:
     0 24px 60px rgba(15, 23, 42, 0.5),
     0 0 80px rgba(99, 102, 241, 0.16),
-    inset 0 0 70px rgba(2, 6, 23, 0.75);
+    inset 0 0 70px rgba(7, 12, 32, 0.55);
 }
 
 /* 二十八宿硬边色轮：rotate(90°) scaleX(-1) 把「周天色角」翻成盘面屏幕角 */

@@ -1,10 +1,11 @@
 /* 五行阵 · 深空盘自包含样式（与 .hh / .jg 同系深色星盘） */
 
 .wx {
-  --wx-bg: radial-gradient(circle at 50% 38%, #1b2540 0%, #0e1430 55%, #070b1c 100%);
+  --wx-bg: radial-gradient(circle at 50% 34%, #34436e 0%, #233052 54%, #1a2645 100%);
   --wx-line-sheng: #fbbf24;
   --wx-line-ke: #fb7185;
-  color: #e7ecff;
+  --wx-ink: rgba(20, 28, 52, 0.92);
+  color: #eef2ff;
   display: block;
 
   &__head {
@@ -52,24 +53,26 @@
   }
   &__seg {
     display: inline-flex;
-    gap: 2px;
+    gap: 3px;
     padding: 3px;
     border-radius: var(--r-lg, 12px);
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     button {
       appearance: none;
-      border: 0;
-      background: transparent;
-      color: #dbe2fb;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #eef2ff;
       font: inherit;
       font-size: 0.78rem;
+      font-weight: 600;
       padding: 5px 12px;
       border-radius: var(--r-md, 8px);
       cursor: pointer;
-      transition: background 0.16s ease, color 0.16s ease;
-      &:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
-      &.on { background: var(--pg-accent, #6366f1); color: #fff; box-shadow: 0 0 12px rgba(99, 102, 241, 0.5); }
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      &:hover { color: #fff; background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.4); }
+      &.on { background: var(--pg-accent, #6366f1); color: #fff; border-color: var(--pg-accent, #6366f1); box-shadow: 0 0 12px rgba(99, 102, 241, 0.55); }
+      &:disabled { color: #9aa6cf; background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.16); cursor: not-allowed; }
     }
   }
   &__progress {
@@ -108,8 +111,8 @@
     aspect-ratio: 1 / 1;
     border-radius: 50%;
     background: var(--wx-bg);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.6), inset 0 0 60px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.55), inset 0 0 60px rgba(0, 0, 0, 0.26);
     overflow: hidden;
   }
   &__lines {
@@ -137,8 +140,8 @@
     align-items: center;
     justify-content: center;
     gap: 1px;
-    border: 1.5px solid color-mix(in srgb, var(--c) 75%, transparent);
-    background: color-mix(in srgb, var(--c) 34%, rgba(10, 14, 32, 0.9));
+    border: 1.5px solid color-mix(in srgb, var(--c) 85%, transparent);
+    background: color-mix(in srgb, var(--c) 46%, var(--wx-ink, rgba(20, 28, 52, 0.92)));
     color: #fff;
     cursor: pointer;
     transition: left 0.5s cubic-bezier(.22,.61,.36,1), top 0.5s cubic-bezier(.22,.61,.36,1),
@@ -152,7 +155,7 @@
     &.is-center {
       width: 70px; height: 70px;
       border-color: rgba(251, 191, 36, 0.6);
-      background: radial-gradient(circle, rgba(251, 191, 36, 0.25), rgba(10, 14, 32, 0.92));
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.3), var(--wx-ink, rgba(20, 28, 52, 0.92)));
     }
     /* 重新布局后：非选中节点变暗，关系标签浮出 */
     &.is-dim { opacity: 0.78; }
@@ -165,9 +168,9 @@
       padding: 1px 5px;
       border-radius: 999px;
       white-space: nowrap;
-      background: rgba(10, 14, 32, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #c7d0ee;
+      background: var(--wx-ink, rgba(20, 28, 52, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #e7ecff;
     }
   }
   &__core.is-dim { opacity: 0.35; transition: opacity 0.3s ease; }
@@ -182,7 +185,7 @@
     align-items: center;
     justify-content: center;
     border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(10, 14, 32, 0.85);
+    background: var(--wx-ink, rgba(20, 28, 52, 0.92));
     color: #fde68a;
     cursor: default;
     &__taiji { font-size: 1.4rem; line-height: 1; }
@@ -280,10 +283,10 @@
       gap: 3px;
       padding: 3px 9px;
       border-radius: 999px;
-      border: 1px solid color-mix(in srgb, var(--c) 72%, transparent);
-      background: color-mix(in srgb, var(--c) 30%, rgba(10, 14, 32, 0.9));
+      border: 1px solid color-mix(in srgb, var(--c) 80%, transparent);
+      background: color-mix(in srgb, var(--c) 40%, var(--wx-ink, rgba(20, 28, 52, 0.92)));
       b { font-size: 0.84rem; color: #fff; }
-      i { font-size: 0.6rem; font-style: normal; color: #e7ecff; }
+      i { font-size: 0.6rem; font-style: normal; color: #eef2ff; }
     }
     &__arrow {
       font-size: 0.7rem;

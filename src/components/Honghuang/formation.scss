@@ -7,10 +7,11 @@
    ===================================================================== */
 
 .fm {
-  --fm-bg: radial-gradient(circle at 50% 38%, #1b2540 0%, #0e1430 55%, #070b1c 100%);
+  --fm-bg: radial-gradient(circle at 50% 34%, #34436e 0%, #233052 54%, #1a2645 100%);
   --fm-accent: #6366f1;
   --fm-glow: rgba(99, 102, 241, 0.5);
-  color: #e7ecff;
+  --fm-ink: rgba(20, 28, 52, 0.92);
+  color: #eef2ff;
   display: block;
 
   /* ---- 标题与导语 ---- */
@@ -61,24 +62,26 @@
   }
   &__seg {
     display: inline-flex;
-    gap: 2px;
+    gap: 3px;
     padding: 3px;
     border-radius: var(--r-lg, 12px);
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     button {
       appearance: none;
-      border: 0;
-      background: transparent;
-      color: #c7d0ee;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #eef2ff;
       font: inherit;
       font-size: 0.78rem;
+      font-weight: 600;
       padding: 5px 12px;
       border-radius: var(--r-md, 8px);
       cursor: pointer;
-      transition: background 0.16s ease, color 0.16s ease;
-      &:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
-      &.on { background: var(--fm-accent, #6366f1); color: #fff; }
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      &:hover { color: #fff; background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.4); }
+      &.on { background: var(--fm-accent, #6366f1); color: #fff; border-color: var(--fm-accent, #6366f1); box-shadow: 0 0 12px rgba(99, 102, 241, 0.55); }
+      &:disabled { color: #9aa6cf; background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.16); cursor: not-allowed; }
     }
   }
   &__progress {
@@ -120,8 +123,8 @@
     aspect-ratio: 1 / 1;
     border-radius: 50%;
     background: var(--fm-bg);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.6), inset 0 0 60px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.55), inset 0 0 60px rgba(0, 0, 0, 0.26);
     overflow: hidden;
   }
   &__lines {
@@ -155,8 +158,8 @@
     align-items: center;
     justify-content: center;
     gap: 1px;
-    border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
-    background: color-mix(in srgb, var(--c) 22%, rgba(10, 14, 32, 0.9));
+    border: 1.5px solid color-mix(in srgb, var(--c) 80%, transparent);
+    background: color-mix(in srgb, var(--c) 42%, var(--fm-ink, rgba(20, 28, 52, 0.92)));
     color: #fff;
     cursor: pointer;
     transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
@@ -183,7 +186,7 @@
     justify-content: center;
     gap: 1px;
     border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(10, 14, 32, 0.85);
+    background: var(--fm-ink, rgba(20, 28, 52, 0.92));
     color: #fde68a;
     cursor: default;
     b { font-size: 0.95rem; line-height: 1.1; }

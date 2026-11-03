@@ -6,17 +6,17 @@
    ===================================================================== */
 
 .zhen-nav {
-  --zn-border: rgba(255, 255, 255, 0.14);
+  --zn-border: rgba(165, 180, 252, 0.32);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 14px;
   padding: 12px 14px;
   border-radius: var(--r-lg, 14px);
-  background: rgba(16, 22, 46, 0.72);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.26) 0%, rgba(49, 55, 110, 0.42) 100%);
   border: 1px solid var(--zn-border);
   backdrop-filter: blur(8px);
-  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.55);
   margin-bottom: 18px;
 
   /* ---- 标题徽标 ---- */
@@ -49,8 +49,8 @@
     gap: 6px;
     padding: 5px 12px;
     border-radius: 999px;
-    border: 1.5px solid color-mix(in srgb, var(--c) 68%, transparent);
-    background: color-mix(in srgb, var(--c) 30%, rgba(10, 14, 32, 0.6));
+    border: 1.5px solid color-mix(in srgb, var(--c) 82%, transparent);
+    background: color-mix(in srgb, var(--c) 42%, rgba(30, 38, 66, 0.55));
     color: #eef2ff;
     font-size: 0.78rem;
     line-height: 1.4;
@@ -61,16 +61,16 @@
     transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
     &:hover {
       color: #fff;
-      background: color-mix(in srgb, var(--c) 46%, rgba(10, 14, 32, 0.72));
-      box-shadow: 0 0 16px color-mix(in srgb, var(--c) 62%, transparent);
+      background: color-mix(in srgb, var(--c) 56%, rgba(30, 38, 66, 0.6));
+      box-shadow: 0 0 16px color-mix(in srgb, var(--c) 66%, transparent);
       transform: translateY(-1px);
     }
     &.is-active {
       color: #0b1020;
-      background: color-mix(in srgb, var(--c) 78%, rgba(10, 14, 32, 0.1));
-      border-color: color-mix(in srgb, var(--c) 92%, transparent);
-      box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 92%, transparent),
-        0 0 18px color-mix(in srgb, var(--c) 60%, transparent);
+      background: color-mix(in srgb, var(--c) 84%, rgba(30, 38, 66, 0.08));
+      border-color: color-mix(in srgb, var(--c) 95%, transparent);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 95%, transparent),
+        0 0 18px color-mix(in srgb, var(--c) 66%, transparent);
       cursor: default;
     }
   }
@@ -92,9 +92,9 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      border: 1px solid color-mix(in srgb, var(--c-accent, #6366f1) 55%, transparent);
-      background: rgba(255, 255, 255, 0.09);
-      color: #e7ecff;
+      border: 1px solid color-mix(in srgb, var(--c-accent, #6366f1) 60%, transparent);
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
       font: inherit;
       font-size: 0.74rem;
       font-weight: 600;
@@ -106,7 +106,7 @@
       &:hover {
         color: #fff;
         border-color: var(--c-accent, #6366f1);
-        background: rgba(99, 102, 241, 0.28);
+        background: rgba(99, 102, 241, 0.42);
       }
     }
   }

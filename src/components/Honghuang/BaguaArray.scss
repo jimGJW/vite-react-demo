@@ -2,7 +2,8 @@
 
 .bg {
   --bg-line: #818cf8;
-  color: #e7ecff;
+  --bg-ink: rgba(20, 28, 52, 0.92);
+  color: #eef2ff;
   display: block;
 
   &__head {
@@ -50,24 +51,26 @@
   }
   &__seg {
     display: inline-flex;
-    gap: 2px;
+    gap: 3px;
     padding: 3px;
     border-radius: var(--r-lg, 12px);
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     button {
       appearance: none;
-      border: 0;
-      background: transparent;
-      color: #dbe2fb;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #eef2ff;
       font: inherit;
       font-size: 0.78rem;
+      font-weight: 600;
       padding: 5px 12px;
       border-radius: var(--r-md, 8px);
       cursor: pointer;
-      transition: background 0.16s ease, color 0.16s ease;
-      &:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
-      &:disabled { opacity: 0.45; cursor: default; }
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      &:hover { color: #fff; background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.4); }
+      &:disabled { color: #9aa6cf; background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.16); cursor: not-allowed; }
+      &.on { background: var(--bg-line, #818cf8); color: #0b1020; border-color: var(--bg-line, #818cf8); box-shadow: 0 0 12px rgba(129, 140, 248, 0.55); }
     }
   }
   &__progress {
@@ -105,9 +108,9 @@
     width: 100%;
     aspect-ratio: 1 / 1;
     border-radius: 50%;
-    background: radial-gradient(circle at 50% 38%, #1b2540 0%, #0e1430 55%, #070b1c 100%);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.6), inset 0 0 60px rgba(0, 0, 0, 0.4);
+    background: radial-gradient(circle at 50% 34%, #34436e 0%, #233052 54%, #1a2645 100%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.55), inset 0 0 60px rgba(0, 0, 0, 0.26);
     overflow: hidden;
   }
 
@@ -122,8 +125,8 @@
     align-items: center;
     justify-content: center;
     gap: 1px;
-    border: 1.5px solid color-mix(in srgb, var(--c) 65%, transparent);
-    background: color-mix(in srgb, var(--c) 28%, rgba(10, 14, 32, 0.92));
+    border: 1.5px solid color-mix(in srgb, var(--c) 82%, transparent);
+    background: color-mix(in srgb, var(--c) 44%, var(--bg-ink, rgba(20, 28, 52, 0.92)));
     color: #fff;
     cursor: pointer;
     transition: left 0.5s cubic-bezier(.22,.61,.36,1), top 0.5s cubic-bezier(.22,.61,.36,1),
@@ -145,7 +148,7 @@
       padding: 1px 5px;
       border-radius: 999px;
       white-space: nowrap;
-      background: rgba(10, 14, 32, 0.92);
+      background: var(--bg-ink, rgba(20, 28, 52, 0.95));
       border: 1px solid rgba(253, 230, 138, 0.6);
       color: #fde68a;
     }
@@ -161,7 +164,7 @@
     align-items: center;
     justify-content: center;
     border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(10, 14, 32, 0.85);
+    background: var(--bg-ink, rgba(20, 28, 52, 0.92));
     color: #fde68a;
     cursor: default;
     transition: opacity 0.3s ease;
@@ -259,8 +262,8 @@
     @media (max-width: 520px) { grid-template-columns: repeat(2, 1fr); }
     &__cell {
       appearance: none;
-      border: 1.5px solid color-mix(in srgb, var(--c) 52%, transparent);
-      background: color-mix(in srgb, var(--c) 18%, rgba(10, 14, 32, 0.6));
+      border: 1.5px solid color-mix(in srgb, var(--c) 70%, transparent);
+      background: color-mix(in srgb, var(--c) 30%, var(--bg-ink, rgba(20, 28, 52, 0.7)));
       border-radius: var(--r-lg, 12px);
       padding: 8px 6px 10px;
       display: flex;
@@ -268,10 +271,10 @@
       align-items: center;
       gap: 1px;
       cursor: pointer;
-      color: #e7ecff;
+      color: #eef2ff;
       transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
-      &:hover { border-color: color-mix(in srgb, var(--c) 80%, transparent); background: color-mix(in srgb, var(--c) 30%, rgba(10, 14, 32, 0.7)); }
-      &.is-sel { border-color: #fde68a; box-shadow: 0 0 18px rgba(253, 230, 138, 0.5); background: color-mix(in srgb, var(--c) 36%, rgba(10, 14, 32, 0.8)); }
+      &:hover { border-color: color-mix(in srgb, var(--c) 85%, transparent); background: color-mix(in srgb, var(--c) 42%, var(--bg-ink, rgba(20, 28, 52, 0.75))); }
+      &.is-sel { border-color: #fde68a; box-shadow: 0 0 18px rgba(253, 230, 138, 0.55); background: color-mix(in srgb, var(--c) 46%, var(--bg-ink, rgba(20, 28, 52, 0.82))); }
     }
     &__sym { font-size: 1.5rem; line-height: 1.1; color: var(--c); }
     &__name { font-size: 0.74rem; color: #f8faff; }
