@@ -195,12 +195,12 @@
   width: min(480px, 74vw);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, #2a2756 0%, #181d3c 52%, #0e1630 100%);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: radial-gradient(circle at 50% 50%, #f6f9ff 0%, #e6edff 56%, #d3defb 100%);
+  border: 1px solid rgba(99, 102, 241, 0.3);
   box-shadow:
-    0 24px 60px rgba(15, 23, 42, 0.5),
-    0 0 80px rgba(99, 102, 241, 0.16),
-    inset 0 0 70px rgba(7, 12, 32, 0.55);
+    0 24px 60px rgba(31, 41, 90, 0.3),
+    0 0 80px rgba(99, 102, 241, 0.12),
+    inset 0 0 70px rgba(99, 102, 241, 0.08);
 }
 
 /* 二十八宿硬边色轮：rotate(90°) scaleX(-1) 把「周天色角」翻成盘面屏幕角 */
@@ -343,10 +343,10 @@
 .hh-star.is-sel {
   --s: 3.2;
   opacity: 1;
-  background: #fff;
+  background: var(--c);
   animation: none;
   z-index: 4;
-  box-shadow: 0 0 14px 3px rgba(255, 255, 255, 1), 0 0 30px 8px var(--c);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 16px 4px var(--c), 0 0 30px 8px color-mix(in srgb, var(--c) 60%, transparent);
 }
 
 /* 点宫 / 点宿：整扇亮起，其余压暗 */
@@ -383,12 +383,12 @@
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: rgba(226, 232, 240, 0.55);
+  color: rgba(30, 41, 70, 0.6);
   cursor: pointer;
   transform: rotate(var(--angle)) translateY(calc(-1 * var(--hh-r-max) * 1.03)) rotate(calc(-1 * var(--angle)));
   transition: color var(--t-fast), text-shadow var(--t-fast);
 
-  &:hover { color: #fff; text-shadow: 0 0 8px var(--c); }
+  &:hover { color: var(--c); text-shadow: 0 0 8px color-mix(in srgb, var(--c) 45%, transparent); }
 
   &.on {
     color: var(--c);
@@ -446,7 +446,7 @@
   transform: translate(-50%, 26px);
   font-size: 0.66rem;
   letter-spacing: 0.16em;
-  color: rgba(254, 243, 199, 0.72);
+  color: #7a5200;
   white-space: nowrap;
   pointer-events: none;
   z-index: 3;
@@ -549,18 +549,18 @@
     font-weight: 900;
     letter-spacing: 0.3em;
     padding-left: 0.3em;
-    background: linear-gradient(180deg, #fff, #fde68a 55%, #a5b4fc);
+    background: linear-gradient(180deg, #1c2547, #9a6b00 55%, #6366f1);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 30px rgba(253, 230, 138, 0.35);
+    text-shadow: 0 0 30px rgba(99, 102, 241, 0.25);
   }
 
   em {
     font-size: 0.7rem;
     font-style: normal;
     letter-spacing: 0.1em;
-    color: rgba(226, 232, 240, 0.85);
+    color: #54608c;
   }
 }
 

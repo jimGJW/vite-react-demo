@@ -1,17 +1,17 @@
 /* =====================================================================
-   数术阵法通用盘面样式（.fm- 前缀）
+   数术阵法通用盘面样式（.fm- 前缀）· 浅色玻璃风
    ---------------------------------------------------------------------
-   与 .wx（五行）/ .bg（八卦）/ .jg（九宫）/ .hh（洪荒）同系：深空星盘 +
-   玻璃 HUD + 强调色选中态。六阵（一元/两仪/三才/四象/六道/七星）共用本文件，
-   各自只提供数据与少量差异样式，避免六份重复的盘面代码。
+   站点为浅色主题：盘面改用浅色玻璃底 + 深色字 + 清晰实心按钮，
+   与白底页面和谐；阵位节点/连线保留各阵强调色，维持辨识度。
+   六阵（一元/两仪/三才/四象/六道/七星）共用本文件。
    ===================================================================== */
 
 .fm {
-  --fm-bg: radial-gradient(circle at 50% 34%, #34436e 0%, #233052 54%, #1a2645 100%);
+  --fm-bg: radial-gradient(circle at 50% 30%, #f6f9ff 0%, #e6edff 56%, #d3defb 100%);
   --fm-accent: #6366f1;
   --fm-glow: rgba(99, 102, 241, 0.5);
-  --fm-ink: rgba(20, 28, 52, 0.92);
-  color: #eef2ff;
+  --fm-ink: #1c2547;
+  color: #1c2547;
   display: block;
 
   /* ---- 标题与导语 ---- */
@@ -21,14 +21,14 @@
       margin: 0 0 6px;
       font-size: 1.18rem;
       letter-spacing: 0.06em;
-      color: #f8faff;
+      color: #1c2547;
     }
     p {
       margin: 0 auto;
       max-width: 660px;
       font-size: 0.82rem;
       line-height: 1.6;
-      color: #aab4d6;
+      color: #54608c;
     }
   }
 
@@ -45,11 +45,11 @@
   &__tier {
     padding: 3px 10px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.04);
-    color: #c7d0ee;
-    &--2 { color: #fde68a; border-color: rgba(251, 191, 36, 0.4); }
-    &--3 { color: #fda4af; border-color: rgba(251, 113, 133, 0.4); }
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    background: rgba(99, 102, 241, 0.06);
+    color: #54608c;
+    &--2 { color: #9a6b00; border-color: rgba(180, 120, 0, 0.4); background: rgba(251, 191, 36, 0.1); }
+    &--3 { color: #c0266e; border-color: rgba(192, 38, 110, 0.4); background: rgba(251, 113, 133, 0.08); }
   }
 
   /* ---- 工具条 ---- */
@@ -65,23 +65,23 @@
     gap: 3px;
     padding: 3px;
     border-radius: var(--r-lg, 12px);
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(99, 102, 241, 0.07);
+    border: 1px solid rgba(99, 102, 241, 0.18);
     button {
       appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.14);
-      color: #eef2ff;
+      border: 1.5px solid rgba(99, 102, 241, 0.4);
+      background: rgba(255, 255, 255, 0.78);
+      color: #2a3358;
       font: inherit;
       font-size: 0.78rem;
       font-weight: 600;
       padding: 5px 12px;
       border-radius: var(--r-md, 8px);
       cursor: pointer;
-      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
-      &:hover { color: #fff; background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.4); }
-      &.on { background: var(--fm-accent, #6366f1); color: #fff; border-color: var(--fm-accent, #6366f1); box-shadow: 0 0 12px rgba(99, 102, 241, 0.55); }
-      &:disabled { color: #9aa6cf; background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.16); cursor: not-allowed; }
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      &:hover { color: #1c2547; background: rgba(99, 102, 241, 0.12); border-color: rgba(99, 102, 241, 0.6); }
+      &.on { background: var(--fm-accent, #6366f1); color: #fff; border-color: var(--fm-accent, #6366f1); box-shadow: 0 0 12px rgba(99, 102, 241, 0.4); }
+      &:disabled { opacity: 0.5; border-color: rgba(99, 102, 241, 0.2); color: #9aa3c0; cursor: not-allowed; background: rgba(255, 255, 255, 0.5); }
     }
   }
   &__progress {
@@ -89,13 +89,13 @@
     align-items: center;
     gap: 6px;
     font-size: 0.76rem;
-    color: #aab4d6;
+    color: #54608c;
     i { display: inline-flex; gap: 3px; }
     em {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(99, 102, 241, 0.22);
       transition: background 0.2s ease, box-shadow 0.2s ease;
       &.on { background: var(--fm-accent, #6366f1); box-shadow: 0 0 8px var(--fm-accent, #6366f1); }
     }
@@ -112,10 +112,10 @@
     inset: 0;
     border-radius: 50%;
     filter: blur(40px);
-    opacity: 0.5;
+    opacity: 0.35;
     pointer-events: none;
     &-1 { background: radial-gradient(circle at 30% 30%, var(--fm-glow), transparent 60%); }
-    &-2 { background: radial-gradient(circle at 70% 70%, rgba(236, 72, 153, 0.34), transparent 60%); }
+    &-2 { background: radial-gradient(circle at 70% 70%, rgba(236, 72, 153, 0.3), transparent 60%); }
   }
   &__ring {
     position: relative;
@@ -123,8 +123,8 @@
     aspect-ratio: 1 / 1;
     border-radius: 50%;
     background: var(--fm-bg);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.55), inset 0 0 60px rgba(0, 0, 0, 0.26);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    box-shadow: 0 18px 50px -22px rgba(31, 41, 90, 0.35), inset 0 0 50px rgba(99, 102, 241, 0.1);
     overflow: hidden;
   }
   &__lines {
@@ -136,13 +136,13 @@
   &__line {
     stroke-width: 0.7;
     fill: none;
-    opacity: 0.5;
+    opacity: 0.55;
     &--solid { stroke: var(--fm-accent, #6366f1); }
-    &--dash { stroke: #fde68a; stroke-dasharray: 2 1.6; }
+    &--dash { stroke: #b8860b; stroke-dasharray: 2 1.6; }
   }
   &__frame {
     fill: none;
-    stroke: rgba(255, 255, 255, 0.14);
+    stroke: rgba(99, 102, 241, 0.22);
     stroke-width: 0.5;
   }
 
@@ -158,15 +158,15 @@
     align-items: center;
     justify-content: center;
     gap: 1px;
-    border: 1.5px solid color-mix(in srgb, var(--c) 80%, transparent);
-    background: color-mix(in srgb, var(--c) 42%, var(--fm-ink, rgba(20, 28, 52, 0.92)));
+    border: 1.5px solid color-mix(in srgb, var(--c) 82%, transparent);
+    background: color-mix(in srgb, var(--c) 60%, var(--fm-ink, #1c2547));
     color: #fff;
     cursor: pointer;
     transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
     box-shadow: 0 0 0 0 transparent;
     b { font-size: 1rem; line-height: 1.1; }
-    em { font-size: 0.6rem; font-style: normal; color: #d6ddf6; }
-    &:hover { transform: translate(-50%, -50%) scale(1.06); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 60%, transparent); }
+    em { font-size: 0.6rem; font-style: normal; color: #eef2ff; }
+    &:hover { transform: translate(-50%, -50%) scale(1.06); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 55%, transparent); }
     &.is-sel { box-shadow: 0 0 0 2px #fff, 0 0 22px color-mix(in srgb, var(--c) 70%, transparent); }
     &.is-lit { box-shadow: 0 0 22px color-mix(in srgb, var(--c) 80%, transparent); }
     &:focus-visible { outline: 2px solid var(--fm-accent, #6366f1); outline-offset: 3px; }
@@ -185,8 +185,8 @@
     align-items: center;
     justify-content: center;
     gap: 1px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: var(--fm-ink, rgba(20, 28, 52, 0.92));
+    border: 1px solid rgba(99, 102, 241, 0.25);
+    background: var(--fm-ink, #1c2547);
     color: #fde68a;
     cursor: default;
     b { font-size: 0.95rem; line-height: 1.1; }
@@ -202,11 +202,11 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
-    background: radial-gradient(circle, color-mix(in srgb, var(--fm-accent, #6366f1) 30%, transparent), transparent 65%);
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.22), transparent 65%);
     pointer-events: none;
     animation: fm-glow 1.4s ease-in-out infinite alternate;
-    b { font-size: 1.35rem; color: #fff; letter-spacing: 0.2em; }
-    em { font-size: 0.74rem; font-style: normal; color: #fde68a; }
+    b { font-size: 1.35rem; color: #1c2547; letter-spacing: 0.2em; }
+    em { font-size: 0.74rem; font-style: normal; color: #54608c; }
   }
   @keyframes fm-glow {
     from { opacity: 0.5; }
@@ -220,18 +220,18 @@
     min-height: 48px;
     text-align: center;
     font-size: 0.82rem;
-    color: #aab4d6;
+    color: #54608c;
     &__main { display: flex; flex-direction: column; gap: 3px; }
     &__facts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 2px; }
     &__fact {
       padding: 2px 8px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(99, 102, 241, 0.18);
+      background: rgba(99, 102, 241, 0.06);
       font-size: 0.7rem;
-      color: #d6ddf6;
+      color: #2a3358;
     }
-    &__hint { color: #8b96bd; }
+    &__hint { color: #6b76a0; }
   }
 
   /* ---- 档案面板 ---- */
@@ -240,15 +240,16 @@
     max-width: 660px;
     padding: 12px 14px;
     border-radius: var(--r-lg, 12px);
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(99, 102, 241, 0.06);
+    border: 1px solid rgba(99, 102, 241, 0.16);
     font-size: 0.78rem;
     line-height: 1.6;
+    color: #2a3358;
     &__row { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
-    &__src { color: #93a0c8; }
-    &__quote { color: #e7ecff; font-style: italic; flex: 1 1 100%; }
-    &__common { color: #fde68a; margin: 6px 0 0; }
-    &__lore { color: #93a0c8; margin: 4px 0 0; }
+    &__src { color: #54608c; }
+    &__quote { color: #1c2547; font-style: italic; flex: 1 1 100%; }
+    &__common { color: #9a6b00; margin: 6px 0 0; }
+    &__lore { color: #54608c; margin: 4px 0 0; }
   }
 
   /* ---- 页脚 ---- */
@@ -259,6 +260,6 @@
     justify-content: center;
     margin-top: 16px;
     font-size: 0.72rem;
-    color: #7c87b0;
+    color: #6b76a0;
   }
 }

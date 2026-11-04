@@ -1,22 +1,21 @@
 /* =====================================================================
-   阵法穿梭导航样式（.zhen-nav 前缀）
+   阵法穿梭导航样式（.zhen-nav 前缀）· 浅色玻璃风
    ---------------------------------------------------------------------
-   深空玻璃风：半透明描边胶囊 + 各自强调色；当前阵高亮，其余 hover
-   发光；附「上一阵 / 下一阵」循环穿梭按钮。与 .fm 阵盘主题同源。
+   浅色主题：浅色玻璃带 + 浅底深字胶囊，当前阵高亮；附「上一阵 / 下一阵」
+   循环穿梭按钮。与 .fm 浅色盘面同源，不再深黑。
    ===================================================================== */
 
 .zhen-nav {
-  --zn-border: rgba(165, 180, 252, 0.32);
+  --zn-border: rgba(99, 102, 241, 0.22);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 14px;
   padding: 12px 14px;
   border-radius: var(--r-lg, 14px);
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.26) 0%, rgba(49, 55, 110, 0.42) 100%);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(236, 72, 153, 0.07) 100%);
   border: 1px solid var(--zn-border);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 10px 30px -20px rgba(31, 41, 90, 0.35);
   margin-bottom: 18px;
 
   /* ---- 标题徽标 ---- */
@@ -24,11 +23,11 @@
     flex: 0 0 auto;
     font-size: 0.72rem;
     letter-spacing: 0.16em;
-    color: #9aa6cf;
+    color: #54608c;
     padding: 4px 10px;
     border-radius: 999px;
-    border: 1px solid var(--zn-border);
-    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(99, 102, 241, 0.22);
+    background: rgba(99, 102, 241, 0.06);
     white-space: nowrap;
   }
 
@@ -49,28 +48,28 @@
     gap: 6px;
     padding: 5px 12px;
     border-radius: 999px;
-    border: 1.5px solid color-mix(in srgb, var(--c) 82%, transparent);
-    background: color-mix(in srgb, var(--c) 42%, rgba(30, 38, 66, 0.55));
-    color: #eef2ff;
+    border: 1.5px solid color-mix(in srgb, var(--c) 60%, transparent);
+    background: rgba(255, 255, 255, 0.72);
+    color: #2a3358;
     font-size: 0.78rem;
     line-height: 1.4;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+    transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     &:hover {
-      color: #fff;
-      background: color-mix(in srgb, var(--c) 56%, rgba(30, 38, 66, 0.6));
-      box-shadow: 0 0 16px color-mix(in srgb, var(--c) 66%, transparent);
+      color: #1c2547;
+      background: color-mix(in srgb, var(--c) 22%, #fff);
+      border-color: color-mix(in srgb, var(--c) 80%, transparent);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--c) 40%, transparent);
       transform: translateY(-1px);
     }
     &.is-active {
       color: #0b1020;
-      background: color-mix(in srgb, var(--c) 84%, rgba(30, 38, 66, 0.08));
-      border-color: color-mix(in srgb, var(--c) 95%, transparent);
-      box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 95%, transparent),
-        0 0 18px color-mix(in srgb, var(--c) 66%, transparent);
+      background: color-mix(in srgb, var(--c) 82%, #fff);
+      border-color: var(--c);
+      box-shadow: 0 0 0 1px var(--c), 0 0 16px color-mix(in srgb, var(--c) 45%, transparent);
       cursor: default;
     }
   }
@@ -92,9 +91,9 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      border: 1px solid color-mix(in srgb, var(--c-accent, #6366f1) 60%, transparent);
-      background: rgba(255, 255, 255, 0.18);
-      color: #fff;
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      background: rgba(99, 102, 241, 0.1);
+      color: #2a3358;
       font: inherit;
       font-size: 0.74rem;
       font-weight: 600;
@@ -104,9 +103,9 @@
       white-space: nowrap;
       transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
       &:hover {
-        color: #fff;
+        color: #1c2547;
         border-color: var(--c-accent, #6366f1);
-        background: rgba(99, 102, 241, 0.42);
+        background: rgba(99, 102, 241, 0.22);
       }
     }
   }
