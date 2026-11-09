@@ -3,6 +3,33 @@
    - 入口卡 + 考据表格；盘面组件（各阵独立页）自带全部视觉
    ===================================================================== */
 
+/* —— 战场入口 CTA —— */
+.zhen-overview__cta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 16px;
+  text-decoration: none;
+  color: #fff;
+  background: linear-gradient(135deg, #6d8bff, #a78bfa 55%, #e879f9);
+  box-shadow: 0 12px 28px rgba(109, 139, 255, 0.35);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.zhen-overview__cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(109, 139, 255, 0.45);
+}
+.zhen-overview__cta-title {
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+.zhen-overview__cta-desc {
+  font-size: 0.78rem;
+  line-height: 1.6;
+  opacity: 0.92;
+}
+
 /* —— 十一阵入口卡（数术序列九阵 + 洪荒招牌二阵） —— */
 .zhen-overview__group {
   & + & {
@@ -51,16 +78,16 @@
 
   &:hover {
     transform: translateY(-3px);
-    border-color: var(--c-accent-2, var(--c-primary));
-    box-shadow: var(--sh-pop);
+    border-color: var(--c);
+    box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--c) 70%, transparent);
   }
 }
 
 .zhen-overview__symbol {
   font-size: 1.6rem;
   line-height: 1;
-  color: var(--c-accent-2, var(--c-primary));
-  text-shadow: 0 0 14px color-mix(in srgb, var(--c-accent-2, var(--c-primary)) 40%, transparent);
+  color: var(--c);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--c) 40%, transparent);
 }
 
 .zhen-overview__title {
@@ -78,7 +105,7 @@
   margin-top: 0.2rem;
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--c-accent-2, var(--c-primary));
+  color: var(--c);
 }
 
 .hh-board {

@@ -6,7 +6,8 @@
    实现阵法之间的自由穿越与来回点击。整栏深空玻璃风，与阵盘主题一致。
    ===================================================================== */
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ZHEN_LIST } from './zhenList.js'
+import { ZHEN_LIST, zhenByPath } from './zhenList.js'
+import FormationProfile from './FormationProfile.jsx'
 import './FormationNav.scss'
 
 /**
@@ -20,10 +21,12 @@ export default function FormationNav() {
   const idx = ZHEN_LIST.findIndex((z) => z.to === pathname)
   const prev = idx > 0 ? ZHEN_LIST[idx - 1] : ZHEN_LIST[ZHEN_LIST.length - 1]
   const next = idx < ZHEN_LIST.length - 1 ? ZHEN_LIST[idx + 1] : ZHEN_LIST[0]
+  const current = zhenByPath(pathname)
 
   return (
-    <nav className="zhen-nav" aria-label="阵法穿梭">
-      <span className="zhen-nav__label">阵法穿梭</span>
+    <>
+      <nav className="zhen-nav" aria-label="阵法穿梭">
+        <span className="zhen-nav__label">阵法穿梭</span>
 
       <div className="zhen-nav__track" role="list">
         {ZHEN_LIST.map((z) => {
@@ -69,5 +72,16 @@ export default function FormationNav() {
         </button>
       </div>
     </nav>
+
+    {current && (
+      <FormationProfile
+        title={current.title}
+        accent={current.accent}
+        origin={current.origin}
+        usage={current.usage}
+        literature={current.literature}
+      />
+    )}
+    </>
   )
 }

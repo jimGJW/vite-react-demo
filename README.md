@@ -8,7 +8,7 @@
 
 > 项目已启用 [React Compiler](https://react.dev/learn/react-compiler)，构建时自动优化组件渲染。
 
-> 📖 **全功能说明（权威索引）**：[docs/FEATURES.md](docs/FEATURES.md) —— 覆盖当前全部 8 大分组路由、四块数据看板、i18n、动效系统、五层验证体系与版本时间轴（更新至 changelog r9）。本 README 保留版本演进史与架构沿革，**页面与能力的最新清单以 FEATURES.md 为准**。
+> 📖 **全功能说明（权威索引）**：[docs/FEATURES.md](docs/FEATURES.md) —— 覆盖当前全部 9 大分组路由、四块数据看板、i18n、动效系统、五层验证体系与版本时间轴（更新至 changelog r12）。本 README 保留版本演进史与架构沿革，**页面与能力的最新清单以 FEATURES.md 为准**。
 
 ***
 
@@ -494,6 +494,30 @@ npm run dev:angular  # 只起 angular 子应用（7102 可独立访问调试）
 | `/data-table`      | 高级表格         | [DataTableDemo](src/pages/DataTableDemo)                       | 筛选、排序、分页、固定列             |
 | `/test-center`     | 测试中心         | [TestCenterDemo](src/pages/TestCenterDemo)                     | 前端测试用例管理                 |
 | `/404`             | 未命中兜底        | [NotFound](src/pages/NotFound)                                 | <br />                   |
+
+### 阵法分组（洪荒）
+
+十一阵独立成页，另有总览页汇总入口与考据：数术序列一元→九宫九阵 + 洪荒小说招牌二阵（周天星斗 / 十二都天）。完整清单与每阵可核出处见 [FEATURES.md §4](docs/FEATURES.md#4-阵法分组)。
+
+| 路由 | 页面 | 入口文件 |
+| --- | --- | --- |
+| `/honghuang` | 阵法总览 | [Honghuang](src/pages/Honghuang) |
+| `/zhen-yiyuan` … `/zhen-jiugong` | 数术序列九阵 | [ZhenYiyuan](src/pages/ZhenYiyuan) 等同级页 |
+| `/zhen-xingdou` | 周天星斗大阵 | [ZhenXingdou](src/pages/ZhenXingdou) |
+| `/zhen-dutian` | 十二都天神煞大阵 | [ZhenDutian](src/pages/ZhenDutian) |
+
+### 智学馆分组（学习向入口聚合）
+
+把散落在 AI 与工具箱里的「学习向」入口归并到顶层一处：AI 指南 / Agent 实验室 / React 核心 API / 函数图谱 / 命令面板 / 快捷助手。完整说明见 [FEATURES.md §3](docs/FEATURES.md#3-智学馆分组)。
+
+| 路由 | 页面 | 入口文件 |
+| --- | --- | --- |
+| `/ai-guide` | AI 开发文档中心 | [AiGuide](src/pages/AiGuide) |
+| `/agent-lab` | AI Agent 实验室 | [AgentLab](src/pages/AgentLab) |
+| `/react-hooks` | React 核心 API | [ReactHooksDemo](src/pages/ReactHooksDemo) |
+| `/functions` | 函数图谱 | [FunctionAtlas](src/pages/FunctionAtlas) |
+| `/command-palette` | 命令面板 | [CommandPaletteDemo](src/pages/CommandPaletteDemo) |
+| `/assistant-demo` | 快捷助手 | [AssistantDemo](src/pages/AssistantDemo) |
 
 ### 创意分组（React / Vue / Angular 三端同题）
 

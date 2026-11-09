@@ -9,7 +9,7 @@
 > | 对应页面 | `/agent-lab`（AI Agent 实验室，13 组并排真机演示） |
 > | 维护位置 | `docs/FRONTEND-AI-GUIDE.md`（本文件） · 页面侧入口 `src/pages/AgentLab/README.md` |
 > | 配套代码 | `src/pages/AgentLab/components/demos/`（13 组演示） · `src/components/ChatBot/`（流式对话底座） |
-> | 校验基线 | 单测 509/509 · build ✓ · SSR ✓ · 浏览器冒烟 50/52（micro 子应用未启动属环境性） |
+> | 校验基线 | 单测 584/584 · build ✓ · SSR ✓ · 浏览器冒烟 50/52（micro 子应用未启动属环境性） |
 
 ---
 
@@ -184,7 +184,7 @@
 - 是什么：金标集 + LLM-as-judge。
 - 前端要做什么：把「回答好不好」变成可回归的用例（提示词改动必跑）。
 - 坑：改提示词不跑评估 → 线上悄悄变差。
-- 实现：项目测试体系 `npm test`（509 用例，含 chat-stream 协议、agent-lab 数据不变量与 ai-guide 单测）
+- 实现：项目测试体系 `npm test`（584 用例，含 chat-stream 协议、agent-lab 数据不变量与 ai-guide 单测）
 
 **22. 隐私与合规**
 - 是什么：数据不出域、留痕可审计。
@@ -312,7 +312,7 @@ data: [DONE]
 | 框架对比 | 页面「框架对比」页签 | `AgentLab/agentData.js`（6 套） | 同上 |
 | 提示词模板 | 页面「提示词模板」页签 | `AgentLab/agentData.js`（5 套） | 同上 |
 
-**变更追溯**：功能版本时间轴 `src/components/Changelog/releases.js`（批次 `r8` · 2026-10-27 收录本页与六组新演示、`r9` · 2026-10-28 收录指南归档与分类展示页，`TOTAL_CHANGES = 50`）。
+**变更追溯**：功能版本时间轴 `src/components/Changelog/releases.js`（共 12 批次 / 72 条变更，最新 r12 · 2026-11-03；本指南归档于 r9 · 2026-10-28）。
 **全量功能索引**：`docs/FEATURES.md` §3.5。
 
 ---

@@ -89,6 +89,8 @@ function buildNavItems(t) {
       key: 'group-zhen', icon: <ClusterOutlined />, label: t('nav.groupZhen'),
       children: [
         { key: '/honghuang', icon: <PartitionOutlined />, label: t('nav.honghuang') },
+        { key: '/zhen-war', icon: <ThunderboltOutlined />, label: t('nav.zhenWar') },
+        { key: '/trilogy', icon: <HighlightOutlined />, label: t('nav.trilogy') },
         {
           key: '__sep-zhen-sequence__',
           disabled: true,

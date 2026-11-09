@@ -118,7 +118,7 @@
 ## 3. 交付前总检清单（出院核验）
 
 ```text
-[ ] npm test           单测计数不回退（当前 509/509）
+[ ] npm test           单测计数不回退（当前 584/584）
 [ ] npm run test:ssr   SSR 文案断言同步
 [ ] npm run test:browser  改过交互/文案必跑（先起 dev）
 [ ] npm run lint       react-hooks 零报错

@@ -115,6 +115,10 @@ const loadZhenQixing = () => import('./pages/ZhenQixing/index.jsx')
 const loadZhenBagua = () => import('./pages/ZhenBagua/index.jsx')
 // 九宫阵（/zhen-jiugong）：洛书三阶幻方 + 八卦方位
 const loadZhenJiugong = () => import('./pages/ZhenJiugong/index.jsx')
+// 洪荒战场（/zhen-war）：十一阵对抗 / 融合模拟器，含巫妖大战等预设战役
+const loadZhenWar = () => import('./pages/ZhenWar/index.jsx')
+// 遮天·完美三部曲文明谱（/trilogy）：10 段纪元 / 9 档境界标尺 / 6 层器物文明 / 32 局事件谱，仿洪荒文明体系但按三部曲实际设定
+const loadTrilogy = () => import('./pages/Trilogy/index.jsx')
 // 周天星辰页（/stars）：365 颗真实恒星星阵可视化 + 「天文 vs 阵法」说明区，星名 / 星等 / 距离取自公开星表
 const loadStars = () => import('./pages/Stars/index.jsx')
 // 本地媒体中心（/not-videos）：目录由用户自己选（showDirectoryPicker 客户端直读，受安全限制仅支持视频轮播），不绑定固定路径
@@ -189,6 +193,8 @@ const ZhenLiudao = lazy(loadZhenLiudao)
 const ZhenQixing = lazy(loadZhenQixing)
 const ZhenBagua = lazy(loadZhenBagua)
 const ZhenJiugong = lazy(loadZhenJiugong)
+const ZhenWar = lazy(loadZhenWar)
+const Trilogy = lazy(loadTrilogy)
 const Stars = lazy(loadStars)
 const NotVideos = lazy(loadNotVideos)
 const AstroBoard = lazy(() => import('./pages/AstroBoard/index.jsx'))
@@ -229,7 +235,7 @@ const allLoaders = [
   loadHonghuang, loadStars,
   loadZhenXingdou, loadZhenDutian, loadZhenYiyuan, loadZhenLiangyi,
   loadZhenSancai, loadZhenSixiang, loadZhenWuxing, loadZhenLiudao,
-  loadZhenQixing, loadZhenBagua, loadZhenJiugong,
+  loadZhenQixing, loadZhenBagua, loadZhenJiugong, loadZhenWar, loadTrilogy,
   loadNotFound, loadCompareParentChild, loadCompareTwoWay, loadCompareProvide,
   loadCompareState, loadCompareSlot, loadCompareRef,
   loadMicroFrontendDemo,
@@ -345,6 +351,9 @@ function App() {
           <Route path="zhen-jiugong" element={<ZhenJiugong />} />
           <Route path="zhen-xingdou" element={<ZhenXingdou />} />
           <Route path="zhen-dutian" element={<ZhenDutian />} />
+          <Route path="zhen-war" element={<ZhenWar />} />
+          {/* 遮天·完美三部曲：与洪荒文明体系并列的一套独立谱系 */}
+          <Route path="trilogy" element={<Trilogy />} />
           {/* 周天星辰（真实星表）*/}
           <Route path="stars" element={<Stars />} />
           <Route path="astro" element={<AstroBoard />} />

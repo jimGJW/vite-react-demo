@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom'
 import { MANSIONS, QUADRANTS, TOTAL_DU } from '@components/Honghuang/xingdou-data.js'
 import { SKY_GATE, ZUWU_LIST } from '@components/Honghuang/zuwu-data.js'
 import { BEASTS, BEAST_ORIGIN_COUNT, PROVENANCE, RANK_LABEL } from '@components/Honghuang/beasts-data.js'
+import { ZHEN_SEQUENCE, ZHEN_NOVEL, ZHEN_HONGHUANG } from '@components/Honghuang/zhenList.js'
 import { Page, Section } from '@components/PageShell/index.jsx'
 import BackButton from '@components/BackButton/index.jsx'
 import { NewMark } from '@components/Changelog/NewMark.jsx'
@@ -24,37 +25,19 @@ const RANK_COUNT = BEASTS.reduce((acc, b) => {
   return acc
 }, {})
 
-/** 数术序列九阵入口卡：一元 → 两仪 → 三才 → 四象 → 五行 → 六道 → 七星 → 八卦 → 九宫。 */
-const ZHEN_SEQUENCE = [
-  { to: '/zhen-yiyuan', symbol: '◉', title: '一元阵', desc: '数术之始。太一为北极高名、天地之心，太极为易学未分之态，一炁未分而万化已伏。' },
-  { to: '/zhen-liangyi', symbol: '☯', title: '两仪阵', desc: '《易·系辞》「是生两仪」：阴阳分判，天地日月、刚柔动静皆由此出。' },
-  { to: '/zhen-sancai', symbol: '△', title: '三才阵', desc: '天尊地卑而人居其间，一卦六爻兼三才而两之；阵以天地为势、以人为枢。' },
-  { to: '/zhen-sixiang', symbol: '✧', title: '四象阵', desc: '易家言太阳少阳少阴太阴，天家言苍龙朱雀白虎玄武；本阵取后天四正方位。' },
-  { to: '/zhen-wuxing', symbol: '⬡', title: '五行阵', desc: '五元素按相生序排成五边形，隔一连线即五角星（相克环）；五气朝元归太极。' },
-  { to: '/zhen-liudao', symbol: '☸', title: '六道阵', desc: '佛典六道：前三为天、人、阿修罗三善道，后三为畜生、饿鬼、地狱三恶道，中心轮转。' },
-  { to: '/zhen-qixing', symbol: '✶', title: '七星阵', desc: '《天官书》称「日、月五星」，五星依五行相生相接：金生水、水生木、木生火、火生土、土生金。' },
-  { to: '/zhen-bagua', symbol: '☷', title: '八卦阵', desc: '八纯卦按《说卦》后天方位环布，中心太极；点亮八卦触发「八卦成列」。' },
-  { to: '/zhen-jiugong', symbol: '▦', title: '九宫阵', desc: '三阶洛书幻方，横竖斜八条线各十五；九宫数与卦位可核，八门八风后世术数。' },
-]
-
-/** 洪荒小说招牌二阵入口卡：星斗与都天，非数术序列，属演义设定。 */
-const ZHEN_NOVEL = [
-  { to: '/zhen-xingdou', symbol: '✦', title: '周天星斗大阵', desc: '内盘 365 星，按《汉书·律历志》汉制二十八宿宿度布算，日月绕眼、河图洛书镇眼。' },
-  { to: '/zhen-dutian', symbol: '⚔', title: '十二都天神煞大阵', desc: '外盘十二宫，十一位祖巫环布、戌位虚置天门；点齐十二宫则都天齐聚，凝盘古真身。' },
-]
-
 /**
  * 阵法入口卡：符号 + 阵名 + 一句考据 + 进入链接。
- * @param {{c: {to: string, symbol: string, title: string, desc: string}}} props 入口卡数据
+ * 符号与描边取各自阵色（accent），与穿梭导航、档案卡同源配色。
+ * @param {{c: {to: string, symbol: string, title: string, desc: string, accent: string}}} props 入口卡数据
  * @returns {JSX.Element} 入口卡节点
  */
-function ZhenCard({ c }) {
+function ZhenCard({ c, to, cta }) {
   return (
-    <Link to={c.to} className="zhen-overview__card">
+    <Link to={to || c.to} className="zhen-overview__card" style={{ '--c': c.accent }}>
       <span className="zhen-overview__symbol" aria-hidden>{c.symbol}</span>
       <b className="zhen-overview__title">{c.title}</b>
       <span className="zhen-overview__desc">{c.desc}</span>
-      <span className="zhen-overview__go">进入演武场 →</span>
+      <span className="zhen-overview__go">{cta || '进入演武场 →'}</span>
     </Link>
   )
 }
@@ -72,12 +55,17 @@ function Honghuang() {
       className="honghuang"
       eyebrow="阵法 · 总览"
       title={t('nav.honghuang')}
-      subtitle="数术序列一元 → 两仪 → 三才 → 四象 → 五行 → 六道 → 七星 → 八卦 → 九宫共九阵，皆可上溯先秦两汉与佛典原文；另有洪荒小说的招牌二阵（周天星斗 / 十二都天神煞）。点下方任一阵法进入独立演武场，或阅读下方考据。"
+      subtitle="数术序列一元 → 两仪 → 三才 → 四象 → 五行 → 六道 → 七星 → 八卦 → 九宫共九阵，皆可上溯先秦两汉与佛典原文；另有洪荒小说的招牌二阵（周天星斗 / 十二都天神煞）与洪荒流名阵十一座（诛仙剑阵 / 万仙阵 / 九曲黄河阵等，仅在洪荒战场作素材）。点独立演武阵卡进入演武场，点名阵卡前往战场，或阅读下方考据。"
       accent="accent"
       shine
       gap="xl"
       actions={<><NewMark route="/honghuang" /><BackButton /></>}
     >
+      <Link to="/zhen-war" className="zhen-overview__cta">
+        <span className="zhen-overview__cta-title">⚔ 洪荒战场 · 阵法对抗与融合</span>
+        <span className="zhen-overview__cta-desc">任选两座阵法演其对抗或融合之效，巫妖大战等经典战役一键载入 →</span>
+      </Link>
+
       <div className="page-card zhen-overview">
         <div className="zhen-overview__group">
           <h3 className="zhen-overview__group-title">数术序列 · 一元 → 九宫</h3>
@@ -92,6 +80,14 @@ function Honghuang() {
           <div className="zhen-overview__grid">
             {ZHEN_NOVEL.map((c) => (
               <ZhenCard key={c.to} c={c} />
+            ))}
+          </div>
+        </div>
+        <div className="zhen-overview__group">
+          <h3 className="zhen-overview__group-title">洪荒流 · 名阵十一座（战场专用 · 点卡片前往洪荒战场）</h3>
+          <div className="zhen-overview__grid">
+            {ZHEN_HONGHUANG.map((c) => (
+              <ZhenCard key={c.to} c={c} to="/zhen-war" cta="前往洪荒战场 →" />
             ))}
           </div>
         </div>

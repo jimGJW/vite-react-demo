@@ -1,0 +1,91 @@
+/* =====================================================================
+   阵法档案卡样式（.zhen-profile 前缀）· 浅色玻璃风
+   ---------------------------------------------------------------------
+   与 .zhen-nav / .fm 同源：浅蓝玻璃底 + 深字，强调色取自当前阵。
+   三栏栅格（起源 / 使用功能 / 文献记载），窄屏自动堆叠。
+   ===================================================================== */
+
+.zhen-profile {
+  --fp-accent: #6366f1;
+  margin-bottom: 18px;
+  padding: 16px 18px;
+  border-radius: var(--r-lg, 14px);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.07) 0%, rgba(236, 72, 153, 0.05) 100%);
+  border: 1px solid rgba(99, 102, 241, 0.18);
+  box-shadow: 0 10px 30px -22px rgba(31, 41, 90, 0.4);
+
+  /* ---- 头部 ---- */
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  &__kicker {
+    flex: 0 0 auto;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    color: #54608c;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(99, 102, 241, 0.22);
+    background: rgba(99, 102, 241, 0.06);
+  }
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    color: #1c2547;
+  }
+
+  /* ---- 三栏栅格 ---- */
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+  }
+
+  &__item {
+    min-width: 0;
+    padding: 12px 13px;
+    border-radius: var(--r-md, 11px);
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid color-mix(in srgb, var(--fp-accent) 20%, transparent);
+  }
+
+  &__label {
+    margin: 0 0 6px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--fp-accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    &::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      background: var(--fp-accent);
+    }
+  }
+
+  &__body {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.62;
+    color: #38406a;
+    text-align: justify;
+  }
+}
+
+/* 窄屏：三栏堆叠为单列，省横向空间 */
+@media (max-width: 720px) {
+  .zhen-profile {
+    &__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}

@@ -6,7 +6,7 @@
 > | --- | --- |
 > | 文档版本 | v1.0 |
 > | 生成日期 | 2026-10-30 |
-> | 基线校验 | 单测 509/509 通过 · 31 个单测文件 |
+> | 基线校验 | 单测 584/584 通过 · 40 个单测文件 |
 > | 姊妹文档 | 易错点档案 `docs/AI-PITFALLS.md` · 问题分诊手册 `docs/AI-FAQ-TRIAGE.md` |
 > | 权威索引 | 全功能说明见 `docs/FEATURES.md`（8 大分组 51 条路由） |
 
@@ -27,7 +27,7 @@
 | src 代码行数 | **≈96,000** | jsx/js/scss 合计 |
 | 数据看板 | **3 大块** | /astro 11tab · /geo 9tab · /ocean 10tab（含台风） |
 | 跨看板关联 | **124 条引用** | `src/lib/boards/relations.js` |
-| Changelog | **9 个 release** | `src/components/Changelog/releases.js`（r1–r9） |
+| Changelog | **12 个批次** | `src/components/Changelog/releases.js`（r1–r12） |
 | 微前端子应用 | **2** | vue :7101 · angular :7102，qiankun 编排 |
 
 ---
@@ -63,7 +63,7 @@
 ### 2.6 检验科——五层验证体系
 | 层 | 命令 | 作用 |
 | --- | --- | --- |
-| 1 单测 | `npm test` | i18n 单测真入口，509 用例 |
+| 1 单测 | `npm test` | i18n 单测真入口，584 用例 |
 | 2 SSR | `npm run test:ssr` | 钉页面文案，改功能同步改断言 |
 | 3 浏览器 | `npm run test:browser` | CDP 冒烟，需先起 dev；唯一能暴露 `t` 遮蔽运行期炸弹 |
 | 4 astro | `npm run test:astro` | 星空看板冒烟 |
