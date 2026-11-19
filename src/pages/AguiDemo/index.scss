@@ -1,0 +1,358 @@
+/* AG-UI 演示页样式：控制台 / 事件流 / 文档三块，配色只取主题变量 */
+
+.agui-demo {
+  padding: 4px 2px 24px;
+
+  &__head {
+    margin-bottom: 18px;
+  }
+
+  &__card {
+    margin-bottom: 16px;
+  }
+
+  &__docs {
+    margin-bottom: 0;
+  }
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  &__hint {
+    font-size: 0.74rem;
+    line-height: 1.6;
+  }
+
+  /* 对话区：固定高度内滚动，工具卡与消息按真实时序交错 */
+  &__transcript {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 300px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--c-bg-soft, #fafafa);
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+  }
+}
+
+.agui-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 92%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  line-height: 1.75;
+  animation: m-fade-up calc(var(--m-dur) * var(--m-speed)) var(--m-ease-out) backwards;
+
+  &__role {
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-text-3, #00000073);
+  }
+
+  &--user {
+    align-self: flex-end;
+    background: var(--c-primary-soft, rgba(22, 119, 255, 0.06));
+    color: var(--c-text-1, #000000e0);
+    border: 1px solid var(--c-primary-ring, rgba(22, 119, 255, 0.12));
+  }
+
+  &--assistant {
+    align-self: flex-start;
+    background: var(--c-card, #fff);
+    color: var(--c-text-1, #000000e0);
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    /* 后端下发的多段文本与编号要点都靠换行分段：不保留的话会挤成一整坨 */
+    white-space: pre-wrap;
+  }
+}
+
+/* 流式光标 */
+.agui-caret {
+  display: inline-block;
+  width: 6px;
+  height: 14px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--c-primary, #1677ff);
+  animation: agui-blink 1s steps(2, start) infinite;
+}
+
+@keyframes agui-blink {
+  50% { opacity: 0; }
+}
+
+.agui-step {
+  align-self: flex-start;
+  font-size: 0.72rem;
+}
+
+.agui-tool {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px dashed color-mix(in srgb, var(--c-accent, #722ed1) 40%, transparent);
+  background: color-mix(in srgb, var(--c-accent, #722ed1) 5%, transparent);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  &__args,
+  &__result {
+    display: block;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--c-card, #fff);
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.7rem;
+    line-height: 1.6;
+    color: var(--c-text-2, #000000a6);
+    word-break: break-all;
+  }
+
+  &__result {
+    color: var(--c-success, #52c41a);
+  }
+}
+
+/* 人工确认卡：整页唯一会「停住等你」的 UI，视觉上必须突出 */
+.agui-hitl {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--c-warning, #faad14);
+  background: var(--c-warning-soft, #fffbe6);
+
+  &__title {
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-warning-text, #92400e);
+  }
+
+  &__prompt {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--c-text-1, #000000e0);
+  }
+}
+
+/* 运行指标 */
+.agui-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--c-bg-soft, #fafafa);
+  }
+
+  &__label {
+    font-size: 0.68rem;
+    color: var(--c-text-3, #00000073);
+  }
+}
+
+.agui-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &__row {
+    display: grid;
+    grid-template-columns: 68px 1fr 32px;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    color: var(--c-text-2, #000000a6);
+  }
+
+  &__track {
+    height: 6px;
+    border-radius: 4px;
+    background: var(--c-border-soft, #f0f0f0);
+    overflow: hidden;
+  }
+
+  &__fill {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--c-primary, #1677ff);
+    transition: width 0.28s var(--m-ease-out, ease);
+  }
+
+  &__track--blue &__fill { background: #1677ff; }
+  &__track--green &__fill { background: #52c41a; }
+  &__track--purple &__fill { background: #722ed1; }
+  &__track--orange &__fill { background: #faad14; }
+  &__track--cyan &__fill { background: #13c2c2; }
+  &__track--magenta &__fill { background: #eb2f96; }
+  &__track--default &__fill { background: #bfbfbf; }
+
+  &__num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-text-3, #00000073);
+  }
+}
+
+/* 文档区排版 */
+.agui-doc {
+  padding-top: 6px;
+
+  .ant-typography {
+    font-size: 0.84rem;
+    line-height: 1.85;
+  }
+
+  h5.ant-typography {
+    margin: 16px 0 8px;
+  }
+
+  &__steps {
+    margin: 0 0 10px;
+    padding-left: 20px;
+    font-size: 0.84rem;
+    line-height: 1.95;
+    color: var(--c-text-2, #000000a6);
+  }
+
+  &__row-start td {
+    border-top: 1px solid var(--c-border, #d9d9d9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agui-msg { animation: none !important; }
+  .agui-caret { animation: none !important; }
+}
+
+/* 事件流里的产物到达标记 */
+.agui-artchip {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px dashed color-mix(in srgb, var(--c-primary, #1677ff) 40%, transparent);
+  background: color-mix(in srgb, var(--c-primary, #1677ff) 5%, transparent);
+  font-size: 0.78rem;
+}
+
+/* 产物渲染区：多个产物纵向排列，每个一张小卡 */
+.agui-artifacts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    background: var(--c-card, #fff);
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+  }
+}
+
+/* ——— 对话式问答（输入 → 事件流） ——— */
+.agui-chat {
+  &__examples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  &__chip {
+    cursor: pointer;
+    margin-inline-end: 0;
+    transition: transform 0.15s ease;
+
+    &:hover {
+      transform: translateY(-1px);
+    }
+  }
+
+  /* 对话区：限高滚动，流式输出时才不会把整页顶下去 */
+  &__stream {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 460px;
+    padding: 6px 4px 6px 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  &__turn {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--c-border-soft, #f0f0f0);
+
+    &:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+  }
+
+  /* 产物卡：与自动播放区的产物渲染区同一套视觉 */
+  &__artifact {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    background: var(--c-card, #fff);
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+}

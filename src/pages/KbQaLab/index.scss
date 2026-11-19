@@ -1,0 +1,128 @@
+/* ===============================================================
+   知识库问答实验室页面样式 —— 主题变量（--c-*）跟随亮/暗
+   =============================================================== */
+
+.kbqa-lab {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &__panel {
+    border-radius: 14px;
+  }
+}
+
+/* ---------------------------------------------------------------- 知识点卡片墙 */
+.kbqa-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  max-height: 560px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.kbqa-card {
+  border-radius: 10px;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  &__name {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--c-text-1, #000000e0);
+  }
+}
+
+.kbqa-points {
+  padding-left: 1.2em;
+  margin: 0 0 12px;
+
+  li {
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--c-text-1, #000000e0);
+  }
+}
+
+/* ---------------------------------------------------------------- 报文 / 代码块 */
+.kbqa-raw {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--c-fill-2, rgba(0, 0, 0, 0.06));
+  color: var(--c-text-1, #000000e0);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-x: auto;
+  white-space: pre;
+  font-family: var(--font-mono, monospace);
+}
+
+/* ---------------------------------------------------------------- 移植对照 */
+.kbqa-portmap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+
+  &__row {
+    padding: 8px 10px;
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    border-radius: 8px;
+    background: var(--c-fill-1, rgba(0, 0, 0, 0.02));
+  }
+
+  &__paths {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  &__arrow {
+    color: var(--c-primary, #1677ff);
+    font-weight: 600;
+  }
+}
+
+.kbqa-reuse__usage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+/* ---------------------------------------------------------------- 角标实验台 */
+.kbqa-play {
+  &__output {
+    min-height: 180px;
+    padding: 10px 12px;
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    border-radius: 8px;
+    background: var(--c-fill-1, rgba(0, 0, 0, 0.02));
+    overflow-y: auto;
+    max-height: 320px;
+  }
+
+  &__sources {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__doc {
+    padding: 6px 10px;
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    border-radius: 8px;
+    background: var(--c-card, #fff);
+  }
+}

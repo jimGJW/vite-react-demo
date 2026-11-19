@@ -1,0 +1,425 @@
+// ReActAgentDemo 页面样式（作用域 .raad-*，避免污染全局）
+// 主色：绿色 #52c41a
+// 注释正文中避免出现 "*/" 组合，防止提前闭合
+
+$primary: #52c41a;
+$primary-hover: #73d13d;
+$bg-page: #f0f2f5;
+$bg-sider: #ffffff;
+$bg-card: #ffffff;
+$text-main: #262626;
+$text-sub: #595959;
+$border: #e8e8e8;
+
+.raad-page {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background: $bg-page;
+}
+
+/* ---------- 左侧导航（浅色优雅边栏，右侧细分割线） ---------- */
+.raad-sider {
+  width: 220px;
+  flex-shrink: 0;
+  background: $bg-sider;
+  color: #333;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid $border;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.04);
+}
+
+.raad-sider-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 24px;
+  font-size: 17px;
+  font-weight: 600;
+  border-bottom: 1px solid $border;
+}
+
+.raad-brand-avatar {
+  background: $primary;
+  box-shadow: 0 2px 6px rgba(82, 196, 26, 0.3);
+}
+
+.raad-brand-name {
+  color: #111;
+}
+
+.raad-divider {
+  margin: 0;
+  border-color: $border;
+}
+
+.raad-sider-footer {
+  padding: 16px 24px;
+  border-top: 1px solid $border;
+}
+
+.raad-sider-version {
+  font-size: 11px;
+  opacity: 0.5;
+}
+
+/* ---------- 右侧内容 ---------- */
+.raad-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+  background: $bg-page;
+}
+
+/* ---------- 页面标题区 ---------- */
+.raad-header {
+  padding: 32px 40px 24px;
+  background: $bg-card;
+  border-bottom: 1px solid $border;
+}
+
+.raad-header-inner {
+  max-width: 100%;
+}
+
+.raad-header-badge {
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.raad-header-desc {
+  font-size: 14px;
+  margin-top: 8px;
+  max-width: 700px;
+  line-height: 1.6;
+}
+
+/* ---------- 内容卡片 ---------- */
+.raad-content-card {
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  margin: 0 40px 24px;
+}
+
+.raad-markdown {
+  padding: 24px 32px;
+  line-height: 1.8;
+  color: $text-main;
+}
+
+.raad-markdown h2 {
+  font-size: 19px;
+  margin-top: 28px;
+  margin-bottom: 14px;
+  color: $text-main;
+  border-bottom: 2px solid $border;
+  padding-bottom: 8px;
+  font-weight: 600;
+}
+
+.raad-markdown h2:first-child {
+  margin-top: 0;
+  border: none;
+}
+
+.raad-markdown h3 {
+  font-size: 15px;
+  margin-top: 22px;
+  margin-bottom: 8px;
+  color: $text-main;
+  font-weight: 500;
+}
+
+.raad-markdown p {
+  margin: 10px 0;
+}
+
+.raad-markdown ul {
+  margin: 8px 0 14px 26px;
+  padding-left: 4px;
+}
+
+.raad-markdown li {
+  margin: 7px 0;
+  color: $text-sub;
+}
+
+.raad-markdown pre {
+  background: #f6f8fa;
+  border: 1px solid $border;
+  border-radius: 8px;
+  padding: 16px 20px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+
+.raad-markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.raad-markdown table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 14px 0;
+  font-size: 13px;
+  display: block;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.raad-markdown th,
+.raad-markdown td {
+  border: 1px solid $border;
+  padding: 8px 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.raad-markdown th {
+  background: #fafafa;
+  font-weight: 600;
+  color: $text-main;
+}
+
+.raad-markdown tr:nth-child(even) td {
+  background: #fafafa;
+}
+
+.raad-markdown a {
+  color: $primary;
+  text-decoration: none;
+}
+
+.raad-markdown a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- 调试区 ---------- */
+.raad-debug-card {
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  margin: 0 40px 40px;
+}
+
+.raad-debug-tip {
+  font-size: 13px;
+  margin-bottom: 16px;
+  max-width: 700px;
+}
+
+/* 输入行：输入框 flex:1 + 发送按钮固定宽度，并排不重叠 */
+.raad-debug-input-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.raad-input {
+  border: 1px solid $border;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  flex: 1;
+  min-height: 44px;
+  resize: vertical;
+}
+
+.raad-input:focus {
+  border-color: $primary;
+  box-shadow: 0 0 0 2px rgba(82, 196, 26, 0.1);
+  outline: none;
+}
+
+.raad-debug-actions {
+  flex-shrink: 0;
+  width: 110px;
+}
+
+.raad-debug-actions button {
+  width: 100%;
+  height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* 操作行：清空 / 展开收起 */
+.raad-debug-ops {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+
+.raad-debug-ops-label {
+  font-size: 12px;
+  color: $text-sub;
+  font-weight: 500;
+}
+
+.raad-debug-ops-right {
+  display: flex;
+  gap: 8px;
+}
+
+.raad-debug-ops-right button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 对话日志 */
+.raad-log {
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid $border;
+  border-radius: 8px;
+  background: #fafafa;
+  font-size: 13px;
+}
+
+.raad-log-collapsed {
+  max-height: 0;
+  overflow: hidden;
+  border: none;
+  padding: 0;
+}
+
+.raad-log-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: #aaa;
+  font-size: 13px;
+}
+
+.raad-log-item {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid $border;
+}
+
+.raad-log-item:last-child {
+  border-bottom: none;
+}
+
+.raad-log-avatar {
+  min-width: 64px;
+  font-weight: 600;
+  font-size: 12px;
+  flex-shrink: 0;
+  line-height: 1.4;
+}
+
+.raad-log-item.raad-log-user .raad-log-avatar {
+  color: $primary;
+}
+
+.raad-log-item.raad-log-agent .raad-log-avatar {
+  color: #52c41a;
+}
+
+.raad-log-bubble-wrap {
+  position: relative;
+  flex: 1;
+}
+
+.raad-log-bubble {
+  color: $text-main;
+  white-space: pre-wrap;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.raad-log-copy-btn {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border: 1px solid $border;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.raad-log-item.raad-log-agent:hover .raad-log-copy-btn {
+  opacity: 1;
+}
+
+.raad-log-copy-btn:hover {
+  background: $primary;
+  border-color: $primary;
+  color: #fff;
+}
+
+.raad-empty {
+  padding: 60px 20px;
+  text-align: center;
+  color: #999;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 768px) {
+  .raad-page {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .raad-sider {
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    border-right: none;
+    border-bottom: 1px solid $border;
+  }
+
+  .raad-content {
+    padding: 0;
+  }
+
+  .raad-header {
+    padding: 20px 20px 16px;
+  }
+
+  .raad-content-card {
+    margin: 0 20px 20px;
+  }
+
+  .raad-debug-card {
+    margin: 0 20px 20px;
+  }
+
+  .raad-markdown {
+    padding: 20px 24px;
+  }
+
+  .raad-debug-actions {
+    width: 90px;
+  }
+
+  .raad-debug-actions button {
+    height: 40px;
+    font-size: 13px;
+  }
+}

@@ -10,8 +10,8 @@
 src/pages/AgentLab/
 ├── index.jsx                  薄编排：KPI + 对话 + 页签
 ├── index.scss                 页面样式（--c-* 主题变量，不写死颜色）
-├── agentData.js               纯数据：知识点 22 / 框架 6 / 提示词 5 / 流式矩阵（可被单测直接 import）
-├── agentAnswers.js            对话 mock 后端的问题→回答解析器
+└── (数据层已迁至 src/features/agent-ui/backend/data/aiContent/)
+    知识点 22 / 框架 6 / 提示词 5 / 流式矩阵 / 回答规则，经 GET /api/catalog 下发
 └── components/
     ├── KnowledgeTab.jsx       知识点库（分类筛选 + 搜索 + 详情弹窗）
     ├── FrameworkTab.jsx       框架横向对比表
@@ -68,10 +68,10 @@ src/pages/AgentLab/
 
 ## 对话注入点
 
-ChatBot 的 mock 后端支持 `answers` 解析器（`mockBackend.js`）：传入 `{ answers: agentAnswers }`，命中知识域的问题返回富卡片（框架对比表格 / 步骤流 / 推荐追问）。任意页面可复制此模式做主题化回答。
+ChatBot 的 mock 后端支持 `answers` 解析器（`mockBackend.js`）：页面用 `createCatalogAnswerResolver({ rules: catalog.answerRules, steps: catalog.answerSteps })` 注入，命中知识域的问题返回富卡片（框架对比表格 / 步骤流 / 推荐追问）。规则表在后端，前端只有通用匹配器。
 
 ## 约定
 
 - 三面板「同一份输入」是硬要求：共享同一个计划 / 脚本 / 种子，对比的只是策略本身
-- 数据模块（`agentData.js`）保持纯函数、可被 node 单测直接 import，双语字段统一 `{ 'zh-CN': …, en: … }` + `pickText`
+- 数据模块（`backend/data/aiContent/agentLabData.js`）保持纯数据、可被 node 单测直接 import，双语字段统一 `{ 'zh-CN': …, en: … }` + `pickText`
 - 页签切换 `destroyOnHidden`（antd 5 新 API，替代已废弃的 destroyInactiveTabPane）：卸载即停表，切回重置

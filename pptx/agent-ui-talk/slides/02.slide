@@ -1,0 +1,64 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', display: 'flex', flexDirection: 'column' }}>
+  {/* 主标题区 */}
+  <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1E293B' }}>一份答案，两种表示</Text>
+  <Text style={{ fontSize: 18, color: '#64748B', marginTop: 8, lineHeight: 1.5 }}>
+    后端一次回合产出 1 个 <span style={{ color: '#2563EB', fontWeight: 'bold' }}>answer</span>，由 encoder 编成 2 种「互不包含」的协议表示
+  </Text>
+  <Box style={{ width: '100%', height: 1, background: '#2563EB', marginTop: 14 }} />
+
+  {/* 内容区 */}
+  <Box style={{ flex: 1, display: 'flex', flexDirection: 'row', gap: 32, marginTop: 28 }}>
+    {/* 左：三表示对照表 */}
+    <Box style={{ width: '56%', display: 'flex', flexDirection: 'column' }}>
+      <Table
+        style={{ width: '100%', height: '100%' }}
+        defaultTextStyle={{ fontSize: 16, textAlign: 'left', color: '#1E293B' }}
+        defaultCellStyle={{ border: { bottom: { width: 1, color: '#E5E7EB' }, right: { width: 1, color: '#E5E7EB' }, left: { width: 1, color: '#E5E7EB' }, top: { width: 1, color: '#E5E7EB' } }, padding: 12 }}
+        cells={[
+          [
+            { text: '表示', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#2563EB' } } },
+            { text: '生产者 / 消费者', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#2563EB' } } },
+            { text: '承载什么', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#2563EB' } } },
+          ],
+          [
+            { text: 'answer', textStyle: { bold: true, color: '#2563EB' } },
+            { text: 'answer.js\n两页只取 intent 标签', cellStyle: { background: { color: '#F8FAFC' } } },
+            { text: '分发容器：ui→A2UI；steps/tool/text/artifacts→AG-UI；intent 共用' },
+          ],
+          [
+            { text: 'messages', textStyle: { bold: true, color: '#2563EB' } },
+            { text: 'toA2uiMessages\n消费：/a2ui', cellStyle: { background: { color: '#F8FAFC' } } },
+            { text: '「结构 + 数据」两段式界面描述' },
+          ],
+          [
+            { text: 'frames', textStyle: { bold: true, color: '#2563EB' } },
+            { text: 'toAguiFrames\n消费：/ag-ui', cellStyle: { background: { color: '#F8FAFC' } } },
+            { text: '带相对时间的事件流' },
+          ],
+        ]}
+      />
+    </Box>
+
+    {/* 右：R1-R3 规则卡 */}
+    <Box style={{ width: '44%', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <Box style={{ flex: 1, background: '#F1F5F9', borderRadius: 10, padding: 18, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#2563EB' }}>R1 · 两分支平行，永不交叉</Text>
+        <Text style={{ fontSize: 17, color: '#475569', marginTop: 8, lineHeight: 1.5 }}>
+          messages 不是从 frames 拆出；后端 turn.js 并排调用两个编码器，各自只读 answer 的专属字段。
+        </Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F1F5F9', borderRadius: 10, padding: 18, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#2563EB' }}>R2 · answer 不参与渲染</Text>
+        <Text style={{ fontSize: 17, color: '#475569', marginTop: 8, lineHeight: 1.5 }}>
+          两页只取 intent.zh 当标签；想省流量改 output 做内容协商，而非让渲染器去读 answer。
+        </Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F1F5F9', borderRadius: 10, padding: 18, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#2563EB' }}>R3 · 「轻量」= 读取成本</Text>
+        <Text style={{ fontSize: 17, color: '#475569', marginTop: 8, lineHeight: 1.5 }}>
+          案例层 answer 118B / messages 3537B，但随机问 answer 3943B 反而更大；选型只看「渲染目标要什么形状」。
+        </Text>
+      </Box>
+    </Box>
+  </Box>
+</Slide>

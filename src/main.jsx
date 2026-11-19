@@ -17,8 +17,14 @@ import { AuthProvider } from './contexts/AuthProvider.jsx'
 import { StyleModeProvider } from './contexts/StyleModeContext.jsx'
 import I18nProvider from './i18n/I18nProvider.jsx'
 import BootSplash from './components/BootSplash/index.jsx'
+import { bootstrapRuntime } from '@/features/agent-ui/shared/bootstrap.js'
 import './index.scss'
 import App from './App.jsx'
+
+/* 挂载前完成运行时装配：接上模拟后端 + 注入首屏目录数据。
+   真实产品里前者由真服务承担、后者由 SSR 模板完成（window.__CATALOG__）；
+   之后各演示页的 useCatalog() 会再发一次真接口请求 revalidate。 */
+bootstrapRuntime()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

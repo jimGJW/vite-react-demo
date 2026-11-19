@@ -120,8 +120,8 @@ export const CIVILIZATION_TIERS = [
   },
   {
     key: 'lingbao', order: 4, band: 'earth', name: '灵宝分化', icon: '◇', accent: '#0f766e',
-    originEra: 'longhan', activeEras: ['longhan', 'wuyao', 'fengshen'], tiers: ['极品', '上品', '中品', '下品', '上品后天', '中品后天', '下品后天'], grades: [],
-    limit: GRADE_POWER.极品, limitNote: '先天灵宝七档理论极限 299 / 158 / 99 / 45 / 125 / 78 / 35（后天三档列品第之末，per-grade 对标同档先天 ×80%、严格低于同档先天），档内按属性六维拉开 82%–100%',
+    originEra: 'longhan', activeEras: ['longhan', 'wuyao', 'fengshen'], tiers: ['极品', '后天至宝', '上品', '中品', '下品', '上品后天', '中品后天', '下品后天'], grades: [],
+    limit: GRADE_POWER.极品, limitNote: '灵宝八档理论极限：极品与后天至宝共用 299 / 上品 158 / 中品 99 / 下品 45 / 上品后天 125 / 中品后天 78 / 下品后天 35（后天三档列品第之末，per-grade 对标同档先天 ×80%、严格低于同档先天；后天至宝对标极品先天、不受此约束），档内按属性六维拉开 82%–100%',
     tenet: '开天一源散为万宝，各承一脉、专主一能；品第由「全能」降为「专能」。',
     legacy: '诸宝散落三族 · 阵图与法器分工 · 可自成阵者另标 formsArray',
     literature: '《封神演义》法宝品第 · 《云笈七签》丹鼎信仰',

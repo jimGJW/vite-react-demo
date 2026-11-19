@@ -1,13 +1,14 @@
 import { Card, Col, Row, Space, Spin, Tag, Typography } from 'antd'
 import { Tabs } from 'antd'
-import { lazy, Suspense, useMemo } from 'react'
+import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { ChatBot, createMockApi } from '@components/ChatBot/index.js'
 import { NewMark } from '@components/Changelog/NewMark.jsx'
 import { useI18n } from '@i18n/index.js'
 import GuideModal from './components/GuideModal.jsx'
 import { Reveal } from '@/motion/index.jsx'
-import { FRAMEWORKS, KNOWLEDGE, PROMPTS } from './agentData.js'
-import { agentAnswers } from './agentAnswers.js'
+import { useCatalog } from '@/features/agent-ui/frontend/hooks/useCatalog.js'
+import { createCatalogAnswerResolver } from '@/features/agent-ui/frontend/client/catalogAnswer.js'
 import './index.scss'
 
 /* 知识点 / 框架 / 提示词三页签与对比实验室各自独立成块，按需懒加载——
@@ -15,6 +16,9 @@ import './index.scss'
 const KnowledgeTab = lazy(() => import('./components/KnowledgeTab.jsx'))
 const FrameworkTab = lazy(() => import('./components/FrameworkTab.jsx'))
 const PromptTab = lazy(() => import('./components/PromptTab.jsx'))
+const ProtocolCompare = lazy(() => import('./components/ProtocolCompare.jsx'))
+const OrderProtocolCompare = lazy(() => import('./components/OrderProtocolCompare.jsx'))
+const RulesTab = lazy(() => import('./components/RulesTab.jsx'))
 const CompareLab = lazy(() => import('./components/CompareLab.jsx'))
 
 /* 懒加载占位：模块级常量，引用稳定，避免每次渲染重建触发 hook 依赖告警 */
@@ -32,27 +36,71 @@ const { Title, Paragraph } = Typography
  */
 export default function AgentLab() {
   const { t } = useI18n()
+  const navigate = useNavigate()
+  /* 知识点 / 框架 / 提示词 / 回答规则全部由 GET /api/catalog 下发 */
+  const { catalog } = useCatalog('agent-lab')
 
-  /* ChatBot 的 mock api 引用必须稳定，否则每次渲染重建会话 */
-  const api = useMemo(() => createMockApi({ answers: agentAnswers }), [])
+  /* 规则页签的跳转编排：主页签受控 + 对比实验室页签受控 + 滚动定位 */
+  const [mainTab, setMainTab] = useState('knowledge')
+  const [demoTab, setDemoTab] = useState('stream')
+  const compareRef = useRef(null)
 
+  /** 规则条目的演示入口统一走这里：lab 切主页签 / demo 切对比页签并滚动 / page 路由跳转 */
+  const handleRuleNavigate = useCallback((entry) => {
+    if (!entry || !entry.type) return
+    if (entry.type === 'lab') {
+      setMainTab(entry.key)
+      return
+    }
+    if (entry.type === 'demo') {
+      setDemoTab(entry.key)
+      /* 等 CompareLab 切完页签再滚动过去，视觉上一次到位 */
+      setTimeout(() => {
+        compareRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+      }, 60)
+      return
+    }
+    if (entry.type === 'page' && (entry.key === 'agui' || entry.key === 'a2ui')) {
+      navigate(`/${entry.key === 'agui' ? 'ag-ui' : 'a2ui'}`)
+    }
+  }, [navigate])
+
+  /* ChatBot 的 mock api 引用必须稳定，否则每次渲染重建会话；规则来自后端，执行器是通用代码 */
+  const answers = useMemo(
+    () => createCatalogAnswerResolver({ rules: catalog.answerRules, steps: catalog.answerSteps }),
+    [catalog.answerRules, catalog.answerSteps],
+  )
+  const api = useMemo(() => createMockApi({ answers }), [answers])
+
+  /* 推荐追问 = 后端下发的业务案例入口（可直接点击命中案例回答）+ 知识类引导。
+     业务问句来自 catalog，前端不写任何业务词；知识类走 i18n。 */
   const recommend = useMemo(
-    () => [t('agent.rec1'), t('agent.rec2'), t('agent.rec3'), t('agent.rec4')],
-    [t],
+    () => [
+      ...(catalog.caseEntries || []).map((e) => e.question),
+      t('agent.rec1'), t('agent.rec2'), t('agent.rec3'), t('agent.rec4'),
+    ],
+    [catalog.caseEntries, t],
   )
 
   const kpis = useMemo(() => [
-    { n: KNOWLEDGE.length, label: t('agent.kpiKnowledge') },
-    { n: KNOWLEDGE.filter((k) => k.cat === 'protocol').length, label: t('agent.kpiProtocol') },
-    { n: FRAMEWORKS.length, label: t('agent.kpiFramework') },
-    { n: PROMPTS.length, label: t('agent.kpiPrompt') },
-  ], [t])
+    { n: catalog.knowledge.length, label: t('agent.kpiKnowledge') },
+    { n: catalog.knowledge.filter((k) => k.cat === 'protocol').length, label: t('agent.kpiProtocol') },
+    { n: catalog.frameworks.length, label: t('agent.kpiFramework') },
+    { n: catalog.prompts.length, label: t('agent.kpiPrompt') },
+  ], [catalog.frameworks.length, catalog.knowledge, catalog.prompts.length, t])
 
   const tabItems = useMemo(() => [
-    { key: 'knowledge', label: t('agent.tabKnowledge'), children: <Suspense fallback={TAB_FALLBACK}><KnowledgeTab /></Suspense> },
-    { key: 'frameworks', label: t('agent.tabFrameworks'), children: <Suspense fallback={TAB_FALLBACK}><FrameworkTab /></Suspense> },
-    { key: 'prompts', label: t('agent.tabPrompts'), children: <Suspense fallback={TAB_FALLBACK}><PromptTab /></Suspense> },
-  ], [t])
+    { key: 'knowledge', label: t('agent.tabKnowledge'), children: <Suspense fallback={TAB_FALLBACK}><KnowledgeTab knowledge={catalog.knowledge} /></Suspense> },
+    { key: 'frameworks', label: t('agent.tabFrameworks'), children: <Suspense fallback={TAB_FALLBACK}><FrameworkTab frameworks={catalog.frameworks} /></Suspense> },
+    { key: 'prompts', label: t('agent.tabPrompts'), children: <Suspense fallback={TAB_FALLBACK}><PromptTab prompts={catalog.prompts} /></Suspense> },
+    { key: 'protocol', label: t('agent.tabProtocol'), children: <Suspense fallback={TAB_FALLBACK}><ProtocolCompare protocol={catalog.frameworkProtocol} /></Suspense> },
+    { key: 'order', label: t('agent.tabOrder'), children: <Suspense fallback={TAB_FALLBACK}><OrderProtocolCompare protocol={catalog.orderProtocol} /></Suspense> },
+    { key: 'rules', label: t('agent.tabRules'), children: <Suspense fallback={TAB_FALLBACK}><RulesTab rules={catalog.rules18} onNavigate={handleRuleNavigate} /></Suspense> },
+  ], [catalog.frameworkProtocol, catalog.orderProtocol, catalog.frameworks, catalog.knowledge, catalog.prompts, catalog.rules18, handleRuleNavigate, t])
+
+  const stream = useMemo(() => ({
+    channels: catalog.streamChannels, matrix: catalog.streamMatrix, text: catalog.streamText,
+  }), [catalog.streamChannels, catalog.streamMatrix, catalog.streamText])
 
   return (
     <div className="agent-lab">
@@ -84,16 +132,18 @@ export default function AgentLab() {
           </Col>
           <Col xs={24} xl={11}>
             <Card size="small" className="agent-lab__panel">
-              <Tabs items={tabItems} size="small" destroyOnHidden />
+              <Tabs items={tabItems} activeKey={mainTab} onChange={setMainTab} size="small" destroyOnHidden />
             </Card>
           </Col>
         </Row>
       </Reveal>
 
       <Reveal type="fade-up" delay={0.12}>
-        <Suspense fallback={<div style={{ padding: 32, textAlign: 'center' }}><Spin /></div>}>
-          <CompareLab />
-        </Suspense>
+        <div ref={compareRef}>
+          <Suspense fallback={<div style={{ padding: 32, textAlign: 'center' }}><Spin /></div>}>
+            <CompareLab stream={stream} activeKey={demoTab} onTabChange={setDemoTab} />
+          </Suspense>
+        </div>
       </Reveal>
     </div>
   )

@@ -1,7 +1,7 @@
 {
   "eyebrow": "Archived docs · Hub",
   "title": "AI Development Docs Hub",
-  "subtitle": "Five repo documents in one place: AI dev guide, full feature index, knowledge base, pitfall archive and the FAQ triage manual — auto-split into tabs, searchable, always in sync with the docs.",
+  "subtitle": "仓库文档一站式阅读：AI 开发指南、全功能说明、知识点手册、易错点档案、问题分诊手册、AG-UI 与 A2UI 指南与案例手册——按章节分页签、可检索、文档更新后同步",
   "kpiSections": "Sections",
   "kpiTables": "Table rows",
   "kpiLists": "List items",
@@ -29,5 +29,15 @@
   "docNameFeatures": "📘 Feature Index",
   "docNameKnowledge": "🏥 Knowledge Base",
   "docNamePitfalls": "📋 Pitfall Archive",
-  "docNameTriage": "🚑 FAQ Triage"
+  "docNameTriage": "🚑 FAQ Triage",
+  "docNameAgentUi": "🔌 AG-UI 与 A2UI 指南",
+  "docNameAgentUiCases": "📚 AG-UI 与 A2UI 案例手册",
+  "docNameAgentUiLayers": "🧱 AG-UI 与 A2UI 前后端分层",
+  "docNameAgentUiLearning": "📐 AG-UI 与 A2UI 分层学习手册",
+  "docNameAgentUiPipeline": "🔀 AG-UI 与 A2UI 处理逻辑与流程规则",
+  "docNameAgentUiSessionCase": "🧭 AG-UI / A2UI กรณีศึกษาเซสชันแบบครบวงจร",
+  "docSwitchGeneral": "通用 AI 文档",
+  "docSwitchAgent": "AG-UI / A2UI 文档",
+  "docGroupLabel": "文档分类",
+  "docNameAgentUiCompare": "⚖️ 协议驱动 vs 传统形式对照"
 }

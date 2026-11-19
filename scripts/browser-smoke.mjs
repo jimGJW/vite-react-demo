@@ -13,7 +13,7 @@
 
    跑法：npm run test:browser
 */
-import { spawn } from 'node:child_process'
+import { spawn, execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -90,23 +90,31 @@ function createCdp(ws) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
+/* 端口就绪轮询走 curl 子进程，不用父进程 fetch。
+   原因（2026-11-11 实测）：沙箱环境下父 Node 进程在 Chrome 启动窗口内发 HTTP
+   请求，会卡死 Chrome 的初始化（进程活着但不绑调试端口、stderr 全空、profile
+   零文件），把网络 syscall 隔离到独立 curl 进程后稳定恢复。WebSocket 不受影响
+   （Chrome 起来之后才建连）。 */
+function curlBody(url, { method = 'GET', timeout = 3 } = {}) {
+  try {
+    const out = execFileSync('curl', ['-s', '-X', method, '--max-time', String(timeout), url], {
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: (timeout + 2) * 1000,
+    })
+    return out ? out.toString('utf8') : ''
+  } catch {
+    return null
+  }
+}
+
 async function waitForTargetReady() {
   // 冷启动（尤其 headless Chrome 首次拉起）调试端口可能要 20~40s 才就绪，
-  // 写死 18s 会把偶发的慢启动误判成「脚本故障」。放宽到 50s 并允许环境变量覆盖。
-  const LIMIT = Number(process.env.CDP_WAIT) || 160
+  // 写死 18s 会把偶发的慢启动误判成「脚本故障」。放宽到 60s 并允许环境变量覆盖。
+  const LIMIT = Number(process.env.CDP_WAIT) || 60
   for (let i = 0; i < LIMIT; i += 1) {
-    try {
-      // 给 fetch 加超时：某些环境下 localhost 会被 HTTP 代理拦截，
-      // 连接挂起却永不拒绝，没有超时就会无限卡死。
-      const ctrl = new AbortController()
-      const timer = setTimeout(() => ctrl.abort(), 3000)
-      const res = await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/version`, { signal: ctrl.signal })
-      clearTimeout(timer)
-      if (res.ok) return true
-    } catch {
-      /* 还没起来 */
-    }
-    await sleep(300)
+    const body = curlBody(`http://127.0.0.1:${DEBUG_PORT}/json/version`, { timeout: 3 })
+    if (body && body.includes('Browser')) return true
+    await sleep(1000)
   }
   return false
 }
@@ -180,20 +188,13 @@ await sleep(800)
    单次的 fetch 失败直接退出会把偶发抖动误判成脚本故障，这里重试几次 */
 async function openTab() {
   // 某些 Chrome 版本/环境下 /json/new 会挂起（创建 target 后同步导航导致），
-  // 必须给 fetch 加超时，否则脚本会无限卡死。
-  const ctrl = new AbortController()
-  const timer = setTimeout(() => ctrl.abort(), 8000)
-  let tab
-  try {
-    tab = await (
-      await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/new?${encodeURIComponent(BASE)}`, {
-        method: 'PUT',
-        signal: ctrl.signal,
-      })
-    ).json()
-  } finally {
-    clearTimeout(timer)
-  }
+  // 必须给 curl 加超时，否则脚本会无限卡死。同样走 curl 子进程（见 waitForTargetReady 注释）。
+  const body = curlBody(`http://127.0.0.1:${DEBUG_PORT}/json/new?${encodeURIComponent(BASE)}`, {
+    method: 'PUT',
+    timeout: 8,
+  })
+  if (!body) throw new Error('/json/new 无响应')
+  const tab = JSON.parse(body)
   const ws = new WebSocket(tab.webSocketDebuggerUrl)
   await new Promise((resolve, reject) => {
     ws.addEventListener('open', resolve, { once: true })
@@ -206,14 +207,9 @@ async function openTab() {
 /* /json/new 挂起时的兜底：直接复用已存在的 page target（about:blank），
    后续用 Page.navigate 主动跳转，绕开「创建即导航」这一步。 */
 async function connectExisting() {
-  const ctrl = new AbortController()
-  const timer = setTimeout(() => ctrl.abort(), 8000)
-  let list
-  try {
-    list = await (await fetch(`http://127.0.0.1:${DEBUG_PORT}/json`, { signal: ctrl.signal })).json()
-  } finally {
-    clearTimeout(timer)
-  }
+  const body = curlBody(`http://127.0.0.1:${DEBUG_PORT}/json`, { timeout: 8 })
+  if (!body) throw new Error('/json 无响应')
+  const list = JSON.parse(body)
   const target = (list || []).find((x) => x.type === 'page' && x.webSocketDebuggerUrl)
   if (!target) throw new Error('没有可用的 page target')
   const ws = new WebSocket(target.webSocketDebuggerUrl)

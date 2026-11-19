@@ -1,7 +1,6 @@
 import { Card } from 'antd'
 import { memo, useCallback, useMemo, useRef, useState } from 'react'
 import { useI18n, pickText } from '@i18n/index.js'
-import { STREAM_TEXT } from '@/pages/AgentLab/agentData.js'
 import SkillPicker from './SkillPicker.jsx'
 
 /**
@@ -216,9 +215,9 @@ function SmoothPanel({ mode, text, plan }) {
 const MemoPanel = memo(SmoothPanel)
 
 /** 演示四入口：同一份抖动计划（固定种子）喂给三种平滑策略面板并排，保证对比公平 */
-function SmoothDemo() {
+function SmoothDemo({ streamText = {} }) {
   const { lang, t } = useI18n()
-  const text = pickText(STREAM_TEXT, lang)
+  const text = pickText(streamText, lang)
   /* 同一份抖动计划：三个面板收到完全相同的 chunk 序列，对比才公平 */
   const plan = useMemo(() => buildPlan(text), [text])
   const [picked, setPicked] = useState(STRATS)

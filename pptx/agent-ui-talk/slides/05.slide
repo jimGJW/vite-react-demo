@@ -1,0 +1,59 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', display: 'flex', flexDirection: 'column' }}>
+  {/* 主标题区 */}
+  <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1E293B' }}>AG-UI：事件流水线规则（G1–G8）</Text>
+  <Text style={{ fontSize: 18, color: '#64748B', marginTop: 8, lineHeight: 1.5 }}>
+    带相对时间的事件流 · 按帧回放 · 按 id 归并 · 未知事件不抛错
+  </Text>
+  <Box style={{ width: '100%', height: 1, background: '#2563EB', marginTop: 14 }} />
+
+  {/* 内容区：卡片组 2 列 */}
+  <Box style={{ flex: 1, display: 'flex', flexDirection: 'row', gap: 20, marginTop: 22 }}>
+    {/* 左列 4 卡 */}
+    <Box style={{ width: '50%', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {[
+        ['G1', '播放是「按帧 tick」', '每帧延迟后 log.push + 归约；一次提问渲染多次是回放，不是重复请求'],
+        ['G2', 'frames 只增不改', '首次全量，HITL 续跑只 append 新帧，cursor 单调递增'],
+        ['G3', '归约器是纯函数', '返回新对象、不改入参，同事件序列逐字同结果（FE-07 钉死）'],
+        ['G4', '按 id 归并，不假设连续', '文本按 messageId、工具按 toolCallId 用 upsert 合并，允许交错'],
+      ].map((g, i) => (
+        <Box key={i} style={{ flex: 1, background: '#F1F5F9', borderRadius: 10, padding: 14, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <Box style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Box style={{ minWidth: 38, height: 30, borderRadius: 7, background: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#FFFFFF' }}>{g[0]}</Text>
+            </Box>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E293B' }}>{g[1]}</Text>
+          </Box>
+          <Text style={{ fontSize: 14, color: '#64748B', marginTop: 6, lineHeight: 1.4 }}>{g[2]}</Text>
+        </Box>
+      ))}
+    </Box>
+
+    {/* 右列 4 卡 */}
+    <Box style={{ width: '50%', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {[
+        ['G5', '未知事件不抛错', 'default 分支只 count + 1；协议升级时旧前端仍继续跑，不白屏'],
+        ['G6', 'STATE_DELTA 失败只跳过', 'patch 路径不存在时 catch，保留 shared、patches 置空，整轮不崩'],
+        ['G7', '协议不留空位', 'CUSTOM 只有 artifact.render / hitl.interrupt，加块先定义名字'],
+        ['G8', '续跑必须带 offset', 'offset = 最后已播帧的 at；不带会把已播帧再补一遍出重复块'],
+      ].map((g, i) => (
+        <Box key={i} style={{ flex: 1, background: '#F1F5F9', borderRadius: 10, padding: 14, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <Box style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Box style={{ minWidth: 38, height: 30, borderRadius: 7, background: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#FFFFFF' }}>{g[0]}</Text>
+            </Box>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E293B' }}>{g[1]}</Text>
+          </Box>
+          <Text style={{ fontSize: 14, color: '#64748B', marginTop: 6, lineHeight: 1.4 }}>{g[2]}</Text>
+        </Box>
+      ))}
+    </Box>
+  </Box>
+
+  {/* 底部结论条 */}
+  <Box style={{ marginTop: 18, background: '#EFF6FF', borderRadius: 10, padding: '12px 18px', display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+    <Box style={{ width: 6, height: 28, background: '#2563EB', borderRadius: 3 }} />
+    <Text style={{ fontSize: 17, color: '#1E293B', lineHeight: 1.4 }}>
+      <span style={{ fontWeight: 'bold', color: '#2563EB' }}>G3 + G5 的红利：</span>AG-UI 归约器是纯函数且吞掉未知事件，协议升级时旧页面不白屏、可继续播放。
+    </Text>
+  </Box>
+</Slide>

@@ -32,7 +32,7 @@
    重要：本模块皆为**推演设定**，用于趣味模拟洪荒流「阵法对抗、融合与群阵对比」，
    非史实战力榜，不宣称某阵真实强于某阵；文献 / 小说出处均已在 zhenList 标注。
    ===================================================================== */
-import { zhenByPath, ZHEN_TIER_POWER, ZHEN_REALM } from './zhenList.js'
+import { zhenByPath, ZHEN_TIER_POWER } from './zhenList.js'
 import {
   TREASURE_LIST, treasureById, treasureFaction,
   BANNER_IDS, LOTUS_IDS, HUNDUN_IDS, KAITIAN_IDS, GONGDE_IDS,
@@ -430,15 +430,15 @@ export const TREASURE_SETS = [
   {
     id: 'sanxiao-jiuqu',
     name: '九曲黄河 · 锁仙困阵',
-    grade: '极品先天灵宝（合成）',
+    grade: '极品先天灵宝 ＋ 后天至宝（合成）',
     symbol: '≋', accent: '#0e7490',
     requires: ['hunyuan', 'jinjiao'],
     zhens: ['/zhen-jiuqu'],
     power: 386,
     attrs: { trap: 16, illusion: 8, def: 6 },
     recipe: "混元金斗 ＋ 金蛟剪 ＋ 九曲黄河阵",
-    basis: '混元金斗、金蛟剪合布九曲黄河阵，削十二金仙顶上三花、消胸中五气——二宝与阵相合方显「困而不杀」之能。',
-    literature: '《封神演义》（九曲黄河阵）',
+    basis: '混元金斗（极品先天灵宝）与金蛟剪（后天至宝，通天以两条先天蛟龙炼制、11/11 正名）合布九曲黄河阵，削十二金仙顶上三花、消胸中五气——二宝来源虽分先天 / 后天，威力同带 299，与阵相合方显「困而不杀」之能。',
+    literature: '《封神演义》（九曲黄河阵）；品第换算：百度文库《洪荒世界修行境界设定》',
     supersedes: [],
   },
   {
@@ -769,7 +769,7 @@ export const TREASURE_SETS = [
   {
     id: 'shijue-liuhun',
     name: '十绝六魂 · 截教杀枢',
-    grade: '极品先天灵宝（合成 · 杀阵法器）',
+    grade: '后天至宝 ＋ 极品先天灵宝（合成 · 杀阵法器）',
     symbol: '⚔', accent: '#b91c1c',
     requires: ['liuhunfan', 'zhansxian', 'luobao'],
     zhens: ['/zhen-shijue', '/zhen-liuhun'],
@@ -777,7 +777,7 @@ export const TREASURE_SETS = [
     attrs: { atk: 9, trap: 8, illusion: 5, speed: 4 },
     recipe: '六魂幡 ＋ 斩仙飞刀 ＋ 落宝金钱，配十绝阵或六魂幡阵任一',
     basis:
-      '《封神演义》截教以十绝阵困敌、六魂幡书名摄魂，陆压以斩仙飞刀取首，落宝金钱专落法宝；三器分主魂、命、宝，配杀阵则「摄—取—落」成枢。合算战力 171 低于封神量劫契（222），且须杀阵在场方成立，守「下级拼凑不得追平上级本体」。',
+      '《封神演义》截教以十绝阵困敌、六魂幡书名摄魂，陆压以斩仙飞刀取首，落宝金钱专落法宝；六魂幡与斩仙飞刀为后天至宝（通天亲制 / 东皇炼葫，11/11 正名），落宝金钱为极品先天灵宝，三器分主魂、命、宝，配杀阵则「摄—取—落」成枢。合算战力 171 低于封神量劫契（222），且须杀阵在场方成立，守「下级拼凑不得追平上级本体」。',
     literature: '《封神演义》十绝阵 / 六魂幡 / 斩仙飞刀 / 落宝金钱；三器合契：本项目推演',
     supersedes: [],
   },
@@ -982,6 +982,91 @@ export const TREASURE_SETS = [
       '《西游记》第一回「花果山福地，水帘洞洞天」，洪荒流推为东胜神洲祖脉；以祖脉承二灵根，再压须弥芥子或两仪微尘，则洞天自立、灵根有归，是「地脉镇阵」而非攻伐。压灵根双秀一式；合算 168 仍为下阶洞天契，不入品第序列。',
     literature: '《西游记》第一回花果山福地水帘洞洞天 · 《维摩诘经·不思议品》 · 《周易·系辞上》两仪',
     supersedes: ['linggen-shuangxiu'],
+  },
+  {
+    id: 'xiashu-heji',
+    name: '下品合击 · 小辈暗器',
+    grade: '下品先天灵宝（合成）',
+    symbol: '⚝', accent: '#64748b',
+    requires: ['zuanxinding', 'lumuzhu', 'dingfengzhu'],
+    zhens: ['/zhen-bagua'],
+    power: 110,
+    attrs: { atk: 8, trap: 5, illusion: 4 },
+    recipe: '攒心钉 ＋ 戮目珠 ＋ 定风珠（下品三器合击）',
+    basis: '《封神演义》攒心钉、戮目珠、定风珠皆下品先天灵宝，三器合击则暗器破守、迷目乱神，威能远超单器而仍严守「下级拼凑不得追平上级本体」，且须阵法在场方成立。',
+    literature: '《封神演义》攒心钉 / 戮目珠 / 风吼阵定风珠',
+    supersedes: [],
+  },
+  {
+    id: 'zhongpin-heji',
+    name: '中品合击 · 魔家天王',
+    grade: '中品先天灵宝（合成）',
+    symbol: '⚔', accent: '#16a34a',
+    requires: ['huntiegun', 'qingyunjian', 'hunyuanzhushan'],
+    zhens: ['/zhen-bagua'],
+    power: 180,
+    attrs: { atk: 10, def: 6, momentum: 4 },
+    recipe: '混铁棍 ＋ 青云剑 ＋ 混元珍珠伞（中品三器合击）',
+    basis: '《封神演义》乌云仙混铁棍、魔礼青青云剑、魔礼红混元珍珠伞皆中品先天灵宝，三器合击横扫千军；威能高于单器而仍低于极品本体，须阵法在场方成立。',
+    literature: '《封神演义》乌云仙混铁棍 · 魔家四将青云剑 / 混元珍珠伞',
+    supersedes: [],
+  },
+  /* ---- 11/11（二十九）扩容：4 式新契覆盖 15 件新增素材，每式均带阵法条件 ---- */
+  {
+    id: 'shengren-gongde',
+    name: '先天功德 · 六圣器合参',
+    grade: '极品＋上品先天灵宝（合成 · 圣人功德）',
+    symbol: '✺', accent: '#be123c',
+    requires: ['jingshi', 'hongxiuqiu', 'jieyinzhuang', 'jiazhenchu', 'baoliandeng', 'lingjiudeng'],
+    zhens: ['/zhen-liudao'],
+    power: 700,
+    attrs: { def: 14, illusion: 12, trap: 8, momentum: 6 },
+    recipe: '十二品净世白莲 ＋ 红绣球（极品）＋ 接引宝幢 ＋ 加持神杵 ＋ 宝莲灯 ＋ 灵柩宫灯（上品）＝ 先天功德六圣器',
+    basis: '净世白莲补四大莲台之缺、红绣球补先天十大灵宝之缺，二件各有带禁制数的主流分级表确证为极品先天灵宝；接引宝幢与加持神杵为西方二圣镇教之器，宝莲灯与灵柩宫灯为四大灵灯之首与天地人三灯之人灯，三十批次按《洪荒混元仙君》《封神长平传》《洪荒：入股不亏》等明确等级表正名为上品先天灵宝——「四大灵灯之首」只是灯系内部之最，非极品档之最。六者同承分宝岩 / 创世青莲一脉的先天功德，以六道轮回阵承载则净世、接引、姻缘、加持、妙火、幽冥六义相生；合算 700 是六器合参的推演值，不随单件品第正名而改，仍守「返本归元不得追平 999 本体」的 80% 封顶 799。归元阶梯不变：四莲为莲子、四灯为花瓣，补入的莲 / 灯均不列入钦定四莲。',
+    literature: '《佛本是道》（红绣球 / 分宝岩） · 搜狗百科「红绣球」 · 《洪荒混元仙君》法宝分级表（四件上品） · 顶点《封神长平传》灵宝体系（三大神灯） · 《封神演义》第六十三回天地人三灯；六圣器合参：项目推演',
+    supersedes: [],
+  },
+  {
+    id: 'houtian-zhousha',
+    name: '后天咒杀 · 锁魂暗袭',
+    grade: '后天至宝（合成 · 咒杀暗器）',
+    symbol: '➶', accent: '#be123c',
+    requires: ['dingtou', 'dunlong', 'wuguangshi', 'taiyangzhen'],
+    zhens: ['/zhen-bagua'],
+    power: 400,
+    attrs: { trap: 12, illusion: 10, atk: 6 },
+    recipe: '钉头七箭书 ＋ 遁龙桩 ＋ 五光石 ＋ 太阳神针（咒—锁—袭三枢）',
+    basis: '《封神演义》陆压钉头七箭书拜魂、文殊遁龙桩锁形、邓婵玉五光石与高兰英太阳神针专取头面，四器分主魂、形、目、面，配数术八卦阵则「咒—锁—袭」成枢。钉头七箭书按主流分级表列后天至宝，遁龙桩按后天祭炼归上品后天，五光石 / 太阳神针按封神三品归下品；合算 400 低于封神量劫诸契，守「下级拼凑不得追平上级本体」。',
+    literature: '《封神演义》钉头七箭书 / 遁龙桩 / 五光石 / 太阳神针 · 百度文库《洪荒世界修行境界设定》后天至宝清单 · kknews《封神演义法宝全排行》三品清单',
+    supersedes: [],
+  },
+  {
+    id: 'shangpin-sanbao',
+    name: '上品三宝 · 镇塔净瓶',
+    grade: '上品先天灵宝（合成）',
+    symbol: '▤', accent: '#0891b2',
+    requires: ['linglongta', 'qiankunchi', 'qingjingping', 'fengdai'],
+    zhens: ['/zhen-wuxing'],
+    power: 300,
+    attrs: { trap: 9, def: 8, illusion: 5 },
+    recipe: '三十三天玲珑黄金塔 ＋ 乾坤尺 ＋ 清净琉璃瓶 ＋ 风袋（镇—量—净—乱）',
+    basis: '四器皆见主流「上品先天灵宝」清单（风袋另见封神三品，此处取其「乱阵」之专能入契）：玲珑塔镇、乾坤尺量、琉璃瓶净、风袋乱，配五行阵则一镇一量一养一扰。须与同名异物区分——本契之玲珑塔是燃灯授李靖的三十三天黄金塔，非开天功德所凝的天地玄黄玲珑宝塔；乾坤尺亦非功德量天尺。',
+    literature: '《封神演义》玲珑塔 / 乾坤尺 / 清净琉璃瓶 / 风袋 · 百度文库《洪荒世界修行境界设定》上品清单 · 人人文库《洪荒介绍》',
+    supersedes: [],
+  },
+  {
+    id: 'zhongpin-sanzhu',
+    name: '中品三珠 · 暗器合击',
+    grade: '中品先天灵宝（合成）',
+    symbol: '◈', accent: '#7e22ce',
+    requires: ['hunyuanchui', 'sixiangta', 'kaitianzhu'],
+    zhens: ['/zhen-bagua'],
+    power: 200,
+    attrs: { atk: 9, speed: 5 },
+    recipe: '混元锤 ＋ 四象塔 ＋ 开天珠（封神二代弟子三投掷器）',
+    basis: '《封神演义法宝全排行》把混元锤、四象塔、开天珠同列「二品级别」，谓「二代弟子们主要拿这个档次的法宝参与战斗」；三器皆投掷攻坚，开天珠又为定海珠之削弱版，配数术八卦阵成暗器合击。合算 200 高于下品合击（110）而低于极品本体，守同档递进。',
+    literature: '《封神演义》混元锤 / 四象塔 / 开天珠 · kknews《封神演义法宝全排行》二品清单 · DigFamily《封神法宝大解析》',
+    supersedes: [],
   },
 ]
 
@@ -1206,9 +1291,10 @@ export function confront(az, bz) {
 
   // 境界压制（用户钦定秩序的硬约束）：天道 ＞ 都天＋完整盘古斧 ＞
   // 都天阵基 ＞ 周天星斗 ＞ 其余。位阶差按档数平方折算，低阶方堆宝不可越级。
-  // 裸阵法（矩阵 / 排序）没有 _realmRank 时，按 ZHEN_REALM 兜底取位阶。
-  const rankA = Number.isFinite(az._realmRank) ? az._realmRank : realmRank(ZHEN_REALM[az.to] || 'fan')
-  const rankB = Number.isFinite(bz._realmRank) ? bz._realmRank : realmRank(ZHEN_REALM[bz.to] || 'fan')
+  // 批次二十六全面解绑：阵法不再标 rank，rank 仅来自合成契升阶(_realmRank)，
+  // 裸阵法兜底 0（凡阵），故纯阵法对阵之间不再触发境界压制，只靠战力分高下。
+  const rankA = Number.isFinite(az._realmRank) ? az._realmRank : 0
+  const rankB = Number.isFinite(bz._realmRank) ? bz._realmRank : 0
   const realmGap = rankA - rankB
   const edge = realmEdge(realmGap)
   if (edge > 0) {
@@ -1479,10 +1565,10 @@ export function fuse(zhens) {
 }
 
 /**
- * 计算「空间」的境界位阶（唯一真源：realm.js + zhenList.ZHEN_REALM）。
+ * 计算「空间」的境界位阶（唯一真源：realm.js + REALM_ASCENTS）。
  *
- * 口径：
- *  - 阵法位阶取本空间诸阵之最高档（都天阵基 75 ＞ 星斗 70 ＞ 名阵 60 ＞ 数术 50/40）；
+ * 口径（批次二十六全面解绑）：
+ *  - 阵法不再标 rank，base 恒为 0（凡阵）；空间境界只由合成契升阶产生；
  *  - 压阵素材不带越级资格，单件法宝 / 灵根再强也不抬升空间位阶；
  *  - 组合升阶须「合成契激活 ＋ 指定阵法在场」双条件（REALM_ASCENTS）：
  *    十二都天 ＋ 完整盘古斧、周天星斗 ＋ 混沌青莲完全体 → 战天道（90）。
@@ -1490,7 +1576,7 @@ export function fuse(zhens) {
  * @returns {{rank:number,key:string,name:string,ascents:string[],basis:string[]}}
  */
 export function spaceRealm(zhens = [], sets = []) {
-  const base = zhens.reduce((m, z) => Math.max(m, realmRank(ZHEN_REALM[z.to] || 'fan')), 0)
+  const base = 0 // 阵法不标 rank（批次二十六）；rank 仅由合成契升阶产生，见 REALM_ASCENTS
   const setIds = new Set(sets.map((s) => s.id))
   const ztos = new Set(zhens.map((z) => z.to))
   const ascents = REALM_ASCENTS.filter((a) => setIds.has(a.set) && ztos.has(a.zhen))
@@ -1508,7 +1594,8 @@ export function spaceRealm(zhens = [], sets = []) {
  * 把某「空间」（{ zhens:[to], treasures:[id] }）解析为一个参与对比的实体：
  *  - 阵法在「同一空间」内互相融合（≥2 阵 fuse，1 阵即该阵含压阵）；
  *  - 法宝只压「本空间」的阵法（同空间才生效，呼应「法宝须对应本阵方能发挥」）；
- *  - 空间境界位阶挂在最终实体上，供 confront 折算「境界压制」。
+ *  - 空间境界位阶（仅合成契升阶产生，其余恒为凡阵 0）挂在最终实体上，
+ *    供 confront 折算「境界压制」（仅战天道层对非战天道层的压制保留）。
  * @returns {null|{zhens:object[],entity:object,treasures:object[],fused:boolean,
  *   synergy:object,realm:object}}
  */
@@ -1802,8 +1889,8 @@ export const WAR_SCENARIOS = [
   {
     id: 'tujian',
     name: '图剑合一 / 九曲锁仙',
-    blurb: '诛仙四剑＋诛仙阵图成「图剑合一」契，对比混元金斗＋金蛟剪合布九曲黄河阵成「九曲锁仙」契 —— 两路极品灵宝合成之较。',
-    event: { era: 'fengshen', period: '封神量劫·黄河阵', kind: '对垒', chronicle: '诛仙四剑合阵图成「图剑合一」，混元金斗与金蛟剪合布九曲黄河成「九曲锁仙」；两路极品灵宝合成之较，见截教阵法之盛。', literature: '《封神演义》诛仙阵图 / 九曲黄河阵 / 混元金斗 / 金蛟剪', power: 380 },
+    blurb: '诛仙四剑＋诛仙阵图成「图剑合一」契，对比混元金斗＋金蛟剪合布九曲黄河阵成「九曲锁仙」契 —— 极品先天灵宝与后天至宝两路 299 带合成之较。',
+    event: { era: 'fengshen', period: '封神量劫·黄河阵', kind: '对垒', chronicle: '诛仙四剑合阵图成「图剑合一」，混元金斗（极品先天灵宝）与金蛟剪（后天至宝，威力同级、来源不同）合布九曲黄河成「九曲锁仙」；两路 299 带合成之较，见截教阵法之盛。', literature: '《封神演义》诛仙阵图 / 九曲黄河阵 / 混元金斗 / 金蛟剪', power: 380 },
     a: { zhens: ['/zhen-zhuxian'], treasures: ['zhuxian', 'zhuxiantu', 'liuhunfan', 'qingping'] },
     b: { zhens: ['/zhen-jiuqu'], treasures: ['hunyuan', 'jinjiao'] },
   },
@@ -2019,6 +2106,55 @@ export const WAR_SCENARIOS = [
     event: { era: 'renzu', period: '人族纪元·洞天祖脉', kind: '阵演', chronicle: '东胜神洲花果山称「福地」，水帘洞称「洞天」，洪荒流推为祖脉所钟；以祖脉承二灵根、再压芥子微尘之阵，则界中有界、灵根自养，是地脉镇阵而非攻伐。另一路轩辕剑乃人皇功德之器，独压一元阵以镇世，二者一养一镇，同属人族纪元低带。', literature: '《西游记》第一回花果山福地水帘洞洞天 · 《维摩诘经·不思议品》 · 《史记·五帝本纪》黄帝 · 轩辕剑：洪荒流小说演绎', power: 188 },
     a: { zhens: ['/zhen-xumi', '/zhen-weichen'], treasures: ['huaguoshan', 'wudao', 'kuzhu'] },
     b: { zhens: ['/zhen-yiyuan'], treasures: ['xuanyuanjian'] },
+  },
+  {
+    id: 'epoch-xiashu',
+    name: '封神小辈 · 暗器合击',
+    blurb: '攒心钉 / 戮目珠 / 定风珠三件下品先天灵宝齐聚，成「下品合击」；对比捆仙绳 / 八卦紫绶仙衣 / 玉清神雷符三件下品守御，成「下品困守」——同档以小博大、暗器破守之较。',
+    event: { era: 'fengshen', period: '封神量劫·小辈暗器', kind: '对垒', chronicle: '封神量劫中，道德真君攒心钉、彩云仙子戮目珠、风吼阵定风珠皆下品先天灵宝，三器合击专破护体神通；另一路捆仙绳、紫绶仙衣、神雷符皆下品守御，以困锁护身见长。同属下品一档，一攻一守、以小博大，不以品第高下论短长。', literature: '《封神演义》攒心钉 / 戮目珠 / 风吼阵定风珠 · 捆仙绳 / 紫绶仙衣 / 玉清神雷符', power: 110 },
+    a: { zhens: ['/zhen-bagua'], treasures: ['zuanxinding', 'lumuzhu', 'dingfengzhu'] },
+    b: { zhens: ['/zhen-liangyi'], treasures: ['kunshen', 'zishou', 'yulei'] },
+  },
+  {
+    id: 'epoch-zhongpin',
+    name: '魔家天王 · 中品合击',
+    blurb: '混铁棍 / 青云剑 / 混元珍珠伞三件中品先天灵宝齐聚，成「中品合击」；对比阴阳二气瓶 / 打神鞭 / 五火七禽扇三件中品专项，成「中品专项」——同档攻伐与变化之较。',
+    event: { era: 'fengshen', period: '封神量劫·魔家天王', kind: '对垒', chronicle: '封神量劫，乌云仙混铁棍、魔礼青青云剑、魔礼红混元珍珠伞皆中品先天灵宝，三器合击横扫；另一路阴阳二气瓶、打神鞭、五火七禽扇皆中品专项之宝，各擅变化困锁。同属中品一档，攻伐与专项相争，不以品第高下论短长。', literature: '《封神演义》乌云仙混铁棍 · 魔家四将青云剑 / 混元珍珠伞 · 阴阳二气瓶 / 打神鞭 / 五火七禽扇', power: 180 },
+    a: { zhens: ['/zhen-bagua'], treasures: ['huntiegun', 'qingyunjian', 'hunyuanzhushan'] },
+    b: { zhens: ['/zhen-liudao'], treasures: ['yiner', 'dashen', 'wuhuo'] },
+  },
+  /* ---- 11/11（二十九）扩容：4 局新事件各载入一式新契 ---- */
+  {
+    id: 'epoch-shengqi',
+    name: '先天功德 · 六圣器合参',
+    blurb: '十二品净世白莲 / 红绣球（极品）与接引宝幢 / 加持神杵 / 宝莲灯 / 灵柩宫灯（上品）六件先天功德圣器齐聚，成「六圣器合参」；对比七宝妙树 / 功德金莲 / 业火红莲三件旧极品——四大莲台与先天十大补其缺，西方二圣与四大灵灯按主流分级表归上品，功德一脉的净世与接引之较。',
+    event: { era: 'fengshen', period: '封神量劫·功德六器', kind: '对垒', chronicle: '洪荒流以创世青莲四莲子化四大莲台、花瓣化四大灵灯，净世白莲久隐蓬莱；分宝岩所遗红绣球主三界姻缘，二者各有带禁制数的主流分级表确证为极品先天灵宝。接引宝幢与加持神杵为西方二圣镇教之器，宝莲灯蕴七宝妙火、灵柩宫灯燃幽冥鬼火；二十九批次曾据「按圣人归属罗列极品」的盘点文把四件抬进极品，三十批次按《洪荒混元仙君》《封神长平传》《洪荒：入股不亏》等明确等级表正名为上品先天灵宝——「四大灵灯之首」只是灯系内部之最。封神量劫中功德一脉分流，六圣器以六道轮回阵承载，与七宝妙树、莲台诸宝相较，见「净世接引」与「刷落镇运」两条路线。此局为小说演绎，非史实战绩。', literature: '《佛本是道》（红绣球 / 分宝岩） · 《洪荒混元仙君》法宝分级表 · 顶点《封神长平传》灵宝体系 · 《封神演义》第六十三回天地人三灯；六圣器合参：洪荒流小说演绎', power: 700 },
+    a: { zhens: ['/zhen-liudao'], treasures: ['jingshi', 'hongxiuqiu', 'jieyinzhuang', 'jiazhenchu', 'baoliandeng', 'lingjiudeng'] },
+    b: { zhens: ['/zhen-xingdou'], treasures: ['qibaoshu', 'gongdelian', 'honglian'] },
+  },
+  {
+    id: 'epoch-zhousha',
+    name: '后天咒杀 · 锁魂暗袭',
+    blurb: '钉头七箭书 / 遁龙桩 / 五光石 / 太阳神针成「咒—锁—袭」契，对比六魂幡 / 斩仙飞刀 / 金蛟剪三件后天至宝——同属后天炼制，一以术法暗取、一以器锋明杀。',
+    event: { era: 'fengshen', period: '封神量劫·咒杀暗器', kind: '对垒', chronicle: '陆压以钉头七箭书拜去赵公明之魂，文殊以遁龙桩锁虬首仙之形，邓婵玉五光石、高兰英太阳神针专取头面，四器皆不以正面攻伐见长；另一路六魂幡书名摄魂、斩仙飞刀取首、金蛟剪断身，则是后天至宝的刚猛杀伐。配数术八卦阵，咒锁暗袭与器锋明杀相较，见封神量劫「术」与「器」之别。', literature: '《封神演义》钉头七箭书 / 遁龙桩 / 五光石 / 太阳神针 / 六魂幡 / 斩仙飞刀 / 金蛟剪 · kknews《封神演义法宝全排行》', power: 400 },
+    a: { zhens: ['/zhen-bagua'], treasures: ['dingtou', 'dunlong', 'wuguangshi', 'taiyangzhen'] },
+    b: { zhens: ['/zhen-liuhun'], treasures: ['liuhunfan', 'zhansxian', 'jinjiao'] },
+  },
+  {
+    id: 'epoch-shangpin2',
+    name: '上品三宝 · 镇塔净瓶',
+    blurb: '三十三天玲珑黄金塔 / 乾坤尺 / 清净琉璃瓶 / 风袋成「镇—量—净—乱」契，对比金灵珠 / 木灵珠 / 先天芭蕉扇三件旧上品——上品一档「专能合参」与「本源五行」之较。',
+    event: { era: 'fengshen', period: '封神量劫·上品专能', kind: '对垒', chronicle: '燃灯授李靖三十三天玲珑黄金塔以镇、乾坤尺以量，慈航清净琉璃瓶盛三光神水以净，菡芝仙风袋放黑风以乱，四器各专一能、合则相生；另一路金灵珠、木灵珠与先天芭蕉扇则本出先天五行与灵根，一脉相承。配五行阵与八卦阵相较，见上品先天灵宝「专能合参」与「本源相生」两路。', literature: '《封神演义》玲珑塔 / 乾坤尺 / 清净琉璃瓶 / 风袋 · 百度文库《洪荒世界修行境界设定》上品清单 · 《淮南子·览冥训》', power: 300 },
+    a: { zhens: ['/zhen-wuxing'], treasures: ['linglongta', 'qiankunchi', 'qingjingping', 'fengdai'] },
+    b: { zhens: ['/zhen-bagua'], treasures: ['jinlingzhu', 'mulingzhu', 'bazuo'] },
+  },
+  {
+    id: 'epoch-zhongxia',
+    name: '中品三珠 · 暗器合击',
+    blurb: '混元锤 / 四象塔 / 开天珠三件封神二品投掷器成「中品三珠」契，对比招妖幡 / 阴阳镜 / 打神鞭三件中品专能——同档攻坚与号令变化之较。',
+    event: { era: 'fengshen', period: '封神量劫·二代法器', kind: '对垒', chronicle: '封神二代弟子多持二品法器应战：混元锤、四象塔、开天珠皆投掷攻坚，开天珠尤为定海珠之削弱版；另一路招妖幡号令群妖、阴阳镜定生死、打神鞭专打榜上有名之人，则各擅专能。配数术八卦阵与两仪阵相较，见中品先天灵宝「攻坚合击」与「专项号令」之别，不以品第高下论短长。', literature: '《封神演义》混元锤 / 四象塔 / 开天珠 / 招妖幡 / 阴阳镜 / 打神鞭 · kknews《封神演义法宝全排行》二品清单', power: 200 },
+    a: { zhens: ['/zhen-bagua'], treasures: ['hunyuanchui', 'sixiangta', 'kaitianzhu'] },
+    b: { zhens: ['/zhen-liangyi'], treasures: ['zhaoyao', 'yinyangjing', 'dashen'] },
   },
 ]
 

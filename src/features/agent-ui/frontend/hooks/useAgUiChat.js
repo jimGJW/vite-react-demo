@@ -1,0 +1,268 @@
+/**
+ * 【FE-06 · 前端学习注意点：默认路径必须走接口，流式只是另一种接法】
+ * 现象：默认提问发 POST 拿一份完整回合剧本，再本地逐帧播放；
+ *       只有用户在「回答来源」里选了具体流式端点，才走真 SSE 归约。
+ * 为什么：早期版本在 Hook 里现场 buildTurn() 造答案，看起来能跑，
+ *       实际上把 Agent 服务编译进了浏览器；换真后端时整条链路要重写。
+ * 判断标准：本文件不出现答案生成、意图匹配、案例命中的任何符号；
+ *       两条路径的差别只在于「字节怎么读」，不在于「答案谁生成」。
+ * 真项目等价物：调试/回放模式读 JSON 剧本，生产模式读 SSE 流。
+ * 关联守卫：agent-boundary.test.mjs「前端不许出现后端业务函数定义」。
+ */
+
+/**
+ * useAgUiChat.js · 多轮「输入 → 事件流回答」的播放 Hook
+ * ===============================================================
+ * 与 useAgUiRun 的区别（别混用）：
+ *   useAgUiRun  —— 单场景回放 / 单次真实连接，start() 会清空上一次的日志（讲协议用）；
+ *   useAgUiChat —— 多轮对话，每一轮是一个独立 run，历史轮次的日志与状态都保留（讲交互用）。
+ *
+ * 页面只需要：
+ *   const { turns, activeId, playing, ask, resolve, pause, play, reset, busy } = useAgUiChat()
+ *   ask('上月各渠道营收怎么样')
+ *   resolve(turnId, 'approve')   // 挂起的轮次被批准后，把第二段流接上去
+ *
+ * 每一轮的结构：{ id, text, answer, frames, log, run, cursor, caseId, decision }
+ *   frames 是相对时间帧表，cursor 是已消费帧数，
+ *   log / run 是「按帧折叠后」的结果 —— 与真机链路共用同一个 applyAgUiEvent。
+ *
+ * 【前后端边界】本文件里没有任何意图表、关键词、业务文案、案例脚本。
+ *   所有回答都由 backend/agent 生成，前端只发请求、收 JSON、逐帧播放。
+ *
+ * 两条链路（对界面完全透明，归约器都是同一个 applyAgUiEvent）：
+ *   · 默认：POST /api/agent/run（output=turn）→ 服务端跑三层路由 → 一份完整回合
+ *     （答案 + 帧表 + 界面消息 + 案例 id），前端拿到帧表后照常逐帧播放；
+ *   · 选了具体端点：走 agentClient 的真流式路径（SSE / NDJSON / JSON / 文本），
+ *     事件边收边折，没有帧表 —— 这是接真后端最常用的形态。
+ *
+ * 人工确认（HITL）怎么接：挂起轮次的最后一帧是 CUSTOM hitl.interrupt，
+ * 此后不会再有帧（也刻意没有 RUN_FINISHED）。resolve() 把 resume / reject
+ * 两段续跑流接在尾部，时间轴按最后一帧的 at 往后偏移 —— 与运行台的 resume 同一套做法。
+ */
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { applyAgUiEvent, createRunState } from '../protocol/aguiEvents.js'
+import { createAgentClient, isMockEndpoint } from '../client/agentClient.js'
+import { createDefaultTurnClient } from '../client/turnClient.js'
+import { getMockFetch } from '@/features/agent-ui/shared/runtime.js'
+import { useAgentThread } from './useAgentThread.js'
+
+/**
+ * 多轮问答 Hook。
+ * @returns {object} { turns, activeId, playing, busy, speed, setSpeed, ask, resolve, pause, play, reset }
+ */
+export function useAgUiChat() {
+  /* 会话线程 id：由后端下发（见 useAgentThread），前端只保管不自己造。
+     多轮对话靠它把上下文串起来，所以每轮请求都必须带上同一个值。 */
+  const { ensureThread, adoptThread, resetThread } = useAgentThread('agui')
+  const [turns, setTurns] = useState([])
+  const [activeId, setActiveId] = useState(null)
+  const [playing, setPlaying] = useState(false)
+  const [speed, setSpeed] = useState(1)
+  const seqRef = useRef(0)
+  /* resolve() 要读「当前轮次」，但 ask 必须保持引用稳定（案例库投递口的 effect 依赖它）。
+     用 ref 存最新 turns，避免把 turns 塞进 useCallback 依赖导致回调每次都变。 */
+  const turnsRef = useRef([])
+  /* 渲染期不能读写 ref.current（react-hooks v7 会直接报错），提交后再同步快照 */
+  useEffect(() => {
+    turnsRef.current = turns
+  }, [turns])
+
+  /**
+   * 提问：本地生成一轮回答并立即开始逐帧播放；或（传了 remote）向后端发一次真请求。
+   *
+   * @param {string} text 用户输入
+   * @param {object} [options]
+   * @param {string} [options.remote] 后端端点（传了就走真请求，本地规则不再参与）
+   * @param {object} [options.datasets] 业务数据（本地规则用它算数字；不传则「没有数据就不编数字」）
+   * @param {string} [options.output] 远程请求期望的形态（agui / a2ui / answer / auto）
+   * @returns {string|null} 轮次 id（空输入返回 null）
+   */
+  const ask = useCallback((text, options = {}) => {
+    const input = String(text || '').trim()
+    if (!input) return null
+    seqRef.current += 1
+    const n = seqRef.current
+    const id = `turn_${n}`
+
+    /* 路径 A：真后端。轮次先建出来（帧表为空），事件到了再往里折 —— 界面看到的是流式 */
+    const remote = options.remote
+    if (remote) {
+      setTurns((prev) => [...prev, {
+        id,
+        text: input,
+        answer: null,
+        frames: [],
+        log: [],
+        /* 权威 threadId 随第一帧 RUN_STARTED 到达，这里先留空位（协议自带，AG-UI 规范如此） */
+        run: createRunState(),
+        cursor: 0,
+        caseId: null,
+        decision: null,
+        remote: true,
+        status: 'streaming',
+        format: null,
+        error: null,
+      }])
+      setActiveId(id)
+      /* mock:// 不是真协议，浏览器 fetch 会直接拒；换真后端时这个分支自动不生效 */
+      const client = createAgentClient({
+        url: remote,
+        ...(isMockEndpoint(remote) ? { fetchImpl: getMockFetch() } : {}),
+      })
+      ensureThread().then((threadId) => client.send({
+        input,
+        output: options.output || 'agui',
+        threadId,
+        /* runId 由服务端分配（RUN_STARTED 会回传），前端不自己造 */
+        runId: '',
+        onFormat: (format) => setTurns((prev) => prev.map((t) => (t.id === id ? { ...t, format } : t))),
+        onEvent: (event) => setTurns((prev) => prev.map((t) => (t.id !== id ? t : {
+          ...t,
+          log: [...t.log, event],
+          run: applyAgUiEvent(t.run, event),
+        }))),
+      })).then((res) => {
+        /* AG-UI 的 RUN_STARTED 帧自带 threadId（协议自带），与服务端回传的一致就收下 */
+        const started = (res.eventList || []).find((e) => e?.type === 'RUN_STARTED')
+        if (started?.threadId) adoptThread(started.threadId)
+        setTurns((prev) => prev.map((t) => (t.id !== id ? t : {
+          ...t,
+          status: res.ok ? 'done' : 'error',
+          format: res.format,
+          error: res.error,
+          answer: res.answer || t.answer,
+          /* 这两个计数用来在「协议不匹配」时说实话：
+             比如后端回的是 A2UI 界面消息，本页只渲染事件流，一条也显示不出来 */
+          messages: res.messages,
+          unknown: res.unknown,
+        })))
+      }).catch((err) => {
+        setTurns((prev) => prev.map((t) => (t.id !== id ? t : {
+          ...t, status: 'error', error: err?.message || String(err),
+        })))
+      })
+      return id
+    }
+
+    /* 路径 B：默认后端。先建一个「等待中」轮次，接口回来才填帧表并开播。
+       真实产品里这一步就是 POST /api/agent/run；本仓库由 mock://agent/run 接管。 */
+    setTurns((prev) => [...prev, {
+      id, text: input, answer: null, frames: [], log: [],
+      /* 权威 threadId 随响应里的 RUN_STARTED 帧到达，这里先留空位 */
+      run: createRunState(), cursor: 0,
+      caseId: null, decision: null, status: 'streaming', error: null,
+    }])
+    setActiveId(id)
+    ensureThread().then((threadId) => createDefaultTurnClient().ask({
+      input,
+      scope: 'agui',
+      threadId,
+      /* runId（一次运行）/ surfaceId（界面单元）都由服务端分配，前端只收不造 */
+      runId: '',
+      surfaceId: '',
+    })).then((res) => {
+      /* 服务端回传的是权威 id（客户端带来的可能已过期），以它为准 */
+      if (res.ok && res.data?.threadId) adoptThread(res.data.threadId)
+      setTurns((prev) => prev.map((t) => {
+        if (t.id !== id) return t
+        if (!res.ok) return { ...t, status: 'error', error: res.error }
+        const turn = res.data
+        return {
+          ...t,
+          answer: turn.answer,
+          frames: turn.frames || [],
+          /* 服务端给的权威会话 id 直接落到 run 上（不用等第一帧回放） */
+          run: createRunState(turn.threadId || t.run?.threadId),
+          caseId: turn.caseId || null,
+          layer: turn.layer,
+          status: 'done',
+          error: null,
+        }
+      }))
+      if (res.ok) setPlaying(true)
+    }).catch((err) => {
+      setTurns((prev) => prev.map((t) => (t.id !== id ? t : {
+        ...t, status: 'error', error: err?.message || String(err),
+      })))
+    })
+    return id
+  }, [ensureThread, adoptThread])
+
+  /**
+   * 人工确认落定：把批准的 resume 流 / 驳回的 reject 流接到该轮尾部。
+   * 两条续跑流各自独立（案例里就是这么写的），点错了也不会互相污染。
+   * @param {string} turnId 轮次 id
+   * @param {'approve'|'reject'} decision 决策
+   * @returns {void}
+   */
+  const resolve = useCallback((turnId, decision) => {
+    const target = turnsRef.current.find((t) => t.id === turnId)
+    if (!target || !target.caseId || target.decision) return
+    setTurns((prev) => prev.map((t) => (t.id === turnId ? { ...t, decision } : t)))
+    /* 决策送回服务端，由它决定 approve / reject 各补哪一段事件 */
+    const lastAt = target.frames.length > 0 ? target.frames[target.frames.length - 1].at : 0
+    ensureThread().then((threadId) => createDefaultTurnClient().resume({
+      caseId: target.caseId,
+      decision,
+      scope: 'agui',
+      threadId,
+      /* 续跑是新的一轮运行 → runId 由服务端重新分配 */
+      runId: '',
+      offset: lastAt,
+    })).then((res) => {
+      if (!res.ok) return
+      if (res.data?.threadId) adoptThread(res.data.threadId)
+      setTurns((prev) => prev.map((t) => (t.id !== turnId ? t : {
+        ...t, frames: [...t.frames, ...(res.data.frames || [])],
+      })))
+      setActiveId(turnId)
+      setPlaying(true)
+    })
+  }, [ensureThread, adoptThread])
+
+  /* 调度：只推进当前轮；播放完自动停 */
+  useEffect(() => {
+    if (!playing) return undefined
+    const turn = turns.find((t) => t.id === activeId)
+    if (!turn || turn.cursor >= turn.frames.length) return undefined
+    const frame = turn.frames[turn.cursor]
+    const prevAt = turn.cursor > 0 ? turn.frames[turn.cursor - 1].at : 0
+    const delay = Math.max(16, (frame.at - prevAt) / Math.max(0.25, speed))
+    const timer = setTimeout(() => {
+      const done = turn.cursor + 1 >= turn.frames.length
+      setTurns((prev) => prev.map((t) => (t.id !== activeId ? t : {
+        ...t,
+        log: [...t.log, { ...frame.event, __at: frame.at }],
+        run: applyAgUiEvent(t.run, frame.event),
+        cursor: t.cursor + 1,
+      })))
+      if (done) setPlaying(false)
+    }, delay)
+    return () => clearTimeout(timer)
+  }, [playing, activeId, turns, speed])
+
+  const pause = useCallback(() => setPlaying(false), [])
+
+  /** 继续播放当前轮（已播完则什么都不做） */
+  const play = useCallback(() => {
+    setPlaying(true)
+  }, [])
+
+  /** 清空整个会话（线程 id 也重置：向后端新开一段对话，服务端会发新的 threadId） */
+  const reset = useCallback(() => {
+    seqRef.current = 0
+    setTurns([])
+    setActiveId(null)
+    setPlaying(false)
+    resetThread()
+  }, [resetThread])
+
+  const active = turns.find((t) => t.id === activeId) || null
+  /* 忙 = 有轮次在等后端，或本地回放还有没播完的帧。两种情况都不该让用户再发一句 */
+  const busy = turns.some((t) => t.status === 'streaming')
+    || Boolean(playing && active && active.cursor < active.frames.length)
+
+  return {
+    turns, activeId, active, playing, busy, speed, setSpeed, ask, resolve, pause, play, reset,
+  }
+}

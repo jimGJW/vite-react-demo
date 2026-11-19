@@ -1,0 +1,70 @@
+/**
+ * BackendPatterns/index.scss · 集中比较页样式
+ * 全部颜色走 --c-* 主题变量，不写死明暗色值（暗色由 ThemeProvider 覆盖同名变量）。
+ */
+.backend-patterns {
+  .bp-shell {
+    padding: var(--sp-lg) var(--sp-lg) var(--sp-xl);
+
+    &--compare {
+      padding-top: var(--sp-md);
+    }
+  }
+
+  /* —— 全景观照表 —— */
+  .bp-overview__table {
+    :global(.ant-table-thead > tr > th) {
+      font-size: 12px;
+      background: var(--c-bg-soft);
+    }
+    :global(.ant-table-tbody > tr > td) {
+      font-size: 12px;
+      line-height: 1.6;
+      vertical-align: top;
+    }
+  }
+
+  /* —— 优缺点并排 + 决策速查 —— */
+  .bp-compare__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--sp-sm);
+    margin-bottom: var(--sp-lg);
+  }
+  .bp-compare__card {
+    font-size: 12px;
+
+    :global(.ant-card-head) {
+      min-height: 38px;
+    }
+    :global(.ant-card-head-title) {
+      font-size: 13px;
+    }
+    :global(.ant-card-body) {
+      padding: var(--sp-sm) var(--sp-lg);
+    }
+  }
+  .bp-compare__col + .bp-compare__col {
+    margin-top: var(--sp-sm);
+  }
+  .bp-compare__list {
+    margin: 4px 0 0;
+    padding-left: 18px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--c-text-2);
+
+    &--pros { color: var(--c-success); }
+    &--cons { color: var(--c-danger); }
+  }
+  .bp-compare__table {
+    :global(.ant-table-thead > tr > th) {
+      font-size: 12px;
+      background: var(--c-bg-soft);
+    }
+    :global(.ant-table-tbody > tr > td) {
+      font-size: 12px;
+      vertical-align: top;
+    }
+  }
+}

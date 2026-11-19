@@ -12,7 +12,7 @@
 import { eq, length, ok } from './harness.mjs'
 import {
   TREASURE_LIST, treasureById, treasureFaction,
-  MATERIAL_GROUPS, groupOf, EXCLUSIVE_GROUPS, JINLINGZHU_IDS,
+  MATERIAL_GROUPS, groupOf, GRADE_AUDIT, EXCLUSIVE_GROUPS, JINLINGZHU_IDS,
   BANNER_IDS, LOTUS_IDS, HUNDUN_IDS, KAITIAN_IDS, GONGDE_IDS,
   SANQING_ZHENGDAO_IDS, QINGLIAN_SOURCE_IDS, KAITIAN_SOURCE_IDS,
 } from '../../src/components/Honghuang/treasureList.js'
@@ -21,7 +21,7 @@ import {
   activeTreasureSets, treasureSynergy, resolveZhen,
   treasureFit, buildSpaceEntity, power, confront, spaceRealm,
 } from '../../src/components/Honghuang/zhenWar-data.js'
-import { ZHEN_LIST, ZHEN_TIER_POWER, ZHEN_REALM } from '../../src/components/Honghuang/zhenList.js'
+import { ZHEN_LIST, ZHEN_TIER_POWER } from '../../src/components/Honghuang/zhenList.js'
 import {
   GRADE_POWER, PANGU_AXE_POWER, REUNION_CAP,
   HUNDUN_FLOOR, RENZU_CEIL, MID_CEIL,
@@ -58,23 +58,28 @@ const RETIRED_BEING_IDS = [
   'zhenyuanzi', 'zhaogongming', 'luya', 'haotian', 'hongyun',
 ]
 
-/** 11/07（十）扩容批次：12 式新契 + 8 局新事件。钉死「旧战役不激活新契」，
- *  防止日后调整配方时无意改写既有 31 局战役的激活契与战果。 */
+/** 11/07（十）扩容批次 12 式新契 + 8 局新事件，11/11（二十七～二十九）续增
+ *  6 式新契 + 6 局新事件。钉死「旧战役不激活新契」，防止日后调整配方时
+ *  无意改写既有 31 局战役的激活契与战果。 */
 const NEW_SET_IDS = [
   'shushu-yinyang', 'shushu-sancai', 'shushu-liudao', 'shushu-guiyi',
   'laojun-danqi', 'laojun-sanqing', 'xiyou-faqi', 'jiejiao-shuangzhen',
   'xuehai-wanyao', 'jipin-sanji', 'linggen-shuangxiu', 'dongtian-huaguo',
+  'xiashu-heji', 'zhongpin-heji',
+  'shengren-gongde', 'houtian-zhousha', 'shangpin-sanbao', 'zhongpin-sanzhu',
 ]
 const NEW_SCENARIO_IDS = [
   'epoch-shushu-chupan', 'epoch-shushu-guiyi', 'epoch-shushu-liudao', 'epoch-danqi',
   'epoch-sanqing', 'epoch-xuehai', 'epoch-jipin', 'epoch-huaguo',
+  'epoch-xiashu', 'epoch-zhongpin',
+  'epoch-shengqi', 'epoch-zhousha', 'epoch-shangpin2', 'epoch-zhongxia',
 ]
 /** 扩容前既有的 31 局战役（本批次不得改动其素材 / 阵法 / 战果）。 */
 const LEGACY_SCENARIO_IDS = WAR_SCENARIOS.filter((s) => !NEW_SCENARIO_IDS.includes(s.id)).map((s) => s.id)
 
 export default [
-  ['全配置：90 件素材 id 唯一、字段齐备、可判阵营', () => {
-    length(TREASURE_LIST, 90)
+  ['全配置：113 件素材 id 唯一、字段齐备、可判阵营', () => {
+    length(TREASURE_LIST, 113)
     const ids = new Set()
     for (const t of TREASURE_LIST) {
       ok(!ids.has(t.id), `素材 id 重复：${t.id}`)
@@ -90,9 +95,9 @@ export default [
     }
   }],
 
-  ['类目覆盖：13 组覆盖全部 90 件，功德至宝与海外仙岛在素材库可见', () => {
-    length(MATERIAL_GROUPS, 13)
-    eq(new Set(MATERIAL_GROUPS.map((g) => g.key)).size, 13)
+  ['类目覆盖：14 组覆盖全部 113 件，功德至宝 / 后天至宝 / 海外仙岛在素材库可见', () => {
+    length(MATERIAL_GROUPS, 14)
+    eq(new Set(MATERIAL_GROUPS.map((g) => g.key)).size, 14)
     for (const t of TREASURE_LIST) {
       ok(groupOf(t), `${t.id} 未归入任何类目（页面上将不可见）`)
       const hit = MATERIAL_GROUPS.filter((g) => g.cat === t.cat &&
@@ -146,13 +151,110 @@ export default [
     }
   }],
 
-  ['品第校正：招妖幡中品 / 河图洛书与灭世大磨极品 / 弑神枪至宝 / 太乙拂尘中品', () => {
+  ['品第校正：招妖幡中品 / 河图洛书与灭世大磨极品 / 弑神枪至宝 / 三清三宝极品 / 六件后天至宝正名 / 二十九批次补件', () => {
     eq(treasureById('zhaoyao').grade, '中品先天灵宝')
     eq(treasureById('hetu').grade, '极品先天灵宝')
     eq(treasureById('mieshi').grade, '极品先天灵宝')
     eq(treasureById('shishen').grade, '先天至宝')
-    eq(treasureById('taiyifuchen').grade, '中品先天灵宝')
+    eq(treasureById('taiyifuchen').grade, '极品先天灵宝')
+    eq(treasureById('qingping').grade, '极品先天灵宝')
+    eq(treasureById('ruyi').grade, '极品先天灵宝')
     eq(treasureById('hundunlian').grade, '混沌至宝')
+    for (const id of ['fantian', 'jinjiao', 'zhansxian', 'liuhunfan', 'jingang', 'dingtou']) {
+      const t = treasureById(id)
+      eq(t.grade, '后天至宝', `${id} 须正名为后天至宝`)
+      eq(t.tier, '后天至宝', `${id} tier 须与品第同名`)
+      eq(groupOf(t), 'houtian-zhibao', `${id} 须在「后天至宝」栏目可见`)
+      ok(`${t.origin}${t.literature}`.includes('后天'), `${id} 须写明后天炼制出处`)
+    }
+    // 11/11（二十九）极品档「是否完满」五轮核查按四条硬指标补 6 件；
+    // 三十批次（第六轮）复核后只有前两条证据稳固：后两条所依赖的 360 百科 / kknews
+    // 「按圣人归属一股脑罗列极品」盘点文与百度百科「创世青莲」单一词条口径不严，
+    // 带禁制数的主流分级表一致列上品，故四件正名退回上品先天灵宝。
+    for (const id of ['jingshi', 'hongxiuqiu']) {
+      const t = treasureById(id)
+      eq(t.grade, '极品先天灵宝', `${id} 须为极品先天灵宝（四大莲台 / 先天十大，禁制数分级表互证）`)
+      eq(groupOf(t), 'jipin', `${id} 须在极品栏目可见`)
+    }
+    // 三十批次品第正名：宝莲灯 / 灵柩宫灯 / 接引宝幢 / 加持神杵 → 上品先天灵宝。
+    // 依据：《洪荒混元仙君》上品 36–39 禁制、顶点《封神长平传》「三大神灯」、
+    // 《洪荒：入股不亏》「四灵灯皆是先天上品」「加持神杵只是先天上品」、
+    // 《云中子在洪荒》38 / 37 禁制；优先于按圣人归属粗放罗列的盘点文。
+    for (const id of ['baoliandeng', 'lingjiudeng', 'jieyinzhuang', 'jiazhenchu']) {
+      const t = treasureById(id)
+      eq(t.grade, '上品先天灵宝', `${id} 须正名为上品先天灵宝`)
+      eq(t.tier, '上品', `${id} tier 须与品第同名`)
+      eq(groupOf(t), 'shangpin', `${id} 须在上品栏目可见`)
+      ok(t.power <= GRADE_POWER.上品 && t.power >= Math.floor(GRADE_POWER.上品 * 0.8),
+        `${id} 须落在上品 158 带的 82%–100%`)
+      ok(`${t.origin}${t.literature}`.includes('上品'), `${id} 须写明主流分级表出处`)
+      const a = GRADE_AUDIT.find((x) => x.id === id)
+      ok(a && a.grade === '上品先天灵宝' && a.sources.length >= 2, `${id} 正名须在台账留痕`)
+    }
+    eq(treasureById('baoliandeng').power, 156, '宝莲灯须为上品档内最高（四大灵灯之首，仍不越 158 极限）')
+    ok(treasureById('baoliandeng').power > Math.max(...['lingjiudeng', 'jieyinzhuang', 'jiazhenchu']
+      .map((id) => treasureById(id).power)), '宝莲灯须为四件正名法宝之首')
+    // 四莲为莲子、四灯为花瓣，两件补入的莲 / 灯都不得改写钦定四莲归元阶梯
+    for (const id of ['jingshi', 'baoliandeng', 'lingjiudeng']) {
+      ok(!LOTUS_IDS.includes(id), `${id} 不得改写钦定四莲归元阶梯`)
+      ok(!KAITIAN_SOURCE_IDS.includes(id), `${id} 不得混入开天一源集合`)
+    }
+    // 金刚琢移出后「上品后天」档不可为空，且须由遁龙桩独占理论极限 125
+    eq(treasureById('dunlong').grade, '上品后天灵宝')
+    eq(groupOf(treasureById('dunlong')), 'houtian-shang')
+    eq(treasureById('dunlong').power, GRADE_POWER.上品后天, '遁龙桩须为上品后天档的理论极限锚点')
+    // 上 / 中 / 下品各补 3 件有名法宝，逐件钉死档位，避免日后批量误标
+    const added = {
+      上品先天灵宝: ['linglongta', 'qiankunchi', 'qingjingping'],
+      中品先天灵宝: ['hunyuanchui', 'sixiangta', 'kaitianzhu'],
+      下品先天灵宝: ['wuguangshi', 'fengdai', 'taiyangzhen'],
+    }
+    for (const [grade, ids] of Object.entries(added)) {
+      for (const id of ids) eq(treasureById(id).grade, grade, `${id} 品第须与主流分级表一致`)
+    }
+  }],
+
+  ['全库品第核查：113 件逐档分布与争议裁定台账逐条自洽', () => {
+    // 11/11 用户追问「有没有对这些法宝全部合理化等级」：把逐档分布写死后，
+    // 任何一件改 grade 都会同时打破本断言，强制重新逐件核查而非批量误标。
+    // 11/11（二十九）五轮网络核查补 17 件有名法宝、金刚琢正名后天至宝，分布同步重钉；
+    // 三十批次第六轮复核把宝莲灯 / 灵柩宫灯 / 接引宝幢 / 加持神杵由极品降上品，
+    // 极品 37→33、上品 13→17，总件数仍 113。
+    const dist = {}
+    for (const t of TREASURE_LIST) dist[t.grade] = (dist[t.grade] || 0) + 1
+    const norm = (o) => JSON.stringify(Object.entries(o).sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0)))
+    eq(norm(dist), norm({
+      混沌至宝: 3, 先天至宝: 4, 后天功德至宝: 4, 极品先天灵宝: 33, 后天至宝: 6,
+      上品先天灵宝: 17, 中品先天灵宝: 14, 下品先天灵宝: 11,
+      上品后天灵宝: 1, 中品后天灵宝: 3, 下品后天灵宝: 2,
+      极品灵根: 1, 先天灵根: 8, 先天洞天: 6,
+    }), '113 件逐档品第分布须守恒（改任一 grade 都须重跑全库核查）')
+    eq(TREASURE_LIST.length, 113, '素材件数须与分布合计一致')
+    length(GRADE_AUDIT, 31, '争议 / 误标裁定台账条数')
+    eq(new Set(GRADE_AUDIT.map((a) => a.id)).size, GRADE_AUDIT.length, '台账 id 不得重复')
+    for (const a of GRADE_AUDIT) {
+      const t = treasureById(a.id)
+      ok(t, `台账 ${a.id} 引用了不存在的素材`)
+      eq(t.grade, a.grade, `台账 ${a.id} 的裁定与素材品第不一致`)
+      ok(a.mainstream.length > 0, `台账 ${a.id} 缺主流品第记载`)
+      ok(a.alternatives.length > 0, `台账 ${a.id} 缺异说（多源冲突须留痕）`)
+      ok(a.reason.length >= 20, `台账 ${a.id} 裁定理由过短`)
+      ok(a.sources.length > 0, `台账 ${a.id} 缺可核查出处`)
+    }
+    for (const id of ['fantian', 'jinjiao', 'zhansxian', 'liuhunfan', 'jingang', 'dingtou']) {
+      ok(GRADE_AUDIT.some((a) => a.id === id && a.grade === '后天至宝'),
+        `${id} 正名须在台账留痕`)
+    }
+    // 二十九批次 17 件新增法宝逐件登记：不留台账者即视为「未核查」
+    const addedIds = ['jingshi', 'hongxiuqiu', 'jieyinzhuang', 'jiazhenchu',
+      'baoliandeng', 'lingjiudeng',
+      'dingtou', 'linglongta', 'qiankunchi', 'qingjingping', 'hunyuanchui',
+      'sixiangta', 'kaitianzhu', 'wuguangshi', 'fengdai', 'taiyangzhen', 'dunlong']
+    for (const id of addedIds) {
+      const a = GRADE_AUDIT.find((x) => x.id === id)
+      ok(a, `${id} 新增件须在品第台账逐条留痕`)
+      ok(a && a.sources.length >= 2, `${id} 须给出至少两处可核查出处`)
+    }
   }],
 
   ['功德校正：量天尺 / 玄黄塔为开天后后天功德至宝，战力不与极品灵宝同序', () => {
@@ -230,7 +332,7 @@ export default [
     ok(has(setIds(SANQING_ZHENGDAO_IDS), 'sanqing-zhengdao'), '三清三宝未触发再凝契')
     ok(has(setIds(HUNDUN_IDS), 'hundun-guiyi'), '混沌三宝未触发归一契')
     ok(has(setIds(GONGDE_IDS), 'gongde-dingheng'), '玄黄塔＋功德量天尺未触发开天定衡量')
-    eq(TREASURE_SETS.length, 48)
+    eq(TREASURE_SETS.length, 54)
     for (const s of TREASURE_SETS) {
       ok(s.basis && s.literature && s.recipe, `合成契 ${s.id} 缺依据 / 文献 / 配方`)
       for (const id of [...(s.requires || []), ...(s.anyOf || [])]) {
@@ -353,7 +455,8 @@ export default [
     ok(r('dutian') > r('xingdou'), '十二都天压过周天星斗')
     ok(r('xingdou') > r('shengren'), '周天星斗高于其余阵法（其余至多比肩圣人）')
     ok(r('shengren') > r('weisheng') && r('weisheng') > r('zhunsheng')
-      && r('zhunsheng') > r('daluo'), '混元圣人／伪圣／准圣／大罗依次递减')
+      && r('zhunsheng') > r('daluo') && r('daluo') > r('taiyi') && r('taiyi') > r('jinxian')
+      && r('jinxian') > r('fan'), '混元圣人／伪圣／准圣／大罗／太乙／金仙／凡阵依次递减')
     eq(new Set(REALM_TIERS.map((x) => x.key)).size, REALM_TIERS.length, '位阶 key 不得重复')
     ok(!REALM_TIERS.some((x) => x.key === 'daozu'), '道祖档已随先天生灵类目一并移除')
     // 11/07 新标尺：战力放大约 10 倍，压制基数同步由 24 → 240
@@ -367,18 +470,6 @@ export default [
       eq(a.realm, 'zhantiandao')
       ok(TREASURE_SETS.some((s) => s.id === a.set), a.id + ' 引用了不存在的合成契')
       ok(resolveZhen(a.zhen), a.id + ' 引用了不存在的阵法')
-    }
-  }],
-
-  ['阵法位阶覆盖：全阵齐备，招牌二阵档位符合秩序', () => {
-    length(Object.keys(ZHEN_REALM), ZHEN_LIST.length)
-    for (const z of ZHEN_LIST) {
-      ok(ZHEN_REALM[z.to] && REALM_TIERS.some((r) => r.key === ZHEN_REALM[z.to]), z.to + ' 缺合法境界位阶')
-    }
-    eq(ZHEN_REALM['/zhen-dutian'], 'dutian', '单摆都天阵不得直接入战天道层')
-    eq(ZHEN_REALM['/zhen-xingdou'], 'xingdou')
-    for (const z of ZHEN_LIST.filter((x) => x.group === 'honghuang')) {
-      eq(ZHEN_REALM[z.to], 'shengren', z.to + ' 洪荒名阵至多比肩圣人')
     }
   }],
 
@@ -447,12 +538,12 @@ export default [
     const soloZhen = resolveZhen('/zhen-xuanhuang')
     const soloTr = objs(['hundunlian', ...LOTUS_IDS, ...BANNER_IDS])
     const solo = spaceRealm([soloZhen], activeTreasureSets(soloTr, [soloZhen]))
-    eq(solo.rank, realmRank('shengren'), '其余阵法加混沌至宝最多比肩圣人')
+    eq(solo.rank, 0, '批次二十六解绑：阵法不标 rank，其余阵法加混沌至宝默认凡阵位阶 0')
     length(solo.ascents, 0, '无周天星斗承载不得升战天道层')
   }],
 
-  ['洪荒事件 / 预设战役 39 局：素材有效、不重复占用、战果符合钦定秩序', () => {
-    length(WAR_SCENARIOS, 39)
+  ['洪荒事件 / 预设战役 45 局：素材有效、不重复占用、战果符合钦定秩序', () => {
+    length(WAR_SCENARIOS, 45)
     const ids = new Set()
     for (const sc of WAR_SCENARIOS) {
       ok(!ids.has(sc.id), `预设 id 重复：${sc.id}`)
@@ -496,7 +587,11 @@ export default [
         ok(t.power <= value && t.power >= floor,
           `${t.id} ${tier} 须落在理论极限的 82%–100%（${floor}–${value}）`)
       }
-      ok(new Set(vals).size > 1, `${tier} 同档须有属性差异，不可齐平（用户钦定：同类法宝亦有战力差异）`)
+      if (list.length > 1) {
+        ok(new Set(vals).size > 1, `${tier} 同档须有属性差异，不可齐平（用户钦定：同类法宝亦有战力差异）`)
+      } else {
+        ok(true, `${tier} 仅单件（上品后天仅余遁龙桩），无齐平之虞`)
+      }
     }
     // 后天灵宝（除功德至宝）须严格低于「同等级」先天灵宝（用户钦定 per-grade ×80%）：
     // 各后天档峰值须 < 同档先天下限（上品后天<130 / 中品后天<81 / 下品后天<37）
@@ -565,6 +660,39 @@ export default [
     ok(powerOf('wuxing-banners') < powerOf('wuxing-array'), '五方归位须弱于五方镇世（阵成）')
     ok(powerOf('wuxing-pearls-array') < powerOf('wuxing-array'), '五灵朝元须略逊五方镇世')
     ok(powerOf('wuxing-array') <= CAP, '五方镇世须在 80% 封顶之内')
+  }],
+
+  ['后天至宝：与极品先天灵宝共用 299 带，威力同级、来源不同，不受后天三档 ×80% 约束', () => {
+    const ht = TREASURE_LIST.filter((t) => t.tier === '后天至宝')
+    length(ht, 6, '后天至宝须恰为番天印 / 金蛟剪 / 斩仙飞刀 / 六魂幡 / 金刚琢 / 钉头七箭书六件')
+    for (const id of ['jingang', 'dingtou']) {
+      ok(ht.some((t) => t.id === id), `${id} 五轮核查后须归入后天至宝`)
+    }
+    // 金刚琢曾以「照搬后天至宝会与后天三档 ×80% 冲突」为由压在 125；该档补齐后
+    // 原理由已消失，须确认它真正离开后天三档，而不是只改了名字
+    ok(treasureById('jingang').power > GRADE_POWER.上品后天,
+      '金刚琢正名后战力须高于上品后天理论极限，不得仍被 ×80% 压制')
+    eq(GRADE_POWER.后天至宝, GRADE_POWER.极品, '后天至宝与极品先天灵宝须共用理论极限 299')
+    eq(GRADE_POWER.后天至宝, GRADE_POWER.gongdeHigh, '须与既有「后天功德至宝 299 = 极品」同级先例一致')
+    for (const t of ht) {
+      eq(t.grade, '后天至宝', `${t.id} 品第须与 tier 同名`)
+      eq(civilizationOf(t), 'lingbao', `${t.id} 文明层仍属灵宝分化（零覆盖漂移）`)
+      ok(t.power <= GRADE_POWER.后天至宝 && t.power >= Math.floor(GRADE_POWER.后天至宝 * 0.8),
+        `${t.id} 须落在 299 的 82%–100%（239–299）`)
+      ok(t.power >= Math.floor(GRADE_POWER.上品 * 0.8), `${t.id} 不可掉进上品带`)
+    }
+    // 「档内最强恰为理论极限」对联合 299 带成立即可，不要求两档各自摆一件 299 锚点
+    const joint = TREASURE_LIST.filter((t) => ['极品', '后天至宝'].includes(t.tier)).map((t) => t.power)
+    eq(Math.max(...joint), GRADE_POWER.极品, '联合极品带最强者须恰为理论极限 299')
+    ok(new Set(ht.map((t) => t.power)).size > 1, '后天至宝同档须有属性差异，不可齐平')
+    // 后天至宝不进入「后天三档 per-grade ×80%」的对标表；那三档的压制仍须成立
+    for (const [htTier, xtTier] of Object.entries({ 上品后天: '上品', 中品后天: '中品', 下品后天: '下品' })) {
+      const peak = Math.max(...TREASURE_LIST.filter((t) => t.tier === htTier).map((t) => t.power))
+      ok(peak < Math.floor(GRADE_POWER[xtTier] * 0.8),
+        `后天 ${htTier} 峰值仍须严格低于同档先天 ${xtTier} 下限`)
+    }
+    ok(Math.max(...ht.map((t) => t.power)) > Math.max(...TREASURE_LIST.filter((t) => t.tier === '上品').map((t) => t.power)),
+      '后天至宝属至宝级威力，须高于上品先天灵宝（≠ 后天灵宝三档）')
   }],
 
   ['战力体系不变量②：id 规范、引用无悬空、阵营兜底不可丢', () => {
@@ -654,7 +782,10 @@ export default [
     // 新增阵法 / 灵宝 / 契必须已在战役中可用（不留死数据）
     const ztos = new Set(ZHEN_LIST.map((z) => z.to))
     for (const to of ['/zhen-leifa', '/zhen-xumi']) ok(ztos.has(to), `缺新增阵法 ${to}`)
-    for (const id of ['haotianjing', 'butianshi', 'qiankungong', 'zhaoyaojian', 'fenghuolun']) {
+    for (const id of ['haotianjing', 'butianshi', 'qiankungong', 'zhaoyaojian', 'fenghuolun',
+      'jingshi', 'hongxiuqiu', 'jieyinzhuang', 'jiazhenchu', 'baoliandeng', 'lingjiudeng', 'dingtou',
+      'linglongta', 'qiankunchi', 'qingjingping', 'hunyuanchui', 'sixiangta',
+      'kaitianzhu', 'wuguangshi', 'fengdai', 'taiyangzhen', 'dunlong']) {
       ok(treasureById(id), `缺新增灵宝 ${id}`)
     }
     for (const id of ['butian-zhenshi', 'leifa-tianwei', 'renzu-huangzhi', 'haotian-sanjian',
@@ -723,8 +854,10 @@ export default [
   }],
 
   ['体系守卫⑥：扩容零回归 · 旧战役不激活新契 · 三条新压制链', () => {
-    // ① 既有 31 局战役的阵容与战果不得因新增 12 式契而改变。
-    //   做法：每式新契的 requires 至少含一件旧战役从未使用的素材；此处直接跑引擎验证。
+    // ① 既有 31 局战役的阵容不得因新增 18 式契而激活新配置（20 局新事件已登记于
+    //   NEW_SCENARIO_IDS）。做法：每式新契的 requires 至少含一件旧战役从未使用的素材；
+    //   此处直接跑引擎验证。战果侧唯一预期变化是 11/11（二十九）金刚琢品第正名令
+    //   epoch-danqi 由平转 A，已在守卫⑬重钉基线并说明，不属阵容回归。
     length(LEGACY_SCENARIO_IDS, 31, '扩容前既有战役须恒为 31 局')
     for (const id of LEGACY_SCENARIO_IDS) {
       const sc = WAR_SCENARIOS.find((x) => x.id === id)
@@ -1471,17 +1604,21 @@ export default [
     ).filter((i) => i >= 0))
     ok(firstLinggen > lastLingbao, '极品灵根同极限但文明层级仍须列在灵宝之后')
 
-    // 零回归：11/09 后天灵宝独立成档（由旧上品 158 带降入专属 70 带）后，39 局战果为
-    // A17 / B18 / 平 4（后天灵宝 per-grade 抬升至同档先天 ×80% 后，1 局平局转乙方胜，由 A17/B17/平5 变为 A17/B18/平4，
-    // 属预期后果；未来任何非预期战力改动仍须在此基线之上零偏离）
+    // 零回归基线（11/11 二十九重钉）：41 局 A22/B17/平2 → 45 局 A25/B18/平2。
+    // 变化全部可解释：① 金刚琢由「上品后天 125」正名后天至宝、战力 262，
+    // epoch-danqi 由平转 A（A+1、平-1），属品第正名的预期后果；
+    // ② 新增 4 局事件贡献 A+2 / B+1 / 平+1。除此之外旧 41 局战果零偏离。
+    // 11/11（三十）四件灯 / 西方二圣器降上品后基线**仍为 A25/B18/平2**：
+    // epoch-shengqi 的 A 侧由 700 合参契主导，四件素材降档不改变任何一局胜负，
+    // 文明覆盖各计数亦零漂移，故⑬⑭两处写死值无需重钉。
     const tally = { A: 0, B: 0, draw: 0 }
     for (const sc of WAR_SCENARIOS) {
       const w = confront(buildSpaceEntity(sc.a).entity, buildSpaceEntity(sc.b).entity).winner || 'draw'
       tally[w] += 1
     }
-    eq(tally.A, 17, '甲方胜局数（后天 per-grade 抬升后基线）')
-    eq(tally.B, 18, '乙方胜局数（后天 per-grade 抬升后基线）')
-    eq(tally.draw, 4, '平局数（后天 per-grade 抬升后基线）')
+    eq(tally.A, 25, '甲方胜局数（11/11 二十九：金刚琢正名 + 四局新事件后基线）')
+    eq(tally.B, 18, '乙方胜局数（11/11 二十九：金刚琢正名 + 四局新事件后基线）')
+    eq(tally.draw, 2, '平局数（11/11 二十九：金刚琢正名 + 四局新事件后基线）')
     eq(tally.A + tally.B + tally.draw, WAR_SCENARIOS.length, '战果总数须守恒')
   }],
 
@@ -1500,21 +1637,23 @@ export default [
     eq(CIVILIZATION_STAGES.length, 5, '文明阶段数')
     eq(CIVILIZATION_AXIOMS.length, 6, '文明公理数')
     eq(CIVILIZATION_RELATIONS.length, 13, '层间演化边数')
-    eq(TREASURE_LIST.length, 90, '素材件数')
+    eq(TREASURE_LIST.length, 113, '素材件数')
     eq(ZHEN_LIST.length, 24, '阵法座数')
-    eq(TREASURE_SETS.length, 48, '合成契式数')
-    eq(WAR_SCENARIOS.length, 39, '洪荒事件 / 预设战役局数')
+    eq(TREASURE_SETS.length, 54, '合成契式数')
+    eq(WAR_SCENARIOS.length, 45, '洪荒事件 / 预设战役局数')
 
     // 器物时差 × 制度时差两条正交轴，分布逐类写死
-    eq(JSON.stringify(cov.drifts), JSON.stringify({ aligned: 22, source: 7, legacy: 9, formation: 1 }),
+    // 11/11（二十九）新增 4 局封神事件：aligned 24→28、borrowed 8→11、
+    // mixed 19→20、阵法座次 105→113、制度三型 68/26/11→74/27/12。
+    eq(JSON.stringify(cov.drifts), JSON.stringify({ aligned: 28, source: 7, legacy: 9, formation: 1 }),
       '器物时差四分类分布不得漂移')
     eq(JSON.stringify(cov.institutionDrifts),
-      JSON.stringify({ aligned: 11, retrospective: 3, borrowed: 7, mixed: 18 }),
+      JSON.stringify({ aligned: 11, retrospective: 3, borrowed: 11, mixed: 20 }),
       '制度时差四分类分布不得漂移')
     eq(cov.scenarioInstitutionResolved, cov.scenarioTotal, '每局制度时差都须可解释')
-    eq(cov.scenarioFormationTotal, 101, '39 局阵法座次须守恒')
+    eq(cov.scenarioFormationTotal, 113, '45 局阵法座次须守恒')
     eq(JSON.stringify(cov.scenarioInstitutions),
-      JSON.stringify({ daotong: 65, zuyi: 26, kongmen: 10 }), '制度三型座次须守恒')
+      JSON.stringify({ daotong: 74, zuyi: 27, kongmen: 12 }), '制度三型座次须守恒')
     eq(Object.values(cov.scenarioInstitutions).reduce((a, b) => a + b, 0),
       cov.scenarioFormationTotal, '三型座次之和须等于阵法座次')
 
@@ -1531,8 +1670,8 @@ export default [
       '层 activeEras 与阶段 layers 须严格双向等价')
     eq(cov.formationByLayer.lingbao, 9, '灵宝分化承载阵法座数')
     eq(cov.formationByLayer.dongtian, 15, '洞天祖庭承载阵法座数')
-    eq(cov.setWithFormations, 24, '带阵法条件的契数须守恒')
-    eq(TREASURE_SETS.reduce((n, s) => n + (s.zhens || []).length, 0), 34,
+    eq(cov.setWithFormations, 30, '带阵法条件的契数须守恒')
+    eq(TREASURE_SETS.reduce((n, s) => n + (s.zhens || []).length, 0), 40,
       '契谱阵法条件总数须守恒')
     eq(cov.setByLayer.dongtian, 3, '旧器物口径基线')
     eq(cov.setByCarrierLayer.dongtian, 18, '新承载口径基线')
@@ -1577,13 +1716,13 @@ export default [
     eq(ev.setPowers.length, ev.sets.length, '实证契战力清单须与 id 清单等长')
     ok(ev.note.includes(String(ev.counts.sets)), '实证说明须同步计数')
 
-    // 零回归：后天灵宝 per-grade 抬升后，39 局战果基线为 A17 / B18 / 平 4（非预期战力改动须在此之上零偏离）
+    // 零回归：批次二十六「阵法·修为全面解绑」后，39 局战果基线为 A19 / B17 / 平 3（非预期战力改动须在此之上零偏离）
     const tally = { A: 0, B: 0, draw: 0 }
     for (const sc of WAR_SCENARIOS) {
       const w = confront(buildSpaceEntity(sc.a).entity, buildSpaceEntity(sc.b).entity).winner || 'draw'
       tally[w] += 1
     }
-    eq(JSON.stringify(tally), JSON.stringify({ A: 17, B: 18, draw: 4 }), '39 局战果须零回归')
+    eq(JSON.stringify(tally), JSON.stringify({ A: 25, B: 18, draw: 2 }), '45 局战果须零回归（11/11 二十九：金刚琢正名 + 四局新事件后基线）')
   }],
   ['文明谱系不变量⑮ · 阶段递降关系四跳闭环、严格顺流、五段全连通', () => {
     // 11/09 新增：文明阶段递降链（道→族→制）与层间演化关系正交，描述

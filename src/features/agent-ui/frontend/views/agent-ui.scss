@@ -1,0 +1,429 @@
+/* features/agent-ui · AG-UI / A2UI 渲染器与代码块的公共样式
+   —— 只用 src/index.scss 的 --c-* 主题变量，深浅色自动跟随；
+      渲染出来的组件刻意「像宿主自己的界面」，而不是另一套设计语言。 */
+
+.a2ui-surface {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--c-border-soft, #f0f0f0);
+  background: var(--c-card, #fff);
+
+  &--empty {
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    color: var(--c-text-3, #00000073);
+    font-size: 0.82rem;
+    border-style: dashed;
+  }
+}
+
+.a2ui-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.a2ui-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.a2ui-list {
+  width: 100%;
+}
+
+.a2ui-card {
+  background: var(--c-bg-soft, #fafafa);
+
+  .ant-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+.a2ui-text {
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--c-text-1, #000000e0);
+
+  &--caption {
+    font-size: 0.76rem;
+  }
+
+  &.ant-typography {
+    margin: 0;
+  }
+}
+
+.a2ui-image {
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  border: 1px solid var(--c-border-soft, #f0f0f0);
+  flex: 0 0 auto;
+  background: var(--c-bg, #f5f5f5);
+
+  /* 整宽封面：16:9 定比例，避免不同尺寸的图把版面撑变形 */
+  &--cover {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+  }
+}
+
+.a2ui-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--c-primary, #1677ff);
+  background: var(--c-primary-soft, rgba(22, 119, 255, 0.06));
+  font-size: 0.95rem;
+  flex: 0 0 auto;
+}
+
+.a2ui-tag {
+  margin-inline-end: 0;
+  font-size: 0.72rem;
+  /* 放在纵向容器里时不要被拉伸成整行色块 */
+  align-self: flex-start;
+}
+
+.a2ui-progress {
+  min-width: 120px;
+  flex: 1 1 120px;
+
+  &__label {
+    font-size: 0.72rem;
+    color: var(--c-text-2, #000000a6);
+    margin-bottom: 2px;
+  }
+
+  .ant-progress {
+    margin: 0;
+  }
+}
+
+.a2ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 140px;
+  flex: 1 1 140px;
+
+  &__label {
+    font-size: 0.76rem;
+    color: var(--c-text-2, #000000a6);
+  }
+
+  &--slider {
+    gap: 0;
+  }
+}
+
+.a2ui-checkbox {
+  font-size: 0.82rem;
+  color: var(--c-text-1, #000000e0);
+}
+
+.a2ui-button {
+  border-radius: 8px;
+}
+
+/* 未登记组件的占位块：显眼但不刺眼，提醒「这里被白名单拦住了」 */
+.a2ui-unknown {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--c-warning, #faad14);
+  background: var(--c-warning-soft, #fffbe6);
+  color: var(--c-warning-text, #92400e);
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+
+/* —— 代码块 —— */
+.aui-code {
+  border-radius: 10px;
+  border: 1px solid var(--c-border-soft, #f0f0f0);
+  background: var(--c-bg-soft, #fafafa);
+  overflow: hidden;
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px 4px 12px;
+    border-bottom: 1px solid var(--c-border-soft, #f0f0f0);
+    background: var(--c-card, #fff);
+  }
+
+  &__title {
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--c-text-3, #00000073);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  &__pre {
+    margin: 0;
+    padding: 10px 12px;
+    overflow: auto;
+    color: var(--c-text-2, #000000a6);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    line-height: 1.7;
+    word-break: break-word;
+  }
+}
+
+/* —— 富内容渲染：图表 / 表格 / 视图切换 / 文案 —— */
+.agentui-chart {
+  width: 100%;
+  min-height: 120px;
+}
+
+.agentui-dataview {
+  border-radius: 12px;
+  border: 1px solid var(--c-border-soft, #f0f0f0);
+  background: var(--c-card, #fff);
+  padding: 8px 10px 4px;
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+
+  &__title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--c-text-1, #000000e0);
+  }
+
+  &__tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+.agentui-table {
+  width: 100%;
+
+  &__foot {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 2px;
+  }
+}
+
+.agentui-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  color: var(--c-text-3, #00000073);
+  font-size: 0.78rem;
+}
+
+/* 长文案：标题层级收窄，表格允许横向滚动，避免撑破卡片 */
+.agentui-md {
+  font-size: 0.82rem;
+  line-height: 1.75;
+  color: var(--c-text-2, #000000a6);
+
+  h1, h2, h3, h4 {
+    margin: 10px 0 6px;
+    font-size: 0.92rem;
+    color: var(--c-text-1, #000000e0);
+  }
+
+  p {
+    margin: 0 0 6px;
+  }
+
+  ul, ol {
+    margin: 0 0 6px;
+    padding-left: 20px;
+  }
+
+  li {
+    margin-bottom: 2px;
+  }
+
+  code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--c-bg-soft, #f5f5f5);
+    font-size: 0.76rem;
+  }
+
+  table {
+    width: 100%;
+    margin: 6px 0;
+    border-collapse: collapse;
+    font-size: 0.76rem;
+  }
+
+  th, td {
+    padding: 4px 8px;
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    text-align: left;
+  }
+
+  blockquote {
+    margin: 6px 0;
+    padding: 4px 10px;
+    border-left: 3px solid var(--c-primary, #1677ff);
+    background: var(--c-bg-soft, #fafafa);
+    color: var(--c-text-2, #000000a6);
+  }
+}
+
+.agentui-image {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--c-border-soft, #f0f0f0);
+}
+
+.agentui-unknown {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--c-warning, #faad14);
+  background: var(--c-warning-soft, #fffbe6);
+  color: var(--c-warning-text, #92400e);
+  font-size: 0.76rem;
+}
+
+/* —— 实战案例库（两个演示页共用） —— */
+.work-cases {
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  &__title {
+    font-size: 0.92rem;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
+  }
+}
+
+.work-case {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--c-border-soft, #f0f0f0);
+  background: var(--c-card, #fff);
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    border-color: var(--c-primary, #1677ff);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 6%);
+  }
+
+  &.is-active {
+    border-color: var(--c-primary, #1677ff);
+    background: var(--c-primary-soft, rgb(22 119 255 / 6%));
+  }
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__title {
+    font-size: 0.86rem;
+    line-height: 1.4;
+  }
+
+  &__pain {
+    font-size: 0.76rem;
+    line-height: 1.6;
+    color: var(--c-text-2, #000000a6);
+  }
+
+  &__caps {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: 0.72rem;
+
+    .ant-tag {
+      margin-inline-end: 0;
+      font-size: 0.68rem;
+    }
+  }
+
+  &__label {
+    font-size: 0.7rem;
+    letter-spacing: 0.03em;
+    color: var(--c-text-3, #00000073);
+    margin-right: 2px;
+  }
+
+  &__input {
+    display: block;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--c-bg-soft, #fafafa);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    line-height: 1.55;
+    color: var(--c-text-2, #000000a6);
+  }
+
+  &__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+
+    /* 端点名可能很长：让它独自占一行并可省略，别把两个按钮挤到换行错位 */
+    > .ant-typography {
+      flex: 1 1 100%;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ant-btn {
+      font-size: 0.72rem;
+    }
+  }
+}

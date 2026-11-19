@@ -1,0 +1,74 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', display: 'flex', flexDirection: 'column' }}>
+  {/* 主标题区 */}
+  <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1E293B' }}>两套规则：逐维度对照</Text>
+  <Text style={{ fontSize: 18, color: '#64748B', marginTop: 8, lineHeight: 1.5 }}>
+    A2UI 与 AG-UI 是「同一份 answer」的两条平行分支，差异只在传输形态与归约方式
+  </Text>
+  <Box style={{ width: '100%', height: 1, background: '#2563EB', marginTop: 14 }} />
+
+  {/* 内容区：带容器表格 */}
+  <Box style={{ flex: 1, marginTop: 22, background: '#F8FAFC', borderRadius: 12, padding: 18, display: 'flex' }}>
+    <Table
+      style={{ width: '100%', height: '100%' }}
+      defaultTextStyle={{ fontSize: 15, textAlign: 'left', color: '#1E293B' }}
+      defaultCellStyle={{ border: { bottom: { width: 1, color: '#E5E7EB' }, right: { width: 1, color: '#E5E7EB' }, left: { width: 1, color: '#E5E7EB' }, top: { width: 1, color: '#E5E7EB' } }, padding: 9 }}
+      cells={[
+        [
+          { text: '维度', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#2563EB' } } },
+          { text: 'A2UI', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#2563EB' } } },
+          { text: 'AG-UI', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#2563EB' } } },
+        ],
+        [
+          { text: '传输形态', textStyle: { bold: true, color: '#2563EB' } },
+          '4 条完整消息（一次性）',
+          'N 帧事件流（带 at 相对时间）',
+        ],
+        [
+          { text: '结构与数据', textStyle: { bold: true, color: '#2563EB' }, cellStyle: { background: { color: '#F1F5F9' } } },
+          { text: '分离：组件树绑路径，数据单独灌', cellStyle: { background: { color: '#F1F5F9' } } },
+          { text: '合一：事件按 id 归并出消息/工具/状态', cellStyle: { background: { color: '#F1F5F9' } } },
+        ],
+        [
+          { text: '时序要求', textStyle: { bold: true, color: '#2563EB' } },
+          '强序：建 surface→结构→数据',
+          '弱序：只需按 id 归并，允许交错',
+        ],
+        [
+          { text: '增量方式', textStyle: { bold: true, color: '#2563EB' }, cellStyle: { background: { color: '#F1F5F9' } } },
+          { text: 'append 新 dataModelUpdate / surfaceUpdate', cellStyle: { background: { color: '#F1F5F9' } } },
+          { text: 'append 新帧，cursor 单调前进', cellStyle: { background: { color: '#F1F5F9' } } },
+        ],
+        [
+          { text: '渲染输入', textStyle: { bold: true, color: '#2563EB' } },
+          'surface store（邻接表 + dataModel）',
+          'log（出块）+ run（取详情）',
+        ],
+        [
+          { text: '交互回传', textStyle: { bold: true, color: '#2563EB' }, cellStyle: { background: { color: '#F1F5F9' } } },
+          { text: 'onAction({name, context, surfaceId})', cellStyle: { background: { color: '#F1F5F9' } } },
+          { text: 'resolve(turnId, decision)', cellStyle: { background: { color: '#F1F5F9' } } },
+        ],
+        [
+          { text: '安全底线', textStyle: { bold: true, color: '#2563EB' } },
+          '组件白名单 + 深度上限 + URL 校验',
+          '未知事件不抛错 + 补丁失败降级',
+        ],
+        [
+          { text: '历史保留', textStyle: { bold: true, color: '#2563EB' }, cellStyle: { background: { color: '#F1F5F9' } } },
+          { text: '每轮一个 surface，冻结可切回', cellStyle: { background: { color: '#F1F5F9' } } },
+          { text: '每轮一个 run，log/run 各自保留', cellStyle: { background: { color: '#F1F5F9' } } },
+        ],
+        [
+          { text: '失败降级', textStyle: { bold: true, color: '#2563EB' } },
+          '未知组件渲染占位块',
+          'RUN_ERROR 置 status + error，已到帧仍可看',
+        ],
+        [
+          { text: '前端业务代码', textStyle: { bold: true, color: '#2563EB' }, cellStyle: { background: { color: '#F1F5F9' } } },
+          { text: '0（无意图表 / 文案 / 数字）', cellStyle: { background: { color: '#F1F5F9' } } },
+          { text: '0（同左）', cellStyle: { background: { color: '#F1F5F9' } } },
+        ],
+      ]}
+    />
+  </Box>
+</Slide>

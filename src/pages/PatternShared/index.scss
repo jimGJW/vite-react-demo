@@ -1,0 +1,260 @@
+/**
+ * PatternShared/index.scss · 六个范式独立页共享样式
+ * 全部颜色走 --c-* 主题变量，间距只使用项目已登记的 --sp-* token。
+ */
+.pw-page {
+  .pw-workbench-card,
+  .pw-block,
+  .pw-decision,
+  .pw-code-card {
+    :global(.ant-card-head-title) {
+      font-size: 13px;
+      font-weight: 500;
+    }
+  }
+
+  .pw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--sp-sm);
+  }
+  .pw-block {
+    min-height: 100%;
+  }
+  .pw-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 12px;
+    line-height: 1.75;
+    color: var(--c-text-2);
+  }
+  .pw-decision {
+    background: var(--c-bg-soft);
+  }
+  .pw-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-sm);
+    margin-top: var(--sp-lg);
+    font-size: 12px;
+
+    a {
+      color: var(--c-primary);
+      text-decoration: none;
+      &:hover { text-decoration: underline; }
+    }
+  }
+
+  /* —— 通用工作台零件 —— */
+  .pw-ask {
+    padding: var(--sp-sm);
+    margin-bottom: var(--sp-sm);
+    background: var(--c-bg-soft);
+    border-radius: var(--r-md);
+  }
+  .pw-workbench {
+    .pw-insight {
+      margin: var(--sp-lg) 0 0 !important;
+      font-size: 12px !important;
+    }
+    .pw-empty,
+    .pw-hint-line {
+      margin: 6px 0 !important;
+      font-size: 12px !important;
+    }
+    .pw-error-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+  }
+  .pw-code-card {
+    min-width: 0;
+  }
+  .pw-code {
+    margin: 0;
+    padding: var(--sp-sm);
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--c-text-2);
+    background: var(--c-bg-soft);
+    border-radius: var(--r-sm);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .pw-code--mini {
+    margin-top: 6px;
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+  .pw-code--stream {
+    min-height: 190px;
+  }
+  .pw-code-hint {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: var(--sp-sm);
+  }
+  .pw-json-input {
+    margin: var(--sp-sm) 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+  }
+  .pw-caret {
+    display: inline-block;
+    width: 6px;
+    height: 12px;
+    margin-left: 2px;
+    background: var(--c-primary);
+    animation: pw-blink 1s steps(2, start) infinite;
+  }
+  @keyframes pw-blink {
+    to { visibility: hidden; }
+  }
+
+  /* —— 类型契约 —— */
+  .pw-contract-grid,
+  .pw-stream-grid,
+  .pw-crdt-grid,
+  .pw-sdui-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--sp-sm);
+    margin-top: var(--sp-sm);
+  }
+
+  /* —— BFF 瀑布 —— */
+  .pw-waterfall {
+    display: grid;
+    gap: 6px;
+    margin-bottom: var(--sp-sm);
+  }
+  .pw-waterfall__row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-sm);
+  }
+  .pw-waterfall__track {
+    flex: 1;
+    height: 20px;
+    overflow: hidden;
+    border-radius: var(--r-sm);
+    background: var(--c-bg-soft);
+  }
+  .pw-waterfall__bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    padding-right: 6px;
+    font-size: 10px;
+    color: var(--c-text-2);
+    background: var(--c-primary-soft, var(--c-primary));
+    opacity: 0.5;
+    transition: width 0.24s ease, opacity 0.18s ease;
+
+    &.is-done {
+      opacity: 1;
+      background: var(--c-success);
+      color: var(--c-bg);
+    }
+    &.is-cached {
+      background: var(--c-accent);
+      color: var(--c-bg);
+    }
+  }
+  .pw-bff-result {
+    margin: var(--sp-sm) 0;
+    border-style: dashed;
+    font-size: 12px;
+
+    &.is-done {
+      border-style: solid;
+      border-color: var(--c-primary);
+    }
+  }
+
+  /* —— 流式 —— */
+  .pw-fragment {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--c-border-soft);
+    opacity: 0.45;
+    transition: opacity 0.18s ease;
+
+    &.is-streaming,
+    &.is-done { opacity: 1; }
+  }
+
+  /* —— 事件溯源 —— */
+  .pw-scrub {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-lg);
+    margin-bottom: var(--sp-sm);
+  }
+  .pw-event-log {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: var(--sp-sm);
+  }
+  .pw-event {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 7px;
+    font-size: 11px;
+    cursor: pointer;
+    background: var(--c-card);
+    border: 1px solid var(--c-border-soft);
+    border-radius: var(--r-sm);
+    opacity: 0.55;
+
+    &.is-on {
+      opacity: 1;
+      border-color: var(--c-primary);
+    }
+    &.is-snapshot {
+      border-color: var(--c-accent);
+      box-shadow: var(--sh-sm);
+    }
+    &:focus-visible {
+      outline: var(--focus-ring);
+    }
+  }
+
+  /* —— CRDT —— */
+  .pw-crdt-result {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--sp-sm);
+    margin: var(--sp-sm) 0;
+  }
+
+  /* —— 工业 SDUI —— */
+  .pw-sdui-blocked {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 12px;
+  }
+  .pw-sdui-card {
+    font-size: 12px;
+  }
+  .pw-sdui-stat,
+  .pw-sdui-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 12px;
+  }
+}

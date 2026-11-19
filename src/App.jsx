@@ -32,10 +32,31 @@ const loadScanDemo = () => import('./pages/ScanDemo/index.jsx')
 const loadEmbed = () => import('./pages/Embed/index.jsx')
 // Agent 执行控制台（/agent）：包裹 UniversalPageAgent（direct 模式），记录每次任务的执行历史与次数
 const loadAgent = () => import('./pages/Agent/index.jsx')
+// AgentScope 接入演示（/agent-scope）：前后端分离，后端为 Python AgentScope 服务，前端只走 /api/agent-scope/* 接口
+const loadAgentScopeDemo = () => import('./pages/AgentScopeDemo/index.jsx')
+// HaenessAgent 接入演示（/haeness-agent）：前后端分离，后端为 Python HaenessAgent 服务，前端只走 /api/haeness-agent/* 接口
+const loadHaenessAgentDemo = () => import('./pages/HaenessAgentDemo/index.jsx')
+// ReActAgent 接入演示（/react-agent）：前后端分离，后端为 Python ReActAgent 服务，前端只走 /api/react-agent/* 接口
+const loadReActAgentDemo = () => import('./pages/ReActAgentDemo/index.jsx')
 // AI Agent 实验室（/agent-lab）：左侧 ChatBot（注入 Agent 主题 mock 后端）+ 右上知识点 / 框架对比 / 提示词三页签 + 下方流式对比实验室
 const loadAgentLab = () => import('./pages/AgentLab/index.jsx')
-// AI 开发文档中心（/ai-guide）：docs/ 下 5 份归档文档经 ?raw 导入后按二级标题分页签阅读，支持块级检索
+// 知识库问答实验室（/kb-qa）：KnowledgeQA 可复用组件（SSE 流式 + 引用溯源 + 会话缓存）+ 知识点 / 帧协议 / 复用指南 + 角标实验台
+const loadKbQaLab = () => import('./pages/KbQaLab/index.jsx')
+// AG-UI 事件协议演示（/ag-ui）：四段预录事件流（订单/计划/人工确认/报错）+ 事件检查器 + 共享状态 + 五页签文档
+const loadAguiDemo = () => import('./pages/AguiDemo/index.jsx')
+// A2UI 声明式界面演示（/a2ui）：三份消息脚本逐帧渲染 + 组件白名单 + 动作回传日志 + 四页签文档
+const loadA2uiDemo = () => import('./pages/A2uiDemo/index.jsx')
+// AI 开发文档中心（/ai-guide）：docs/ 下 10 份归档文档经 ?raw 导入后按二级标题分页签阅读，支持块级检索
 const loadAiGuide = () => import('./pages/AiGuide/index.jsx')
+// AI 时代前后端分离模式对照（/backend-patterns）：六范式全景 + 优缺点并排 + 决策速查，集中比较页
+const loadBackendPatterns = () => import('./pages/BackendPatterns/index.jsx')
+// 六个范式独立页：每页一台真功能工作台（契约校验 / BFF 并发缓存 / 流式水合 / 事件回放 / CRDT 合并 / SDUI 白名单）
+const loadPatternTypedContract = () => import('./pages/PatternTypedContract/index.jsx')
+const loadPatternBff = () => import('./pages/PatternBff/index.jsx')
+const loadPatternRsc = () => import('./pages/PatternRsc/index.jsx')
+const loadPatternEventSourcing = () => import('./pages/PatternEventSourcing/index.jsx')
+const loadPatternCrdt = () => import('./pages/PatternCrdt/index.jsx')
+const loadPatternSdui = () => import('./pages/PatternSdui/index.jsx')
 // 函数图谱（/functions）：全站函数定义与注释一览，四路检索 + 类型 / 目录筛选 + 虚拟滚动，数据来自构建期生成的 function-index.json
 const loadFunctionAtlas = () => import('./pages/FunctionAtlas/index.jsx')
 // 语音助手页（/voice）：内嵌 VoiceAssistantPanel，与右下角快捷助手同一套 UI，识别结果可一键转交全局 AI Agent
@@ -152,8 +173,21 @@ const Dashboard = lazy(loadDashboard)
 const ScanDemo = lazy(loadScanDemo)
 const Embed = lazy(loadEmbed)
 const Agent = lazy(loadAgent)
+const AgentScopeDemo = lazy(loadAgentScopeDemo)
+const HaenessAgentDemo = lazy(loadHaenessAgentDemo)
+const ReActAgentDemo = lazy(loadReActAgentDemo)
 const AgentLab = lazy(loadAgentLab)
+const KbQaLab = lazy(loadKbQaLab)
+const AguiDemo = lazy(loadAguiDemo)
+const A2uiDemo = lazy(loadA2uiDemo)
 const AiGuide = lazy(loadAiGuide)
+const BackendPatterns = lazy(loadBackendPatterns)
+const PatternTypedContract = lazy(loadPatternTypedContract)
+const PatternBff = lazy(loadPatternBff)
+const PatternRsc = lazy(loadPatternRsc)
+const PatternEventSourcing = lazy(loadPatternEventSourcing)
+const PatternCrdt = lazy(loadPatternCrdt)
+const PatternSdui = lazy(loadPatternSdui)
 const FunctionAtlas = lazy(loadFunctionAtlas)
 const VoiceAssistant = lazy(loadVoiceAssistant)
 const FormBuilderDemo = lazy(loadFormBuilderDemo)
@@ -221,8 +255,12 @@ const CompareRef = lazy(loadCompareRef)
 /* 空闲时预热所有路由 chunk，跳转时无需等待网络加载（消除“跳转延迟严重”） */
 const allLoaders = [
   loadHome, loadAbout, loadDashboard, loadScanDemo, loadEmbed, loadAgent,
-  loadAgentLab,
+  loadAgentScopeDemo, loadHaenessAgentDemo, loadReActAgentDemo,
+  loadAgentLab, loadKbQaLab, loadAguiDemo, loadA2uiDemo,
   loadAiGuide,
+  loadBackendPatterns,
+  loadPatternTypedContract, loadPatternBff, loadPatternRsc,
+  loadPatternEventSourcing, loadPatternCrdt, loadPatternSdui,
   loadFunctionAtlas,
   loadVoiceAssistant, loadFormBuilderDemo, loadThemeDemo, loadChartsDemo,
   loadEChartsDemo, loadAntdDemo, loadChatBotDemo, loadChatBotShare,
@@ -298,8 +336,21 @@ function App() {
           <Route path="scan" element={<ScanDemo />} />
           <Route path="embed" element={<Embed />} />
           <Route path="agent" element={<Agent onAgentExecute={handleAgentExecute} />} />
+          <Route path="agent-scope" element={<AgentScopeDemo />} />
+          <Route path="haeness-agent" element={<HaenessAgentDemo />} />
+          <Route path="react-agent" element={<ReActAgentDemo />} />
           <Route path="agent-lab" element={<AgentLab />} />
+          <Route path="kb-qa" element={<KbQaLab />} />
+          <Route path="ag-ui" element={<AguiDemo />} />
+          <Route path="a2ui" element={<A2uiDemo />} />
           <Route path="ai-guide" element={<AiGuide />} />
+          <Route path="backend-patterns" element={<BackendPatterns />} />
+          <Route path="pattern-typed-contract" element={<PatternTypedContract />} />
+          <Route path="pattern-bff" element={<PatternBff />} />
+          <Route path="pattern-rsc" element={<PatternRsc />} />
+          <Route path="pattern-event-sourcing" element={<PatternEventSourcing />} />
+          <Route path="pattern-crdt" element={<PatternCrdt />} />
+          <Route path="pattern-sdui" element={<PatternSdui />} />
           <Route path="functions" element={<FunctionAtlas />} />
           <Route path="voice" element={<VoiceAssistant />} />
           <Route path="form-builder" element={<FormBuilderDemo />} />

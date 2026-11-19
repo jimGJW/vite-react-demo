@@ -1,0 +1,44 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', display: 'flex', flexDirection: 'column' }}>
+  {/* 主标题区 */}
+  <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1E293B' }}>A2UI：消息流水线规则（A1–A9）</Text>
+  <Text style={{ fontSize: 18, color: '#64748B', marginTop: 8, lineHeight: 1.5 }}>
+    白名单组件树 · 先结构后数据 · 受控组件必须写回
+  </Text>
+  <Box style={{ width: '100%', height: 1, background: '#2563EB', marginTop: 14 }} />
+
+  {/* 内容区：左标题块 + 右列表 */}
+  <Box style={{ flex: 1, display: 'flex', flexDirection: 'row', gap: 32, marginTop: 24 }}>
+    {/* 左：标题色块 */}
+    <Box style={{ width: '30%', background: '#2563EB', borderRadius: 12, padding: 28, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+      <Text style={{ fontSize: 44, fontWeight: 'bold', color: '#FFFFFF' }}>A2UI</Text>
+      <Text style={{ fontSize: 20, color: '#DBEAFE', marginTop: 10, lineHeight: 1.5 }}>messages → surface store → 白名单组件树</Text>
+      <Box style={{ width: 48, height: 4, background: '#F59E0B', borderRadius: 2, margin: '18px 0' }} />
+      <Text style={{ fontSize: 16, color: '#DBEAFE', lineHeight: 1.6 }}>归约器是纯函数，能在零依赖单测里跑 —— 前后端解耦的基石。</Text>
+    </Box>
+
+    {/* 右：9 条规则列表 */}
+    <Box style={{ width: '70%', display: 'flex', flexDirection: 'column', gap: 4 }}>
+      {[
+        ['A1', '先结构后数据', 'surfaceUpdate 用路径占位绑定，dataModelUpdate 才灌值，顺序不能反'],
+        ['A2', '结构消息不写业务文案', '文案一律走 dataModel，数据变了只补发数据消息'],
+        ['A3', '归约器是纯函数', '无 Date.now / fetch / backend import，同串消息逐字同结果'],
+        ['A4', 'surface 只被本轮改', '历史轮次冻结，切回旧界面重新归约出当时样子'],
+        ['A5', '白名单 + 深度≤24 + URL 校验', '未知组件渲染占位块，绝不 eval / 动态 import'],
+        ['A6', '取值只走 resolveValue', '支持字面量 / 路径绑定 / 数组 / 普通值四种'],
+        ['A7', '受控组件必须写回 dataModel', '只 log 不写回 → 表单「无法输入」，覆盖表按轮次隔离'],
+        ['A8', '前端不决定改哪张表', '按钮只回传 name + 有限上下文，服务端补发剧本'],
+        ['A9', '回传 name 须是后端枚举', '只改前端会出现「点了没反应」'],
+      ].map((r, i) => (
+        <Box key={i} style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 16, paddingBottom: 6, borderBottom: '1px solid #E5E7EB' }}>
+          <Box style={{ minWidth: 40, height: 40, borderRadius: 8, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#2563EB' }}>{r[0]}</Text>
+          </Box>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1E293B' }}>{r[1]}</Text>
+            <Text style={{ fontSize: 14, color: '#64748B', marginTop: 2, lineHeight: 1.3 }}>{r[2]}</Text>
+          </Box>
+        </Box>
+      ))}
+    </Box>
+  </Box>
+</Slide>

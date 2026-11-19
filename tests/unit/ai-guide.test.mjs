@@ -71,16 +71,72 @@ export default [
       eq(keys.length, base.length, `${lang} 的 aiGuide 键数与基准不一致`)
       for (const k of base) ok(keys.includes(k), `${lang} 缺键 ${k}`)
     }
-    length(base, 31)
+    /* 32 → 33 → 34 → 35 → 36 → 37 → 39 → 40 → 41：案例手册 / 分层说明 / 分层学习手册 /
+       处理逻辑与流程规则 / 会话全链路案例 / 切换器分两组 / 一级分组标签 / 协议 vs 传统形式对照 */
+    length(base, 41)
   }],
-  ['文档中心：页面注册 5 份 docs（?raw 导入且文件存在）', () => {
+  ['文档中心：14 份 docs 由后端下发清单、前端静态资源层按路径读正文', () => {
     const page = fs.readFileSync(path.join(ROOT, 'src', 'pages', 'AiGuide', 'index.jsx'), 'utf8')
+    const registry = fs.readFileSync(path.join(ROOT, 'src/features/agent-ui/backend/data/aiContent/aiGuide.js'), 'utf8')
     const DOC_FILES = [
       'FRONTEND-AI-GUIDE.md', 'FEATURES.md', 'AI-KNOWLEDGE-BASE.md', 'AI-PITFALLS.md', 'AI-FAQ-TRIAGE.md',
+      'AG-UI-A2UI-GUIDE.md', 'AG-UI-A2UI-CASES.md', 'AG-UI-A2UI-LAYERS.md', 'AG-UI-A2UI-LEARNING.md',
+      'A2UI-AGUI-PIPELINE.md', 'AG-UI-A2UI-SESSION-CASE.md', 'AGUI-A2UI-VS-LEGACY-COMPARE.md',
+      'AGUI-A2UI-AGENTLAB-FILE-MAP.md', 'AGUI-A2UI-THREE-LISTS.md',
     ]
     for (const f of DOC_FILES) {
       ok(fs.existsSync(path.join(ROOT, 'docs', f)), `docs/${f} 不存在`)
-      ok(page.includes(`@root/docs/${f}?raw`), `页面未注册 docs/${f}`)
+      ok(registry.includes(`docs/${f}`), `后端清单未登记 docs/${f}`)
+      ok(page.includes(`@root/docs/${f}?raw`), `静态资源层未注册 docs/${f}`)
     }
+    ok(page.includes("useCatalog('ai-guide')"), '页面没走目录接口')
+    ok(page.includes('RAW_DOCS[doc.path]'), '页面没有按后端路径读正文')
+  }],
+
+  ['侧边栏「AI Agent 实验场」：三个演示页 + 配套文档链接齐全且不重号', () => {
+    const layout = fs.readFileSync(path.join(ROOT, 'src', 'layouts', 'Layout.jsx'), 'utf8')
+    const page = fs.readFileSync(path.join(ROOT, 'src', 'pages', 'AiGuide', 'index.jsx'), 'utf8')
+
+    /* 新分组存在，且排在「智学馆」之后 */
+    const groupIdx = layout.indexOf("key: 'group-agentlab'")
+    ok(groupIdx > 0, 'Layout.jsx 缺少 group-agentlab 分组')
+    ok(groupIdx > layout.indexOf("key: 'group-learn'"), '「AI Agent 实验场」应排在「智学馆」下面')
+    ok(layout.includes("'group-agentlab', 'group-learn'") === false, 'NAV_GROUP_KEYS 里分组顺序应与页面一致')
+    ok(layout.includes("'group-learn', 'group-agentlab'"), 'NAV_GROUP_KEYS 里 group-agentlab 应紧跟 group-learn')
+
+    /* 三个演示页都在这个分组里 */
+    const groupBlock = layout.slice(groupIdx, layout.indexOf('key: \'group-zhen\'', groupIdx))
+    for (const route of ['/ag-ui', '/a2ui', '/agent-lab']) {
+      ok(groupBlock.includes(`key: '${route}'`), `「AI Agent 实验场」缺少 ${route}`)
+      const all = layout.match(new RegExp(`key: '${route}'`, 'g')) || []
+      eq(all.length, 1, `${route} 只应出现在一个菜单分组里（现在 ${all.length} 处）`)
+    }
+
+    /* AG-UI / A2UI 九份专属文档收进「指南文档」子菜单，不与三个演示页平铺；
+       通用 AI 指南留在智学馆，不在实验场重复一份入口 */
+    const registry = fs.readFileSync(path.join(ROOT, 'src/features/agent-ui/backend/data/aiContent/aiGuide.js'), 'utf8')
+    const agentBlock = registry.slice(registry.indexOf('export const AGENT_DOCS'), registry.indexOf('export const AI_GUIDE_GROUPS'))
+    const agentKeys = [...agentBlock.matchAll(/key: '([a-z]+)'/g)].map((m) => m[1])
+    ok(agentKeys.length === 9, `AG-UI 专属文档应有 9 份，实际 ${agentKeys.length}`)
+    ok(groupBlock.includes("key: 'group-agentlab-docs'"), '协议文档应收进可展开的子菜单，不与演示页平铺')
+    const docsBlock = groupBlock.slice(groupBlock.indexOf("key: 'group-agentlab-docs'"))
+    for (const key of agentKeys) {
+      ok(docsBlock.includes(`/ai-guide?doc=${key}`), `子菜单缺少文档直达链接：${key}`)
+    }
+    ok(!docsBlock.includes('/ai-guide?doc=guide'), '通用 AI 指南应留在智学馆，不在协议文档子菜单里重复')
+    const learnBlock = layout.slice(layout.indexOf("key: 'group-learn'"), groupIdx)
+    ok(learnBlock.includes("key: '/ai-guide'"), '通用 AI 指南应留在智学馆')
+
+    /* 页面两级 tab：一级选分类（弱化、不吸顶）、二级选文档（唯一吸顶） */
+    ok(page.includes('const groupOptions'), '页面缺少一级「文档分类」tab（应由目录下发）')
+    ok(page.includes('ai-guide__group-nav'), '一级 tab 应走弱化样式类，与二级拉开主次')
+    eq((page.match(/^\s+sticky$/gm) || []).length, 1, '只允许二级文档 tab 吸顶（两条都 sticky 会叠层）')
+    ok(page.includes("groups.find((g) => g.value === group)?.docs"), '二级 tab 应按接口下发的当前分组过滤文档')
+
+    /* 文档 key 必须与 URL 真源一致：页面用 ?doc= 定位，菜单也用 ?doc= 定位 */
+    ok(page.includes("searchParams.get('doc')"), '页面应以 ?doc= 作为文档定位真源')
+    ok(layout.includes('${pathname}${search}'), '侧边栏选中态需按「路径 + 查询串」比对（否则进文档后不高亮）')
+    ok(layout.includes('collectKeys(navItems)'), '选中态需递归收集嵌套子菜单的 key')
+    ok(layout.includes("'group-agentlab-docs'"), '新子菜单需登记进 NAV_GROUP_KEYS 才会自动展开')
   }],
 ]

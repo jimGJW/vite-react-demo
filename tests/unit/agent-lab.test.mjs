@@ -5,8 +5,14 @@
  * - answers 解析器命中各知识域且 payload 合法
  */
 import { eq, length, ok } from './harness.mjs'
-import { CATS, KNOWLEDGE, FRAMEWORKS, PROMPTS, STREAM_MATRIX, STREAM_CHANNELS, STREAM_TEXT } from '../../src/pages/AgentLab/agentData.js'
-import { agentAnswers } from '../../src/pages/AgentLab/agentAnswers.js'
+import { CATS, KNOWLEDGE, FRAMEWORKS, PROMPTS, STREAM_MATRIX, STREAM_CHANNELS, STREAM_TEXT } from '../../src/features/agent-ui/backend/data/aiContent/agentLabData.js'
+import { ANSWER_RULES, ANSWER_STEPS } from '../../src/features/agent-ui/backend/data/aiContent/agentAnswerRules.js'
+import { createCatalogAnswerResolver } from '../../src/features/agent-ui/frontend/client/catalogAnswer.js'
+import { buildLabCaseRules, LAB_CASE_ENTRIES } from '../../src/features/agent-ui/backend/data/aiContent/labCaseRules.js'
+import { ORDER_DRAFT_DATASET, REVENUE_DATASET, NEW_USERS_DATASET, REFUND_DATASET, RELEASE_DATASET, SCHEDULE_DATASET, RISK_DATASET } from '../../src/features/agent-ui/backend/data/datasets.js'
+
+/* 规则表来自后端内容层，执行器是前端通用代码 —— 与页面运行时同一条链路 */
+const agentAnswers = createCatalogAnswerResolver({ rules: ANSWER_RULES, steps: ANSWER_STEPS })
 
 const HAS_CJK = /[一-鿿]/
 
@@ -75,6 +81,70 @@ export default [
     /* 未命中关键词也应兜底给出概览 */
     const fallback = agentAnswers('随便聊聊')
     ok(fallback.payload.includes('Agent'), '兜底回答应包含 Agent 概览')
+  }],
+  ['AGUI/A2UI 九类业务案例都能在实验室命中（不再落到知识速览）', () => {
+    /* 每个业务案例至少一句问法要命中对应 answer，且都带 steps；过去「咖啡」只落兜底 */
+    const cases = [
+      ['营收怎么样', 'table'], ['新增趋势', 'echart'], ['来一杯咖啡', 'table'],
+      ['退款数据', 'echart'], ['发布检查', 'table'], ['写一份周报', null],
+      ['AG-UI 和 A2UI 区别', null], ['周末谁值班', 'table'], ['风控预警', 'table'],
+    ]
+    for (const [q, contentType] of cases) {
+      const ans = agentAnswers(q)
+      ok(ans && ans.payload != null, `"${q}" 没命中任何回答`)
+      eq(ans.contentType ?? null, contentType, `"${q}" 卡片类型不符`)
+      ok(Array.isArray(ans.steps) && ans.steps.length >= 2, `"${q}" 应带思考步骤`)
+      ok(!!ans.source, `"${q}" 缺 source 标记（无法回溯真源）`)
+    }
+  }],
+  ['业务案例快捷入口 question 都能命中对应案例（点击即得答案）', () => {
+    ok(LAB_CASE_ENTRIES.length >= 8, '业务案例快捷入口不足 8 个')
+    /* 入口 id ↔ 规则 source 的对应关系从规则表本身取，守卫不写死业务真源值 */
+    const sourceById = Object.fromEntries(buildLabCaseRules().map((r) => [r.id, r.answer.source]))
+    for (const e of LAB_CASE_ENTRIES) {
+      const ans = agentAnswers(e.question)
+      ok(ans && ans.payload != null, `入口「${e.question}」没命中任何回答`)
+      eq(ans.source, sourceById[e.id], `入口「${e.question}」命中了错误的案例`)
+    }
+  }],
+  ['业务案例 answer 全部从 datasets 真源派生（前端零第二份数字）', () => {
+    const rules = buildLabCaseRules()
+    eq(rules.length, 9, '应有 9 条业务案例规则')
+    const byId = Object.fromEntries(rules.map((r) => [r.id, r]))
+    /* 订单表格每个值回溯到 ORDER_DRAFT_DATASET */
+    const cells = byId['case-order'].answer.payload.map((r) => r['内容']).join('|')
+    const o = ORDER_DRAFT_DATASET
+    for (const v of [o.id, `${o.size}${o.item}`, o.sweetness, o.cup, `¥${o.price}`, `${o.etaMinutes} 分钟`]) {
+      ok(cells.includes(String(v)), `订单表格未取真源值 ${v}`)
+    }
+    /* 营收标题合计来自 REVENUE_DATASET；退款/发布/排班/风控标题含各自真源事实 */
+    const total = REVENUE_DATASET.series[0].data.reduce((a, b) => a + b, 0)
+    ok(byId['case-revenue'].answer.title.includes(String(total)), '营收合计未取真源')
+    ok(byId['case-refund'].answer.title.includes(String(REFUND_DATASET.rate)), '退款率未取真源')
+    ok(byId['case-release'].answer.title.includes(RELEASE_DATASET.build), '发布构建号未取真源')
+    ok(byId['case-schedule'].answer.title.includes(String(SCHEDULE_DATASET.gapCount)), '排班缺口未取真源')
+    ok(byId['case-risk'].answer.title.includes(String(RISK_DATASET.interceptRate)), '风控拦截率未取真源')
+    /* echart payload 行数 = 数据集类别数（数据来自真源，不是硬编码序列） */
+    eq(byId['case-trend'].answer.payload.length, NEW_USERS_DATASET.categories.length, '趋势点数应等于真源类别数')
+    /* 每条规则都是可 JSON 序列化的纯值（不含函数）—— R4 下发前提 */
+    ok(rules.every((r) => !Object.values(r.answer).some((v) => typeof v === 'function')), 'answer 含函数，无法下发')
+    JSON.stringify(rules)
+  }],
+  ['业务案例规则不抢知识域问答 / 兜底，且都排在 overview 之前', () => {
+    /* case-* 必须全部在 overview(.*) 之前，否则永远不会被命中 */
+    const ids = ANSWER_RULES.map((r) => r.id)
+    const lastCase = Math.max(...ids.map((id, i) => (id && id.startsWith('case-') ? i : -1)))
+    const overviewIdx = ids.indexOf('overview')
+    ok(lastCase >= 0 && overviewIdx >= 0 && lastCase < overviewIdx, '业务案例规则必须排在 overview(.*) 之前')
+    /* 知识域问句不被业务案例抢走 */
+    const table = agentAnswers('对比主流 Agent 框架')
+    eq(table.contentType, 'table')
+    eq(table.payload.length, FRAMEWORKS.length, '框架对比被业务案例抢走')
+    for (const q of ['讲讲 MCP 协议', 'RAG 是怎么工作的', 'Function Calling 怎么用', '随便聊聊']) {
+      const ans = agentAnswers(q)
+      ok(typeof ans.payload === 'string', `"${q}" 被业务案例抢走`)
+      ok(!ans.contentType, `"${q}" 不应变成业务案例卡片`)
+    }
   }],
   ['对比实验室矩阵与通道数据齐备（行 × 三通道双语）', () => {
     ok(STREAM_TEXT['zh-CN'].length > 20 && !HAS_CJK.test(STREAM_TEXT.en), '演示文案双语不齐')

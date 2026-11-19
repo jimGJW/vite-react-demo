@@ -1,0 +1,425 @@
+// AgentScopeDemo 页面样式（作用域 .asd-*，避免污染全局）
+// 主色：蓝色 #1677ff
+// 注释正文中避免出现 "*/" 组合，防止提前闭合
+
+$primary: #1677ff;
+$primary-hover: #4096ff;
+$bg-page: #f0f2f5;
+$bg-sider: #ffffff;
+$bg-card: #ffffff;
+$text-main: #262626;
+$text-sub: #595959;
+$border: #e8e8e8;
+
+.asd-page {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background: $bg-page;
+}
+
+/* ---------- 左侧导航（浅色优雅边栏，右侧细分割线） ---------- */
+.asd-sider {
+  width: 220px;
+  flex-shrink: 0;
+  background: $bg-sider;
+  color: #333;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid $border;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.04);
+}
+
+.asd-sider-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 24px;
+  font-size: 17px;
+  font-weight: 600;
+  border-bottom: 1px solid $border;
+}
+
+.asd-brand-avatar {
+  background: $primary;
+  box-shadow: 0 2px 6px rgba(22, 119, 255, 0.3);
+}
+
+.asd-brand-name {
+  color: #111;
+}
+
+.asd-divider {
+  margin: 0;
+  border-color: $border;
+}
+
+.asd-sider-footer {
+  padding: 16px 24px;
+  border-top: 1px solid $border;
+}
+
+.asd-sider-version {
+  font-size: 11px;
+  opacity: 0.5;
+}
+
+/* ---------- 右侧内容 ---------- */
+.asd-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+  background: $bg-page;
+}
+
+/* ---------- 页面标题区 ---------- */
+.asd-header {
+  padding: 32px 40px 24px;
+  background: $bg-card;
+  border-bottom: 1px solid $border;
+}
+
+.asd-header-inner {
+  max-width: 100%;
+}
+
+.asd-header-badge {
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.asd-header-desc {
+  font-size: 14px;
+  margin-top: 8px;
+  max-width: 700px;
+  line-height: 1.6;
+}
+
+/* ---------- 内容卡片 ---------- */
+.asd-content-card {
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  margin: 0 40px 24px;
+}
+
+.asd-markdown {
+  padding: 24px 32px;
+  line-height: 1.8;
+  color: $text-main;
+}
+
+.asd-markdown h2 {
+  font-size: 19px;
+  margin-top: 28px;
+  margin-bottom: 14px;
+  color: $text-main;
+  border-bottom: 2px solid $border;
+  padding-bottom: 8px;
+  font-weight: 600;
+}
+
+.asd-markdown h2:first-child {
+  margin-top: 0;
+  border: none;
+}
+
+.asd-markdown h3 {
+  font-size: 15px;
+  margin-top: 22px;
+  margin-bottom: 8px;
+  color: $text-main;
+  font-weight: 500;
+}
+
+.asd-markdown p {
+  margin: 10px 0;
+}
+
+.asd-markdown ul {
+  margin: 8px 0 14px 26px;
+  padding-left: 4px;
+}
+
+.asd-markdown li {
+  margin: 7px 0;
+  color: $text-sub;
+}
+
+.asd-markdown pre {
+  background: #f6f8fa;
+  border: 1px solid $border;
+  border-radius: 8px;
+  padding: 16px 20px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+
+.asd-markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.asd-markdown table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 14px 0;
+  font-size: 13px;
+  display: block;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.asd-markdown th,
+.asd-markdown td {
+  border: 1px solid $border;
+  padding: 8px 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.asd-markdown th {
+  background: #fafafa;
+  font-weight: 600;
+  color: $text-main;
+}
+
+.asd-markdown tr:nth-child(even) td {
+  background: #fafafa;
+}
+
+.asd-markdown a {
+  color: $primary;
+  text-decoration: none;
+}
+
+.asd-markdown a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- 调试区 ---------- */
+.asd-debug-card {
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  margin: 0 40px 40px;
+}
+
+.asd-debug-tip {
+  font-size: 13px;
+  margin-bottom: 16px;
+  max-width: 700px;
+}
+
+/* 输入行：输入框 flex:1 + 发送按钮固定宽度，并排不重叠 */
+.asd-debug-input-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.asd-input {
+  border: 1px solid $border;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  flex: 1;
+  min-height: 44px;
+  resize: vertical;
+}
+
+.asd-input:focus {
+  border-color: $primary;
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.1);
+  outline: none;
+}
+
+.asd-debug-actions {
+  flex-shrink: 0;
+  width: 110px;
+}
+
+.asd-debug-actions button {
+  width: 100%;
+  height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* 操作行：清空 / 展开收起 */
+.asd-debug-ops {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+
+.asd-debug-ops-label {
+  font-size: 12px;
+  color: $text-sub;
+  font-weight: 500;
+}
+
+.asd-debug-ops-right {
+  display: flex;
+  gap: 8px;
+}
+
+.asd-debug-ops-right button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 对话日志 */
+.asd-log {
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid $border;
+  border-radius: 8px;
+  background: #fafafa;
+  font-size: 13px;
+}
+
+.asd-log-collapsed {
+  max-height: 0;
+  overflow: hidden;
+  border: none;
+  padding: 0;
+}
+
+.asd-log-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: #aaa;
+  font-size: 13px;
+}
+
+.asd-log-item {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid $border;
+}
+
+.asd-log-item:last-child {
+  border-bottom: none;
+}
+
+.asd-log-avatar {
+  min-width: 64px;
+  font-weight: 600;
+  font-size: 12px;
+  flex-shrink: 0;
+  line-height: 1.4;
+}
+
+.asd-log-item.asd-log-user .asd-log-avatar {
+  color: $primary;
+}
+
+.asd-log-item.asd-log-agent .asd-log-avatar {
+  color: #52c41a;
+}
+
+.asd-log-bubble-wrap {
+  position: relative;
+  flex: 1;
+}
+
+.asd-log-bubble {
+  color: $text-main;
+  white-space: pre-wrap;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.asd-log-copy-btn {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border: 1px solid $border;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.asd-log-item.asd-log-agent:hover .asd-log-copy-btn {
+  opacity: 1;
+}
+
+.asd-log-copy-btn:hover {
+  background: $primary;
+  border-color: $primary;
+  color: #fff;
+}
+
+.asd-empty {
+  padding: 60px 20px;
+  text-align: center;
+  color: #999;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 768px) {
+  .asd-page {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .asd-sider {
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    border-right: none;
+    border-bottom: 1px solid $border;
+  }
+
+  .asd-content {
+    padding: 0;
+  }
+
+  .asd-header {
+    padding: 20px 20px 16px;
+  }
+
+  .asd-content-card {
+    margin: 0 20px 20px;
+  }
+
+  .asd-debug-card {
+    margin: 0 20px 20px;
+  }
+
+  .asd-markdown {
+    padding: 20px 24px;
+  }
+
+  .asd-debug-actions {
+    width: 90px;
+  }
+
+  .asd-debug-actions button {
+    height: 40px;
+    font-size: 13px;
+  }
+}

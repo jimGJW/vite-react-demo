@@ -34,7 +34,7 @@ import {
   HighlightOutlined, StarOutlined, HeatMapOutlined, CompassOutlined, BlockOutlined,
   VideoCameraOutlined, GlobalOutlined, EnvironmentOutlined, RadarChartOutlined,
   HistoryOutlined, CheckOutlined, MenuOutlined,
-  ReadOutlined, FunctionOutlined, BookOutlined,
+  ReadOutlined, FunctionOutlined, BookOutlined, FileSearchOutlined,
   ClusterOutlined, ApartmentOutlined, BranchesOutlined, GoldOutlined,
   FireOutlined, SunOutlined, MoonOutlined, NumberOutlined,
 } from '@ant-design/icons'
@@ -55,8 +55,8 @@ const { Text } = Typography
 
 /* —— 分组 key 与语言无关（localStorage 迁移逻辑复用），单独抽出 —— */
 const NAV_GROUP_KEYS = [
-  'group-ai', 'group-learn', 'group-zhen', 'group-toolbox', 'group-compare', 'group-case',
-  'group-creative', 'group-databoards', 'group-micro',
+  'group-ai', 'group-learn', 'group-agentlab', 'group-agentlab-docs', 'group-agentlab-split', 'group-agentscope', 'group-zhen', 'group-toolbox',
+  'group-compare', 'group-case', 'group-creative', 'group-databoards', 'group-micro',
 ]
 
 /* —— 导航配置：icon 全部用 antd 图标组件，label 经 t() 取多语言文案 —— */
@@ -75,11 +75,64 @@ function buildNavItems(t) {
       key: 'group-learn', icon: <BookOutlined />, label: t('nav.groupLearn'),
       children: [
         { key: '/ai-guide', icon: <ReadOutlined />, label: t('nav.aiGuide') },
-        { key: '/agent-lab', icon: <ApiOutlined />, label: t('nav.agentLab') },
         { key: '/react-hooks', icon: <BulbOutlined />, label: t('nav.reactHooks') },
         { key: '/functions', icon: <FunctionOutlined />, label: t('nav.functions') },
         { key: '/command-palette', icon: <CodeOutlined />, label: t('nav.commandPalette') },
         { key: '/assistant-demo', icon: <ThunderboltOutlined />, label: t('nav.assistantDemo') },
+      ],
+    },
+    {
+      /* AI Agent 实验场：三个演示页 + 一份可展开的「协议文档」子菜单（排在「智学馆」下面）。
+         ① 演示页与文档不再平铺 —— 六条文档链接收进子菜单，一级只留三个入口；
+         ② 通用 AI 指南仍留在「智学馆」的 /ai-guide，这里只放 AG-UI / A2UI 专属六份，
+            两组职责分开，不再两边重复同一个入口。
+         文档项的 key 带 ?doc=xxx —— 点进去直接落到 /ai-guide 的对应那一份。 */
+      key: 'group-agentlab', icon: <NodeIndexOutlined />, label: t('nav.groupAgentLab'),
+      children: [
+        { key: '/ag-ui', icon: <ApiOutlined />, label: t('nav.agui') },
+        { key: '/a2ui', icon: <InteractionOutlined />, label: t('nav.a2ui') },
+        { key: '/agent-lab', icon: <AimOutlined />, label: t('nav.agentLab') },
+        { key: '/kb-qa', icon: <FileSearchOutlined />, label: t('nav.kbQa') },
+        {
+          /* 分离模式：一份集中比较页 + 六个范式独立页，每页一台真功能工作台 */
+          key: 'group-agentlab-split',
+          icon: <ApartmentOutlined />,
+          label: t('nav.patternGroup'),
+          children: [
+            { key: '/backend-patterns', icon: <AppstoreOutlined />, label: t('nav.backendPatterns') },
+            { key: '/pattern-typed-contract', icon: <CodeOutlined />, label: t('nav.patternTypedContract') },
+            { key: '/pattern-bff', icon: <ClusterOutlined />, label: t('nav.patternBff') },
+            { key: '/pattern-rsc', icon: <ThunderboltOutlined />, label: t('nav.patternRsc') },
+            { key: '/pattern-event-sourcing', icon: <HistoryOutlined />, label: t('nav.patternEventSourcing') },
+            { key: '/pattern-crdt', icon: <BranchesOutlined />, label: t('nav.patternCrdt') },
+            { key: '/pattern-sdui', icon: <SafetyCertificateOutlined />, label: t('nav.patternSdui') },
+          ],
+        },
+        {
+          key: 'group-agentlab-docs',
+          icon: <ReadOutlined />,
+          label: t('nav.agentLabDocs'),
+          children: [
+            { key: '/ai-guide?doc=agentuithreelists', label: '三张清单速查' },
+            { key: '/ai-guide?doc=agentui', label: t('nav.docAgentUi') },
+            { key: '/ai-guide?doc=agentuicases', label: t('nav.docAgentUiCases') },
+            { key: '/ai-guide?doc=agentuilayers', label: t('nav.docAgentUiLayers') },
+            { key: '/ai-guide?doc=agentuilearning', label: t('nav.docAgentUiLearning') },
+            { key: '/ai-guide?doc=agentuipipeline', label: t('nav.docAgentUiPipeline') },
+            { key: '/ai-guide?doc=agentuisessioncase', label: t('nav.docAgentUiSessionCase') },
+            { key: '/ai-guide?doc=agentuicompare', label: t('nav.docAgentUiCompare') },
+            { key: '/ai-guide?doc=agentuifilemap', label: '文件地图' },
+          ],
+        },
+      ],
+    },
+    {
+      /* Agent 框架接入演示：三者前后端物理分离，后端为 Python 服务，前端只走 /api/agent-* 接口 */
+      key: 'group-agentscope', icon: <RobotOutlined />, label: 'Agent 框架',
+      children: [
+        { key: '/agent-scope', icon: <CodeOutlined />, label: 'AgentScope 接入' },
+        { key: '/haeness-agent', icon: <CodeOutlined />, label: 'HaenessAgent 接入' },
+        { key: '/react-agent', icon: <CodeOutlined />, label: 'ReActAgent 接入' },
       ],
     },
     {
@@ -345,7 +398,7 @@ function writeLayout(v) {
  *  └─ footer .app-footer（可选，随内容区展开）
  */
 export default function Layout() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const { user, logout } = useAuth()
   const { selected, openChangelog } = useChangelog()
   const { subApps, requestSubApp } = useSubApps()
@@ -552,8 +605,15 @@ export default function Layout() {
      所以必须单独从 subApps[key].currentPath 反推，否则点子应用菜单「完全没有高亮反馈」。
      currentPath 有两个来源：宿主主动导航时先行写入；子应用内部跳转时由 props.onRouteChange 回传。 */
   const selectedKeys = useMemo(() => {
-    const all = navItems.flatMap(i => i.children ? i.children.map(c => c.key) : [i.key])
-    const exact = all.filter(k => k === pathname)
+    /* 递归收集：协议文档收进了「指南文档」子菜单，只取一层会让 ?doc= 直达项永远不高亮 */
+    const collectKeys = (items) => items.flatMap(
+      (i) => [i.key, ...(i.children ? collectKeys(i.children) : [])],
+    )
+    const all = collectKeys(navItems)
+    /* 带查询串的菜单项（如 /ai-guide?doc=agentui）要按「路径 + 查询」整体比对，
+       否则点进某份文档后侧边栏一个都不亮。 */
+    const fullPath = `${pathname}${search}`
+    const exact = all.filter(k => k === pathname || k === fullPath)
     let keys = exact
     if (!keys.length) {
       const prefix = all
@@ -567,7 +627,7 @@ export default function Layout() {
       if (internal && host === pathname) keys = [...keys, `micro:${appKey}:${internal}`]
     }
     return keys
-  }, [pathname, subApps, navItems])
+  }, [pathname, search, subApps, navItems])
 
   const isCollapsed = sidebarMode === 'collapsed'
 

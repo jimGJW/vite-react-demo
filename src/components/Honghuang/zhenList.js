@@ -464,28 +464,13 @@ export const ZHEN_TIER_POWER = {
 }
 
 /**
- * 阵法境界位阶（唯一真源，配合 realm.js 的 REALM_TIERS）。
- * confront 据双方 rank 差折算「境界压制」：圣人之下皆蝼蚁，低阶不能靠堆宝越级。
- *   · 十二都天 = 都天阵基（75）：压过星斗、超越圣人；
- *     须激活「盘古斧 · 实体」合成契才由 REALM_ASCENTS 升入战天道（90）
- *   · 周天星斗 = 周天星斗档（70），须再得混沌青莲完全体方升战天道层
- *   · 洪荒名阵 = 混元圣人档（60，其余阵法加混沌灵宝最多比肩圣人）
- *   · 数术序列 = 伪圣 / 准圣档
+ * ⚠️ 阵法不再标「修为位阶」（批次二十六 · 全面解绑）。
+ * 数术九阵是阵式由简入繁的复杂度序列、顶级大阵（都天 / 星斗 / 名阵）是阵法本体
+ * 威力层级，二者均不映射修为境界（此前把一元→金仙、九宫→伪圣强行绑定，属无逻辑
+ * 的人为填空，已由用户判定移除）。对阵只用 ZHEN_TIER_POWER 比战力；「境界压制」
+ * 仅由合成契升阶（REALM_ASCENTS：盘古斧实体 / 青莲完全体）产生战天道层，不再有
+ * 任何阵法来源的 rank。
  */
-export const ZHEN_REALM = {
-  '/zhen-dutian': 'dutian',
-  '/zhen-xingdou': 'xingdou',
-  // 洪荒名阵十三座（其余阵法加混沌灵宝最多比肩圣人，新增二阵同此限）
-  '/zhen-zhuxian': 'shengren', '/zhen-wanxian': 'shengren', '/zhen-xuehai': 'shengren',
-  '/zhen-wanyao': 'shengren', '/zhen-weichen': 'shengren', '/zhen-jiuqu': 'shengren',
-  '/zhen-shijue': 'shengren', '/zhen-hunyuanqi': 'shengren', '/zhen-xuanhuang': 'shengren',
-  '/zhen-liuhun': 'shengren', '/zhen-heluo': 'shengren',
-  '/zhen-leifa': 'shengren', '/zhen-xumi': 'shengren',
-  // 数术序列九阵
-  '/zhen-yiyuan': 'zhunsheng', '/zhen-liangyi': 'zhunsheng', '/zhen-sancai': 'zhunsheng',
-  '/zhen-sixiang': 'weisheng', '/zhen-wuxing': 'weisheng', '/zhen-qixing': 'weisheng',
-  '/zhen-jiugong': 'weisheng', '/zhen-liudao': 'weisheng', '/zhen-bagua': 'weisheng',
-}
 
 /** 数术序列九阵（一元 → 九宫）。 */
 export const ZHEN_SEQUENCE = ZHEN_LIST.filter((z) => z.group === 'sequence')

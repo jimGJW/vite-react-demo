@@ -11,19 +11,20 @@ import { Alert, Card, Col, Row, Space, Tag, Typography } from 'antd'
 import { ChatBot } from '@components/ChatBot/index.js'
 import { NewMark } from '@components/Changelog/NewMark.jsx'
 import { useI18n } from '@i18n/index.js'
+import { useCatalog } from '@/features/agent-ui/frontend/hooks/useCatalog.js'
 import './index.scss'
 
 const { Title, Paragraph, Text } = Typography
 
 
-import { USAGE, PROTOCOL } from './components/chatbotConsts.js'
-
 /**
  * ChatBot 演示页组件：真机演示 + 能力/协议说明双栏布局。
+ * 右侧两段展示文本由 GET /api/catalog 下发，页面不内置内容常量。
  * @returns {JSX.Element} 演示页内容
  */
 export default function ChatBotDemo() {
   const { t } = useI18n()
+  const { catalog } = useCatalog('chatbot')
   return (
     <div className="chatbot-demo">
       <div className="chatbot-demo__head page-hero">
@@ -82,11 +83,11 @@ export default function ChatBotDemo() {
             </Card>
 
             <Card size="small" title={t('chatbot.demo.usageTitle')}>
-              <pre className="chatbot-demo__code">{USAGE}</pre>
+              <pre className="chatbot-demo__code">{catalog.usage}</pre>
             </Card>
 
             <Card size="small" title={t('chatbot.demo.protocolTitle')}>
-              <pre className="chatbot-demo__code">{PROTOCOL}</pre>
+              <pre className="chatbot-demo__code">{catalog.protocol}</pre>
             </Card>
           </Space>
         </Col>

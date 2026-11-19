@@ -1,0 +1,68 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', display: 'flex', flexDirection: 'column' }}>
+  {/* 主标题区 */}
+  <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1E293B' }}>把规则与传输解耦，是这套设计的收益</Text>
+  <Text style={{ fontSize: 18, color: '#64748B', marginTop: 8, lineHeight: 1.5 }}>
+    前端视图只吃 props —— 换真后端、搬走 UI、接新协议，都不用动渲染与归约
+  </Text>
+  <Box style={{ width: '100%', height: 1, background: '#2563EB', marginTop: 14 }} />
+
+  {/* 内容区：左强调块 + 右要点卡 */}
+  <Box style={{ flex: 1, display: 'flex', flexDirection: 'row', gap: 28, marginTop: 22 }}>
+    {/* 左：主色强调块 */}
+    <Box style={{ width: '38%', background: '#2563EB', borderRadius: 14, padding: 28, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+      <Text style={{ fontSize: 16, color: '#BFDBFE', letterSpacing: 1 }}>可搬运性</Text>
+      <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF', marginTop: 10, lineHeight: 1.3 }}>
+        frontend/views
+      </Text>
+      <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FBBF24', marginTop: 4, lineHeight: 1.3 }}>
+        只吃 props
+      </Text>
+      <Text style={{ fontSize: 17, color: '#DBEAFE', marginTop: 18, lineHeight: 1.6 }}>
+        不 import backend / client / hooks，也不读 shared 模块状态。
+      </Text>
+      <Box style={{ width: 56, height: 4, background: '#FBBF24', borderRadius: 2, margin: '20px 0' }} />
+      <Text style={{ fontSize: 14, color: '#BFDBFE', lineHeight: 1.5 }}>
+        已由 agent-boundary 守卫锁定，视图一旦退化即单测变红。
+      </Text>
+    </Box>
+
+    {/* 右：3 张要点卡 */}
+    <Box style={{ width: '62%', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <Box style={{ flex: 1, background: '#F1F5F9', borderRadius: 10, padding: 18, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Box style={{ minWidth: 44, height: 44, borderRadius: 10, background: '#FFFFFF', border: '2px solid #2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#2563EB' }}>01</Text>
+        </Box>
+        <Box>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1E293B' }}>带走什么</Text>
+          <Text style={{ fontSize: 16, color: '#475569', marginTop: 4, lineHeight: 1.4 }}>frontend/views（9 个渲染组件）+ frontend/protocol（5 个纯函数文件）。</Text>
+        </Box>
+      </Box>
+      <Box style={{ flex: 1, background: '#F1F5F9', borderRadius: 10, padding: 18, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Box style={{ minWidth: 44, height: 44, borderRadius: 10, background: '#FFFFFF', border: '2px solid #2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#2563EB' }}>02</Text>
+        </Box>
+        <Box>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1E293B' }}>依赖什么</Text>
+          <Text style={{ fontSize: 16, color: '#475569', marginTop: 4, lineHeight: 1.4 }}>react / antd / @ant-design/icons / react-markdown / remark-gfm / echarts，均已登记，无需额外 install。</Text>
+        </Box>
+      </Box>
+      <Box style={{ flex: 1, background: '#F1F5F9', borderRadius: 10, padding: 18, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Box style={{ minWidth: 44, height: 44, borderRadius: 10, background: '#FFFFFF', border: '2px solid #2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#2563EB' }}>03</Text>
+        </Box>
+        <Box>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1E293B' }}>换真后端改哪</Text>
+          <Text style={{ fontSize: 16, color: '#475569', marginTop: 4, lineHeight: 1.4 }}>删 installMockFetch + 端点 mock:// 改真实地址；归约 / 渲染 / 交互规则全不动。</Text>
+        </Box>
+      </Box>
+    </Box>
+  </Box>
+
+  {/* 底部结论条 */}
+  <Box style={{ marginTop: 18, background: '#FFFBEB', borderRadius: 10, padding: '12px 18px', display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+    <Box style={{ width: 6, height: 28, background: '#F59E0B', borderRadius: 3 }} />
+    <Text style={{ fontSize: 17, color: '#1E293B', lineHeight: 1.4 }}>
+      <span style={{ fontWeight: 'bold', color: '#B45309' }}>结论：</span>规则与传输解耦后，后端可整体替换为真实服务，前端零改动 —— 这就是分层守卫的价值。
+    </Text>
+  </Box>
+</Slide>

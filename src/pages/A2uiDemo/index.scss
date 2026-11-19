@@ -1,0 +1,200 @@
+/* A2UI 演示页样式：渲染区 / 消息流 / 客户端日志 */
+
+.a2ui-demo {
+  padding: 4px 2px 24px;
+
+  &__head {
+    margin-bottom: 18px;
+  }
+
+  &__card {
+    margin-bottom: 16px;
+  }
+
+  &__docs {
+    margin-bottom: 0;
+  }
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  &__scenario {
+    margin-bottom: 10px;
+  }
+
+  &__hint {
+    font-size: 0.74rem;
+    line-height: 1.6;
+  }
+}
+
+/* 消息流：每行可点击跳转，已播放的行变亮，最后一条高亮描边 */
+.a2ui-msglist {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 300px;
+  overflow-y: auto;
+
+  &__row {
+    display: grid;
+    grid-template-columns: 26px 132px 1fr;
+    align-items: baseline;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    opacity: 0.45;
+    transition: opacity 0.2s var(--m-ease-out, ease), background 0.2s var(--m-ease-out, ease);
+
+    &:hover {
+      background: var(--c-primary-soft, rgba(22, 119, 255, 0.06));
+    }
+
+    &.is-done {
+      opacity: 1;
+    }
+
+    &.is-current {
+      border-color: var(--c-primary, #1677ff);
+      background: var(--c-primary-soft, rgba(22, 119, 255, 0.06));
+      opacity: 1;
+    }
+  }
+
+  &__no {
+    font-size: 0.7rem;
+    color: var(--c-text-3, #00000073);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__op {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    color: var(--c-accent, #722ed1);
+    word-break: break-all;
+  }
+
+  &__note {
+    font-size: 0.74rem;
+    line-height: 1.55;
+    color: var(--c-text-2, #000000a6);
+  }
+
+  &__extra {
+    margin-top: 4px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--c-success-soft, #f6ffed);
+    color: var(--c-success, #52c41a);
+    font-size: 0.74rem;
+  }
+}
+
+/* 客户端 → Agent 的动作日志 */
+.a2ui-clientlog {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+
+  &__row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.74rem;
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--c-text-2, #000000a6);
+      word-break: break-all;
+    }
+  }
+}
+
+/* 文档区 */
+.a2ui-doc {
+  padding-top: 6px;
+
+  .ant-typography {
+    font-size: 0.84rem;
+    line-height: 1.85;
+  }
+
+  h5.ant-typography {
+    margin: 16px 0 8px;
+  }
+
+  &__steps {
+    margin: 0 0 10px;
+    padding-left: 20px;
+    font-size: 0.84rem;
+    line-height: 1.95;
+    color: var(--c-text-2, #000000a6);
+  }
+}
+
+/* 五个场景的切换器：窄屏时允许横向滚动，不压缩选项文字 */
+.a2ui-demo__scenario {
+  .ant-segmented-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ant-segmented-item-label {
+    white-space: nowrap;
+    padding: 0 8px;
+  }
+}
+
+/* 图表 / 表格区域：给一个小上限，避免长表把页面撑很长 */
+.a2ui-demo .agentui-dataview {
+  margin-top: 2px;
+}
+
+/* ——— 对话式生成（输入 → 界面） ——— */
+.a2ui-chat {
+  &__examples,
+  &__history {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__examples {
+    margin-bottom: 8px;
+  }
+
+  &__history {
+    margin-top: 8px;
+  }
+
+  &__chip {
+    cursor: pointer;
+    margin-inline-end: 0;
+    transition: transform 0.15s ease;
+
+    &:hover {
+      transform: translateY(-1px);
+    }
+  }
+
+  /* 生成的界面：给一个最小高度，切换轮次时不会跳动 */
+  &__surface {
+    min-height: 168px;
+    padding: 4px 2px;
+  }
+}

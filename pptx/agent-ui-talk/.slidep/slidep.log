@@ -1,0 +1,35 @@
+=== boot pid=47726 ts=2026-11-13 17:04:36.077 cwd=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk argv=/Users/gujiawei/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js create AG-UI与A2UI宣讲.pptx ===
+[2026-11-13 17:04:36.060] [INFO ] [pid=47726] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+=== boot pid=48050 ts=2026-11-13 17:05:54.844 cwd=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk argv=/Users/gujiawei/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl AG-UI与A2UI宣讲.pptx --dsl-file slides/01.slide ===
+[2026-11-13 17:05:54.827] [INFO ] [pid=48050] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-11-13 17:05:54.973] [INFO ] [pid=48050] [slide-version] fileId=sid_mwer version=0 filePath=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk/AG-UI与A2UI宣讲.pptx
+=== boot pid=48622 ts=2026-11-13 17:07:08.028 cwd=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk argv=/Users/gujiawei/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl AG-UI与A2UI宣讲.pptx --dsl-file slides/02.slide ===
+[2026-11-13 17:07:08.014] [INFO ] [pid=48622] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-11-13 17:07:08.115] [INFO ] [pid=48622] [slide-version] fileId=sid_mwer version=1 filePath=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk/AG-UI与A2UI宣讲.pptx
+=== boot pid=49193 ts=2026-11-13 17:08:47.080 cwd=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk argv=/Users/gujiawei/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl AG-UI与A2UI宣讲.pptx --dsl-file slides/03.slide ===
+[2026-11-13 17:08:47.066] [INFO ] [pid=49193] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-11-13 17:08:47.159] [INFO ] [pid=49193] [slide-version] fileId=sid_mwer version=2 filePath=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk/AG-UI与A2UI宣讲.pptx
+=== boot pid=49405 ts=2026-11-13 17:09:18.606 cwd=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk argv=/Users/gujiawei/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl AG-UI与A2UI宣讲.pptx --dsl-file slides/03.slide ===
+[2026-11-13 17:09:18.592] [INFO ] [pid=49405] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-11-13 17:09:18.683] [INFO ] [pid=49405] [slide-version] fileId=sid_mwer version=2 filePath=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk/AG-UI与A2UI宣讲.pptx
+=== boot pid=49765 ts=2026-11-13 17:10:22.072 cwd=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk argv=/Users/gujiawei/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl AG-UI与A2UI宣讲.pptx --dsl-file slides/04.slide ===
+[2026-11-13 17:10:22.059] [INFO ] [pid=49765] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-11-13 17:10:22.148] [INFO ] [pid=49765] [slide-version] fileId=sid_mwer version=3 filePath=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk/AG-UI与A2UI宣讲.pptx
+=== boot pid=50204 ts=2026-11-13 17:11:38.526 cwd=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk argv=/Users/gujiawei/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl AG-UI与A2UI宣讲.pptx --dsl-file slides/04.slide --page-index 3 ===
+[2026-11-13 17:11:38.512] [INFO ] [pid=50204] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-11-13 17:11:38.630] [INFO ] [pid=50204] [slide-version] fileId=sid_mwer version=4 filePath=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk/AG-UI与A2UI宣讲.pptx
+=== boot pid=50618 ts=2026-11-13 17:12:44.415 cwd=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk argv=/Users/gujiawei/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl AG-UI与A2UI宣讲.pptx --dsl-file slides/05.slide ===
+[2026-11-13 17:12:44.402] [INFO ] [pid=50618] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-11-13 17:12:44.496] [INFO ] [pid=50618] [slide-version] fileId=sid_mwer version=5 filePath=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk/AG-UI与A2UI宣讲.pptx
+=== boot pid=50979 ts=2026-11-13 17:13:46.060 cwd=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk argv=/Users/gujiawei/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl AG-UI与A2UI宣讲.pptx --dsl-file slides/06.slide ===
+[2026-11-13 17:13:46.048] [INFO ] [pid=50979] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-11-13 17:13:46.134] [INFO ] [pid=50979] [slide-version] fileId=sid_mwer version=6 filePath=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk/AG-UI与A2UI宣讲.pptx
+=== boot pid=51405 ts=2026-11-13 17:14:52.352 cwd=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk argv=/Users/gujiawei/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl AG-UI与A2UI宣讲.pptx --dsl-file slides/07.slide ===
+[2026-11-13 17:14:52.342] [INFO ] [pid=51405] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-11-13 17:14:52.424] [INFO ] [pid=51405] [slide-version] fileId=sid_mwer version=7 filePath=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk/AG-UI与A2UI宣讲.pptx
+=== boot pid=51780 ts=2026-11-13 17:15:54.518 cwd=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk argv=/Users/gujiawei/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl AG-UI与A2UI宣讲.pptx --dsl-file slides/08.slide ===
+[2026-11-13 17:15:54.508] [INFO ] [pid=51780] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-11-13 17:15:54.598] [INFO ] [pid=51780] [slide-version] fileId=sid_mwer version=8 filePath=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk/AG-UI与A2UI宣讲.pptx
+=== boot pid=52052 ts=2026-11-13 17:16:37.893 cwd=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk argv=/Users/gujiawei/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl AG-UI与A2UI宣讲.pptx --dsl-file slides/09.slide ===
+[2026-11-13 17:16:37.865] [INFO ] [pid=52052] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-11-13 17:16:38.052] [INFO ] [pid=52052] [slide-version] fileId=sid_mwer version=9 filePath=/Users/gujiawei/历年资料/learn/vite-react-demo/pptx/agent-ui-talk/AG-UI与A2UI宣讲.pptx

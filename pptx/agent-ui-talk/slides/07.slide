@@ -1,0 +1,62 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', display: 'flex', flexDirection: 'column' }}>
+  {/* 主标题区 */}
+  <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1E293B' }}>硬规则清单 + 踩坑定位</Text>
+  <Text style={{ fontSize: 18, color: '#64748B', marginTop: 8, lineHeight: 1.5 }}>
+    改代码前先自查左栏；出问题时直接按右栏定位，不用翻源码
+  </Text>
+  <Box style={{ width: '100%', height: 1, background: '#2563EB', marginTop: 14 }} />
+
+  {/* 内容区：左清单 + 右踩坑表 */}
+  <Box style={{ flex: 1, display: 'flex', flexDirection: 'row', gap: 28, marginTop: 22 }}>
+    {/* 左：自查清单 */}
+    <Box style={{ width: '46%', background: '#F8FAFC', borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E293B', marginBottom: 12 }}>改代码前自查清单</Text>
+      <Box style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
+        {[
+          ['共用', 'R4 前端不新增任何意图判断 / 业务数字 / 模板'],
+          ['共用', 'R5 每次提问只建一个 surface / run，按轮次隔离'],
+          ['共用', '归约器是纯函数，零依赖单测可跑'],
+          ['共用', '新字段先定契约(shared)→后端→前端'],
+          ['A2UI', 'A1 顺序 beginRendering→surfaceUpdate→dataModelUpdate'],
+          ['A2UI', 'A7 表单改动必须写回 dataModel（覆盖表按轮次）'],
+          ['A2UI', 'A8 动作只回传 name + 有限上下文'],
+          ['AG-UI', 'G4 按 messageId / toolCallId 归并，不假设连续'],
+          ['AG-UI', 'G5 未知事件走 default 计数，不抛错'],
+          ['AG-UI', 'G8 续跑带 offset = 最后已播帧的 at'],
+        ].map((c, i) => (
+          <Box key={i} style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+            <Box style={{ minWidth: 56, height: 22, borderRadius: 6, background: c[0] === '共用' ? '#2563EB' : '#06B6D4', display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+              <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#FFFFFF' }}>{c[0]}</Text>
+            </Box>
+            <Text style={{ fontSize: 15, color: '#334155', lineHeight: 1.4, flex: 1 }}>{c[1]}</Text>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+
+    {/* 右：踩坑定位表 */}
+    <Box style={{ width: '54%', display: 'flex', flexDirection: 'column' }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E293B', marginBottom: 12 }}>症状 → 原因 → 看哪里</Text>
+      <Box style={{ flex: 1, background: '#F8FAFC', borderRadius: 12, padding: 14, display: 'flex' }}>
+        <Table
+          style={{ width: '100%', height: '100%' }}
+          defaultTextStyle={{ fontSize: 13, textAlign: 'left', color: '#1E293B' }}
+          defaultCellStyle={{ border: { bottom: { width: 1, color: '#E5E7EB' }, right: { width: 1, color: '#E5E7EB' }, left: { width: 1, color: '#E5E7EB' }, top: { width: 1, color: '#E5E7EB' } }, padding: 8 }}
+          cells={[
+            [
+              { text: '症状', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#2563EB' } } },
+              { text: '大概率原因', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#2563EB' } } },
+              { text: '看哪里', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#2563EB' } } },
+            ],
+            ['A2UI 全占位灰块', '组件 type 不在白名单', 'a2uiCatalog + 后端骨架'],
+            ['A2UI 文字空白/显示原文', 'dataModelUpdate 没下发或 path 不一致', '控制台 messages[2].msg'],
+            ['A2UI 表单输不进', 'onFieldChange 没写回 dataModel', 'ChatPanel 覆盖表段(A7)'],
+            ['AG-UI 重复块', '续跑没带 offset', 'useAgUiChat.js:197 (G8)'],
+            ['AG-UI 白屏/报错', '归约器对未知事件抛错', 'applyAgUiEvent default (G5)'],
+            ['两页文案不一致', '前端抄了第二份文案/数字', 'Grep 前端目录 (R4)'],
+          ]}
+        />
+      </Box>
+    </Box>
+  </Box>
+</Slide>

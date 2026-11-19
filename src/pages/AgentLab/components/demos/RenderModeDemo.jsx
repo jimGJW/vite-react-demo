@@ -1,7 +1,6 @@
 import { Card, Segmented } from 'antd'
 import { memo, useCallback, useMemo, useState } from 'react'
 import { useI18n, pickText } from '@i18n/index.js'
-import { STREAM_TEXT } from '@/pages/AgentLab/agentData.js'
 import { useSimulatedStream } from './useSimulatedStream.js'
 import SkillPicker from './SkillPicker.jsx'
 
@@ -43,9 +42,9 @@ function RenderPane({ mode, text, speed }) {
 const MemoPane = memo(RenderPane)
 
 /** 演示二入口：速度档位（慢/中/快）+ 技能勾选条 + 三种渲染形态面板并排 */
-function RenderModeDemo() {
+function RenderModeDemo({ streamText = {} }) {
   const { lang, t } = useI18n()
-  const text = pickText(STREAM_TEXT, lang)
+  const text = pickText(streamText, lang)
   const [speedIdx, setSpeedIdx] = useState(1)
   const [picked, setPicked] = useState(MODES)
   const speed = SPEEDS[speedIdx]

@@ -1,7 +1,7 @@
 {
   "eyebrow": "知识归档 · 文档中心",
   "title": "AI 开发文档中心",
-  "subtitle": "五份仓库文档一站式阅读：AI 开发指南、全功能说明、知识点手册、易错点档案、问题分诊手册——按章节分页签、可检索、文档更新后页面自动跟随。",
+  "subtitle": "仓库文档一站式阅读：AI 开发指南、全功能说明、知识点手册、易错点档案、问题分诊手册、AG-UI 与 A2UI 指南与案例手册——按章节分页签、可检索、文档更新后同步",
   "kpiSections": "章节",
   "kpiTables": "表格行",
   "kpiLists": "列表项",
@@ -29,5 +29,15 @@
   "docNameFeatures": "📘 全功能说明",
   "docNameKnowledge": "🏥 知识点手册",
   "docNamePitfalls": "📋 易错点档案",
-  "docNameTriage": "🚑 问题分诊手册"
+  "docNameTriage": "🚑 问题分诊手册",
+  "docNameAgentUi": "🔌 AG-UI 与 A2UI 指南",
+  "docNameAgentUiCases": "📚 AG-UI 与 A2UI 案例手册",
+  "docNameAgentUiLayers": "🧱 AG-UI 与 A2UI 前后端分层",
+  "docNameAgentUiLearning": "📐 AG-UI 与 A2UI 分层学习手册",
+  "docNameAgentUiPipeline": "🔀 AG-UI 与 A2UI 处理逻辑与流程规则",
+  "docNameAgentUiSessionCase": "🧭 AG-UI 与 A2UI 会话全链路案例",
+  "docSwitchGeneral": "通用 AI 文档",
+  "docSwitchAgent": "AG-UI / A2UI 文档",
+  "docGroupLabel": "文档分类",
+  "docNameAgentUiCompare": "⚖️ 协议驱动 vs 传统形式对照"
 }

@@ -1,6 +1,30 @@
 /* 前端 AI 开发指南 · 分类展示页 */
 
-/* 顶部文档导航条改用全局 <PageNav>（@components/PageNav），样式见 PageNav.scss */
+/* 顶部导航条走全局 <PageNav>（@components/PageNav），二级文档条样式见 PageNav.scss。
+   一级「文档分类」在这里弱化：透明底 + 描边选中态，和下面吸顶的实色文档条拉开主次，
+   避免两条长得一模一样的 tab 叠在一起分不出层级。 */
+nav.ai-guide__group-nav {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding-block: 4px;
+
+  & .pg-navbar__label {
+    color: var(--c-text-3, rgba(0, 0, 0, 0.45));
+  }
+
+  & .pg-navbar__item {
+    padding: 7px 18px;
+    font-size: 0.9rem;
+
+    &.is-active {
+      color: var(--pg-accent, var(--c-primary, #1677ff));
+      background: color-mix(in srgb, var(--pg-accent, #1677ff) 12%, transparent);
+      border-color: color-mix(in srgb, var(--pg-accent, #1677ff) 28%, transparent);
+      box-shadow: none;
+    }
+  }
+}
 
 .ai-guide__toolbar {
   display: flex;

@@ -14,6 +14,11 @@ const server = await createServer({
   logLevel: 'error',
 })
 
+/* 服务端渲染前先「查库并注水」：真实 SSR 里目录数据由模板引擎写进 HTML，
+   这里用同一份装配函数复刻，页面首屏才能同步渲染出案例名等内容。 */
+const { bootstrapRuntime } = await server.ssrLoadModule('/src/features/agent-ui/shared/bootstrap.js')
+bootstrapRuntime()
+
 const targets = [
   [
     'ReactHooksDemo 主页',
@@ -172,6 +177,97 @@ const targets = [
     'Trilogy 遮天·完美三部曲文明谱',
     '/src/pages/Trilogy/index.jsx',
     ['遮天 · 完美三部曲文明谱', '体系标尺', '纪元谱', '境界战力', '器物文明', '铸器契谱', '母气铸鼎', '文明对读', '仙古纪元', '三世铜棺', '独断万古'],
+    { router: true },
+  ],
+  /* AG-UI / A2UI 两页：事件归约与声明式渲染都不该在 SSR 期访问浏览器 API。
+     断言默认页签（协议剖析 / 协议模型）的内容 —— 未激活的页签不会挂载，断言正文必红。 */
+  [
+    'AguiDemo AG-UI 事件协议',
+    '/src/pages/AguiDemo/index.jsx',
+    ['AG-UI', '运行控制台', '事件检查器', '共享状态', '协议剖析', '它解决什么问题', 'RUN_STARTED', '工具调用',
+      /* 实战案例库：10 个案例卡片默认就要在 DOM 里（不是点开才加载） */
+      '实战案例库', '客服 · 签收未收到', '运维 · 支付成功率下跌', '供应链 · 补货决策',
+      /* 案例同时要能从对话栏触发：chips + 案例卡的第二个按钮 */
+      '实战案例（点一句直接问）', '在对话中提问',
+      /* 基础应答：任意输入都有回答，第三排 chips 默认就在 DOM 里 */
+      '随便问（基础应答）', '怎么规划一次跨部门团建', '/general 解释一下缓存穿透'],
+  ],
+  [
+    'A2uiDemo A2UI 声明式界面',
+    '/src/pages/A2uiDemo/index.jsx',
+    ['A2UI', '渲染结果', '消息流', '组件目录（白名单）', '协议模型', '四个概念', 'beginRendering',
+      '实战案例库', '报销 · 差旅费用填报', '审批 · 采购申请', '人事 · 新人入职清单',
+      /* 案例也要能从对话栏触发（点一句直接生成该界面） */
+      '实战案例（点一句直接生成）', '在对话中提问',
+      /* 基础应答：同一组「随便问」chips，A2UI 侧也要能长出界面 */
+      '随便问（基础应答）', '怎么规划一次跨部门团建', '/general 解释一下缓存穿透'],
+  ],
+  /* 知识库问答实验室：Qoder 新增页面，挂在 /kb-qa；SSR 要能挂起三个延迟页签的 fallback，
+     并在首屏给出组件标题、聊天标题与三个页签名，防止路由注册后组件 import 错了却没人发现。 */
+  [
+    'KbQaLab 知识库问答实验室',
+    '/src/pages/KbQaLab/index.jsx',
+    ['知识库问答实验室', '设备手册知识库', '知识点', '帧协议', '复用指南'],
+    { router: true },
+  ],
+  /* 六处 AI 内容页统一走目录接口：SSR 首屏必须由注水快照直接出内容，不能等 HTTP 再回来 */
+  [
+    'AgentLab AI Agent 实验室',
+    '/src/pages/AgentLab/index.jsx',
+    ['AI Agent 实验室', '知识点', '框架对比', '提示词模板', '协议对照', '点餐案例对照', '通用规则'],
+    { router: true },
+  ],
+  [
+    'ChatBotDemo 流式对话演示',
+    '/src/pages/ChatBotDemo/index.jsx',
+    ['ChatBot', '流式对话', '历史会话', '能力清单'],
+  ],
+  [
+    'AiGuide AI 开发文档中心',
+    '/src/pages/AiGuide/index.jsx',
+    ['AI 开发文档中心', '通用 AI', 'AG-UI', '乐享知识库'],
+    { router: true },
+  ],
+  [
+    'BackendPatterns 六范式集中比较',
+    '/src/pages/BackendPatterns/index.jsx',
+    ['前后端分离实现模式对照', '全景对照', '优缺点并排与决策速查'],
+    { router: true },
+  ],
+  [
+    'PatternTypedContract 类型契约页',
+    '/src/pages/PatternTypedContract/index.jsx',
+    ['类型契约 + Codegen', '可运行工作台', '六维拆解'],
+    { router: true },
+  ],
+  [
+    'PatternBff BFF 聚合页',
+    '/src/pages/PatternBff/index.jsx',
+    ['BFF 聚合层', '可运行工作台', '六维拆解'],
+    { router: true },
+  ],
+  [
+    'PatternRsc 流式 UI 页',
+    '/src/pages/PatternRsc/index.jsx',
+    ['RSC / Streaming UI', '可运行工作台', '六维拆解'],
+    { router: true },
+  ],
+  [
+    'PatternEventSourcing 事件溯源页',
+    '/src/pages/PatternEventSourcing/index.jsx',
+    ['事件溯源 / CQRS', '可运行工作台', '六维拆解'],
+    { router: true },
+  ],
+  [
+    'PatternCrdt 协同页',
+    '/src/pages/PatternCrdt/index.jsx',
+    ['CRDT 协同状态', '可运行工作台', '六维拆解'],
+    { router: true },
+  ],
+  [
+    'PatternSdui 工业 SDUI 页',
+    '/src/pages/PatternSdui/index.jsx',
+    ['工业 SDUI（服务端驱动 UI）', '可运行工作台', '六维拆解'],
     { router: true },
   ],
 ]

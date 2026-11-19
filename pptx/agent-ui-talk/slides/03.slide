@@ -1,0 +1,93 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FFFFFF', display: 'flex', flexDirection: 'column' }}>
+  {/* 主标题区 */}
+  <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1E293B' }}>五段流水线：从输入框到一块界面</Text>
+  <Text style={{ fontSize: 18, color: '#64748B', marginTop: 8, lineHeight: 1.5 }}>
+    两页共用同一条链路；前端只负责「发请求 + 归约 + 渲染 + 回传名字」
+  </Text>
+  <Box style={{ width: '100%', height: 1, background: '#2563EB', marginTop: 14 }} />
+
+  {/* 中部：SVG 流程链 */}
+  <Box style={{ marginTop: 22, display: 'flex', justifyContent: 'center' }}>
+    <Box style={{ width: '100%' }}>
+      <svg viewBox="0 0 1160 200" width="100%" height="200" fontFamily="'Microsoft YaHei', Arial, sans-serif">
+        {/* 连接箭头 */}
+        <line x1="153" y1="110" x2="199" y2="110" stroke="#94A3B8" strokeWidth="2" />
+        <polygon points="190,104 199,110 190,116" fill="#94A3B8" />
+        <line x1="355" y1="110" x2="401" y2="110" stroke="#94A3B8" strokeWidth="2" />
+        <polygon points="392,104 401,110 392,116" fill="#94A3B8" />
+        <line x1="557" y1="110" x2="603" y2="110" stroke="#94A3B8" strokeWidth="2" />
+        <polygon points="594,104 603,110 594,116" fill="#94A3B8" />
+        <line x1="759" y1="110" x2="805" y2="110" stroke="#94A3B8" strokeWidth="2" />
+        <polygon points="796,104 805,110 796,116" fill="#94A3B8" />
+        <line x1="961" y1="110" x2="1007" y2="110" stroke="#94A3B8" strokeWidth="2" />
+        <polygon points="998,104 1007,110 998,116" fill="#94A3B8" />
+
+        {/* 节点 1 输入 */}
+        <rect x="0" y="35" width="150" height="150" rx="10" fill="#EFF6FF" stroke="#2563EB" strokeWidth="1.5" />
+        <circle cx="24" cy="63" r="14" fill="#2563EB" />
+        <text x="24" y="68" fontSize="15" fontWeight="bold" fill="#FFFFFF" textAnchor="middle">1</text>
+        <text x="75" y="100" fontSize="18" fontWeight="bold" fill="#1E293B" textAnchor="middle">输入</text>
+        <text x="75" y="126" fontSize="13" fill="#475569" textAnchor="middle">回车·chip·案例卡</text>
+        <text x="75" y="148" fontSize="13" fill="#2563EB" textAnchor="middle">前端不判断意图</text>
+
+        {/* 节点 2 POST */}
+        <rect x="202" y="35" width="150" height="150" rx="10" fill="#EFF6FF" stroke="#2563EB" strokeWidth="1.5" />
+        <circle cx="226" cy="63" r="14" fill="#2563EB" />
+        <text x="226" y="68" fontSize="15" fontWeight="bold" fill="#FFFFFF" textAnchor="middle">2</text>
+        <text x="277" y="100" fontSize="18" fontWeight="bold" fill="#1E293B" textAnchor="middle">POST</text>
+        <text x="277" y="126" fontSize="13" fill="#475569" textAnchor="middle">mock://agent/run</text>
+        <text x="277" y="148" fontSize="13" fill="#2563EB" textAnchor="middle">只发 input/output</text>
+
+        {/* 节点 3 路由 */}
+        <rect x="404" y="35" width="150" height="150" rx="10" fill="#EFF6FF" stroke="#2563EB" strokeWidth="1.5" />
+        <circle cx="428" cy="63" r="14" fill="#2563EB" />
+        <text x="428" y="68" fontSize="15" fontWeight="bold" fill="#FFFFFF" textAnchor="middle">3</text>
+        <text x="479" y="100" fontSize="18" fontWeight="bold" fill="#1E293B" textAnchor="middle">路由</text>
+        <text x="479" y="126" fontSize="13" fill="#475569" textAnchor="middle">case→intent→general</text>
+        <text x="479" y="148" fontSize="13" fill="#2563EB" textAnchor="middle">数字现算不抄</text>
+
+        {/* 节点 4 编码 */}
+        <rect x="606" y="35" width="150" height="150" rx="10" fill="#EFF6FF" stroke="#2563EB" strokeWidth="1.5" />
+        <circle cx="630" cy="63" r="14" fill="#2563EB" />
+        <text x="630" y="68" fontSize="15" fontWeight="bold" fill="#FFFFFF" textAnchor="middle">4</text>
+        <text x="681" y="100" fontSize="18" fontWeight="bold" fill="#1E293B" textAnchor="middle">编码</text>
+        <text x="681" y="126" fontSize="13" fill="#475569" textAnchor="middle">answer→frames</text>
+        <text x="681" y="148" fontSize="13" fill="#2563EB" textAnchor="middle">+messages</text>
+
+        {/* 节点 5 归约渲染 */}
+        <rect x="808" y="35" width="150" height="150" rx="10" fill="#EFF6FF" stroke="#2563EB" strokeWidth="1.5" />
+        <circle cx="832" cy="63" r="14" fill="#2563EB" />
+        <text x="832" y="68" fontSize="15" fontWeight="bold" fill="#FFFFFF" textAnchor="middle">5</text>
+        <text x="883" y="100" fontSize="18" fontWeight="bold" fill="#1E293B" textAnchor="middle">归约+渲染</text>
+        <text x="883" y="126" fontSize="13" fill="#475569" textAnchor="middle">A2UI store</text>
+        <text x="883" y="148" fontSize="13" fill="#2563EB" textAnchor="middle">AG-UI run</text>
+
+        {/* 节点 6 回传 */}
+        <rect x="1010" y="35" width="150" height="150" rx="10" fill="#FFF7ED" stroke="#F59E0B" strokeWidth="1.5" />
+        <circle cx="1034" cy="63" r="14" fill="#F59E0B" />
+        <text x="1034" y="68" fontSize="15" fontWeight="bold" fill="#FFFFFF" textAnchor="middle">6</text>
+        <text x="1085" y="100" fontSize="18" fontWeight="bold" fill="#1E293B" textAnchor="middle">回传</text>
+        <text x="1085" y="126" fontSize="13" fill="#475569" textAnchor="middle">onAction/resolve</text>
+        <text x="1085" y="148" fontSize="13" fill="#B45309" textAnchor="middle">POST /resume</text>
+      </svg>
+    </Box>
+  </Box>
+
+  {/* 底部：R4 / R5 */}
+  <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16, marginTop: 18, justifyContent: 'center' }}>
+    <Box style={{ display: 'flex', flexDirection: 'row', alignItems: 'stretch', background: '#F1F5F9', borderRadius: 10, overflow: 'hidden' }}>
+      <Box style={{ width: 6, background: '#2563EB' }} />
+      <Box style={{ padding: 16 }}>
+        <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1E293B' }}>R4 · 前端不许有业务判断</Text>
+        <Text style={{ fontSize: 17, color: '#475569', marginTop: 6, lineHeight: 1.5 }}>frontend 里无意图表 / 关键词 / 文案模板 / 案例脚本；删掉 backend 换成真服务，页面一行不改。</Text>
+      </Box>
+    </Box>
+    <Box style={{ display: 'flex', flexDirection: 'row', alignItems: 'stretch', background: '#F1F5F9', borderRadius: 10, overflow: 'hidden' }}>
+      <Box style={{ width: 6, background: '#2563EB' }} />
+      <Box style={{ padding: 16 }}>
+        <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1E293B' }}>R5 · 一次回合只建一个 UI 单元</Text>
+        <Text style={{ fontSize: 17, color: '#475569', marginTop: 6, lineHeight: 1.5 }}>A2UI 每问一个 surfaceId（chat_1, chat_2…），AG-UI 每问一个 runId；按轮次隔离、历史可切回。</Text>
+      </Box>
+    </Box>
+  </Box>
+</Slide>

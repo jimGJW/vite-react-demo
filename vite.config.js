@@ -273,6 +273,12 @@ export default defineConfig({
   ],
   server: {
     host: true,
+    proxy: {
+      // Agent 框架后端（Python FastAPI，另起进程 :8000），前后端物理分离
+      '/api/agent-scope': 'http://localhost:8000',
+      '/api/haeness-agent': 'http://localhost:8000',
+      '/api/react-agent': 'http://localhost:8000',
+    },
     /**
      * dev 模式预热：server 启动后在空闲线程里预 transform 重页面源码。
      * 痛点：Astro/Geo 看板一个页面要拉起几百个模块，首次点 menu 才现场编译，
@@ -342,9 +348,13 @@ export default defineConfig({
           // vendor-react 与 vendor-ai 之间拉一条静态依赖——首屏平白多下载 828K
           //（gzip 约 217K）为一个「按麦克风才用」的功能。
           if (id.includes('@myorg')) return undefined
-          if (id.includes('@ant-design') || id.includes('/antd/') || id.includes('/rc-')) return 'vendor-antd'
           if (id.includes('echarts') || id.includes('zrender')) return 'vendor-echarts'
           if (id.includes('onnxruntime') || id.includes('@huggingface')) return 'vendor-ai'
+          // antd / @ant-design / rc-* 不手动归块：壳层（Layout / PageShell）只用其中约 7 个组件，
+          // 而 manualChunks 会把懒加载页面才用的 Table / Form / DatePicker 等一并打进来，
+          // 首屏平白多下几百 K。交给 rolldown 按真实可达性自然分块——壳层用的进首屏 chunk，
+          // 页面用的在访问到对应页面时才进共享 chunk。长效缓存由内容哈希保证，不受影响。
+          if (id.includes('@ant-design') || id.includes('/antd/') || id.includes('/rc-')) return undefined
           if (
             id.includes('react') ||
             id.includes('scheduler') ||

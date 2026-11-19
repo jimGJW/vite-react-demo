@@ -2,7 +2,7 @@
  * KnowledgeTab · 知识点页签
  * ===============================================================
  * 前端 AI 知识卡片墙：Segmented 分类筛选 + 关键词搜索 + 点击弹窗看要点清单。
- * 数据来自 ../agentData.js 的 KNOWLEDGE 常量（name/alias/desc/points 均双语）；
+ * 数据由 GET /api/catalog 下发 的 knowledge 常量（name/alias/desc/points 均双语）；
  * 搜索是对名称/别名/描述/要点的本地全文 includes，无远程请求。
  * 卡片 memo 化：筛选/搜索时未命中变化的卡片不重渲染。
  * 依赖/插件：antd（Card/Segmented/Input/Modal/Typography）、@ant-design/icons（Fire/Search 图标）。
@@ -11,7 +11,6 @@ import { Card, Empty, Input, Modal, Segmented, Space, Tag, Typography } from 'an
 import { memo, useCallback, useMemo, useState } from 'react'
 import { FireOutlined, SearchOutlined } from '@ant-design/icons'
 import { useI18n, pickText } from '@i18n/index.js'
-import { KNOWLEDGE } from '../agentData.js'
 
 const { Paragraph, Text } = Typography
 
@@ -48,7 +47,7 @@ const TopicCard = memo(function TopicCard({ topic, lang, active, onOpen }) {
 })
 
 /** 知识点页签：分类筛选 + 搜索 + 详情弹窗，状态完全内聚 */
-function KnowledgeTab() {
+function KnowledgeTab({ knowledge = [] }) {
   const { lang, t } = useI18n()
   const [cat, setCat] = useState('all')
   const [kw, setKw] = useState('')
@@ -66,8 +65,8 @@ function KnowledgeTab() {
   // 按分类 + 关键词本地过滤知识点（无远程请求）
   const filtered = useMemo(() => {
     const q = kw.trim().toLowerCase()
-    if (!q && cat === 'all') return KNOWLEDGE
-    return KNOWLEDGE.filter((k) => {
+    if (!q && cat === 'all') return knowledge
+    return knowledge.filter((k) => {
       if (cat !== 'all' && k.cat !== cat) return false
       if (!q) return true
       const hay = [
@@ -78,7 +77,7 @@ function KnowledgeTab() {
       ].join(' ').toLowerCase()
       return hay.includes(q)
     })
-  }, [cat, kw, lang])
+  }, [cat, kw, knowledge, lang])
 
   // 关闭知识点详情弹窗
   const onClose = useCallback(() => setActive(null), [])

@@ -1,7 +1,6 @@
 import { Card, Segmented, Table } from 'antd'
 import { memo, useCallback, useMemo, useState } from 'react'
 import { useI18n, pickText } from '@i18n/index.js'
-import { STREAM_CHANNELS, STREAM_MATRIX, STREAM_TEXT } from '@/pages/AgentLab/agentData.js'
 import { useSimulatedStream } from './useSimulatedStream.js'
 import SkillPicker from './SkillPicker.jsx'
 
@@ -60,11 +59,12 @@ function ChannelPanel({ channel, text, speed }) {
 const MemoPanel = memo(ChannelPanel)
 
 /** 演示一入口：速度档位 + 技能勾选条 + 三通道面板并排，特性矩阵表的列随勾选联动增减 */
-function StreamChannelDemo() {
+function StreamChannelDemo({ stream = { channels: [], matrix: [], text: {} } }) {
   const { lang, t } = useI18n()
-  const text = pickText(STREAM_TEXT, lang)
+  const text = pickText(stream.text, lang)
   const [speedIdx, setSpeedIdx] = useState(1)
-  const [picked, setPicked] = useState(() => STREAM_CHANNELS.map((c) => c.id))
+  const [selected, setSelected] = useState([])
+  const picked = selected.length ? selected : stream.channels.map((c) => c.id)
   const speed = SPEEDS[speedIdx]
 
   const speedOptions = useMemo(() => [
@@ -75,9 +75,9 @@ function StreamChannelDemo() {
   const onSpeed = useCallback((v) => setSpeedIdx(v), [])
 
   /* 技能勾选：取消勾选的通道连面板带矩阵列一起移除 */
-  const pickOptions = useMemo(() => STREAM_CHANNELS.map((c) => ({ label: pickText(c.name, lang), value: c.id })), [lang])
-  const onPick = useCallback((vals) => setPicked(vals), [])
-  const activeChannels = useMemo(() => STREAM_CHANNELS.filter((c) => picked.includes(c.id)), [picked])
+  const pickOptions = useMemo(() => stream.channels.map((c) => ({ label: pickText(c.name, lang), value: c.id })), [lang, stream.channels])
+  const onPick = useCallback((vals) => setSelected(vals), [])
+  const activeChannels = useMemo(() => stream.channels.filter((c) => picked.includes(c.id)), [picked, stream.channels])
 
   const columns = useMemo(() => [
     { title: t('agent.labMatrixFeature'), dataIndex: 'feature', key: 'f', width: 130, render: (v) => <b>{pickText(v, lang)}</b> },
@@ -103,7 +103,7 @@ function StreamChannelDemo() {
         size="small"
         pagination={false}
         rowKey={(r) => pickText(r.feature, 'zh-CN')}
-        dataSource={STREAM_MATRIX}
+        dataSource={stream.matrix}
         columns={columns}
         className="agent-lab__matrix"
       />
