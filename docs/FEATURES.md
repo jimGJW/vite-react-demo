@@ -332,6 +332,39 @@ Agent 只发 JSON、客户端用**白名单组件**渲染，是本仓库对 **A2
 - **六处 AI 页面统一内容层 + 乐享知识库集成（11/16 收尾）**：新增 `backend/data/aiContent/`（`agentLabData.js` / `agentAnswerRules.js` / `kbQaData.js` / `kbMockContent.js` / `chatBotContent.js` / `aiGuide.js` / `lexiang.js`），把 AgentLab / KbQaLab / ChatBot / AI 指南的内容统一挂到 `GET /api/catalog`，与 AG-UI / A2UI 原有两份目录合并为一份响应；页面删除 `agentData.js` / `agentAnswers.js` / `kbData.js` / `chatbotConsts.js` 四个本地数据文件，改用 `useCatalog('agent-lab' | 'kb-qa' | 'chatbot' | 'ai-guide')` 投影到子组件。乐享个人知识库 5 份文档（前端 AI 板块导航 / 开发指南 / Agent 实验室维护手册 / ChatBot 底座说明 / 总导航与双向备份索引）以摘要副本 + 原文链接下发，`/ai-guide` 新增第三组「乐享知识库」；`KnowledgeQA` 改为内容注入式模拟后端，`frontend/client/catalogAnswer.js` 只做通用规则匹配。守卫 `agent-boundary.test.mjs` 20 条（新增六页统一取数 / 前端无业务规则 / 乐享内容随目录下发），全量 802/802。**旧仓库知识专项**：新增 `docs/KB-QA-KNOWLEDGE-FROM-OLD-REPO.md`，把 hc-apm-mobile-old（基线 `5e1bd4ba`）的知识库问答经验整理为 32 条（首批 22 条 + 二次梳理新增 10 条：超时不重试、追问等待态、抽屉双模式、三级回退、引用二次过滤、locator 去重键、产出即终局、表格 node prop、done 三形状、真实帧序），全部落到 `kbQaData.js` 并由 `/kb-qa` 展示；同时澄清 `src/containers/zkb/` 实为智康保备件、与知识库问答无关。
 ---
 
+### 3.9 <span style="color:#e64545">AgentScope 接入演示（`/agent-scope` → `src/pages/AgentScopeDemo/`，11/19 新增）</span>
+
+阿里通义 AgentScope v2 接入演示，前后端物理分离：后端跑 Python FastAPI Agent Service，前端 Vite + React 只通过 HTTP/SSE 接口交互，前端不碰任何 Python 代码。
+
+- **核心定位**：生产级多智能体，ReAct 循环 + 工具沙箱 + A2A，适合企业级多智能体系统、复杂推理任务
+- **前后端分层**：后端 `agentscope-backend/main.py` 提供 `/api/agent-scope/catalog` / `/session` / `/run`（SSE 流式 ReAct 循环）；前端只走 fetch/SSE，不 import 任何 Python 代码
+- **知识点**：推理模型 / 工具体系（Toolkit / MCP / Skills） / 多智能体（流水线 / 团队流水线 / A2A） / 人机协作（可中断恢复 + 人工确认） / 持久化（SQL / Redis）
+- **部署**：本地 `uvicorn main:app --port 8000` + 前端 Vite :5173，Vite proxy 代理 `/api/agent-scope/*`；Docker / Nginx 反代同域下发
+
+---
+
+### 3.10 <span style="color:#e64545">HaenessAgent 接入演示（`/haeness-agent` → `src/pages/HaenessAgentDemo/`，11/19 新增）</span>
+
+轻量多智能体框架接入演示，主打「插件式工具 + 轻量编排」，中文优先场景。
+
+- **核心定位**：轻量多智能体，插件式工具 + 轻量编排，适合中小型业务快速接入、中文优先场景
+- **前后端分层**：后端 Python FastAPI 提供 `/api/haeness-agent/catalog` / `/session` / `/run`（SSE 流式）；前端只走 fetch/SSE，不 import 任何 Python 代码
+- **知识点**：推理模型（轻量循环） / 工具体系（插件式注册表） / 多智能体（轻量编排） / 人机协作（内置 HITL 挂钩） / 持久化（SQLite / JSON 轻量）
+- **部署**：本地 `uvicorn main:app --port 8001` + 前端 Vite :5173，Vite proxy 代理 `/api/haeness-agent/*`
+
+---
+
+### 3.11 <span style="color:#e64545">ReActAgent 接入演示（`/react-agent` → `src/pages/ReActAgentDemo/`，11/19 新增）</span>
+
+ReAct（推理+行动）单智能体模式接入演示，适合需要工具调用与多步推理的单智能体。
+
+- **核心定位**：ReAct 单智能体模式，核心循环 思考 → 行动 → 观察，适合需要工具调用与多步推理的场景
+- **前后端分层**：后端 Python FastAPI 提供 `/api/react-agent/catalog` / `/session` / `/run`（SSE 流式）；前端只走 fetch/SSE，不 import 任何 Python 代码
+- **知识点**：推理模型（ReAct 思考→行动→观察） / 工具体系（Function Calling / 工具集） / 多智能体（通常为单智能体） / 人机协作（依赖具体实现） / 持久化（SQLite / JSON 轻量）
+- **部署**：本地 `uvicorn main:app --port 8002` + 前端 Vite :5173，Vite proxy 代理 `/api/react-agent/*`
+
+---
+
 - **知识库问答 Console 运行步骤追踪（11/17）**：新增 `src/components/KnowledgeQA/trace.js`，一轮问答共用一个自增 tracer，前端组件与 mock 后端共用，浏览器控制台按 `[kb-qa]/round NN` 连续打印「提问 → 检索匹配 → 生成帧 → 首/末 chunk → 每帧类型 → done 引用到齐 → 流结束 → 回合完成 → 缓存落盘」完整链路（实测 27 步）。只打摘要不打正文；node/SSR 无 `window` 自动静默；`window.__KB_TRACE__ = false` 可关。`mock-sse` / `http-sse` 适配器标识由适配器自身下发，日志可区分真伪后端。步骤名唯一真源 `KB_TRACE_STEPS`，详见 `docs/KB-QA-KNOWLEDGE-FROM-OLD-REPO.md` §6 与组件 README。回归：lint 0 / 单测 802/802 / build / SSR 全通过。
 
 - **协议驱动 vs 老形式的可运行对照（11/17）**：`/agent-lab` 新增第 4 个页签「协议对照」，把同一份框架对比数据（6 款）按三种形态下发并在前端并排还原成同一张表——① 老形式 `{contentType,payload}` + 前端 `switch` 写死业务列；② AG-UI 事件帧表 + 通用 `applyAgUiEvent`/`ArtifactView`；③ A2UI 界面消息 + 通用 `applyA2uiMessage`/`A2uiSurface`。后端新增 `backend/data/aiContent/frameworkProtocol.js`（三形态唯一真源，随 `GET /api/catalog?scope=agent-lab` 下发 `catalog.frameworkProtocol`）；前端对照视图 `ProtocolCompare.jsx` 不 import backend、不写框架品牌，业务字段只锁在 `LegacyTable` 反例一处。新增守卫 `tests/unit/framework-protocol.test.mjs` 6 条（三形态同源 / AG-UI 可归约 / A2UI 可归约 / 三表逐字段相同 / 前端零业务 / 随目录下发），全量 808/808。对照文档 `docs/AGUI-A2UI-VS-LEGACY-COMPARE.md`（真实行数：老形式业务渲染链约 582 行 vs 协议通用件一次投入；判据 = 变化越频繁越该切协议）。**浏览器实测**：三栏表头一致、均 6 行数据、逐格 `identical = true`、Console 0 error。**盈亏平衡点**：固定基建老形式 640 行 vs 协议驱动 1635 行，但协议驱动每新增一种形态边际成本为 0；按每张业务卡片均值 119 行折算，**交叉点落在第 5 种界面形态前后**——形态少于四五种选老形式，多了选协议驱动。文档同时列出协议驱动的隐形成本（心智负担、调试链路、白名单天花板、契约约束、协作成本）。**文档章节索引**：`docs/AGUI-A2UI-VS-LEGACY-COMPARE.md` §1 一句话区别 / §2 三栏代码对照 / **§2.1 优缺点双向清单** / §3 行数实证 / **§3.1 盈亏平衡点** / **§3.2 隐形成本** / §4 三形态同源 / §5 落地清单 / **§6 使用场景判据** / §7 亲手验证 + §7.1 浏览器实测。交叉引用：`docs/A2UI-AGUI-PIPELINE.md` 第三章「收益边界」→ 指回本文档。文档同时补全 **§2.1 优缺点双向清单**（两种形式各 5 个维度：链路 / 开发效率 / 代码归属 / 会话身份 / 协作，每条带本仓库真实文件依据）与 **使用场景速查表**（5 种团队形态 → 选哪个）。文档正式注册为 `/ai-guide` **第 12 份**（后端清单 `aiGuide.js` + 前端静态资源层 `?raw` + 侧边栏「指南文档」子菜单直达链接），新增 2 个 i18n 键（`aiGuide.docNameAgentUiCompare` / `nav.docAgentUiCompare`，10 语种齐备，aiGuide 命名空间 40 → 41 键）；`docs/A2UI-AGUI-PIPELINE.md` 第三章加交叉引用指回本文档。
@@ -562,6 +595,8 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 | <span style="color:#e64545">[docs/AI-KNOWLEDGE-BASE.md](AI-KNOWLEDGE-BASE.md)</span> | <span style="color:#e64545">知识点手册·体检报告（项目统计 + 科室索引）</span> |
 | <span style="color:#e64545">[docs/AI-PITFALLS.md](AI-PITFALLS.md)</span> | <span style="color:#e64545">易错点档案（13 份病历 + 优化处方）</span> |
 | <span style="color:#e64545">[docs/AI-FAQ-TRIAGE.md](AI-FAQ-TRIAGE.md)</span> | <span style="color:#e64545">AI 开发问题分诊手册（14 条分诊 + 总检清单）</span> |
+| [docs/A2UI-FRONTEND-DATA-FLOW.md](A2UI-FRONTEND-DATA-FLOW.md) | A2UI 前端数据处理与渲染逻辑（接口返回 → 前端存储 → 界面渲染全链路） |
+| [docs/KB-QA-KNOWLEDGE-FROM-OLD-REPO.md](KB-QA-KNOWLEDGE-FROM-OLD-REPO.md) | hc-apm-mobile-old 知识库问答知识点整理（32 条知识点 + 引用链路） |
 | [src/components/ChatBot/README.md](../src/components/ChatBot/README.md) | 流式协议 / 卡片格式 / 全部 API |
 | [src/components/ChatBot/sharing/README.md](../src/components/ChatBot/sharing/README.md) | 分享协议 / 接口契约 / 迁移清单 |
 | [src/components/Kit/README.md](../src/components/Kit/README.md) | 选型台账 / 组件 API / 迁移基线 |

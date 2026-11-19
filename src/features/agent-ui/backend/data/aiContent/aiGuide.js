@@ -35,6 +35,8 @@ export const GENERAL_DOCS = Object.freeze([
   { key: 'knowledge', nameKey: 'aiGuide.docNameKnowledge', path: 'docs/AI-KNOWLEDGE-BASE.md' },
   { key: 'pitfalls', nameKey: 'aiGuide.docNamePitfalls', path: 'docs/AI-PITFALLS.md' },
   { key: 'triage', nameKey: 'aiGuide.docNameTriage', path: 'docs/AI-FAQ-TRIAGE.md' },
+  { key: 'a2ui-frontend-data-flow', name: '🔄 A2UI 前端数据处理与渲染逻辑', path: 'docs/A2UI-FRONTEND-DATA-FLOW.md' },
+  { key: 'kb-qa-from-old-repo', name: '🏥 hc-apm-mobile-old 知识库问答知识点', path: 'docs/KB-QA-KNOWLEDGE-FROM-OLD-REPO.md' },
 ])
 
 /** AG-UI / A2UI 专属文档：与「AI Agent 实验场」菜单配套 */

@@ -32,6 +32,8 @@ import rawAgentUiSessionCase from '@root/docs/AG-UI-A2UI-SESSION-CASE.md?raw'
 import rawAgentUiCompare from '@root/docs/AGUI-A2UI-VS-LEGACY-COMPARE.md?raw'
 import rawAgentUiFileMap from '@root/docs/AGUI-A2UI-AGENTLAB-FILE-MAP.md?raw'
 import rawAgentUiThreeLists from '@root/docs/AGUI-A2UI-THREE-LISTS.md?raw'
+import rawA2uiFrontendDataFlow from '@root/docs/A2UI-FRONTEND-DATA-FLOW.md?raw'
+import rawKbQaFromOldRepo from '@root/docs/KB-QA-KNOWLEDGE-FROM-OLD-REPO.md?raw'
 import './index.scss'
 
 const { Paragraph, Text } = Typography
@@ -58,6 +60,8 @@ const RAW_DOCS = {
   'docs/AGUI-A2UI-VS-LEGACY-COMPARE.md': String(rawAgentUiCompare || ''),
   'docs/AGUI-A2UI-AGENTLAB-FILE-MAP.md': String(rawAgentUiFileMap || ''),
   'docs/AGUI-A2UI-THREE-LISTS.md': String(rawAgentUiThreeLists || ''),
+  'docs/A2UI-FRONTEND-DATA-FLOW.md': String(rawA2uiFrontendDataFlow || ''),
+  'docs/KB-QA-KNOWLEDGE-FROM-OLD-REPO.md': String(rawKbQaFromOldRepo || ''),
 }
 
 /**
