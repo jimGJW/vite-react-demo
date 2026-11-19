@@ -239,6 +239,35 @@ export const RELEASES = [
       { route: '__infra__', title: { 'zh-CN': '抽出通用阵盘引擎，六阵共用一套交互', en: 'A shared formation engine drives the six new arrays' }, desc: { 'zh-CN': '新增 FormationBoard 通用组件 + formation.scss 共享样式：环形阵位、多边形骨架、连线、核心位、点选档案、点亮进度与齐聚演出统一实现，六阵只提供数据与文案，避免六份重复盘面代码；同时修正五行数据的相克字段（火／土／金／水四行的「克我者」原被错填成自己，页面会渲染出「火克火」）', en: 'A new FormationBoard component plus shared styles drive the six arrays: ring positions, polygon skeleton, links, core node, dossier panel, lighting progress and the closing flourish all live in one place, so each array only supplies data and copy. The pass also fixed a real bug in the five-elements data where four rows named themselves as their own controller' }, changedAt: '2026-11-03' },
     ],
   },
+  {
+    id: 'r13',
+    short: '11/12',
+    label: '2026-11-12',
+    date: '2026-11-12',
+    color: '#1890ff',
+    title: { 'zh-CN': 'AG-UI / A2UI 前后端物理分层重构', en: 'AG-UI / A2UI Frontend-Backend Physical Separation Refactor' },
+    commit: '11/12-ARCH',
+    changes: [
+      { route: '/ag-ui', title: { 'zh-CN': 'AG-UI 事件协议演示页', en: 'AG-UI Event Protocol Demo Page' }, desc: { 'zh-CN': 'AG-UI（Agent-User Interaction Protocol）事件协议落地页，把 Agent 一次运行拆成事件流并渲染成界面。五段预录事件流 + 事件检查器 + 共享状态 + 五页签文档，前后端物理分离，内容走 GET /api/catalog，答案走 POST /api/agent/run。', en: 'AG-UI event protocol landing page, splitting one Agent run into an event stream rendered as UI. Five pre-recorded event streams + event inspector + shared state + five tab docs; frontend-backend physically separated, content via GET /api/catalog, answers via POST /api/agent/run.' }, changedAt: '2026-11-12' },
+      { route: '/a2ui', title: { 'zh-CN': 'A2UI 声明式界面演示页', en: 'A2UI Declarative UI Demo Page' }, desc: { 'zh-CN': 'A2UI（Agent to UI）声明式界面渲染器，Agent 只发 JSON、客户端用白名单组件渲染。三份消息脚本逐帧渲染 + 组件白名单 + 动作回传日志 + 四页签文档，前后端物理分离。', en: 'A2UI declarative UI renderer, Agent sends JSON only and client renders with whitelisted components. Three message scripts rendered frame by frame + component whitelist + action feedback log + four tab docs; frontend-backend physically separated.' }, changedAt: '2026-11-12' },
+      { route: '__infra__', title: { 'zh-CN': '前后端物理分层 + 会话 id 后端下发', en: 'Frontend-Backend Physical Separation + Backend-Issued Session IDs' }, desc: { 'zh-CN': 'src/features/agent-ui/ 按进程边界拆 frontend/ / backend/ / shared/ 三层，页面内容走 GET /api/catalog，答案走 POST /api/agent/run，HITL / 按钮增量走 output:resume。threadId / runId / surfaceId 全部由后端下发，前端不得自造。', en: 'src/features/agent-ui/ split into frontend/ / backend/ / shared/ by process boundary; page content via GET /api/catalog, answers via POST /api/agent/run, HITL / button increments via output:resume. threadId / runId / surfaceId all issued by backend, frontend must not forge.' }, changedAt: '2026-11-12' },
+    ],
+  },
+  {
+    id: 'r14',
+    short: '11/19',
+    label: '2026-11-19',
+    date: '2026-11-19',
+    color: '#20c997',
+    title: { 'zh-CN': '三个 Agent 框架接入演示页（前后端分离）', en: 'Three Agent Framework Demo Pages (Frontend-Backend Separation)' },
+    commit: '2f89fd5 + 8716f11',
+    changes: [
+      { route: '/agent-scope', title: { 'zh-CN': 'AgentScope 接入演示页', en: 'AgentScope integration demo page' }, desc: { 'zh-CN': '阿里通义 AgentScope v2 接入演示，前后端物理分离：后端跑 Python FastAPI Agent Service，前端 Vite + React 只通过 HTTP/SSE 接口交互，前端不碰任何 Python 代码。包含引入 / 使用技术 / 文档 / 知识点 / 注意点·常见问题 / 部署方式 六模块。', en: 'Alibaba Tongyi AgentScope v2 integration demo, frontend-backend physically separated: Python FastAPI Agent Service backend, Vite + React frontend talks over HTTP/SSE only. Six modules: intro / tech / docs / knowledge / FAQ / deploy.' }, changedAt: '2026-11-19' },
+      { route: '/haeness-agent', title: { 'zh-CN': 'HaenessAgent 接入演示页', en: 'HaenessAgent integration demo page' }, desc: { 'zh-CN': '轻量多智能体框架接入演示，主打「插件式工具 + 轻量编排」，中文优先场景。前后端物理分离，只通过 HTTP/SSE 接口交互。', en: 'Lightweight multi-agent framework integration demo, "plugin tools + lightweight orchestration", Chinese-first scenario. Frontend-backend physically separated, HTTP/SSE only.' }, changedAt: '2026-11-19' },
+      { route: '/react-agent', title: { 'zh-CN': 'ReActAgent 接入演示页', en: 'ReActAgent integration demo page' }, desc: { 'zh-CN': 'ReAct（推理+行动）单智能体模式接入演示，核心循环 思考 → 行动 → 观察，适合需要工具调用与多步推理的单智能体。前后端物理分离，HTTP/SSE 通信。', en: 'ReAct (think → act → observe) single-agent integration demo, suited for tool-calling and multi-step reasoning. Frontend-backend physically separated, HTTP/SSE communication.' }, changedAt: '2026-11-19' },
+      { route: '__infra__', title: { 'zh-CN': '三框架后端 mock 接口 + Vite 代理', en: 'Three-framework backend mock + Vite proxy' }, desc: { 'zh-CN': '新增 agentscope-backend/main.py 提供 /api/agent-scope、/api/haeness-agent、/api/react-agent 的 catalog / session / run（SSE）mock 接口；vite.config.js 新增三个 API 前缀代理到 :8000。', en: 'New agentscope-backend/main.py provides catalog / session / run (SSE) mock endpoints for /api/agent-scope, /api/haeness-agent, /api/react-agent; vite.config.js proxies the three API prefixes to :8000.' }, changedAt: '2026-11-19' },
+    ],
+  },
 ]
 
 /** 「新功能」标红窗口：最近 N 天内有改动的批次/路由按「新」红标展示（PeriodTag / NewMark / 时间轴抽屉共用） */

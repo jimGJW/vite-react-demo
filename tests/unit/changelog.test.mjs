@@ -15,13 +15,15 @@ const HAS_CJK = /[一-鿿]/
 
 export default [
   ['批次数量与顺序正确', () => {
-    length(RELEASES, 12)
+    length(RELEASES, 14)
     eq(RELEASES[0].id, 'r1')
     eq(RELEASES[7].id, 'r8')
     eq(RELEASES[8].id, 'r9')
     eq(RELEASES[9].id, 'r10')
     eq(RELEASES[10].id, 'r11')
     eq(RELEASES[11].id, 'r12')
+    eq(RELEASES[12].id, 'r13')
+    eq(RELEASES[13].id, 'r14')
   }],
   ['getRelease 按 id 查找 / 缺失返回 null', () => {
     eq(pickText(getRelease('r2').title, 'zh-CN'), '核心 API 演示 + 验证体系')
@@ -115,10 +117,10 @@ export default [
     deepEq(ROUTE_RELEASES['/orbit'], ['r4'])
     eq(ROUTE_RELEASES['/home-missing'] === undefined, true)
   }],
-  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11+3+4+5+13=72）', () => {
+  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11+3+4+5+13+3+4=79）', () => {
     const sum = RELEASES.reduce((n, r) => n + r.changes.length, 0)
     eq(sum, TOTAL_CHANGES)
-    eq(TOTAL_CHANGES, 72)
+    eq(TOTAL_CHANGES, 79)
   }],
   ['每条改动都有必填字段', () => {
     for (const r of RELEASES) {
