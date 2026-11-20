@@ -32,7 +32,7 @@ export const GALLERY_SCREENS = [
   { id: '20', title: '消防大数据平台', tag: '消防大数据', source: '20', status: 'done' },
   { id: '21', title: '大数据可视化系统数据分析通用模版', tag: '通用模板', source: '21', status: 'done' },
   { id: '22', title: '可视化大屏·22', tag: '综合看板', source: '22', status: 'done' },
-  { id: '23', title: '可视化大屏·23', tag: '综合看板', source: '23', status: 'legacy' },
+  { id: '23', title: '可视化大屏·23', tag: '综合看板', source: '23', status: 'done' },
   { id: '24', title: '曲江新区平安大数据', tag: '平安大数据', source: '24', status: 'legacy' },
   { id: '25', title: '可视化大屏·25', tag: '运营商监控', source: '25', status: 'legacy' },
   { id: '26', title: '可视化大屏·26', tag: '综合看板', source: '26', status: 'legacy' },
