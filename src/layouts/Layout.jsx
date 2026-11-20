@@ -55,8 +55,8 @@ const { Text } = Typography
 
 /* —— 分组 key 与语言无关（localStorage 迁移逻辑复用），单独抽出 —— */
 const NAV_GROUP_KEYS = [
-  'group-ai', 'group-learn', 'group-agentlab', 'group-agentlab-docs', 'group-agentlab-split', 'group-agentscope', 'group-zhen', 'group-toolbox',
-  'group-compare', 'group-case', 'group-creative', 'group-databoards', 'group-micro',
+  'group-ai', 'group-agentlab', 'group-agentlab-docs', 'group-agentlab-split', 'group-agentscope', 'group-learn', 'group-zhen', 'group-toolbox',
+  'group-compare', 'group-case', 'group-creative', 'group-databoards', 'group-dataviz', 'group-micro',
 ]
 
 /* —— 导航配置：icon 全部用 antd 图标组件，label 经 t() 取多语言文案 —— */
@@ -69,16 +69,13 @@ function buildNavItems(t) {
   return [
     { key: '/', icon: <HomeOutlined />, label: t('nav.home') },
     {
-      /* 智学馆（原「学习类目」）：置于菜单最顶层，把散落在 AI 与工具箱里的「学习向」入口
-         归并到一处——文档归类（AI 指南）、知识点总结（Agent 实验室）、知识点教学（React Hooks）、
-         函数图谱、以及两类快捷入口（命令面板 / 快捷助手），免得用户到处找。 */
-      key: 'group-learn', icon: <BookOutlined />, label: t('nav.groupLearn'),
+      /* AI 助手：对话 / 分享 / 语音 / 执行控制台，全部走 Agent 能力 */
+      key: 'group-ai', icon: <RobotOutlined />, label: t('nav.groupAi'),
       children: [
-        { key: '/ai-guide', icon: <ReadOutlined />, label: t('nav.aiGuide') },
-        { key: '/react-hooks', icon: <BulbOutlined />, label: t('nav.reactHooks') },
-        { key: '/functions', icon: <FunctionOutlined />, label: t('nav.functions') },
-        { key: '/command-palette', icon: <CodeOutlined />, label: t('nav.commandPalette') },
-        { key: '/assistant-demo', icon: <ThunderboltOutlined />, label: t('nav.assistantDemo') },
+        { key: '/chatbot', icon: <MessageOutlined />, label: t('nav.chatbot') },
+        { key: '/share', icon: <ShareAltOutlined />, label: t('nav.share') },
+        { key: '/voice', icon: <AudioOutlined />, label: t('nav.voice') },
+        { key: '/agent', icon: <AimOutlined />, label: t('nav.agent') },
       ],
     },
     {
@@ -127,12 +124,27 @@ function buildNavItems(t) {
       ],
     },
     {
-      /* Agent 框架接入演示：三者前后端物理分离，后端为 Python 服务，前端只走 /api/agent-* 接口 */
+      /* Agent 框架 / 平台接入演示：前后端物理分离，后端为 Python 服务，前端只走 /api/* 接口。
+         Microsoft IQ 是企业上下文层（非推理框架），与三框架并列便于横向对照 */
       key: 'group-agentscope', icon: <RobotOutlined />, label: 'Agent 框架',
       children: [
         { key: '/agent-scope', icon: <CodeOutlined />, label: 'AgentScope 接入' },
         { key: '/haeness-agent', icon: <CodeOutlined />, label: 'HaenessAgent 接入' },
         { key: '/react-agent', icon: <CodeOutlined />, label: 'ReActAgent 接入' },
+        { key: '/msiq', icon: <CodeOutlined />, label: 'Microsoft IQ 接入' },
+      ],
+    },
+    {
+      /* 智学馆（原「学习类目」）：置于菜单顶层，把散落在 AI 与工具箱里的「学习向」入口
+         归并到一处——文档归类（AI 指南）、知识点总结（Agent 实验室）、知识点教学（React Hooks）、
+         函数图谱、以及两类快捷入口（命令面板 / 快捷助手），免得用户到处找。 */
+      key: 'group-learn', icon: <BookOutlined />, label: t('nav.groupLearn'),
+      children: [
+        { key: '/ai-guide', icon: <ReadOutlined />, label: t('nav.aiGuide') },
+        { key: '/react-hooks', icon: <BulbOutlined />, label: t('nav.reactHooks') },
+        { key: '/functions', icon: <FunctionOutlined />, label: t('nav.functions') },
+        { key: '/command-palette', icon: <CodeOutlined />, label: t('nav.commandPalette') },
+        { key: '/assistant-demo', icon: <ThunderboltOutlined />, label: t('nav.assistantDemo') },
       ],
     },
     {
@@ -179,15 +191,6 @@ function buildNavItems(t) {
         },
         { key: '/zhen-xingdou', icon: <StarOutlined />, label: t('nav.zhenXingdou') },
         { key: '/zhen-dutian', icon: <BlockOutlined />, label: t('nav.zhenDutian') },
-      ],
-    },
-    {
-      key: 'group-ai', icon: <RobotOutlined />, label: t('nav.groupAi'),
-      children: [
-        { key: '/chatbot', icon: <MessageOutlined />, label: t('nav.chatbot') },
-        { key: '/share', icon: <ShareAltOutlined />, label: t('nav.share') },
-        { key: '/voice', icon: <AudioOutlined />, label: t('nav.voice') },
-        { key: '/agent', icon: <AimOutlined />, label: t('nav.agent') },
       ],
     },
     {
@@ -263,6 +266,15 @@ function buildNavItems(t) {
         { key: '/ocean', icon: <RadarChartOutlined />, label: t('nav.ocean') },
         /* 时空档案：三大看板 18 个数据源的时间档案 + 聚合名词库（模糊检索） */
         { key: '/timeline', icon: <FieldTimeOutlined />, label: t('nav.timeline') },
+      ],
+    },
+    {
+      /* 数据可视化大屏展厅：Downloads 里的 30 款大屏项目已组件化整理入项目，
+         进展厅后可按卡片进入固定 1920×1080 画布预览（首个 01 已改为 React 组件，
+         其余先按原页 iframe 还原预览，待续组件化） */
+      key: 'group-dataviz', icon: <DesktopOutlined />, label: '数据大屏',
+      children: [
+        { key: '/data-viz-gallery', icon: <AppstoreOutlined />, label: '大屏展厅' },
       ],
     },
     {

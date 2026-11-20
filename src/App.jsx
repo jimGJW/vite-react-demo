@@ -11,6 +11,7 @@
  */
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { usePageMeta } from '@/hooks/usePageMeta.js'
 import { useAuth } from './contexts/useAuth.js'
 import { ChangelogProvider } from './contexts/ChangelogContext.jsx'
 import { SubAppProvider } from './contexts/SubAppContext.jsx'
@@ -38,6 +39,8 @@ const loadAgentScopeDemo = () => import('./pages/AgentScopeDemo/index.jsx')
 const loadHaenessAgentDemo = () => import('./pages/HaenessAgentDemo/index.jsx')
 // ReActAgent 接入演示（/react-agent）：前后端分离，后端为 Python ReActAgent 服务，前端只走 /api/react-agent/* 接口
 const loadReActAgentDemo = () => import('./pages/ReActAgentDemo/index.jsx')
+// Microsoft IQ 接入演示（/msiq）：企业上下文层接入，前后端分离，前端只走 /api/msiq/* 接口
+const loadMsiqDemo = () => import('./pages/MsiqDemo/index.jsx')
 // AI Agent 实验室（/agent-lab）：左侧 ChatBot（注入 Agent 主题 mock 后端）+ 右上知识点 / 框架对比 / 提示词三页签 + 下方流式对比实验室
 const loadAgentLab = () => import('./pages/AgentLab/index.jsx')
 // 知识库问答实验室（/kb-qa）：KnowledgeQA 可复用组件（SSE 流式 + 引用溯源 + 会话缓存）+ 知识点 / 帧协议 / 复用指南 + 角标实验台
@@ -176,6 +179,7 @@ const Agent = lazy(loadAgent)
 const AgentScopeDemo = lazy(loadAgentScopeDemo)
 const HaenessAgentDemo = lazy(loadHaenessAgentDemo)
 const ReActAgentDemo = lazy(loadReActAgentDemo)
+const MsiqDemo = lazy(loadMsiqDemo)
 const AgentLab = lazy(loadAgentLab)
 const KbQaLab = lazy(loadKbQaLab)
 const AguiDemo = lazy(loadAguiDemo)
@@ -241,6 +245,12 @@ const OceanBoard = lazy(loadOcean)
 // 时空档案页（/timeline）：回答「数据是什么时候的」—— 各源最近抓取时刻、数据本身描述的时刻、轮换周期与当前状态
 const loadTimeline = () => import('./pages/TimelineBoard/index.jsx')
 const TimelineBoard = lazy(loadTimeline)
+// 数据可视化大屏展厅（/data-viz-gallery）：30 款大屏项目组件化整理后的展厅，点卡片进入固定画布预览
+const loadDataVizGallery = () => import('./pages/DataVizGallery/index.jsx')
+const DataVizGallery = lazy(loadDataVizGallery)
+// 大屏详情壳（/data-viz-gallery/:id）：固定画布缩放 + 组件/iframe 预览
+const loadDataVizScreen = () => import('./pages/DataVizGallery/components/ScreenShell.jsx')
+const DataVizScreen = lazy(loadDataVizScreen)
 const MicroFrontendDemo = lazy(loadMicroFrontendDemo)
 const SubAppPage = lazy(loadSubAppPage)
 const Login = lazy(loadLogin)
@@ -255,7 +265,7 @@ const CompareRef = lazy(loadCompareRef)
 /* 空闲时预热所有路由 chunk，跳转时无需等待网络加载（消除“跳转延迟严重”） */
 const allLoaders = [
   loadHome, loadAbout, loadDashboard, loadScanDemo, loadEmbed, loadAgent,
-  loadAgentScopeDemo, loadHaenessAgentDemo, loadReActAgentDemo,
+  loadAgentScopeDemo, loadHaenessAgentDemo, loadReActAgentDemo, loadMsiqDemo,
   loadAgentLab, loadKbQaLab, loadAguiDemo, loadA2uiDemo,
   loadAiGuide,
   loadBackendPatterns,
@@ -280,6 +290,8 @@ const allLoaders = [
   loadSubAppPage,
   loadGeo,
   loadOcean,
+  loadDataVizGallery,
+  loadDataVizScreen,
 ]
 if (typeof window !== 'undefined') {
   const idle = window.requestIdleCallback || ((cb) => window.setTimeout(cb, 300))
@@ -310,6 +322,8 @@ function RequireAuth({ children }) {
  * @returns {JSX.Element} 含全部 Provider 包裹与 <Routes> 的应用路由树
  */
 function App() {
+  // 路由级 head 元数据：覆盖 /login 在内的全部路由，页面无需各自写 effect
+  usePageMeta()
   // Agent 执行完成回调（演示用，仅打印日志，供 Agent 页面 onAgentExecute 透传）
   const handleAgentExecute = (task, result) => {
     console.log('Agent 执行完成:', task, result)
@@ -339,6 +353,7 @@ function App() {
           <Route path="agent-scope" element={<AgentScopeDemo />} />
           <Route path="haeness-agent" element={<HaenessAgentDemo />} />
           <Route path="react-agent" element={<ReActAgentDemo />} />
+          <Route path="msiq" element={<MsiqDemo />} />
           <Route path="agent-lab" element={<AgentLab />} />
           <Route path="kb-qa" element={<KbQaLab />} />
           <Route path="ag-ui" element={<AguiDemo />} />
@@ -411,6 +426,9 @@ function App() {
           <Route path="geo" element={<GeoBoard />} />
           <Route path="ocean" element={<OceanBoard />} />
           <Route path="timeline" element={<TimelineBoard />} />
+          {/* 数据可视化大屏展厅：30 款大屏入口列表 + 固定画布详情 */}
+          <Route path="data-viz-gallery" element={<DataVizGallery />} />
+          <Route path="data-viz-gallery/:id" element={<DataVizScreen />} />
           {/* 隐藏页：不进侧边栏，手动访问 /not-videos */}
           <Route path="not-videos" element={<NotVideos />} />
           <Route path="404" element={<NotFound />} />
