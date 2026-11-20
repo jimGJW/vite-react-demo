@@ -245,6 +245,12 @@ const OceanBoard = lazy(loadOcean)
 // 时空档案页（/timeline）：回答「数据是什么时候的」—— 各源最近抓取时刻、数据本身描述的时刻、轮换周期与当前状态
 const loadTimeline = () => import('./pages/TimelineBoard/index.jsx')
 const TimelineBoard = lazy(loadTimeline)
+// 大屏编辑器（/data-viz-editor）：卡片选组件、拖拽布局、调整大小、渲染最终页面
+const loadDataVizEditor = () => import('./pages/DataVizEditor/index.jsx')
+const DataVizEditor = lazy(loadDataVizEditor)
+// 大屏预览页（/data-viz-preview）：只读渲染编辑器保存的配置
+const loadDataVizPreview = () => import('./pages/DataVizPreview/index.jsx')
+const DataVizPreview = lazy(loadDataVizPreview)
 // 数据可视化大屏展厅（/data-viz-gallery）：30 款大屏项目组件化整理后的展厅，点卡片进入固定画布预览
 const loadDataVizGallery = () => import('./pages/DataVizGallery/index.jsx')
 const DataVizGallery = lazy(loadDataVizGallery)
@@ -292,6 +298,8 @@ const allLoaders = [
   loadOcean,
   loadDataVizGallery,
   loadDataVizScreen,
+  loadDataVizEditor,
+  loadDataVizPreview,
 ]
 if (typeof window !== 'undefined') {
   const idle = window.requestIdleCallback || ((cb) => window.setTimeout(cb, 300))
@@ -429,6 +437,9 @@ function App() {
           {/* 数据可视化大屏展厅：30 款大屏入口列表 + 固定画布详情 */}
           <Route path="data-viz-gallery" element={<DataVizGallery />} />
           <Route path="data-viz-gallery/:id" element={<DataVizScreen />} />
+          {/* 大屏编辑器：从组件库选组件、拖拽布局、渲染最终页面 */}
+          <Route path="data-viz-editor" element={<DataVizEditor />} />
+          <Route path="data-viz-preview" element={<DataVizPreview />} />
           {/* 隐藏页：不进侧边栏，手动访问 /not-videos */}
           <Route path="not-videos" element={<NotVideos />} />
           <Route path="404" element={<NotFound />} />

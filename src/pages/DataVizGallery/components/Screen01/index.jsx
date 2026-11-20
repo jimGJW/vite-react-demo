@@ -88,18 +88,11 @@ export default function Screen01() {
     const root = rootRef.current
     if (!root) return undefined
 
-    /* ---------- rem 基准（原页：fontSize = clientWidth / 80px） ---------- */
-    const setRootFontSize = () => {
-      root.style.fontSize = `${root.clientWidth / 80}px`
-    }
-    setRootFontSize()
-    let ro = null
-    if (typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(setRootFontSize)
-      ro.observe(root)
-    } else {
-      window.addEventListener('resize', setRootFontSize)
-    }
+    /* ---------- rem 基准：固定按 1920px 稿件计算（font-size = 24px）----------
+       原页：fontSize = clientWidth / 80px（全屏 1920 时为 24px）。
+       放入画布后容器宽度不固定（如 400px），若仍按容器算会导致全部元素缩成一小团，
+       此处固定 24px，确保内部按原稿比例渲染；父容器经 CSS transform 缩放适配。 */
+    root.style.fontSize = '24px'
 
     /* ---------- TOP5 颜色循环（原逻辑：每 3s 高亮下一行） ---------- */
     const topList = root.querySelectorAll('.top5-content ul li')
@@ -295,8 +288,6 @@ export default function Screen01() {
     return () => {
       clearInterval(topTimer)
       cancelAnimationFrame(rainRaf)
-      window.removeEventListener('resize', setRootFontSize)
-      ro?.disconnect()
       if (rainCtx) {
         rainCtx.clearRect(0, 0, rainEl.width, rainEl.height)
       }

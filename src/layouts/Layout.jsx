@@ -275,6 +275,7 @@ function buildNavItems(t) {
       key: 'group-dataviz', icon: <DesktopOutlined />, label: '数据大屏',
       children: [
         { key: '/data-viz-gallery', icon: <AppstoreOutlined />, label: '大屏展厅' },
+        { key: '/data-viz-editor', icon: <CodeOutlined />, label: '大屏编辑器' },
       ],
     },
     {

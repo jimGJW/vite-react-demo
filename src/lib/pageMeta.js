@@ -428,6 +428,16 @@ export const PAGE_META = {
     description: '单个大屏的固定画布详情：按 1920×1080 稿件比例等比缩放，保持原稿比例不失真。',
     keywords: '大屏详情,固定画布,可视化预览',
   },
+  '/data-viz-editor': {
+    title: '大屏编辑器',
+    description: '大屏编辑器：从 30 款大屏组件库中选组件，拖拽布局与大小，生成最终可视化页面。',
+    keywords: '大屏编辑,可视化,拖拽布局,数据大屏',
+  },
+  '/data-viz-preview': {
+    title: '大屏预览',
+    description: '大屏预览页：按编辑器配置渲染最终只读可视化页面，支持全屏查看。',
+    keywords: '大屏预览,可视化渲染,只读页面',
+  },
   '/not-videos': {
     title: '隐藏演示页',
     description: '不进侧边栏的隐藏演示页，用于特定场景的手动验证。',
