@@ -13,7 +13,7 @@ export const GALLERY_SCREENS = [
   { id: '01', title: '可视化大屏·01', tag: '销售看板', source: '01', status: 'done' },
   { id: '02', title: '可视化大屏·02', tag: '综合看板', source: '02', status: 'done' },
   { id: '03', title: '可视化-数据中心', tag: '数据中心', source: '03', status: 'done' },
-  { id: '04', title: '地图数据可视化', tag: '地图看板', source: '04', status: 'legacy' },
+  { id: '04', title: '地图数据可视化', tag: '地图看板', source: '04', status: 'done' },
   { id: '05', title: '消防监控', tag: '消防监控', source: '05', status: 'legacy' },
   { id: '06', title: '可视化大屏·06', tag: '综合看板', source: '06', status: 'done' },
   { id: '07', title: '可视化大屏·07', tag: '综合看板', source: '07', status: 'done' },
