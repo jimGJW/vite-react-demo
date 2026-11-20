@@ -34,7 +34,7 @@ export const GALLERY_SCREENS = [
   { id: '22', title: '可视化大屏·22', tag: '综合看板', source: '22', status: 'done' },
   { id: '23', title: '可视化大屏·23', tag: '综合看板', source: '23', status: 'done' },
   { id: '24', title: '曲江新区平安大数据', tag: '平安大数据', source: '24', status: 'legacy' },
-  { id: '25', title: '可视化大屏·25', tag: '运营商监控', source: '25', status: 'legacy' },
+  { id: '25', title: '运营商监控', tag: '运营商监控', source: '25', status: 'done' },
   { id: '26', title: '酒机运行状态', tag: '运维监控', source: '26', status: 'done' },
   { id: '27', title: '双数智慧公卫-传染病督导平台', tag: '公卫监测', source: '27', status: 'done' },
   { id: '28', title: '看板登录', tag: '登录大屏', source: '28', status: 'done' },
