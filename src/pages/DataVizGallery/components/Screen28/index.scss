@@ -923,7 +923,7 @@
   		transition: all 0.3s ease-in;
   }
   img{border:0px;  outline-width:0px;  vertical-align:top;}
-  .clearfix { *zoom: 1; } 
+  .clearfix {  } 
   .clearfix:before, .clearfix:after {  display: table; line-height: 0; content: ""; } 
   .clearfix:after { clear: both; } 
   .fl { float:left;}

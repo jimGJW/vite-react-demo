@@ -450,7 +450,7 @@ export default function Screen03() {
                 <div id="publicNumId" className="main_bottom_b_con main_bottom_b_con2" ref={publicNumRef} />
               </div>
               <div className="main_bottom_b_right">
-                <img src(`${PIC}/main_bottom_bottom.png`} alt="" />
+                <img src={`${PIC}/main_bottom_bottom.png`} alt="" />
                 <div className="main_bottom_b_title">XXX公开数量</div>
                 <div id="yearsNumId" className="main_bottom_b_con" ref={yearsNumRef} />
               </div>

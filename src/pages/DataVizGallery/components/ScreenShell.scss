@@ -46,16 +46,37 @@
     position: relative;
   }
 
-  .dvg-canvas {
-    position: relative;
-    /* 始终填满容器，内容由 inline canvasStyle 决定缩放比例；
-       transform-origin: center 保证缩放时内容居中，不会只显示左上角 */
-    width: 100%;
-    height: 100%;
-    transform-origin: center;
+  /* legacy 分支的包裹层要撑满剩余高度，否则里面的 .dvg-shell__canvas-wrap
+     拿不到 flex:1 的高度，iframe 会塌成一小块 */
+  .dvg-shell__legacy {
+    flex: 1;
+    min-height: 0;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
+  }
+
+  .dvg-canvas {
+    /* 固定 1920×1080 的绝对定位画布：宽高由 inline canvasStyle 给出，
+       transform=translate(居中偏移) scale(等比比例)，transform-origin: top left。
+       这样内容按原稿尺寸绘制后整体缩放，绝不二次缩小、绝不只露左上角。 */
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: top left;
+
+    /* 关键：原页靠 html,body{height:100%} 撑满视口，转成组件后根元素丢失了该基准，
+       导致 header{height:12%} 等百分比高度全部塌陷成内容高。这里强制根元素撑满 1920×1080。 */
+    > .dvg-loading {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    > *:not(.dvg-loading) {
+      width: 100% !important;
+      height: 100% !important;
+    }
   }
 
   .dvg-loading {

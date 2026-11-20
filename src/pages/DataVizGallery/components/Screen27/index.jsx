@@ -226,7 +226,7 @@ export default function Screen27() {
                   <li>
                     <h3>床位数</h3>
                     <div className="jcnav">
-                      <img src(`${IMG}/icon2.png`) alt="" />
+                      <img src={`${IMG}/icon2.png`} alt="" />
                       <div className="jcnavp">
                         <div className="fora"><ol>床位总数</ol><span>765</span><i className="text-s">-2.30</i><div className="forb" /></div>
                         <div className="fora"><ol>空闲床位</ol><span>765</span><i className="text-s">-2.30</i><div className="forb" /></div>
@@ -237,7 +237,7 @@ export default function Screen27() {
                   <li>
                     <h3>医护人员</h3>
                     <div className="jcnav jcnav2">
-                      <img src(`${IMG}/icon3.png`) alt="" />
+                      <img src={`${IMG}/icon3.png`} alt="" />
                       <div className="jcnavp">
                         <div className="fora"><ol>总人数</ol><span>765</span><i className="text-d">+2.30</i><div className="forb" /></div>
                         <div className="fora"><ol>执业医生</ol><span>765</span><i className="text-d">+2.30</i><div className="forb" /></div>
