@@ -22,7 +22,7 @@ export const GALLERY_SCREENS = [
   { id: '10', title: '无线网络大数据平台', tag: '通信网络', source: '10', status: 'legacy' },
   { id: '11', title: '可视化大屏·11', tag: '综合看板', source: '11', status: 'done' },
   { id: '12', title: '大屏展示', tag: '通用模板', source: '12', status: 'legacy' },
-  { id: '13', title: '可视化大屏·13', tag: '综合看板', source: '13', status: 'legacy' },
+  { id: '13', title: '可视化大屏·13', tag: '综合看板', source: '13', status: 'done' },
   { id: '14', title: '可视化大屏·14', tag: '综合看板', source: '14', status: 'done' },
   { id: '15', title: '可视化大屏·15', tag: '综合看板', source: '15', status: 'done' },
   { id: '16', title: '可视化大屏·16', tag: '运维监控', source: '16', status: 'legacy' },
