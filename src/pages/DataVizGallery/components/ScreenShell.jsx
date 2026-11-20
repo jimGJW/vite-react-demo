@@ -33,11 +33,12 @@ function resolveScreenComponent(id) {
 }
 
 /* 把固定画布按容器比例缩放并居中。
-   关键：canvas 的实际占用空间随 scale 动态变化（1920*scale × 1080*scale），
-   配合 transform: scale(scale)，使内容按原稿比例绘制且不会被容器裁剪。 */
+   关键：canvas 始终填满容器（100%×100%），内容用 transform: scale(scale) 配合
+   transform-origin: center 居中缩放。这样任何窗口大小都能完整看到整幅大屏，
+   而不会只显示左上角一小块。 */
 function useCanvasScale(containerRef) {
   const [scale, setScale] = useState(1)
-  const [canvasStyle, setCanvasStyle] = useState({ width: 1920, height: 1080, transform: 'scale(1)' })
+  const [canvasStyle, setCanvasStyle] = useState({ width: '100%', height: '100%', transform: 'scale(1)' })
   useEffect(() => {
     const el = containerRef.current
     if (!el) return undefined
@@ -45,11 +46,7 @@ function useCanvasScale(containerRef) {
       const { clientWidth: w, clientHeight: h } = el
       const s = Math.min(w / FIXED_WIDTH, h / FIXED_HEIGHT, 1)
       setScale(s)
-      setCanvasStyle({
-        width: FIXED_WIDTH * s,
-        height: FIXED_HEIGHT * s,
-        transform: `scale(${s})`,
-      })
+      setCanvasStyle({ width: '100%', height: '100%', transform: `scale(${s})` })
     }
     recompute()
     const ro = new ResizeObserver(recompute)
