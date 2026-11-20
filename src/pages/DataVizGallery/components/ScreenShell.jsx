@@ -32,9 +32,12 @@ function resolveScreenComponent(id) {
   return Cmp || LegacyScreen
 }
 
-/* 把固定画布按容器比例缩放并居中 */
+/* 把固定画布按容器比例缩放并居中。
+   关键：canvas 的实际占用空间随 scale 动态变化（1920*scale × 1080*scale），
+   配合 transform: scale(scale)，使内容按原稿比例绘制且不会被容器裁剪。 */
 function useCanvasScale(containerRef) {
   const [scale, setScale] = useState(1)
+  const [canvasStyle, setCanvasStyle] = useState({ width: 1920, height: 1080, transform: 'scale(1)' })
   useEffect(() => {
     const el = containerRef.current
     if (!el) return undefined
@@ -42,6 +45,11 @@ function useCanvasScale(containerRef) {
       const { clientWidth: w, clientHeight: h } = el
       const s = Math.min(w / FIXED_WIDTH, h / FIXED_HEIGHT, 1)
       setScale(s)
+      setCanvasStyle({
+        width: FIXED_WIDTH * s,
+        height: FIXED_HEIGHT * s,
+        transform: `scale(${s})`,
+      })
     }
     recompute()
     const ro = new ResizeObserver(recompute)
@@ -52,7 +60,7 @@ function useCanvasScale(containerRef) {
       window.removeEventListener('resize', recompute)
     }
   }, [])
-  return scale
+  return { scale, canvasStyle }
 }
 
 export default function ScreenShell() {
@@ -60,7 +68,7 @@ export default function ScreenShell() {
   const navigate = useNavigate()
   const [fullscreen, setFullscreen] = useState(false)
   const containerRef = useRef(null)
-  const scale = useCanvasScale(containerRef)
+  const { scale, canvasStyle } = useCanvasScale(containerRef)
 
   const item = GALLERY_SCREENS.find((it) => it.id === id)
   const isLegacy = item && item.status === 'legacy'
@@ -120,7 +128,7 @@ export default function ScreenShell() {
         </section>
       ) : (
         <div className="dvg-shell__canvas-wrap" ref={containerRef}>
-          <div className="dvg-canvas" style={{ transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+          <div className="dvg-canvas" style={{ ...canvasStyle, transformOrigin: 'top left' }}>
             <Suspense fallback={<div className="dvg-loading">加载大屏组件中…</div>}>
               <Cmp />
             </Suspense>
