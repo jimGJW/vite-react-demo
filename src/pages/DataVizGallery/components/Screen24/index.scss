@@ -1,0 +1,772 @@
+// Screen24 · 由原始 CSS 经 postcss 重新生成（命名空间 .screen-24，图片/字体绝对路径，@keyframes 置后）
+
+.screen-24 {
+  /* reset */
+  &, &, & h1, & h2, & h3, & h4, & h5, & h6, & div, & dl, & dt, & dd, & ul, & ol, & li, & p, & hr, & table, & caption, & th, & td, & form, & fieldset, & legend, & input, & button, & textarea{margin:0;padding:0;}
+  & table{border-collapse:collapse;border-spacing:0;}
+  & caption, & th{text-align:left;font-weight:normal;}
+  &, &, & fieldset, & img{border:0;}
+  & i, & em{font-style:normal;}
+  & li{list-style:none;}
+  & textarea{overflow:auto;resize:none;}
+  & a, & button{cursor:pointer;}
+  & h1, & h2, & h3, & h4, & h5, & h6, & em, & strong, & b{font-weight:bold;}
+  & del, & a, & a:hover{text-decoration:none;color:#333;}
+  &, & textarea, & input, & button, & select, & legend{font:12px/1.14 "微软雅黑",arial;color:#333;outline:0;}
+  &{background:#fff;}
+  & .clearfix{zoom:1;}
+  & .clearfix:after{display:block;content:"";clear:both;height: 0;visibility: hidden;overflow: hidden;}
+  & .display{
+  	display: none !important;
+  }
+  &.container{
+  	width: 1920px;
+  	height: 1080px;
+  	background: url(/data-viz-gallery/24/img/bg.png) #000000;
+  	position: relative;
+  }
+  & .top{
+  	width: 100%;
+  	height: 64px;
+  	background: url(/data-viz-gallery/24/img/top2.png) center 3px no-repeat;
+  	position: relative;
+  	padding: 0 3rem 0 3rem;
+  	box-sizing: border-box;
+  }
+  /*顶部左侧tab*/
+  & .tab_box{
+  	width: 32%;
+  	height: 64px;
+  	position: absolute;
+  }
+  & .tab_box li{
+  	width: 175px;
+  	height: 60px;
+  	float: left;
+  	text-align: center;
+  	line-height: 65px;
+  	color: #FFFFFF;
+  	font-size: 1.3rem;
+  }
+  & .tab_box li.active{
+  	background: linear-gradient(to bottom, #061625, #037C8D);
+  	border-bottom: 6px solid #00F7FF;
+  	border-radius: 0 0 6px 6px;
+  	
+  }
+  /*中间Logo*/
+  & .top_center{
+  	width: 100%;
+  	height: 90px;
+  	background: url(/data-viz-gallery/24/img/top1.png) center no-repeat;
+  	background-position-y:top;
+  	text-align: center;
+  	line-height: 4rem;
+  	color: #FFFFFF;
+  	font-size: 2.3rem;
+  	float: left;
+  }
+  /*顶部右侧天气*/
+  & .weather{
+  	width: 32%;
+  	height: 64px;
+  	position: absolute;
+  	right: 0;
+  }
+  & .weather li{
+      height: 64px;
+      margin-right: 1.5rem;
+      float: left;
+      text-align: center;
+      line-height: 64px;
+      color: #FFFFFF;
+      font-size: 1.3rem;
+  }
+  & .weather li img{
+  	width: 38px;
+  	height: 38px;
+  	vertical-align: middle;
+  	margin-bottom: 5px;
+  }
+  & .weather li:last-child{
+  	margin: 0;
+  }
+  /*角标*/
+  & .j_1{
+  	width: 23px;
+  	height: 23px;
+  	position: absolute;
+  	top: -2px;
+  	left: -2px;
+  	border-left: 3px solid #00F7FF;
+  	border-top: 3px solid #00F7FF;
+  }
+  & .j_2{
+  	width: 23px;
+  	height: 23px;
+  	position: absolute;
+  	top: -2px;
+  	right: -2px;
+  	border-right: 3px solid #00F7FF;
+  	border-top: 3px solid #00F7FF;
+  }
+  & .j_3{
+  	width: 23px;
+  	height: 23px;
+  	position: absolute;
+  	bottom: -2px;
+  	left: -2px;
+  	border-left: 3px solid #00F7FF;
+  	border-bottom: 3px solid #00F7FF;
+  }
+  & .j_4{
+  	width: 23px;
+  	height: 23px;
+  	position: absolute;
+  	bottom: -2px;
+  	right: -2px;
+  	border-right: 3px solid #00F7FF;
+  	border-bottom: 3px solid #00F7FF;
+  }
+  /*角标2*/
+  & .j1_1{
+  	width: 10px;
+  	height: 10px;
+  	position: absolute;
+  	top: -2px;
+  	left: -2px;
+  	border-left: 2px solid #3680E4;
+  	border-top: 2px solid #3680E4;
+  }
+  & .j1_2{
+  	width: 10px;
+  	height: 10px;
+  	position: absolute;
+  	top: -2px;
+  	right: -2px;
+  	border-right: 2px solid #3680E4;
+  	border-top: 2px solid #3680E4;
+  }
+  & .j1_3{
+  	width: 10px;
+  	height: 10px;
+  	position: absolute;
+  	bottom: -2px;
+  	left: -2px;
+  	border-left: 2px solid #3680E4;
+  	border-bottom: 2px solid #3680E4;
+  }
+  & .j1_4{
+  	width: 10px;
+  	height: 10px;
+  	position: absolute;
+  	bottom: -2px;
+  	right: -2px;
+  	border-right: 2px solid #3680E4;
+  	border-bottom: 2px solid #3680E4;
+  }
+  & .title{
+  	height: 40px;
+  	color: #7BA1D2;
+  	line-height: 45px;
+  	text-indent: 1rem;
+  	font-size: 1.1rem;
+  }
+  & .title img{
+  	vertical-align: middle;
+  	margin-right: 10px;
+  	margin-bottom: 5px;
+  }
+  /*设置特殊字体*/
+  @font-face {
+      font-family: 'font01';/*这里填写字体名*/
+      src: url('/data-viz-gallery/24/font/hooge05552.woff') format('woff');/*这里填写字体路径，我放在了和网页同一目录下的font文件夹内，字体文件名称为font.woff*/
+  }
+  & .font{
+  	font-size: 2.3rem;
+  	margin-left: 10px;
+  }
+  /*颜色值*/
+  & .qianlan{
+  	color: #47EBEA;
+  }
+  & .shenlan{
+  	color: #1E94FE;
+  }
+  & .zise{
+  	color: #B916DE;
+  }
+  & .huangse{
+  	color: #D4A031;
+  }
+  & .huise{
+  	color: #7CA1D3;
+  }
+  /*圆形*/
+  & .circular1{
+  	width: .55rem;
+      height: .55rem;
+      border-radius: 100%;
+      background: #EB2243;
+      display: inline-block;
+  }
+  & .circular2{
+  	width: .55rem;
+      height: .55rem;
+      border-radius: 100%;
+      background: #FEFE00;
+      display: inline-block;
+  }
+  & .circular3{
+  	width: .55rem;
+      height: .55rem;
+      border-radius: 100%;
+      display: inline-block;
+  }
+  /*中间盒子*/
+  & .main_box, & .main_box2{
+  	width: 100%;
+  	height: 1016px;
+  	padding: 2rem 1.5rem 2rem 1.5rem;
+  	box-sizing: border-box;
+  }
+  /*main左侧*/
+  & .main_left{
+  	width: 23.7%;
+  	height: 100%;
+  	float: left;
+  }
+  & .left_top{
+  	width: 100%;
+  	height: 340px;
+  	border: #1a3f72 solid 2px;
+  	background: rgba(41,85,252,.2);
+  	position: relative;
+  	box-sizing: border-box;
+  }
+  & .left_bottom{
+  	margin-top: 1.2rem;
+  	width: 100%;
+  	height: 600px;
+  	border: #1a3f72 solid 2px;
+  	background: rgba(41,85,252,.2);
+  	position: relative;
+  	box-sizing: border-box;
+  }
+  /*中间*/
+  & .main_center{
+  	width: 50%;
+  	height: 100%;
+  	margin: 0 1.5rem 0 1.5rem;
+  	float: left;
+  }
+  & .center_top{
+  	width: 100%;
+  	height: 600px;
+  	border: #1a3f72 solid 2px;
+  	background: rgba(41,85,252,.2);
+  	position: relative;
+  	box-sizing: border-box;
+  }
+  & .center_bottom{
+  	margin-top: 1.2rem;
+  	width: 100%;
+  	height: 340px;
+  	border: #1a3f72 solid 2px;
+  	background: rgba(41,85,252,.2);
+  	position: relative;
+  	box-sizing: border-box;
+  }
+  /*main右侧*/
+  & .main_right{
+  	width: 23.7%;
+  	height: 100%;
+  	float: right;
+  }
+  & .right_top{
+  	width: 100%;
+  	height: 200px;
+  	border: #1a3f72 solid 2px;
+  	background: rgba(41,85,252,.2);
+  	position: relative;
+  	box-sizing: border-box;
+  }
+  & .right_bottom{
+  	margin-top: 1.2rem;
+  	width: 100%;
+  	height: 740px;
+  	border: #1a3f72 solid 2px;
+  	background: rgba(41,85,252,.2);
+  	position: relative;
+  	box-sizing: border-box;
+  }
+  /*---------------第二页css---------------------*/
+  & .top_box{
+  	width: 100%;
+  	height: 730px;
+  }
+  & .top_box_left{
+  	width: 50%;
+  	height: 100%;
+  	border: #1a3f72 solid 2px;
+  	background: rgba(41,85,252,.2);
+  	position: relative;
+  	box-sizing: border-box;
+  	float: left;
+  }
+  & .top_box_center{
+  	width: 22.7%;
+  	height: 100%;
+  	float: left;
+  	margin: 0 1.5rem 0 1.5rem;
+  }
+  & .p2_cT{
+  	width: 100%;
+      height: 49.5%;
+      border: #1a3f72 solid 2px;
+      background: rgba(41,85,252,.2);
+      position: relative;
+      box-sizing: border-box;
+      margin-bottom: 25px;
+  }
+  & .p2_cB{
+  	width: 100%;
+  	height: 46.9%;
+  	border: #1a3f72 solid 2px;
+  	background: rgba(41,85,252,.2);
+  	position: relative;
+  	box-sizing: border-box;
+  }
+  /*第二页上右侧盒子*/
+  & .top_box_right{
+  	width: 24.7%;
+  	height: 100%;
+  	float: left;
+  }
+  & .p2_rT{
+  	width: 100%;
+  	height: 75.2%;
+  	border: #1a3f72 solid 2px;
+  	background: rgba(41,85,252,.2);
+  	position: relative;
+  	box-sizing: border-box;
+  	margin-bottom: 25px;
+  }
+  & .p2_rB{
+  	width: 100%;
+  	height: 21.2%;
+  	border: #1a3f72 solid 2px;
+  	background: rgba(41,85,252,.2);
+  	position: relative;
+  	box-sizing: border-box;
+  }
+  & .bottom_box{
+  	width: 100%;
+  	height: 230px;
+  	padding-top: 1.5rem;
+  	box-sizing: border-box;
+  }
+  & .bottom_left{
+  	width: 32.45%;
+  	height: 100%;
+  	border: #1a3f72 solid 2px;
+  	background: rgba(41,85,252,.2);
+  	position: relative;
+  	box-sizing: border-box;
+  	float: left;
+  }
+  & .bottom_center{
+  	width: 32.45%;
+  	height: 100%;
+  	border: #1a3f72 solid 2px;
+  	background: rgba(41,85,252,.2);
+  	position: relative;
+  	box-sizing: border-box;
+  	margin: 0 1.5rem 0 1.5rem;
+  	float: left;
+  }
+  & .bottom_right{
+  	width: 32.45%;
+  	height: 100%;
+  	border: #1a3f72 solid 2px;
+  	background: rgba(41,85,252,.2);
+  	position: relative;
+  	box-sizing: border-box;
+  	float: right;
+  }
+  /*数据归集统计*/
+  & .data_num_box{
+  	width: 100%;
+  	height: 90px;
+  	padding: .5rem .5rem .2rem .5rem;
+  	box-sizing: border-box;
+  	display: flex;
+  	justify-content : center;
+  }
+  & .data_box1, & .data_box2{
+  	width: 190px;
+  	height: 100%;
+      text-align: center;
+      position: relative;
+  }
+  & .data_title{
+  	width: 100%;
+  	height: 30px;
+  	text-align: center;
+  	color: #FFFFFF;
+  	font-size: 1.2rem;
+  	line-height: 40px;
+  }
+  & .data_box1 span, & .data_box2 span{
+  	color: #FFFFFF;
+  	font-size: 1.2rem;
+  	font-weight: 600;
+  }
+  /*数据归集统计 - 总数据量*/
+  & #echarts_data1{
+  	width: 100%;
+  	height: 210px;
+  }
+  /*中间地图部分*/
+  & #center_map{
+  	width: 100%;
+  	height: 555px;
+  	background: url(/data-viz-gallery/24/img/123.jpg);
+  	position: relative;
+  }
+  & #center_map ul{
+      height: 1.4rem;
+      position: absolute;
+      right: 20px;
+      bottom: 15px;
+      
+  }
+  & #center_map .open{
+  	width: 22px;
+      height: 1.3rem;
+      display: block;
+      float: left;
+      line-height: 22px;
+      text-align: left;
+      font-size: .9rem;
+  }
+  & #center_map .off{
+  	width: 22px;
+      height: 1.3rem;
+      display: block;
+      float: right;
+      line-height: 22px;
+      text-align: right;
+       font-size: .9rem;
+  }
+  & #center_map ul .tiao{
+  	width: 68px;
+  	height: 20.38px;
+  	float: left;
+  	border: 1px solid #1A3F71;
+  	box-sizing: border-box;
+  	position: relative;
+  }
+  & #center_map ul .tiao .open_btn{
+  	width: 34px;
+  	height: 19.38px;
+  	position: absolute;
+  	top: -1px;
+  	left: -1px;
+  	background: #47EBEA;
+  }
+  & #center_map ul .tiao .off_btn{
+  	width: 34px;
+  	height: 19.38px;
+  	position: absolute;
+  	top: -1px;
+  	right: -1px;
+  }
+  /*数据建模*/
+  & .data_sjjm{
+  	width: 100%;
+  	display: flex;
+  	justify-content : space-around;
+  	padding: 1.8rem .2rem 2rem .2rem;
+  	
+  }
+  /*------------------------第二页----------------------*/
+  /*社区实时数据*/
+  & .community{
+  	width: 100%;
+  	height: 680px;
+  	margin-top: 0.2rem;
+  	background: url(/data-viz-gallery/24/img/page2/home2.jpg);
+      background-size: 100% 100%;
+      position: relative;
+  }
+  & .b_s{
+  	width: 30px;
+  	height: 60px;
+  	border: 1px solid #47EBEA;
+  	position: absolute;
+  	left: 20px;
+  	top: 20px;
+  }
+  & .b_s li{
+  	width: 30px;
+      height: 30px;
+      font-size: 1.5rem;
+      color: #47EBEA;
+      text-align: center;
+      line-height: 26px;
+  }
+  & .b_s li:last-child{
+  	border-top: 1px solid #47EBEA;
+  }
+  /*车位概览*/
+  & .data_cwgl{
+  	width: 100%;
+  	display: flex;
+  	justify-content : space-around;
+  	padding: .6rem .2rem 0rem .2rem;
+  	box-sizing: border-box;
+  }
+  & .data_title2{
+  	width: 100%;
+  	height: 30px;
+  	text-align: center;
+  	font-size: 1.2rem;
+  	line-height: 40px;
+  	color: #6C92D9;
+  }
+  & .data_box span, & .data_box span{
+  	color: #6C92D9;
+  	font-size: 1.1rem;
+  	font-weight: 600;
+  }
+  /*第二页列表*/
+  & .list{
+  	width: 100%;
+      height: 160px;
+      padding-left: .8rem;
+      box-sizing: border-box;
+  }
+  & .list li{
+  	width: 100%;
+  	height: 36px;
+  	color: #FFFFFF;
+  	line-height: 36px;
+  	font-size: 1.1rem; 
+  }
+  & .time{
+  	color: #7BA1D2;
+  }
+  & .list span{
+  	vertical-align: middle;
+  }
+  & .handle{
+  	float: right;
+  }
+  & #Cake{
+  	width: 26.45rem;
+      height: 220px;
+      color:red !important;
+  }
+  & .p2_cT_box{
+  	width: 26.45rem;
+      height: 315px;
+  }
+  & .p2_cT_box li{
+  	width: 100%;
+      height: 33.3%;
+      padding: .3rem 0 0rem 3rem;
+      box-sizing: border-box;  
+  }
+  & .p2_cT_title{
+  	color: #7BA1D2;
+      font-size: 1.1rem;
+      height: 30px;
+      line-height: 30px;
+      margin-bottom: 2px;
+  }
+  & .block{
+  	width: 34px;
+      height: 51px;
+      display: inline-block;
+      margin: 0 5px -3px 5px;
+      border: 1px solid #22628D;
+      background: #051E55;
+      text-align: center;
+      line-height: 46px;
+      float: left;
+      font-size: 3.4rem;
+      padding-left: 0.4rem;
+  }
+  & .block1{
+  	margin-left: 2rem !important;
+  }
+  & .block_o{
+  	background: #342A34 !important;
+  	border: 1px solid #d4a131 !important;
+  }
+  & .ren{
+  	font-size: 1.6rem;
+      color: #ccc;
+      margin-top: 29px;
+      display: inline-block;
+  }
+  & .font2{
+  	display: block;
+  }
+  & .home_data{
+  	width: 100%;
+      height: 80px;
+      display: flex;
+      justify-content: center;
+      padding-left: 2.5rem;
+      box-sizing: border-box;
+      padding-top: 1.1rem;
+  }
+  & .home_data li{
+  	width: 25%;
+  	height: 40px;
+  	padding-left: .3rem;
+  	margin-right: 10px;
+  	
+  }
+  & .home_data_one{
+  	border-left: 5px solid #1E94FE;
+  }
+  & .home_data_two{
+  	border-left: 5px solid #47EBEA;
+  }
+  & .home_data_three{
+  	border-left: 5px solid #B916DE;
+  }
+  & .home_data_num{
+  	height: 50%;
+  	width: 100%;
+  	color: #CCCCCC;
+  	line-height: 18px;
+  	font-size: .9rem;
+  }
+  & .home_data_name{
+  	height: 50%;
+  	width: 100%;
+  	color: #CCCCCC;
+  	line-height: 26px;
+  	font-size: .9rem;
+  }
+  & .home_data_num font{
+  	font-size: 1.7rem !important;
+  }
+  & .home_data_num span{
+  	margin-left: -4px;
+  }
+  & .data_sqgl{
+  	width: 100%;
+      display: flex;
+      justify-content: space-around;
+      padding: .2rem 2.2rem .8rem 2.2rem;
+      box-sizing: border-box;
+  }
+  & .line{
+  	width: 85%;
+      height: 2px;
+      background: #1A3F71;
+      display: block;
+      margin: 0 auto;
+  }
+  & .shequ_charts{
+  	width: 100%;
+  	height: 15.55rem;
+  	padding: 1rem 1rem 0 1rem;
+  	box-sizing: border-box;
+  }
+  & .shequ_charts li{
+  	width: 50%;
+      height: 91.58%;
+      float: left;
+  }
+  & .home_data2{
+  	width: 50%;
+      height: 60px;
+      padding-left: 5.5rem;
+      box-sizing: border-box;
+      padding-top: .6rem;
+      float: left;
+  }
+  & .home_data2 li{
+  	width: 100%;
+  	height: 40px;
+  	padding-left: .3rem;
+  	margin-right: 10px;
+  }
+  & #progress1_chart{
+  	width: 100%;
+  	height: 34.8rem;
+  }
+  & .tab_pm{
+  	width: 10.5rem;
+      height: 2rem;
+      position: absolute;
+      right: .8rem;
+      top: .8rem;
+  }
+  & .tab_pm li{
+  	width: 32%;
+  	height: 2rem;
+  	line-height: 2rem;
+  	text-align: center;
+  	float: left;
+  	border: 1px solid #1A3F71;
+  	font-size: 0.9rem;
+  	color:#6C92D9;
+  }
+  & .tab_pm li:first-child{
+  	border-right: 0 none;
+  }
+  & .tab_pm li:last-child{
+  	border-left: 0 none;
+  }
+  & .tab_pm li.active{
+  	background: #46BFD4;
+  	color: #010938;
+  }
+  & .qiuqiu{
+  	width: 100%;
+  	height: 21.75rem;
+  }
+  & #jindu2{
+  	width: 100%;
+  	height: 21.75rem;
+  }
+  & .sq_data{
+  	width: 100%;
+  	height: 18.459rem;
+  	padding-left: 1rem;
+  	box-sizing: border-box;
+  }
+  & .sq_left{
+  	width: 12rem;
+  	height: 100%;
+  	float: left;
+  }
+  & .sq_left_t{
+  	width: 100%;
+  	height: 49.5%;
+  	padding: 2.2rem 1rem 0 1rem;
+      box-sizing: border-box;
+  }
+  & .sq_left_b{
+  	width: 100%;
+  	height: 49.5%;
+  	padding: 1.5rem 1rem 0 1rem;
+      box-sizing: border-box;
+  }
+  & .font3{
+  	font-size: 2.3rem;
+  }
+  & #sq_right{
+  	width: 45.2509rem;
+      height: 18.5rem;
+  	float: right;
+  }
+}
+
