@@ -26,7 +26,7 @@ export const GALLERY_SCREENS = [
   { id: '14', title: '可视化大屏·14', tag: '综合看板', source: '14', status: 'done' },
   { id: '15', title: '可视化大屏·15', tag: '综合看板', source: '15', status: 'legacy' },
   { id: '16', title: '可视化大屏·16', tag: '运维监控', source: '16', status: 'legacy' },
-  { id: '17', title: '车辆综合管控平台', tag: '车辆管控', source: '17', status: 'legacy' },
+  { id: '17', title: '车辆综合管控平台', tag: '车辆管控', source: '17', status: 'done' },
   { id: '18', title: '可视化大屏·18', tag: '综合看板', source: '18', status: 'legacy' },
   { id: '19', title: '可视化大屏·19', tag: '综合看板', source: '19', status: 'done' },
   { id: '20', title: '消防大数据平台', tag: '消防大数据', source: '20', status: 'legacy' },
