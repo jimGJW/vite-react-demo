@@ -15,21 +15,24 @@ const HAS_CJK = /[一-鿿]/
 
 export default [
   ['批次数量与顺序正确', () => {
-    length(RELEASES, 17)
+    length(RELEASES, 18)
     eq(RELEASES[0].id, 'r1')
     eq(RELEASES[7].id, 'r8')
     eq(RELEASES[8].id, 'r9')
     eq(RELEASES[9].id, 'r10')
     eq(RELEASES[10].id, 'r11')
     eq(RELEASES[11].id, 'r12')
-    eq(RELEASES[12].id, 'r13')
-    eq(RELEASES[13].id, 'r14')
-    eq(RELEASES[14].id, 'r15')
-    eq(RELEASES[15].id, 'r16')
-    eq(RELEASES[16].id, 'r17')
+    /* r18 是 11/09 的补登记批次，按真实提交日插在 r12(11/03) 与 r13(11/19) 之间 */
+    eq(RELEASES[12].id, 'r18')
+    eq(RELEASES[13].id, 'r13')
+    eq(RELEASES[14].id, 'r14')
+    eq(RELEASES[15].id, 'r15')
+    eq(RELEASES[16].id, 'r16')
+    eq(RELEASES[17].id, 'r17')
     /* AGUI/A2UI + 三框架 + 文档更新都是 11/19 同日提交，合并为单一 r13（无虚构的 11-12）。
        r14 是 11/20 新增的 Microsoft IQ 案例，真实存在，与早先移除的虚构 r14/11-12 无关；
        r15 是 11/23 结合培训幻灯片的知识点丰满批次 */
+    eq(getRelease('r18').date, '2026-11-09')
     eq(getRelease('r14').date, '2026-11-20')
     eq(getRelease('r15').date, '2026-11-23')
     eq(getRelease('r16').date, '2026-11-24')
@@ -140,6 +143,12 @@ export default [
     eq(getRelease('r17').short, '12/3')
     eq(ROUTE_LATEST['/galaxy'], 'r17')
     eq(ROUTE_LATEST['/galaxy-demo'], 'r17')
+    /* r18（11/9）三部曲与 r13（11/19）后端模式六页此前完全没登记 */
+    eq(ROUTE_LATEST['/trilogy'], 'r18')
+    for (const route of ['/backend-patterns', '/pattern-typed-contract', '/pattern-bff',
+      '/pattern-rsc', '/pattern-event-sourcing', '/pattern-crdt', '/pattern-sdui']) {
+      eq(ROUTE_LATEST[route], 'r13', `${route} 应归属 11/19 的 r13 批次`)
+    }
     eq(ROUTE_LATEST['/home-missing'] === undefined, true)
   }],
   ['ROUTE_RELEASES 路由归属全部批次（/utils 在 r1、r3）', () => {
@@ -149,7 +158,7 @@ export default [
     deepEq(ROUTE_RELEASES['/orbit'], ['r4'])
     eq(ROUTE_RELEASES['/home-missing'] === undefined, true)
   }],
-  ['补齐批次覆盖：大屏组件化与存量整合主题都能在时间轴索引到', () => {
+  ['补齐批次覆盖：大屏、存量整合、三部曲与后端模式都能在时间轴索引到', () => {
     for (const route of ['/data-viz-gallery', '/data-viz-editor', '/data-viz-preview']) {
       eq(ROUTE_LATEST[route], 'r14', `${route} 应归属 11/20 的 r14 批次`)
     }
@@ -162,11 +171,16 @@ export default [
     for (const kw of ['存量', '模块', '功能', '档案', 'Vue', '图标', 'Galaxy']) {
       ok(r17Titles.includes(kw), `r17 缺少 ${kw} 主题改动`)
     }
+    ok(pickText(getRelease('r18').changes[0].title, 'zh-CN').includes('三部曲'), 'r18 缺少三部曲改动')
+    const r13Titles = getRelease('r13').changes.map((c) => pickText(c.title, 'zh-CN')).join('|')
+    for (const kw of ['后端架构模式', '类型化契约', 'BFF', 'RSC', '事件溯源', 'CRDT', 'SDUI']) {
+      ok(r13Titles.includes(kw), `r13 缺少 ${kw} 主题改动`)
+    }
   }],
-  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11+3+4+5+7+8+3+5+14+10=116）', () => {
+  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11+3+4+5+13+1+15+7+5+14+10=124）', () => {
     const sum = RELEASES.reduce((n, r) => n + r.changes.length, 0)
     eq(sum, TOTAL_CHANGES)
-    eq(TOTAL_CHANGES, 116)
+    eq(TOTAL_CHANGES, 124)
   }],
   ['每条改动都有必填字段', () => {
     for (const r of RELEASES) {

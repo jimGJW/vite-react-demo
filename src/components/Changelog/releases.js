@@ -3,7 +3,7 @@
  * 把"新功能"按上线批次（时间段）归类，每个 release 对应一次集中改动。
  * changes 列出该批次改动的具体页面与说明，changedAt 为改动日期。
  *
- * 字段 schema（17 批已统一，新增批次必须齐备，单测钉死）：
+ * 字段 schema（18 批已统一，新增批次必须齐备，单测钉死）：
  *   id / short('M/D') / label('YYYY-MM-DD') / date / color / title / commit / changes[]
  *   · 同一天的多批改动合并为一个 release（date 唯一，配色才一一对应）
  *   · color 用 antd 调色板，8 批之间明显区分；r9/r10 等历史 id 已按日期重排
@@ -22,11 +22,12 @@
  *   r10 2026-10-30  856c8f6             AI 开发文档中心 + 三份归档文档
  *   r11 2026-10-31  dcc637e             函数图谱：完整方法体源码 + 注释 100% 覆盖
  *   r12 2026-11-03  f3c6c7f             阵法系统：数术序列一元→九宫 + 洪荒招牌二阵
- *   r13 2026-11-19  8716f11 + 2f89fd5   AG-UI/A2UI 分层 + 三框架接入 + AI 文档中心（同日合并）
- *   r14 2026-11-20  待提交（本地）       Microsoft IQ 企业上下文层接入演示（第四例）
+ *   r18 2026-11-09  2aee90c             遮天三部曲独立谱系（补登记，按日期插在 r12 与 r13 之间）
+ *   r13 2026-11-19  8716f11 + 2f89fd5   AG-UI/A2UI 分层 + 三框架接入 + AI 文档中心 + 后端模式六页（同日合并）
+ *   r14 2026-11-20  d5e6191 + ed9c58c + 0b3438a  Microsoft IQ 接入 + 30 屏大屏组件化 / 编辑器 / 预览
  *   r15 2026-11-23  待提交（本地）       MSIQ 知识点按培训幻灯片丰满 + 三框架页知识点增补
  *   r16 2026-11-24  待提交（本地）       六页官网级详解：定义/原理/注释代码/使用规则/避坑
- *   r17 2026-12-03  5d6388e             Uiverse Galaxy 开源组件专题（使用指南 + 组件展厅）
+ *   r17 2026-12-03  5d6388e             存量整合 63 项目 + Vue 协议页 + 彩色图标 + Galaxy 专题（同日合并）
  *
  * 注：r13 原被误标为虚构的「11/12」（git 历史里 11/12 无任何提交）；AGUI/A2UI、三框架页面与
  * 三张清单速查文档实际均由 8716f11 / 2f89fd5 于 11-19 提交，按「同日合并、date 唯一」归为一批。
@@ -253,6 +254,24 @@ export const RELEASES = [
     ],
   },
   {
+    /* 11/09 的补登记批次：按真实提交日插在 r12 与 r13 之间，id 不按数组下标递增 */
+    id: 'r18',
+    short: '11/9',
+    label: '2026-11-09',
+    date: '2026-11-09',
+    color: '#9254de',
+    title: { 'zh-CN': '遮天三部曲独立谱系', en: 'Standalone Trilogy Progression Lineage' },
+    commit: '2aee90c',
+    changes: [
+      {
+        route: '/trilogy',
+        title: { 'zh-CN': '遮天·完美三部曲战力推演页', en: 'Trilogy power-progression page' },
+        desc: { 'zh-CN': '三部曲从洪荒体系中独立成页：10 纪元 / 32 局事件 / 30 件器物 / 17 条关系 / 15 条守卫，两条单向依赖链 power→civilization→sets 与 power→eras→artifacts，返本 80% 由 relationCap() 一处计算；战力只是推演刻度，不与洪荒体系比较，全量校验 645/645。', en: 'A standalone page for the Trilogy lineage: 10 eras, 32 events, 30 artifacts, 17 relations and 15 guards. Two one-way dependency chains (power to civilization to sets, and power to eras to artifacts) feed a single relationCap() that computes the 80 percent rebate. Power is only a progression scale and is never compared with the mythic system; all 645 checks pass.' },
+        changedAt: '2026-11-09',
+      },
+    ],
+  },
+  {
     id: 'r13',
     short: '11/19',
     label: '2026-11-19',
@@ -269,6 +288,13 @@ export const RELEASES = [
       { route: '/react-agent', title: { 'zh-CN': 'ReActAgent 接入演示页', en: 'ReActAgent integration demo page' }, desc: { 'zh-CN': 'ReAct（推理+行动）单智能体模式接入演示，核心循环 思考 → 行动 → 观察，适合需要工具调用与多步推理的单智能体。前后端物理分离，HTTP/SSE 通信。', en: 'ReAct (think → act → observe) single-agent integration demo, suited for tool-calling and multi-step reasoning. Frontend-backend physically separated, HTTP/SSE communication.' }, changedAt: '2026-11-19' },
       { route: '__infra__', title: { 'zh-CN': '三框架后端 mock 接口 + Vite 代理', en: 'Three-framework backend mock + Vite proxy' }, desc: { 'zh-CN': '新增 agentscope-backend/main.py 提供 /api/agent-scope、/api/haeness-agent、/api/react-agent 的 catalog / session / run（SSE）mock 接口；vite.config.js 新增三个 API 前缀代理到 :8000。', en: 'New agentscope-backend/main.py provides catalog / session / run (SSE) mock endpoints for /api/agent-scope, /api/haeness-agent, /api/react-agent; vite.config.js proxies the three API prefixes to :8000.' }, changedAt: '2026-11-19' },
       { route: '/ai-guide', title: { 'zh-CN': '三张清单速查等文档接入 /ai-guide', en: 'Three cheatsheets and more docs land in /ai-guide' }, desc: { 'zh-CN': '同日（11/19）把 docs/ 下 AGUI-A2UI-THREE-LISTS（13 能力 / 26 事件 / 20 原语）、AGUI-A2UI-AGENTLAB-FILE-MAP、A2UI-FRONTEND-DATA-FLOW、KB-QA-KNOWLEDGE-FROM-OLD-REPO 等文档接入 /ai-guide 展示；此前 /ai-guide 的最新批次停在 10/30，导致这些当天新增的文档被打上旧日期标签，本次按实际提交日归位。', en: 'Same day (11/19): docs such as AGUI-A2UI-THREE-LISTS (13 capabilities / 26 events / 20 primitives), AGUI-A2UI-AGENTLAB-FILE-MAP, A2UI-FRONTEND-DATA-FLOW and KB-QA-KNOWLEDGE-FROM-OLD-REPO are wired into /ai-guide. Previously /ai-guide stayed at the 10/30 batch, so these freshly added docs carried a stale date label; now filed under their real commit day.' }, changedAt: '2026-11-19' },
+      { route: '/backend-patterns', title: { 'zh-CN': '后端架构模式总览页', en: 'Backend architecture patterns overview' }, desc: { 'zh-CN': '新增 /backend-patterns 作为七种范式的对照入口，把类型化契约、BFF、RSC、事件溯源、CRDT、SDUI 等分散页面串成一条学习路径，每页给出定义、取舍与可运行演示。', en: 'A new /backend-patterns overview compares seven paradigms and links the individual pages into one learning path: typed contracts, BFF, RSC, event sourcing, CRDT and SDUI, each with a definition, trade-offs and a runnable demo.' }, changedAt: '2026-11-19' },
+      { route: '/pattern-typed-contract', title: { 'zh-CN': '类型化契约模式页', en: 'Typed contract pattern page' }, desc: { 'zh-CN': '用共享类型在前后端之间建立编译期可校验的接口约定，演示类型漂移如何在构建阶段被拦下，而不是留到运行时。', en: 'Shared types create compile-time-verifiable API contracts between frontend and backend; the demo shows type drift being caught at build time instead of at runtime.' }, changedAt: '2026-11-19' },
+      { route: '/pattern-bff', title: { 'zh-CN': 'BFF 模式页', en: 'BFF pattern page' }, desc: { 'zh-CN': 'Backend For Frontend：为不同前端定制聚合接口，一次请求拿齐所需字段，减少请求往返与字段冗余，并说明何时不该再叠一层 BFF。', en: 'Backend For Frontend tailors aggregation endpoints per client so one request returns exactly the needed fields, reducing round trips and payload bloat, with guidance on when another BFF layer is not warranted.' }, changedAt: '2026-11-19' },
+      { route: '/pattern-rsc', title: { 'zh-CN': 'RSC 模式页', en: 'RSC pattern page' }, desc: { 'zh-CN': 'React Server Components 的服务端 / 客户端组件边界、数据流与渲染取舍：哪些逻辑留在服务端、哪些必须落到客户端，以及边界画错的代价。', en: 'React Server Components covers the server/client component boundary, data flow and rendering trade-offs: which logic stays on the server, what must run on the client, and the cost of drawing that boundary wrong.' }, changedAt: '2026-11-19' },
+      { route: '/pattern-event-sourcing', title: { 'zh-CN': '事件溯源模式页', en: 'Event sourcing pattern page' }, desc: { 'zh-CN': '以不可变事件流作为事实来源，通过重放重建状态并保留审计轨迹，演示快照与重放的基本闭环。', en: 'An immutable event stream becomes the source of truth; replay rebuilds state while preserving an audit trail, demonstrated together with the snapshot and replay loop.' }, changedAt: '2026-11-19' },
+      { route: '/pattern-crdt', title: { 'zh-CN': 'CRDT 协同模式页', en: 'CRDT collaboration pattern page' }, desc: { 'zh-CN': '无冲突复制数据类型演示：离线编辑、多端合并与最终一致性，重点看并发修改如何在不互斥的情况下收敛。', en: 'Conflict-free replicated data types demonstrate offline editing, multi-device merging and eventual consistency, showing how concurrent edits converge without locking.' }, changedAt: '2026-11-19' },
+      { route: '/pattern-sdui', title: { 'zh-CN': 'SDUI 服务端驱动界面页', en: 'SDUI server-driven UI page' }, desc: { 'zh-CN': '界面结构由服务端下发，客户端按白名单渲染原生组件；与 AG-UI / A2UI 的生成式界面同源，但强调白名单是安全边界。', en: 'The server sends UI structure and the client renders native components from an allowlist, sharing roots with AG-UI and A2UI generative UI while treating the allowlist as a security boundary.' }, changedAt: '2026-11-19' },
     ],
   },
   {
@@ -278,7 +304,7 @@ export const RELEASES = [
     date: '2026-11-20',
     color: '#0958d9',
     title: { 'zh-CN': 'Microsoft IQ 接入 + 30 屏大屏组件化', en: 'Microsoft IQ Integration + 30-Screen Dashboard Componentization' },
-    commit: 'd5e6191 等',
+    commit: 'd5e6191 + ed9c58c + 0b3438a',
     changes: [
       { route: '/msiq', title: { 'zh-CN': 'Microsoft IQ 接入演示页', en: 'Microsoft IQ integration demo page' }, desc: { 'zh-CN': '微软企业上下文智能层接入演示，与前三个 Agent 框架同构：引入 / 使用技术 / 文档 / 知识点 / 注意点·常见问题 / 部署方式六模块 + 底部 SSE 调试区。讲清 Work IQ / Fabric IQ / Foundry IQ / Web IQ 四层、agentic retrieval、Entra Agent ID 与事件机制，并说明它与「Agent 框架」的本质差异。前后端物理分离，前端只走 /api/msiq/* 接口。', en: 'Microsoft enterprise context layer integration demo, structured like the three Agent framework pages: six modules (intro / tech / docs / knowledge / FAQ / deploy) plus a bottom SSE debug panel. Covers the four layers Work / Fabric / Foundry / Web IQ, agentic retrieval, Entra Agent ID and event mechanisms, and clarifies how it differs from an "Agent framework". Frontend-backend physically separated, HTTP/SSE only via /api/msiq/*.' }, changedAt: '2026-11-20' },
       { route: '__infra__', title: { 'zh-CN': 'MSIQ mock 端点 + 路由/菜单/meta 接线', en: 'MSIQ mock endpoint + route / menu / meta wiring' }, desc: { 'zh-CN': 'agentscope-backend 复用 register_agent_routes 注册 /api/msiq 的 catalog / session / run（SSE）mock 接口；vite.config.js 新增代理到 :8000；App.jsx 完成 lazy 四步、Layout.jsx「Agent 框架」加菜单、pageMeta.js 登记 head 元数据。', en: 'agentscope-backend reuses register_agent_routes for /api/msiq catalog / session / run (SSE) mock endpoints; vite.config.js proxies to :8000; App.jsx completes the four-step lazy registration, Layout.jsx adds the menu item under "Agent frameworks", and pageMeta.js registers head metadata.' }, changedAt: '2026-11-20' },
