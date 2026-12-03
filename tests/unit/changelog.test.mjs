@@ -149,10 +149,24 @@ export default [
     deepEq(ROUTE_RELEASES['/orbit'], ['r4'])
     eq(ROUTE_RELEASES['/home-missing'] === undefined, true)
   }],
-  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11+3+4+5+13+8+3+5+14+2=104）', () => {
+  ['补齐批次覆盖：大屏组件化与存量整合主题都能在时间轴索引到', () => {
+    for (const route of ['/data-viz-gallery', '/data-viz-editor', '/data-viz-preview']) {
+      eq(ROUTE_LATEST[route], 'r14', `${route} 应归属 11/20 的 r14 批次`)
+    }
+    for (const route of ['/legacy/intro', '/legacy/modules', '/legacy/features', '/legacy/methods']) {
+      eq(ROUTE_LATEST[route], 'r17', `${route} 应归属 12/3 的 r17 批次`)
+    }
+    const r14Titles = getRelease('r14').changes.map((c) => pickText(c.title, 'zh-CN')).join('|')
+    for (const kw of ['大屏', '编辑器', '预览']) ok(r14Titles.includes(kw), `r14 缺少 ${kw} 改动`)
+    const r17Titles = getRelease('r17').changes.map((c) => pickText(c.title, 'zh-CN')).join('|')
+    for (const kw of ['存量', '模块', '功能', '档案', 'Vue', '图标', 'Galaxy']) {
+      ok(r17Titles.includes(kw), `r17 缺少 ${kw} 主题改动`)
+    }
+  }],
+  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11+3+4+5+7+8+3+5+14+10=116）', () => {
     const sum = RELEASES.reduce((n, r) => n + r.changes.length, 0)
     eq(sum, TOTAL_CHANGES)
-    eq(TOTAL_CHANGES, 104)
+    eq(TOTAL_CHANGES, 116)
   }],
   ['每条改动都有必填字段', () => {
     for (const r of RELEASES) {
