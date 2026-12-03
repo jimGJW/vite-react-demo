@@ -114,30 +114,100 @@ const enter = () => {
 
 /** 查看脱敏数据来源
  * Vue 子应用数据文件位于 micro-apps/vue-app/src/data/legacy/ 目录下
- * 显示文件的实际保存位置，供用户在项目中查看
+ * 读取数据文件并以结构化方式展示给用户
  */
-const openSource = () => {
+const openSource = async () => {
   if (!current.value) return
-  const filePath = `micro-apps/vue-app/src/data/legacy/${current.value.slug}.js`
-  ElMessageBox.alert(`
-    <div style="text-align: left; line-height: 1.6;">
-      <p>项目 <strong>${current.value.title}</strong> 的脱敏数据来源文件位于：</p>
-      <div style="background: #f5f5f5; padding: 12px; border-radius: 4px; margin: 8px 0; font-family: monospace; word-break: break-all; overflow-x: auto;">
-        ${filePath}
+  const slug = current.value.slug
+  // 读取所有数据文件的原始文本（获取完整 JavaScript 代码）
+  const dataFiles = import.meta.glob('../../data/legacy/*.js', { eager: true, as: 'raw' })
+  // 根据 slug 匹配文件
+  let fileContent = null
+  let foundFile = null
+  const possibleNames = [
+    `${slug}.js`,
+    `${slug.replace(/vue-/gi, '')}.js`,
+    `volks-${slug}.js`
+  ]
+  for (const name of possibleNames) {
+    if (dataFiles[`../../data/legacy/${name}`] !== undefined) {
+      fileContent = dataFiles[`../../data/legacy/${name}`]
+      foundFile = name
+      break
+    }
+  }
+  if (!fileContent) {
+    ElMessageBox.alert(`
+      <div style="text-align: left; line-height: 1.6;">
+        <p style="color: #ff4d4f; margin-bottom: 12px;">⚠️ 未找到数据文件</p>
+        <p>项目 <strong>${current.value.title}</strong> 的数据文件不存在。</p>
+        <p style="color: #666; font-size: 13px; margin-top: 8px;">
+          数据文件位于：<br/>
+          <code style="background: #e8f4fd; padding: 2px 6px; border-radius: 2px;">
+            micro-apps/vue-app/src/data/legacy/
+          </code>
+        </p>
       </div>
-      <p style="color: #666; font-size: 13px;">
-        在项目根目录下运行以下命令查看：<br/>
-        <code style="background: #e8f4fd; padding: 2px 6px; border-radius: 2px;">cat ${filePath}</code>
-      </p>
-      <p style="color: #666; font-size: 13px; margin-top: 12px;">
-        <strong>注意：</strong>此文件由脚本生成，修改后请重新运行生成器。
-      </p>
+    `, '数据来源', {
+      width: '480px',
+      confirmButtonText: '知道了',
+      showCancelButton: false
+    })
+    return
+  }
+  // 提取文件中包含的项目信息（从注释中解析）
+  const commentMatch = fileContent.match(/\/\*\*\s*\n\s*\*\s*data\/legacy\/[^.]+\.js\s*·\s*([^]+?)\s*\n\s*\*\s*[^\n]+/)
+  const projectTitle = commentMatch ? commentMatch[1].trim() : current.value.title
+  // 计算行数和字符数
+  const lines = fileContent.split('\n').length
+  const chars = fileContent.length
+  // 构建前端友好的展示页面
+  const htmlContent = `
+<div style="text-align: left; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 13px;">
+  <div style="background: #f0f2f5; border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+    <div style="font-size: 14px; font-weight: 600; color: #262626; margin-bottom: 12px;">📄 数据文件信息</div>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; font-size: 13px;">
+      <div><span style="color: #8c8c8c;">项目名称：</span><span style="color: #262626; font-weight: 500;">${projectTitle}</span></div>
+      <div><span style="color: #8c8c8c;">文件名：</span><span style="color: #262626; font-family: monospace; word-break: break-all;">${foundFile}</span></div>
+      <div><span style="color: #8c8c8c;">代码行数：</span><span style="color: #262626;">${lines} 行</span></div>
+      <div><span style="color: #8c8c8c;">字符数：</span><span style="color: #262626;">${chars.toLocaleString()}</span></div>
     </div>
-  `, {
-    title: '数据来源文件路径',
-    width: '500px',
-    confirmButtonText: '确定',
-    showCancelButton: false
+  </div>
+  <div style="background: #fff; border: 1px solid #f0f0f0; border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+    <div style="font-size: 12px; color: #8c8c8c; margin-bottom: 8px;">📋 文件内容（前 30 行）</div>
+    <pre style="background: #2d2d2d; color: #f8f8f2; padding: 12px; border-radius: 4px; overflow-x: auto; font-size: 11px; font-family: 'JetBrains Mono', 'Fira Code', 'Source Code Pro', monospace; line-height: 1.5;">
+${fileContent.split('\n').slice(0, 30).map(l => l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')).join('\n')}
+${lines > 30 ? '\n... 剩余 ' + (lines - 30) + ' 行已省略' : ''}
+    </pre>
+  </div>
+  <div style="text-align: center; color: #8c8c8c; font-size: 12px;">
+    💡 在终端运行 <code style="background: #e8f4fd; padding: 2px 6px; border-radius: 2px; font-family: monospace;">cat micro-apps/vue-app/src/data/legacy/${foundFile}</code> 查看完整文件
+  </div>
+</div>
+`
+  ElMessageBox.alert(htmlContent, {
+    title: `数据来源 - ${current.value.title}`,
+    width: '700px',
+    height: '560px',
+    showCancelButton: true,
+    confirmButtonText: '关闭',
+    cancelButtonText: '复制预览',
+    beforeClose: (action) => {
+      if (action === 'cancel') {
+        const preview = fileContent.split('\n').slice(0, 30).join('\n')
+        navigator.clipboard.writeText(preview).then(() => {
+          ElMessage.success('预览内容已复制到剪贴板')
+        }).catch(() => {
+          const ta = document.createElement('textarea')
+          ta.value = preview
+          document.body.appendChild(ta)
+          ta.select()
+          document.execCommand('copy')
+          document.body.removeChild(ta)
+          ElMessage.success('预览内容已复制到剪贴板')
+        })
+      }
+    }
   })
 }
 </script>
