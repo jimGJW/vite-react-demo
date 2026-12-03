@@ -1,8 +1,10 @@
 # AG-UI / A2UI 前后端分层学习手册
+> **页面分工（11/24）**：`/ag-ui`、`/a2ui` 只讲知识与协议流程；全部具体案例与「输入一句话」对话已独立到 `/ag-ui-cases`、`/a2ui-cases`。本文中出现「下方对话 / 底部案例库」的历史描述，均按此分工理解。
+
 
 > 配套：`AG-UI-A2UI-LAYERS.md`（目录与调用链）、`AG-UI-A2UI-GUIDE.md`（协议与模块地图）、`AG-UI-A2UI-CASES.md`（20 个案例解释）。
 > 本文只回答一件事：**写这个演示的每一行代码时，前端要注意什么、后端要注意什么，两边为什么不能混。**
-> 演示入口：`/ag-ui`、`/a2ui`；文档中心第 9 份；守卫：`tests/unit/agent-boundary.test.mjs` + `tests/unit/agent-learning.test.mjs`。
+> 演示入口：知识流程 `/ag-ui`、`/a2ui`，案例对话 `/ag-ui-cases`、`/a2ui-cases`；文档中心第 9 份；守卫：`tests/unit/agent-boundary.test.mjs` + `tests/unit/agent-learning.test.mjs`。
 
 ---
 
@@ -195,7 +197,7 @@
 
 ### BE-06 · 端点目录是后端配置，不是前端下拉数组
 
-- **现象**：`url / kind / fixture / profile` 一份清单（现 23 个端点），服务端按它组装响应，前端的「回答来源」下拉只是把接口返回的清单画出来。
+- **现象**：`url / kind / fixture / profile` 一份清单（现 24 个端点），服务端按它组装响应，前端的「回答来源」下拉只是把接口返回的清单画出来。
 - **为什么**：前端硬编码一份端点列表，等于把服务拓扑写死在 bundle 里；灰度新增一个端点、下线一个旧端点都得发版。
 - **判断标准**：新增端点只改 `endpoints.js`（必要时加 `server.js` 的 kind 分支），页面下拉自动多一项，前端零改动。
 - **代码位置**：`src/features/agent-ui/backend/transport/endpoints.js`

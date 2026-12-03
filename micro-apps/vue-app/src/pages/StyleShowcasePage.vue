@@ -6,43 +6,33 @@
         <h2 class="title">样式模块对比 · Ant Design vs Vue (Element Plus)</h2>
         <p class="subtitle">
           同一套数据，两套组件库，对比展示按钮 / 表单 / 表格 / 统计 / 步骤 / 消息等核心组件。
-          当前模式：
-          <strong :style="{ color: mode === 'antd' ? '#1677ff' : '#409eff' }">
-            {{ mode === 'antd' ? 'Ant Design' : 'Vue (Element Plus)' }}
-          </strong>
+          当前模式：<strong>{{ mode === 'antd' ? 'Ant Design' : 'Vue (Element Plus)' }}</strong>
+          （Ant Design 区域为对比项，其色板不是本应用主色）
         </p>
       </div>
 
-      <div class="mode-switcher">
-        <button
-          class="mode-btn antd-btn"
-          :class="{ active: mode === 'antd' }"
-          @click="setMode('antd')"
-        >
+      <el-radio-group :model-value="mode" class="mode-switcher" @change="setMode">
+        <el-radio-button value="antd">
           <span class="mode-badge antd">A</span>
           Ant Design
-        </button>
-        <button
-          class="mode-btn vue-btn"
-          :class="{ active: mode === 'vue' }"
-          @click="setMode('vue')"
-        >
+        </el-radio-button>
+        <el-radio-button value="vue">
           <span class="mode-badge vue">V</span>
           Vue (Element Plus)
-        </button>
-      </div>
+        </el-radio-button>
+      </el-radio-group>
     </div>
 
     <!-- ========== Ant Design 模式展示区 ========== -->
     <div v-if="mode === 'antd'" class="showcase-section antd-section">
       <el-alert type="info" :closable="false" show-icon class="tip-alert">
         <template #title>
-          模式说明：当前为「Ant Design」对比区（使用 React antd 组件库，主色 #1677ff）。
+          对比项说明：当前为「Ant Design」对比区，展示另一种组件库的主色 #1677ff，不代表本应用主色。
           此页由 Vue SFC 渲染，左侧的 antd 对比可通过切换到 React 实现。
         </template>
       </el-alert>
 
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>按钮 Button（模拟 Ant Design 风格）</h3>
         <div class="btn-row">
           <el-button style="--el-button-bg-color:#1677ff; --el-button-hover-bg-color:#4096ff; --el-button-active-bg-color:#0958d9" type="primary">主要按钮</el-button>
@@ -52,9 +42,9 @@
           <el-button type="danger">危险按钮</el-button>
           <el-button link type="primary">链接按钮</el-button>
         </div>
-      </div>
+      </el-card>
 
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>标签 Tag（Ant 色板）</h3>
         <div class="tag-row">
           <el-tag color="#1677ff">蓝色</el-tag>
@@ -63,9 +53,9 @@
           <el-tag color="#ff4d4f">红色</el-tag>
           <el-tag color="#722ed1">紫色</el-tag>
         </div>
-      </div>
+      </el-card>
 
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>表单组件</h3>
         <el-form :model="antdForm" label-width="80px" style="max-width: 520px" label-position="top">
           <el-form-item label="用户名">
@@ -92,37 +82,37 @@
             </el-radio-group>
           </el-form-item>
         </el-form>
-      </div>
+      </el-card>
 
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>统计 Statistic</h3>
         <el-row :gutter="16">
-          <el-col :span="8">
+          <el-col :xs="24" :sm="8">
             <el-card shadow="hover">
               <el-statistic title="日活" :value="11538" value-style="color:#1677ff" />
             </el-card>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="8">
             <el-card shadow="hover">
               <el-statistic title="订单" :value="2619" value-style="color:#52c41a" />
             </el-card>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="8">
             <el-card shadow="hover">
               <el-statistic title="转化率" :value="18.6" :precision="1" suffix="%" value-style="color:#722ed1" />
             </el-card>
           </el-col>
         </el-row>
-      </div>
+      </el-card>
 
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>进度 &amp; 评分</h3>
         <el-progress :percentage="antdProgress" :stroke-width="10" style="max-width: 480px; margin-bottom: 12px" />
         <el-slider v-model="antdProgress" style="max-width: 480px; margin-bottom: 16px" />
         <el-rate v-model="antdRate" />
-      </div>
+      </el-card>
 
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>步骤条 Steps</h3>
         <el-steps :active="1" finish-status="success">
           <el-step title="需求" description="需求评审完成" />
@@ -130,9 +120,9 @@
           <el-step title="测试" description="QA 回归" />
           <el-step title="上线" description="生产部署" />
         </el-steps>
-      </div>
+      </el-card>
 
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>数据表格 Table</h3>
         <el-table :data="tableData" stripe border style="width: 100%">
           <el-table-column prop="name" label="姓名" />
@@ -149,19 +139,19 @@
             </template>
           </el-table-column>
         </el-table>
-      </div>
+      </el-card>
 
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>消息提示</h3>
         <div class="btn-row">
           <el-button type="primary" @click="message('success')">Success</el-button>
           <el-button type="warning" @click="message('warning')">Warning</el-button>
           <el-button type="danger" @click="message('error')">Error</el-button>
         </div>
-      </div>
+      </el-card>
 
       <!-- 对比专题导航 -->
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>专题对比案例（6 大常见特性）</h3>
         <p class="desc">
           点击卡片跳转对应专题页：左栏 Ant Design（React），右栏 Element Plus（Vue 3 SFC），
@@ -187,7 +177,7 @@
             <div class="cc-foot">前往查看 →</div>
           </a>
         </div>
-      </div>
+      </el-card>
     </div>
 
     <!-- ========== Vue (Element Plus) 模式展示区 ========== -->
@@ -198,7 +188,7 @@
         </template>
       </el-alert>
 
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>按钮 Button</h3>
         <div class="btn-row">
           <el-button type="primary">主要按钮</el-button>
@@ -210,9 +200,9 @@
           <el-button type="danger">危险按钮</el-button>
           <el-button link type="primary">链接按钮</el-button>
         </div>
-      </div>
+      </el-card>
 
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>标签 Tag</h3>
         <div class="tag-row">
           <el-tag type="primary">蓝色</el-tag>
@@ -221,9 +211,9 @@
           <el-tag type="danger">红色</el-tag>
           <el-tag type="info">灰色</el-tag>
         </div>
-      </div>
+      </el-card>
 
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>表单组件</h3>
         <el-form :model="vueForm" label-width="80px" style="max-width: 520px" label-position="top">
           <el-form-item label="用户名">
@@ -250,36 +240,36 @@
             </el-radio-group>
           </el-form-item>
         </el-form>
-      </div>
+      </el-card>
 
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>统计 Statistic</h3>
         <el-row :gutter="16">
-          <el-col :span="8">
+          <el-col :xs="24" :sm="8">
             <el-card shadow="hover">
-              <el-statistic title="日活" :value="11538" value-style="color:#409eff" />
+              <el-statistic title="日活" :value="11538" value-style="color:var(--el-color-primary)" />
             </el-card>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="8">
             <el-card shadow="hover">
-              <el-statistic title="订单" :value="2619" value-style="color:#67c23a" />
+              <el-statistic title="订单" :value="2619" value-style="color:var(--el-color-success)" />
             </el-card>
           </el-col>
-          <el-col :span="8">
+          <el-col :xs="24" :sm="8">
             <el-card shadow="hover">
-              <el-statistic title="转化率" :value="18.6" :precision="1" suffix="%" value-style="color:#e6a23c" />
+              <el-statistic title="转化率" :value="18.6" :precision="1" suffix="%" value-style="color:var(--el-color-warning)" />
             </el-card>
           </el-col>
         </el-row>
-      </div>
+      </el-card>
 
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>进度条 Progress</h3>
         <el-progress :percentage="vueProgress" :stroke-width="14" style="max-width: 480px; margin-bottom: 12px" />
         <el-slider v-model="vueProgress" style="max-width: 480px" />
-      </div>
+      </el-card>
 
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>步骤条 Steps</h3>
         <el-steps :active="1" finish-status="success">
           <el-step title="需求" description="需求评审完成" />
@@ -287,9 +277,9 @@
           <el-step title="测试" description="QA 回归" />
           <el-step title="上线" description="生产部署" />
         </el-steps>
-      </div>
+      </el-card>
 
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>数据表格 Table</h3>
         <el-table :data="tableData" stripe border style="width: 100%">
           <el-table-column prop="name" label="姓名" />
@@ -307,19 +297,19 @@
             </template>
           </el-table-column>
         </el-table>
-      </div>
+      </el-card>
 
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>消息提示</h3>
         <div class="btn-row">
           <el-button type="success" @click="message('success')">Success</el-button>
           <el-button type="warning" @click="message('warning')">Warning</el-button>
           <el-button type="danger" @click="message('error')">Error</el-button>
         </div>
-      </div>
+      </el-card>
 
       <!-- 对比专题导航 -->
-      <div class="showcase-block">
+      <el-card class="showcase-block" shadow="never">
         <h3>专题对比案例（6 大常见特性）</h3>
         <p class="desc">
           点击卡片跳转对应专题页：左栏 Ant Design（React），右栏 Element Plus（Vue 3 SFC），
@@ -345,7 +335,7 @@
             <div class="cc-foot">前往查看 →</div>
           </a>
         </div>
-      </div>
+      </el-card>
     </div>
   </div>
 </template>
@@ -462,15 +452,16 @@ const go = (path) => {
 <style scoped>
 .style-showcase-page {
   padding: 0 4px 24px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-/* ========== 页头 ========== */
+/* ========== 页头：Element 主色，与全应用一致 ========== */
 .showcase-header {
   padding: 24px;
-  background: linear-gradient(135deg, #1677ff 0%, #722ed1 50%, #13c2c2 100%);
+  background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-dark-2));
   color: #fff;
   border-radius: 10px;
   display: flex;
@@ -478,7 +469,8 @@ const go = (path) => {
   align-items: center;
   gap: 20px;
   flex-wrap: wrap;
-  box-shadow: 0 4px 16px rgba(22, 119, 255, 0.2);
+  min-width: 0;
+  box-shadow: 0 4px 16px rgba(var(--el-color-primary-rgb), 0.2);
 
   .title {
     margin: 0 0 8px;
@@ -489,36 +481,34 @@ const go = (path) => {
     margin: 0;
     opacity: 0.94;
     font-size: 14px;
+    line-height: 1.7;
   }
+  strong { color: #fff; }
 }
 
-/* ========== 模式切换按钮 ========== */
+/* ========== 模式切换：el-radio-group + el-radio-button ========== */
 .mode-switcher {
-  display: flex;
+  flex: 0 0 auto;
   background: rgba(255, 255, 255, 0.18);
   backdrop-filter: blur(8px);
-  padding: 4px;
   border-radius: 10px;
-  gap: 4px;
+  padding: 4px;
 }
-.mode-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
+.mode-switcher :deep(.el-radio-button__inner) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.35);
   color: #fff;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.2s;
+  font-size: 13px;
   font-weight: 500;
+  box-shadow: none;
 }
-.mode-btn:hover { background: rgba(255, 255, 255, 0.18); }
-.mode-btn.active { background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
-.antd-btn.active { color: #1677ff; }
-.vue-btn.active { color: #409eff; }
+.mode-switcher :deep(.el-radio-button__inner:hover) { color: #fff; background: rgba(255, 255, 255, 0.22); }
+.mode-switcher :deep(.el-radio-button__original-radio:checked + .el-radio-button__inner) {
+  background: #fff;
+  border-color: #fff;
+  color: var(--el-color-primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
 
 .mode-badge {
   display: inline-flex;
@@ -526,62 +516,50 @@ const go = (path) => {
   justify-content: center;
   width: 22px;
   height: 22px;
+  margin-right: 6px;
   border-radius: 50%;
   font-size: 12px;
   font-weight: 700;
   color: #fff;
 }
+/* 对比项的身份标识：保留 Ant Design 蓝，仅用于区分两种模式 */
 .mode-badge.antd { background: #1677ff; }
-.mode-btn.active .mode-badge.antd { background: #1677ff; color: #fff; }
-.mode-badge.vue { background: #409eff; }
-.mode-btn.active .mode-badge.vue { background: #409eff; color: #fff; }
+.mode-badge.vue { background: var(--el-color-primary); }
 
-/* ========== 展示区块 ========== */
+/* ========== 展示区块：el-card ========== */
 .showcase-section {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  min-width: 0;
 }
 
-.tip-alert {
-  border-radius: 8px;
+.tip-alert { border-radius: 8px; }
+
+.showcase-block { min-width: 0; }
+.showcase-block :deep(.el-card__body) { padding: 20px; }
+.showcase-block h3 {
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--el-border-color-lighter);
+  font-size: 16px;
+  color: var(--el-text-color-primary);
+  font-weight: 600;
 }
 
-.showcase-block {
-  padding: 20px;
-  background: #fff;
-  border: 1px solid #f0f0f0;
-  border-radius: 10px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-
-  h3 {
-    margin: 0 0 16px;
-    padding-bottom: 10px;
-    border-bottom: 1px dashed #f0f0f0;
-    font-size: 16px;
-    color: #1f1f1f;
-    font-weight: 600;
-  }
-}
-
-.btn-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-}
-
+.btn-row,
 .tag-row {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
+  min-width: 0;
 }
 
 /* 对比卡片导航 */
 .desc {
   margin: 4px 0 14px !important;
-  color: #606266;
+  color: var(--el-text-color-regular);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -594,18 +572,19 @@ const go = (path) => {
   position: relative;
   display: block;
   padding: 14px 14px 12px;
-  border: 1px solid #ebeef5;
+  border: 1px solid var(--el-border-color-lighter);
   border-radius: 10px;
-  background: #fff;
+  background: var(--el-bg-color);
   cursor: pointer;
   text-decoration: none;
   color: inherit;
   transition: all 0.2s;
   overflow: hidden;
+  min-width: 0;
   &:hover {
     transform: translateY(-2px);
-    border-color: #409eff;
-    box-shadow: 0 8px 22px rgba(64,158,255,0.18);
+    border-color: var(--el-color-primary);
+    box-shadow: 0 8px 22px rgba(var(--el-color-primary-rgb), 0.18);
   }
 }
 .cc-top {
@@ -618,7 +597,7 @@ const go = (path) => {
   font-family: 'JetBrains Mono', Consolas, monospace;
   font-size: 22px;
   font-weight: 700;
-  background: linear-gradient(135deg, #1677ff, #722ed1);
+  background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-dark-2));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -628,37 +607,47 @@ const go = (path) => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px; height: 22px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   font-size: 11px;
   font-weight: 700;
   color: #fff;
 }
 .cc-tags .tag.antd { background: #1677ff; }
-.cc-tags .tag.vue  { background: #409eff; }
+.cc-tags .tag.vue  { background: var(--el-color-primary); }
 .cc-tags .tag.vs {
-  background: #f0f0f0;
-  color: #888;
+  background: var(--el-fill-color);
+  color: var(--el-text-color-secondary);
   font-size: 9px;
-  width: 20px; height: 18px;
+  width: 20px;
+  height: 18px;
   border-radius: 4px;
 }
 .cc-title {
   font-size: 15px;
   font-weight: 600;
-  color: #1f1f1f;
+  color: var(--el-text-color-primary);
   margin-bottom: 4px;
 }
 .cc-desc {
   font-size: 12px;
-  color: #666;
+  color: var(--el-text-color-regular);
   line-height: 1.6;
   min-height: 36px;
   margin-bottom: 8px;
 }
 .cc-foot {
   font-size: 12px;
-  color: #409eff;
+  color: var(--el-color-primary);
   font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .showcase-header { padding: 16px; }
+  .mode-switcher { width: 100%; }
+  .mode-switcher :deep(.el-radio-button) { flex: 1; }
+  .mode-switcher :deep(.el-radio-button__inner) { width: 100%; padding: 8px 6px; }
+  .showcase-block :deep(.el-card__body) { padding: 14px; }
 }
 </style>

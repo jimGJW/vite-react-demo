@@ -1,0 +1,320 @@
+/**
+ * components/LegacyDomainView/index.scss
+ * ===============================================================
+ * 存量业务域视图的样式。各形态视觉语言保持一致：
+ * 浅色底、弱边框、克制的强调色。
+ */
+
+.legacy-domain-view {
+  .ldv-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  /* ---- 表单：左输入、右提交记录，提交后真的能看到结果 ---- */
+  .ldv-form__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .ldv-form__log {
+    min-width: 0;
+  }
+
+  .ldv-submit {
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--c-bg-soft, rgba(0, 0, 0, 0.02));
+    font-size: 12px;
+
+    > span:last-child {
+      min-width: 0;
+    }
+  }
+
+  /* ---- 详情：记录切换条 ---- */
+  .ldv-detail__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-width: 0;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    border-radius: 8px;
+    background: var(--c-bg-soft, rgba(0, 0, 0, 0.015));
+  }
+
+  /* ---- 设置：保存 / 回滚条 ---- */
+  .ldv-settings__bar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+    margin-bottom: 8px;
+  }
+
+  /* ---- 登录：窄屏也保持舒适留白 ---- */
+  .ldv-login__card {
+    width: min(360px, 100%);
+    margin: 0 auto;
+
+    .ant-form-item {
+      margin-bottom: 12px;
+    }
+  }
+
+  .ldv-login__submit {
+    flex: 1 1 auto;
+  }
+
+  /* ---- 通用动作执行记录 ---- */
+  .ldv-generic__log {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+    margin-top: 8px;
+  }
+
+  /* ---- 看板 ---- */
+  .ldv-dash {
+    .ant-statistic-title {
+      font-size: 12px;
+      color: var(--c-text-3);
+    }
+  }
+
+  /* ---- 图表 ---- */
+  .ldv-chart {
+    .ldv-chart__tip {
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--c-text-3);
+    }
+
+    .ldv-chart__bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      height: 220px;
+      padding: 8px 4px 0;
+      border-bottom: 1px solid var(--c-border, #f0f0f0);
+    }
+
+    .ldv-chart__col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+    }
+
+    .ldv-chart__bar-wrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .ldv-chart__bar {
+      width: 60%;
+      max-width: 44px;
+      min-height: 4px;
+      border-radius: 3px 3px 0 0;
+      background: linear-gradient(180deg, var(--c-primary, #1677ff) 0%, var(--c-primary-soft, #4096ff) 100%);
+      transition: height 0.25s ease;
+    }
+
+    .ldv-chart__value {
+      font-size: 12px;
+      color: var(--c-text-3);
+      margin-top: 4px;
+    }
+
+    .ldv-chart__label {
+      font-size: 11px;
+      color: var(--c-text-3);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+  }
+
+  /* ---- 列表 ---- */
+  .ldv-list__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    padding: 2px 0;
+  }
+
+  /* ---- 登录 ---- */
+  .ldv-login {
+    .ldv-login__field {
+      margin-bottom: 10px;
+
+      .ant-typography {
+        display: block;
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+    }
+  }
+
+  /* ---- 设置 ---- */
+  .ldv-settings {
+    .ldv-settings__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--c-border, #f0f0f0);
+    }
+
+    .ldv-settings__label {
+      font-size: 13px;
+    }
+  }
+
+  /* ---- 通用 ---- */
+  .ldv-generic__tip {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--c-text-3);
+  }
+
+  /* ---- 代码档案（域级 / 模块级）---- */
+  .ldv-profile {
+    margin-top: 12px;
+
+    &__groups {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    &__group-title {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 5px;
+      font-size: 12px;
+      color: var(--c-text-3);
+
+      span {
+        font-weight: 600;
+        color: var(--c-text-2);
+      }
+
+      em {
+        font-style: normal;
+        font-size: 11px;
+      }
+    }
+
+    &__divider {
+      height: 1px;
+      margin: 10px 0;
+      background: var(--c-border-soft, #f0f0f0);
+    }
+
+    &__files {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--c-border-soft);
+    }
+
+    &__filelist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+    }
+
+    &__file {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      max-width: 100%;
+      font-size: 12px;
+      color: var(--c-text-2);
+      font-family: var(--c-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    }
+
+    &__fname {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 320px;
+    }
+
+    &__file em {
+      font-style: normal;
+      font-size: 11px;
+      color: var(--c-text-3);
+    }
+
+    &__summary {
+      display: block;
+      margin-top: 8px;
+      line-height: 1.6;
+    }
+  }
+
+  /* ---- 响应式：窄屏下自定义 flex/grid 容器也要能收缩换行 ---- */
+  @media (max-width: 900px) {
+    .ldv-form__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ldv-chart__bars {
+      gap: 8px;
+      height: 180px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .ldv-filter {
+      gap: 6px;
+
+      .ant-input-affix-wrapper,
+      .ant-select {
+        max-width: 100%;
+      }
+    }
+
+    .ldv-detail__bar {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .ldv-settings__bar {
+      justify-content: flex-start;
+    }
+
+    .ldv-chart__bars {
+      overflow-x: auto;
+      scrollbar-width: thin;
+
+      .ldv-chart__col {
+        flex: 0 0 48px;
+      }
+    }
+  }
+}

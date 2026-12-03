@@ -1,9 +1,11 @@
-# 三个 AI 演示页文件地图（AGUI / A2UI / AI Agent 实验室）
+# 五个 AI 页面文件地图（AGUI 流程 / AGUI 案例 / A2UI 流程 / A2UI 案例 / AI Agent 实验室）
+> **页面分工（11/24）**：`/ag-ui`、`/a2ui` 只讲知识与协议流程；全部具体案例与「输入一句话」对话已独立到 `/ag-ui-cases`、`/a2ui-cases`。本文中出现「下方对话 / 底部案例库」的历史描述，均按此分工理解。
 
-> 本文只回答一件事：**`/ag-ui`、`/a2ui`、`/agent-lab` 这三个页面，各自用了哪些文件，去哪里找。**
+
+> 本文只回答一件事：**`/ag-ui`、`/ag-ui-cases`、`/a2ui`、`/a2ui-cases`、`/agent-lab` 这五个页面，各自用了哪些文件，去哪里找。**
 > 配套文档：`AG-UI-A2UI-GUIDE.md`（协议与模块地图）、`AG-UI-A2UI-LAYERS.md`（前后端物理分层）、
 > `AG-UI-A2UI-CASES.md`（20 个案例）、`A2UI-AGUI-PIPELINE.md`（处理逻辑与硬规则 R1-R6/A1-A9/G1-G8）。
-> 演示入口：`/ag-ui`、`/a2ui`、`/agent-lab`；守卫：`tests/unit/agent-*.test.mjs`（详见第六节）。
+> 演示入口：知识流程 `/ag-ui`、`/a2ui`，案例对话 `/ag-ui-cases`、`/a2ui-cases`，实验场 `/agent-lab`；守卫：`tests/unit/agent-*.test.mjs`（详见第六节）。
 
 ---
 
@@ -131,16 +133,16 @@
 
 ---
 
-## 二、AG-UI 演示页 `/ag-ui`（`src/pages/AguiDemo/`）
+## 二、AG-UI 知识流程页 `/ag-ui`（`src/pages/AguiDemo/`）
 
-左运行控制台（回放/单步/HITL/端点）+ 右指标/事件表 + 案例库 + 八页签文档。
+左运行控制台（回放/单步/HITL/端点）+ 右指标/事件表 + 官网详解 + 八页签文档；案例与对话见 2.6。
 
 ### 2.1 页面自身（全部【演示 UI】）
 
 | 文件 | 职责 |
 | --- | --- |
-| `AguiDemo/index.jsx` | 主页面：运行控制台 + 指标 + 事件表 + 共享状态 + 案例库 + 文档；`framesToJsonl` 导出 |
-| `AguiDemo/ChatPanel.jsx` | 对话面板：POST 后端 → 帧表逐帧归约 → `buildTimelineBlocks` 时间轴 |
+| `AguiDemo/index.jsx` | 主页面：运行控制台 + 指标 + 事件表 + 共享状态 + 文档；`framesToJsonl` 导出 |
+| `AguiCasesDemo/ChatPanel.jsx` | 对话面板（已迁至案例对话页）：POST 后端 → 帧表逐帧归约 → `buildTimelineBlocks` 时间轴 |
 | `AguiDemo/DocsTabs.jsx` | 八页签技术文档（协议/上手/配置/后端/富内容/实战/复用/组合） |
 | `AguiDemo/index.scss` | 控制台 / 气泡 / 工具卡 / HITL 卡 / 文档排版样式 |
 
@@ -188,20 +190,27 @@
 
 ### 2.5 调用链
 
-`main.jsx → bootstrapRuntime()` ⇒ `useCatalog` 取内容，`useAgUiRun → aguiTransport` 回放/连 SSE，`useAgUiChat → turnClient/agentClient + useAgentThread` 发 `POST mock://agent/run` → `server.js → agent/index.js(runAgent) → intents/generalAnswer/workCaseChat → encoder` 产帧 → `aguiEvents` 归约 → `aguiTimeline → ArtifactView/CodeBlock` 渲染。
+`main.jsx → bootstrapRuntime()` ⇒ `useCatalog` 取内容，`useAgUiRun → aguiTransport` 回放/连 SSE → `aguiEvents` 归约 → `aguiTimeline → ArtifactView/CodeBlock` 渲染；对话提问路径由案例对话页 `/ag-ui-cases` 承接：`useAgUiChat → turnClient/agentClient + useAgentThread` 发 `POST mock://agent/run` → `server.js → agent/index.js(runAgent) → intents/generalAnswer/workCaseChat → encoder` 产帧。
+
+### 2.6 案例对话页 `/ag-ui-cases`（`src/pages/AguiCasesDemo/`）
+
+| 文件 | 职责 |
+| --- | --- |
+| `AguiCasesDemo/index.jsx` | 业务场景卡 + 实战案例库 + `chatRequest` 投递；案例卡「回放协议过程」跳 `/ag-ui?case=<id>` |
+| `AguiCasesDemo/ChatPanel.jsx` | 从原流程页迁入的对话面板：输入 → 事件流，含人工确认与产物 |
 
 ---
 
-## 三、A2UI 演示页 `/a2ui`（`src/pages/A2uiDemo/`）
+## 三、A2UI 知识流程页 `/a2ui`（`src/pages/A2uiDemo/`）
 
-左逐帧渲染 + 对话面板 + 客户端日志，右消息流/JSON/组件目录，下实战案例库 + 原语图谱 + 七页签文档。
+左逐帧渲染 + 客户端日志，右消息流/JSON/组件目录，官网详解 + 七页签文档；对话面板、案例库与原语图谱见 3.5。
 
 ### 3.1 页面自身（全部【演示 UI】）
 
 | 文件 | 职责 |
 | --- | --- |
-| `A2uiDemo/index.jsx` | 页面壳：本地 `applyA2uiMessage` 归约 store，逐帧播放 + 案例库 + 原语图谱 + 文档 |
-| `A2uiDemo/ChatPanel.jsx` | 对话面板：输入 → `turnClient.ask`/`agentClient.send` → 归约 → `A2uiSurface`；含 HITL 动作回传 |
+| `A2uiDemo/index.jsx` | 页面壳：本地 `applyA2uiMessage` 归约 store，逐帧播放 + 文档 |
+| `A2uiCasesDemo/ChatPanel.jsx` | 对话面板（已迁至案例对话页）：输入 → `turnClient.ask`/`agentClient.send` → 归约 → `A2uiSurface`；含 HITL 动作回传 |
 | `A2uiDemo/DocsTabs.jsx` | 七页签文档，正文来自 `useCatalog('a2ui')` |
 | `A2uiDemo/index.scss` | 渲染区 / 消息流 / 客户端日志样式 |
 
@@ -251,22 +260,29 @@ A2UI 侧专属数据（全部【真实可复用】）：
 | `tests/unit/agent-primitives.test.mjs` | 守卫 | 20 种原语 ↔ A2uiSurface switch 一一对应（A2UI 独有守卫） |
 | `tests/unit/agent-client.test.mjs` / `agent-mock.test.mjs` / `agent-boundary.test.mjs` / `framework-protocol.test.mjs` / `order-protocol.test.mjs` | 守卫 | payload 判别 / a2ui fixture / 分层 / 三形态 |
 
+### 3.5 案例对话页 `/a2ui-cases`（`src/pages/A2uiCasesDemo/`）
+
+| 文件 | 职责 |
+| --- | --- |
+| `A2uiCasesDemo/index.jsx` | 业务场景卡 + 实战案例 + 原语图谱 + `chatRequest` 投递；案例卡跳 `/a2ui?case=<id>` |
+| `A2uiCasesDemo/ChatPanel.jsx` | 从原流程页迁入的对话面板：输入 → 界面消息，按钮动作走 `output:'resume'` |
+
 ---
 
-## 四、三页共享 vs 独有（速查）
+## 四、五页共享 vs 独有（速查）
 
-| 层 | 三页共享 | 仅 `/agent-lab` | 仅 `/ag-ui` | 仅 `/a2ui` |
-| --- | --- | --- | --- | --- |
-| 页面文件 | — | `pages/AgentLab/*`（30 文件） | `pages/AguiDemo/*`（4） | `pages/A2uiDemo/*`（4） |
-| hooks | `useCatalog`、`useAgentThread`、`useAgentTrace` | — | `useAgUiChat`、`useAgUiRun` | `useFramePlayback` |
-| client | `agentClient`、`turnClient`、`catalogClient`、`sessionClient`、`catalogAnswer`、`mockUrl` | — | — | — |
-| protocol | `aguiEvents`、`aguiTransport`（经 client 间接） | `a2uiMessages` 用于两栏对照 | `aguiTimeline` | `a2uiMessages`、`a2uiBindings`、`a2uiCatalog`、`chartSpec` |
-| views | `CodeBlock`、`WorkCaseGallery`、`TraceControl` | `A2uiSurface`+`ArtifactView`（对照用） | `ArtifactView` | `A2uiSurface`、`ChartView`、`DataView`、`DataTable`、`MarkdownText` |
-| shared | `encoder`、`trace`、`bootstrap`、`hydration`、`runtime` | — | — | — |
-| 后端 agent | `agent/index`、`intents`、`generalAnswer`、`session`、`turn`、`workCaseChat` | 另有 `data/aiContent/*` 13 文件 | — | — |
-| 数据 | `datasets.js`、`catalog.js`、`content.js`、`assets.js` | `aiContent/*` | `scenarios/aguiScenarios`、`workCases/aguiWorkCases`、`data/agui.js` | `a2ui.js`、`scenarios/a2uiScenarios`、`workCases/a2uiWorkCases`、`a2uiPrimitiveCases` |
-| i18n | `agentUi.json`（AGUI/A2UI）、后端内容（AgentLab） | `agent.json` | `agentUi.json` | `agentUi.json` |
-| 独有守卫 | — | `agent-lab`、`framework-protocol`、`order-protocol` | `agent-ui`（AGUI 部分） | `agent-primitives`、`agent-ui`（A2UI 部分） |
+| 层 | 五页共享 | 仅 `/agent-lab` | 仅 `/ag-ui` | 仅 `/ag-ui-cases` | 仅 `/a2ui` | 仅 `/a2ui-cases` |
+| --- | --- | --- | --- | --- | --- | --- |
+| 页面文件 | — | `pages/AgentLab/*`（30 文件） | `pages/AguiDemo/*`（3） | `pages/AguiCasesDemo/*`（2） | `pages/A2uiDemo/*`（3） | `pages/A2uiCasesDemo/*`（2） |
+| hooks | `useCatalog`、`useAgentThread`、`useAgentTrace` | — | `useAgUiRun` | `useAgUiChat` | `useFramePlayback` | — |
+| client | `agentClient`、`turnClient`、`catalogClient`、`sessionClient`、`catalogAnswer`、`mockUrl` | — | — | — | — | — |
+| protocol | `aguiEvents`、`aguiTransport`（经 client 间接） | `a2uiMessages` 用于两栏对照 | `aguiTimeline` | — | `a2uiMessages`、`a2uiBindings`、`a2uiCatalog`、`chartSpec` | — |
+| views | `CodeBlock`、`TraceControl`、`ArtifactView` | `A2uiSurface`（对照用） | — | `WorkCaseGallery`、`BusinessDemos` | — | `A2uiSurface`、`WorkCaseGallery`、`BusinessDemos`、`ChartView`、`DataView`、`DataTable`、`MarkdownText` |
+| shared | `encoder`、`trace`、`bootstrap`、`hydration`、`runtime` | — | — | — | — | — |
+| 后端 agent | `agent/index`、`intents`、`generalAnswer`、`session`、`turn`、`workCaseChat` | 另有 `data/aiContent/*` 13 文件 | — | — | — | — |
+| 数据 | `datasets.js`、`catalog.js`、`content.js`、`assets.js` | `aiContent/*` | `scenarios/aguiScenarios`、`data/agui.js` | `workCases/aguiWorkCases`、`businessCases` | `a2ui.js`、`scenarios/a2uiScenarios` | `workCases/a2uiWorkCases`、`a2uiPrimitiveCases`、`businessCases` |
+| i18n | `agentUi.json`（AGUI/A2UI）、后端内容（AgentLab） | `agent.json` | `agentUi.json` | 直给中文，无新增键 | `agentUi.json` | 直给中文，无新增键 |
+| 独有守卫 | — | `agent-lab`、`framework-protocol`、`order-protocol` | `agent-ui`（AGUI 部分） | `cases-page-split`、`agent-business-demo` | `agent-ui`（A2UI 部分） | `agent-primitives`、`agent-business-demo` |
 
 ---
 

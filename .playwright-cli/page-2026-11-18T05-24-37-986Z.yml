@@ -1,0 +1,706 @@
+- generic [ref=f19e8]:
+  - generic [ref=f19e9]:
+    - generic [ref=f19e11]:
+      - generic [ref=f19e12]:
+        - generic "AG‑UI / A2‑UI 完整落地规范（协议规则 + 接入方案 + 迭代流程）" [ref=f19e13] [cursor=pointer]
+        - button [ref=f19e17] [cursor=pointer]
+      - generic [ref=f19e24]:
+        - button [ref=f19e25] [cursor=pointer]
+        - generic [ref=f19e31] [cursor=pointer]
+        - img [ref=f19e40] [cursor=pointer]:
+          - generic [ref=f19e43]: MD
+        - generic [ref=f19e45] [cursor=pointer]
+        - button [ref=f19e50] [cursor=pointer]
+        - button "分享" [ref=f19e54] [cursor=pointer]
+        - button "编辑" [ref=f19e57] [cursor=pointer]
+        - generic [ref=f19e61]:
+          - generic [ref=f19e63] [cursor=pointer]
+          - generic [ref=f19e66] [cursor=pointer]
+    - generic [ref=f19e72]:
+      - generic [ref=f19e73]:
+        - generic [ref=f19e74]:
+          - generic [ref=f19e77]:
+            - heading [level=1]
+            - heading "AG‑UI / A2‑UI 完整落地规范（协议规则 + 接入方案 + 迭代流程）" [level=1] [ref=f19e80]
+          - article [ref=f19e82]:
+            - generic [ref=f19e87]:
+              - generic [ref=f19e89]: 前置约定：
+              - generic [ref=f19e90]:
+                - generic [ref=f19e91]: ●
+                - generic [ref=f19e94]: AG‑UI：Agent GUI 传输协议，上层流式封装协议（SSE / JSON Lines 承载，负责消息分片、生命周期、事件路由、错误帧），是传输壳
+              - generic [ref=f19e95]:
+                - generic [ref=f19e96]: ●
+                - generic [ref=f19e99]:
+                  - text: A2‑UI：AG‑UI 协议内部的 UI 描述 DSL（A2 = Agent Application UI），是UI 描述实体，放在 AG‑UI 的
+                  - generic [ref=f19e100]: payload
+                  - text: 里下发给前端渲染器
+              - generic [ref=f19e102]:
+                - generic [ref=f19e103]: ●
+                - generic [ref=f19e106]: 关系：SSE → AG‑UI JSONL 帧 → 解析出 payload → A2‑UI 节点树 → React 渲染器渲染
+              - generic [ref=f19e107]: 一句话区分： AG‑UI 管「怎么发、什么时候发、状态、取消、报错、流式分片」； A2‑UI 管「长什么样、组件、布局、绑定事件、数据」。
+              - generic [ref=f19e111]:
+                - generic [ref=f19e112]:
+                  - generic [ref=f19e114] [cursor=pointer]
+                  - generic [ref=f19e118] [cursor=pointer]
+                - generic [ref=f19e124]: 一、协议基础规则
+              - generic [ref=f19e125]:
+                - generic [ref=f19e126]:
+                  - generic [ref=f19e128] [cursor=pointer]
+                  - generic [ref=f19e132] [cursor=pointer]
+                - generic [ref=f19e138]: 1.1 AG‑UI（外层传输协议）规则
+              - generic [ref=f19e139]: 传输载体：JSON Lines（jsonl），一行 = 一帧，SSE stream 逐行推送 标准帧结构（最小帧）
+              - generic [ref=f19e143]:
+                - generic [ref=f19e144]:
+                  - generic [ref=f19e146] [cursor=pointer]
+                  - generic [ref=f19e150]:
+                    - generic [ref=f19e151]: Plain Text
+                    - separator [ref=f19e152]
+                    - generic [ref=f19e153] [cursor=pointer]: 复制代码
+                - generic [ref=f19e159]:
+                  - generic [ref=f19e161]:
+                    - generic [ref=f19e162]: "1"
+                    - generic [ref=f19e163]: "2"
+                    - generic [ref=f19e164]: "3"
+                    - generic [ref=f19e165]: "4"
+                    - generic [ref=f19e166]: "5"
+                    - generic [ref=f19e167]: "6"
+                    - generic [ref=f19e168]: "7"
+                    - generic [ref=f19e169]: "8"
+                    - generic [ref=f19e170]: "9"
+                    - generic [ref=f19e171]: "10"
+                  - textbox [ref=f19e173]:
+                    - generic [ref=f19e174]: "{"
+                    - generic [ref=f19e175]: "\"type\": \"ui\","
+                    - generic [ref=f19e176]: "\"id\": \"msg-001\","
+                    - generic [ref=f19e177]: "\"seq\": 1,"
+                    - generic [ref=f19e178]: "\"done\": false,"
+                    - generic [ref=f19e179]: "\"payload\": {"
+                    - generic [ref=f19e180]: "\"$schema\": \"a2-ui/v1\","
+                    - generic [ref=f19e181]: "\"root\": {}"
+                    - generic [ref=f19e182]: "}"
+                    - generic [ref=f19e183]: "}"
+              - generic [ref=f19e184]:
+                - generic [ref=f19e185]:
+                  - generic [ref=f19e187] [cursor=pointer]
+                  - generic [ref=f19e191] [cursor=pointer]
+                - generic [ref=f19e197]: AG‑UI 帧类型清单
+              - table [ref=f19e202]:
+                - rowgroup [ref=f19e207]:
+                  - row [ref=f19e208]:
+                    - cell "type" [ref=f19e209]
+                    - cell "含义" [ref=f19e212]
+                    - cell "字段说明" [ref=f19e215]
+                  - row [ref=f19e218]:
+                    - cell "ui" [ref=f19e219]
+                    - cell "A2‑UI UI 渲染帧" [ref=f19e224]
+                    - cell "payload 为 A2‑UI 结构，核心" [ref=f19e227]
+                  - row [ref=f19e230]:
+                    - cell "text" [ref=f19e231]
+                    - cell "纯文本流式输出（思考/话术）" [ref=f19e236]
+                    - cell "payload:string" [ref=f19e239]
+                  - row [ref=f19e242]:
+                    - cell "event" [ref=f19e243]
+                    - cell "前端回传事件 / 后端下发事件通知" [ref=f19e248]
+                    - 'cell "payload:{eventName, data}" [ref=f19e251]'
+                  - row [ref=f19e254]:
+                    - cell "error" [ref=f19e255]
+                    - cell "流异常" [ref=f19e260]
+                    - 'cell "payload:{code, message}" [ref=f19e263]'
+                  - row [ref=f19e266]:
+                    - cell "end" [ref=f19e267]
+                    - cell "会话结束标记" [ref=f19e272]
+                    - cell "done:true，不再发新帧" [ref=f19e275]
+                  - row [ref=f19e278]:
+                    - cell "cancel" [ref=f19e279]
+                    - cell "主动取消当前会话" [ref=f19e284]
+                    - cell "id 对应会话id" [ref=f19e287]
+              - generic [ref=f19e290]:
+                - generic [ref=f19e291]:
+                  - generic [ref=f19e293] [cursor=pointer]
+                  - generic [ref=f19e297] [cursor=pointer]
+                - generic [ref=f19e303]: AG‑UI 强制规则
+              - generic [ref=f19e304]:
+                - generic [ref=f19e305]: "1."
+                - generic [ref=f19e307]:
+                  - text: seq 自增：同一个
+                  - generic [ref=f19e308]: id
+                  - text: 会话内 seq 单调递增，前端用于去重、排序、断点续流
+              - generic [ref=f19e310]:
+                - generic [ref=f19e311]:
+                  - generic [ref=f19e312] [cursor=pointer]
+                  - generic [ref=f19e318]: "2."
+                - generic [ref=f19e319]: done 标记
+              - generic [ref=f19e320]:
+                - generic [ref=f19e321]: ○
+                - generic [ref=f19e324]:
+                  - generic [ref=f19e325]: "done: false"
+                  - text: ：增量帧，增量更新（不是全量替换！）
+              - generic [ref=f19e327]:
+                - generic [ref=f19e328]: ○
+                - generic [ref=f19e331]:
+                  - generic [ref=f19e332]: "done: true"
+                  - text: ：本轮 UI 输出完成，后续不再追加节点
+              - generic [ref=f19e334]:
+                - generic [ref=f19e335]: "3."
+                - generic [ref=f19e337]:
+                  - text: 会话 id
+                  - generic [ref=f19e338]: id
+                  - text: ：一次 Agent 交互一个 id；多轮对话并行靠 id 隔离
+              - generic [ref=f19e340]:
+                - generic [ref=f19e341]:
+                  - generic [ref=f19e342] [cursor=pointer]
+                  - generic [ref=f19e348]: "4."
+                - generic [ref=f19e349]: 增量更新策略（非常关键）
+              - generic [ref=f19e350]:
+                - generic [ref=f19e351]:
+                  - generic [ref=f19e352] [cursor=pointer]
+                  - generic [ref=f19e358]: ○
+                - generic [ref=f19e360]:
+                  - text: A2‑UI 内部节点带
+                  - generic [ref=f19e361]: key
+                  - text: ，AG‑UI 下发增量 payload 时：
+              - generic [ref=f19e363]:
+                - generic [ref=f19e364]: ■
+                - generic [ref=f19e367]: key 存在 → patch 更新属性
+              - generic [ref=f19e368]:
+                - generic [ref=f19e369]: ■
+                - generic [ref=f19e372]: key 不存在 → 新增节点
+              - generic [ref=f19e373]:
+                - generic [ref=f19e374]: ■
+                - generic [ref=f19e377]:
+                  - text: key 在本次 payload 缺失且标记
+                  - generic [ref=f19e378]: $remove:true
+                  - text: → 删除节点
+              - generic [ref=f19e380]:
+                - generic [ref=f19e381]: "5."
+                - generic [ref=f19e383]: 流顺序保证：后端必须按 seq 顺序输出；前端不做乱序重排（追求简单）
+              - generic [ref=f19e384]:
+                - generic [ref=f19e385]:
+                  - generic [ref=f19e386] [cursor=pointer]
+                  - generic [ref=f19e392]: "6."
+                - generic [ref=f19e393]: 事件双向通道：
+              - generic [ref=f19e394]:
+                - generic [ref=f19e395]: ○
+                - generic [ref=f19e398]:
+                  - text: 后端 → 前端：
+                  - generic [ref=f19e399]: type:event
+                  - text: 下发通知
+              - generic [ref=f19e401]:
+                - generic [ref=f19e402]: ○
+                - generic [ref=f19e405]:
+                  - text: 前端 → 后端：HTTP POST / SSE send 发送 event 载荷，带上关联的
+                  - generic [ref=f19e406]: id
+              - generic [ref=f19e408]:
+                - generic [ref=f19e409]:
+                  - generic [ref=f19e411] [cursor=pointer]
+                  - generic [ref=f19e415] [cursor=pointer]
+                - generic [ref=f19e421]: 1.2 A2‑UI（UI DSL）规则
+              - generic [ref=f19e422]: A2‑UI 是 payload 内部结构，声明式、无副作用、JSON 可序列化，不写 JS，只描述 UI。
+              - generic [ref=f19e423]: 最简 A2‑UI 样例：
+              - generic [ref=f19e427]:
+                - generic [ref=f19e428]:
+                  - generic [ref=f19e430] [cursor=pointer]
+                  - generic [ref=f19e434] [cursor=pointer]
+                - generic [ref=f19e440]: A2‑UI 核心约束
+              - generic [ref=f19e441]:
+                - generic [ref=f19e442]: "1."
+                - generic [ref=f19e444]: key 必选：每个节点唯一 key，是 diff/patch 的主键，不能重复
+              - generic [ref=f19e445]:
+                - generic [ref=f19e446]: "2."
+                - generic [ref=f19e448]: type 注册制：渲染器有组件注册表，只渲染已注册 type；未知 type 降级为 fallback（空白/提示）
+              - generic [ref=f19e449]:
+                - generic [ref=f19e450]: "3."
+                - generic [ref=f19e452]:
+                  - text: 事件绑定：
+                  - generic [ref=f19e453]: onXxx
+                  - text: 不能写内联函数，只能声明
+                  - generic [ref=f19e455]: "{event, data}"
+                  - text: ，由渲染器向上抛事件给后端
+              - generic [ref=f19e457]:
+                - generic [ref=f19e458]: "4."
+                - generic [ref=f19e460]: 样式：统一扁平 style 对象，支持标准 css 属性小驼峰；不支持 class 字符串（避免样式污染，如需主题走 theme 顶层配置）
+              - generic [ref=f19e461]:
+                - generic [ref=f19e462]: "5."
+                - generic [ref=f19e464]:
+                  - text: 数据绑定：支持
+                  - generic [ref=f19e465]: "$bind: \"state.path\""
+                  - text: 响应式绑定，后端可以下发 state 块驱动视图
+              - generic [ref=f19e470]:
+                - generic [ref=f19e471]: "6."
+                - generic [ref=f19e473]:
+                  - text: 条件渲染：
+                  - generic [ref=f19e474]: $if
+                  - text: 语法
+              - generic [ref=f19e479]:
+                - generic [ref=f19e480]: "7."
+                - generic [ref=f19e482]:
+                  - text: 列表循环：
+                  - generic [ref=f19e483]: $for
+              - generic [ref=f19e488]: 重点：A2‑UI 是纯描述，所有业务逻辑、计算、接口请求全部放回 Agent/后端，前端渲染器只做：解析、diff、渲染、转发事件。
+              - generic [ref=f19e492]:
+                - generic [ref=f19e493]:
+                  - generic [ref=f19e495] [cursor=pointer]
+                  - generic [ref=f19e499] [cursor=pointer]
+                - generic [ref=f19e505]: 二、项目如何引入（React + TS 标准落地方案）
+              - generic [ref=f19e506]: 分层结构：
+              - generic [ref=f19e510]:
+                - generic [ref=f19e511]:
+                  - generic [ref=f19e513] [cursor=pointer]
+                  - generic [ref=f19e517] [cursor=pointer]
+                - generic [ref=f19e523]:
+                  - text: 2.1 类型定义
+                  - generic [ref=f19e524]: agui/types.ts
+                  - text: （核心）
+              - generic [ref=f19e529]:
+                - generic [ref=f19e530]:
+                  - generic [ref=f19e532] [cursor=pointer]
+                  - generic [ref=f19e536] [cursor=pointer]
+                - generic [ref=f19e542]:
+                  - text: 2.2 SSE JSONL 解析器
+                  - generic [ref=f19e543]: streamParser.ts
+              - generic [ref=f19e545]:
+                - text: 职责：处理 SSE
+                - generic [ref=f19e546]: "data:"
+                - text: 块、缓冲区、按换行切分 jsonl、try-catch 容错，避免单条坏帧打断整个流。
+              - generic [ref=f19e548]:
+                - text: 标准 SSE 后端输出格式：
+                - generic [ref=f19e549]: "data: {\"type\":\"ui\",...}\\n\\n"
+              - generic [ref=f19e551]:
+                - generic [ref=f19e552]:
+                  - generic [ref=f19e554] [cursor=pointer]
+                  - generic [ref=f19e558] [cursor=pointer]
+                - generic [ref=f19e564]:
+                  - text: 2.3 会话管理器
+                  - generic [ref=f19e565]: AguiSession.ts
+              - generic [ref=f19e567]: 单会话实例职责：
+              - generic [ref=f19e568]:
+                - generic [ref=f19e569]: "1."
+                - generic [ref=f19e571]:
+                  - text: 持有当前完整 A2 树
+                  - generic [ref=f19e572]: uiTree
+                  - text: +
+                  - generic [ref=f19e574]: state
+              - generic [ref=f19e576]:
+                - generic [ref=f19e577]: "2."
+                - generic [ref=f19e579]: 接收 AG‑UI 帧，校验 seq
+              - generic [ref=f19e580]:
+                - generic [ref=f19e581]: "3."
+                - generic [ref=f19e583]:
+                  - text: 如果是
+                  - generic [ref=f19e584]: ui
+                  - text: 帧：调用 diff/patch 合并到本地树
+              - generic [ref=f19e586]:
+                - generic [ref=f19e587]: "4."
+                - generic [ref=f19e589]:
+                  - text: 如果是
+                  - generic [ref=f19e590]: event
+                  - text: 帧：触发回调
+              - generic [ref=f19e592]:
+                - generic [ref=f19e593]: "5."
+                - generic [ref=f19e595]: 如果是 error/end：更新状态
+              - generic [ref=f19e596]:
+                - generic [ref=f19e597]: "6."
+                - generic [ref=f19e599]:
+                  - text: 对外暴露
+                  - generic [ref=f19e600]: sendEvent()
+                  - text: 方法，向前端回传事件给后端
+              - generic [ref=f19e602]: 设计要点：一个会话 = 一颗 A2 树，增量 patch，不每次全量替换。
+              - generic [ref=f19e603]:
+                - generic [ref=f19e604]:
+                  - generic [ref=f19e606] [cursor=pointer]
+                  - generic [ref=f19e610] [cursor=pointer]
+                - generic [ref=f19e616]:
+                  - text: 2.4 渲染入口
+                  - generic [ref=f19e617]: A2Node.tsx
+              - generic [ref=f19e619]: 递归组件，查表渲染：
+              - generic [ref=f19e623]:
+                - generic [ref=f19e624]:
+                  - generic [ref=f19e626] [cursor=pointer]
+                  - generic [ref=f19e630] [cursor=pointer]
+                - generic [ref=f19e636]:
+                  - text: 2.5 业务层接入 Hook
+                  - generic [ref=f19e637]: useAguiSession.ts
+              - generic [ref=f19e642]:
+                - generic [ref=f19e643]:
+                  - generic [ref=f19e645] [cursor=pointer]
+                  - generic [ref=f19e649] [cursor=pointer]
+                - generic [ref=f19e655]: 2.6 业务页面使用（极简）
+              - generic [ref=f19e659]:
+                - generic [ref=f19e660]:
+                  - generic [ref=f19e662] [cursor=pointer]
+                  - generic [ref=f19e666] [cursor=pointer]
+                - generic [ref=f19e672]: 2.7 后端侧接入要点（配套）
+              - generic [ref=f19e673]: 后端一般是 Python / Node Agent 服务：
+              - generic [ref=f19e674]:
+                - generic [ref=f19e675]: "1."
+                - generic [ref=f19e677]: 接收 prompt，启动 Agent 推理
+              - generic [ref=f19e678]:
+                - generic [ref=f19e679]: "2."
+                - generic [ref=f19e681]:
+                  - text: 推理过程中，构造 A2‑UI 节点树，打包进 AG‑UI
+                  - generic [ref=f19e682]: ui
+                  - text: 帧
+              - generic [ref=f19e684]:
+                - generic [ref=f19e685]: "3."
+                - generic [ref=f19e687]: 按 JSONL 逐行写入 SSE response
+              - generic [ref=f19e688]:
+                - generic [ref=f19e689]: "4."
+                - generic [ref=f19e691]: 监听前端回传 event，拿到 eventName + data 继续走 Agent 逻辑
+              - generic [ref=f19e692]:
+                - generic [ref=f19e693]: "5."
+                - generic [ref=f19e695]: 支持中断（cancel）、异常帧 error
+              - generic [ref=f19e699]:
+                - generic [ref=f19e700]:
+                  - generic [ref=f19e702] [cursor=pointer]
+                  - generic [ref=f19e706] [cursor=pointer]
+                - generic [ref=f19e712]: 三、更新 & 迭代方案（协议、渲染器、组件库三个维度分开）
+              - generic [ref=f19e713]: 迭代分为三类：协议版本迭代、A2组件新增/修改、业务视图迭代，分开管控，避免耦合。
+              - generic [ref=f19e714]:
+                - generic [ref=f19e715]:
+                  - generic [ref=f19e717] [cursor=pointer]
+                  - generic [ref=f19e721] [cursor=pointer]
+                - generic [ref=f19e727]: 3.1 协议版本迭代（AG‑UI / A2‑UI Schema 升级）
+              - generic [ref=f19e728]:
+                - text: 版本标识：
+                - generic [ref=f19e729]: "$schema: a2-ui/v1"
+                - text: 、
+                - generic [ref=f19e731]: a2-ui/v2
+                - text: 原则：向前兼容，禁止破坏性变更在同 schema 版本内
+              - generic [ref=f19e733]:
+                - generic [ref=f19e734]: ●
+                - generic [ref=f19e737]: 兼容变更（v1 内可以直接发）：新增可选字段、新增内置表达式、新增内置 type
+              - generic [ref=f19e738]:
+                - generic [ref=f19e739]: ●
+                - generic [ref=f19e742]: 破坏性变更：必须升 schema 版本号，渲染器做版本路由
+              - generic [ref=f19e746]:
+                - generic [ref=f19e747]:
+                  - generic [ref=f19e748] [cursor=pointer]
+                  - generic [ref=f19e754]: ●
+                - generic [ref=f19e756]: 版本策略：
+              - generic [ref=f19e757]:
+                - generic [ref=f19e758]: a.
+                - generic [ref=f19e760]:
+                  - text: 后端下发必须带
+                  - generic [ref=f19e761]: $schema
+              - generic [ref=f19e763]:
+                - generic [ref=f19e764]: b.
+                - generic [ref=f19e766]: 渲染器维护版本兼容列表，不支持版本直接渲染降级提示
+              - generic [ref=f19e767]:
+                - generic [ref=f19e768]: c.
+                - generic [ref=f19e770]: 协议变更文档化：CHANGELOG，写明新增能力、废弃字段
+              - generic [ref=f19e771]:
+                - generic [ref=f19e772]: d.
+                - generic [ref=f19e774]: 灰度：后端先小流量输出新版本 schema，前端渲染器上线兼容代码后放量
+              - generic [ref=f19e775]:
+                - generic [ref=f19e776]:
+                  - generic [ref=f19e778] [cursor=pointer]
+                  - generic [ref=f19e782] [cursor=pointer]
+                - generic [ref=f19e788]: 3.2 A2 组件库迭代（渲染器组件注册表）
+              - generic [ref=f19e789]: 组件生命周期：草稿 → 上线 → 弃用 → 删除
+              - generic [ref=f19e790]:
+                - generic [ref=f19e791]:
+                  - generic [ref=f19e792] [cursor=pointer]
+                  - generic [ref=f19e798]: "1."
+                - generic [ref=f19e799]: 新增组件
+              - generic [ref=f19e800]:
+                - generic [ref=f19e801]: ○
+                - generic [ref=f19e804]:
+                  - text: 在
+                  - generic [ref=f19e805]: renderer/components
+                  - text: 新增组件，在
+                  - generic [ref=f19e807]: Registry.ts
+                  - text: 注册
+              - generic [ref=f19e809]:
+                - generic [ref=f19e810]: ○
+                - generic [ref=f19e813]: 补充 props 校验、默认值、fallback
+              - generic [ref=f19e814]:
+                - generic [ref=f19e815]: ○
+                - generic [ref=f19e818]: 单元测试：构造 A2‑UI json 渲染快照
+              - generic [ref=f19e819]:
+                - generic [ref=f19e820]: ○
+                - generic [ref=f19e823]: 后端 Agent 侧增加组件构造工具函数
+              - generic [ref=f19e824]:
+                - generic [ref=f19e825]:
+                  - generic [ref=f19e826] [cursor=pointer]
+                  - generic [ref=f19e832]: "2."
+                - generic [ref=f19e833]: 修改已有组件（兼容优先）
+              - generic [ref=f19e834]:
+                - generic [ref=f19e835]: ○
+                - generic [ref=f19e838]: 新增 props：直接加，旧载荷不传递则走默认值，兼容存量
+              - generic [ref=f19e839]:
+                - generic [ref=f19e840]: ○
+                - generic [ref=f19e843]: 修改已有 props 行为：视为破坏性变更，需要版本标记或者双props过渡
+              - generic [ref=f19e844]:
+                - generic [ref=f19e845]: ○
+                - generic [ref=f19e848]: 删除 props：先标记废弃，前端控制台警告，一段时间后后端全部清理再移除代码
+              - generic [ref=f19e849]:
+                - generic [ref=f19e850]:
+                  - generic [ref=f19e851] [cursor=pointer]
+                  - generic [ref=f19e857]: "3."
+                - generic [ref=f19e858]: 下线组件
+              - generic [ref=f19e859]:
+                - generic [ref=f19e860]: ○
+                - generic [ref=f19e863]: 阶段1：标记 deprecated，渲染仍然可用，日志告警
+              - generic [ref=f19e864]:
+                - generic [ref=f19e865]: ○
+                - generic [ref=f19e868]: 阶段2：后端不再生成该 type 的节点
+              - generic [ref=f19e869]:
+                - generic [ref=f19e870]: ○
+                - generic [ref=f19e873]: 阶段3：前端代码删除
+              - generic [ref=f19e874]: 禁止：直接修改已有组件 props 语义，会导致存量会话 UI 错乱。
+              - generic [ref=f19e875]:
+                - generic [ref=f19e876]:
+                  - generic [ref=f19e878] [cursor=pointer]
+                  - generic [ref=f19e882] [cursor=pointer]
+                - generic [ref=f19e888]: 3.3 业务视图迭代（Agent 输出的 A2‑UI 内容变化）
+              - generic [ref=f19e889]: 这是最频繁的迭代，不需要改协议/渲染器，只改后端 Agent 生成 A2‑UI 的逻辑：
+              - generic [ref=f19e890]:
+                - generic [ref=f19e891]: ●
+                - generic [ref=f19e894]: 新增卡片、表单、图表：后端直接构造新 A2 node 下发
+              - generic [ref=f19e895]:
+                - generic [ref=f19e896]: ●
+                - generic [ref=f19e899]: 视图分支变化：Agent 根据业务判断输出不同 A2 树
+              - generic [ref=f19e900]:
+                - generic [ref=f19e901]: ●
+                - generic [ref=f19e904]: 灰度：Agent 侧控制 prompt 分支、用户分组，一部分用户走新版UI结构
+              - generic [ref=f19e905]:
+                - generic [ref=f19e906]:
+                  - generic [ref=f19e908] [cursor=pointer]
+                  - generic [ref=f19e912] [cursor=pointer]
+                - generic [ref=f19e918]: 3.4 增量更新迭代的坑点（重点）
+              - generic [ref=f19e919]:
+                - generic [ref=f19e920]: "1."
+                - generic [ref=f19e922]: key 不能变：节点重构时如果 key 变了，diff 会识别成删除+新增，而不是 patch
+              - generic [ref=f19e923]:
+                - generic [ref=f19e924]: "2."
+                - generic [ref=f19e926]: state 是会话级：state 跟随会话，多轮增量帧共享同一份 state；后端更新 state 是全量合并，不是 diff state
+              - generic [ref=f19e927]:
+                - generic [ref=f19e928]:
+                  - generic [ref=f19e929] [cursor=pointer]
+                  - generic [ref=f19e935]: "3."
+                - generic [ref=f19e936]: SSE 断线重连：
+              - generic [ref=f19e937]:
+                - generic [ref=f19e938]: ○
+                - generic [ref=f19e941]: 简单方案：断线销毁会话，重新发起
+              - generic [ref=f19e942]:
+                - generic [ref=f19e943]: ○
+                - generic [ref=f19e946]: 进阶方案：支持 resume，带上会话 id + last seq，后端从该 seq 继续补发帧（适合长耗时Agent）
+              - generic [ref=f19e947]:
+                - generic [ref=f19e948]: "4."
+                - generic [ref=f19e950]:
+                  - text: 并发会话隔离：多个 Agent 对话同时打开，依靠 AG‑UI 的
+                  - generic [ref=f19e951]: id
+                  - text: 隔离树，不要共享 session 实例
+              - generic [ref=f19e953]:
+                - generic [ref=f19e954]:
+                  - generic [ref=f19e956] [cursor=pointer]
+                  - generic [ref=f19e960] [cursor=pointer]
+                - generic [ref=f19e966]: 3.5 发布流程（推荐）
+              - generic [ref=f19e967]:
+                - generic [ref=f19e968]: "1."
+                - generic [ref=f19e970]: 渲染器/组件变更：走前端 MR → 单元测试（A2 JSON snapshot）→ 提测 → 发布
+              - generic [ref=f19e971]:
+                - generic [ref=f19e972]: "2."
+                - generic [ref=f19e974]: 协议变更：同步前端渲染器 + 后端Agent两侧代码，联调，灰度
+              - generic [ref=f19e975]:
+                - generic [ref=f19e976]: "3."
+                - generic [ref=f19e978]: Agent 视图逻辑变更：后端单独发布，前端渲染器无需发版（这个是这套方案最大优势！业务UI调整不用前端发版）
+              - generic [ref=f19e982]:
+                - generic [ref=f19e983]:
+                  - generic [ref=f19e985] [cursor=pointer]
+                  - generic [ref=f19e989] [cursor=pointer]
+                - generic [ref=f19e995]: 四、错误处理 & 规范检查清单（Code Review 可用）
+              - generic [ref=f19e996]: ✅ AG‑UI 每一帧带 id、seq、done ✅ A2 每个节点有唯一 key ✅ 事件只用声明式 event，不传输 JS 代码 ✅ 未知 type 友好 fallback，不白屏崩溃 ✅ 增量 patch 逻辑覆盖新增、更新、删除节点 ✅ schema 版本校验 ✅ SSE 流解析容错，单条异常帧不杀死整个会话 ✅ 会话支持 cancel 终止，释放连接 ✅ 所有样式、数据绑定走规范语法，不嵌入 raw html
+              - generic [ref=f19e1000]:
+                - generic [ref=f19e1001]:
+                  - generic [ref=f19e1003] [cursor=pointer]
+                  - generic [ref=f19e1007] [cursor=pointer]
+                - generic [ref=f19e1013]: 五、可选扩展方向（按需落地）
+              - generic [ref=f19e1014]:
+                - generic [ref=f19e1015]: "1."
+                - generic [ref=f19e1017]: 设计器：可视化拖拽生成 A2‑UI JSON，给 Prompt / Agent 模板使用
+              - generic [ref=f19e1018]:
+                - generic [ref=f19e1019]: "2."
+                - generic [ref=f19e1021]: 模拟器：本地输入 AG‑UI jsonl 文件，离线调试渲染器，不用连后端
+              - generic [ref=f19e1022]:
+                - generic [ref=f19e1023]: "3."
+                - generic [ref=f19e1025]: 埋点：AG‑UI 帧接收耗时、渲染耗时、事件上报埋点
+              - generic [ref=f19e1026]:
+                - generic [ref=f19e1027]: "4."
+                - generic [ref=f19e1029]: 主题系统：顶层 theme 配置，统一色值、尺寸，A2 节点引用 token
+              - generic [ref=f19e1030]: 如果你需要，我可以紧接着输出两份交付物：
+              - generic [ref=f19e1031]:
+                - generic [ref=f19e1032]: "1."
+                - generic [ref=f19e1034]: 一份可直接放到项目里的完整最小工程（ts + react，可跑）
+              - generic [ref=f19e1035]:
+                - generic [ref=f19e1036]: "2."
+                - generic [ref=f19e1038]: 一份后端 Python（FastAPI）SSE AG‑UI 服务样例，用来对接这个渲染器。
+            - generic [ref=f19e1041]:
+              - generic [ref=f19e1042] [cursor=pointer]
+              - paragraph [ref=f19e1044]: 若有收获，就点个赞吧
+              - generic [ref=f19e1045] [cursor=pointer]
+        - generic [ref=f19e1051]:
+          - generic [ref=f19e1052]:
+            - generic [ref=f19e1053]: 
+            - link "～五分胖@" [ref=f19e1057] [cursor=pointer]:
+              - /url: /wufenpang
+          - generic [ref=f19e1059]:
+            - generic [ref=f19e1060]: 
+            - generic [ref=f19e1061]: 11-16 10:16
+          - generic [ref=f19e1062]:
+            - generic [ref=f19e1063]: 
+            - text: "0"
+          - generic [ref=f19e1064]: 
+        - generic [ref=f19e1072] [cursor=pointer]
+      - generic [ref=f19e1075]: 3133字
+      - generic [ref=f19e1079]:
+        - img "语雀" [ref=f19e1081]
+        - generic [ref=f19e1083]:
+          - link "关于语雀" [ref=f19e1084] [cursor=pointer]:
+            - /url: /help/about
+          - link "使用帮助" [ref=f19e1085] [cursor=pointer]:
+            - /url: /help
+          - link "数据安全" [ref=f19e1086] [cursor=pointer]:
+            - /url: /about/security
+          - link "服务协议" [ref=f19e1087] [cursor=pointer]:
+            - /url: /terms
+          - link "English" [ref=f19e1089] [cursor=pointer]:
+            - /url: "?language=en-us"
+  - generic [ref=f19e1090]:
+    - generic [ref=f19e1091]:
+      - generic [ref=f19e1092]:
+        - generic [ref=f19e1094]:
+          - link [ref=f19e1095] [cursor=pointer]:
+            - /url: /dashboard
+          - link "个人知识库" [ref=f19e1106] [cursor=pointer]:
+            - /url: /dashboard/books
+        - generic [ref=f19e1107]:
+          - generic [ref=f19e1115]:
+            - generic "智能 AI" [ref=f19e1116]
+            - img [ref=f19e1127] [cursor=pointer]
+          - generic [ref=f19e1129] [cursor=pointer]
+      - navigation [ref=f19e1132]:
+        - generic [ref=f19e1133]:
+          - generic [ref=f19e1134] [cursor=pointer]:
+            - generic [ref=f19e1137]: 搜索
+            - generic [ref=f19e1138]: ⌘ + J
+          - generic [ref=f19e1140] [cursor=pointer]
+        - generic [ref=f19e1143] [cursor=pointer]: 首页
+        - generic [ref=f19e1147]:
+          - generic [ref=f19e1148]:
+            - generic [ref=f19e1149] [cursor=pointer]: 目录
+            - generic [ref=f19e1153]:
+              - generic [ref=f19e1154] [cursor=pointer]
+              - generic [ref=f19e1157] [cursor=pointer]
+          - tabpanel [ref=f19e1162]:
+            - generic [ref=f19e1166]:
+              - button [ref=f19e1167] [cursor=pointer]:
+                - link "前端AI面试题合集" [ref=f19e1168]:
+                  - /url: /wufenpang/vkgo6q/fhi6wqy0mztp6ptr
+              - button [ref=f19e1174] [cursor=pointer]:
+                - link "AI Agent 时代前端联调技术方案选型手册" [ref=f19e1175]:
+                  - /url: /wufenpang/vkgo6q/dcsnmgdpg14omou0
+              - button [ref=f19e1181] [cursor=pointer]:
+                - link "AG-UI / A2UI 工程落地手册" [ref=f19e1182]:
+                  - /url: /wufenpang/vkgo6q/wn9dhcbivcl6vw4c
+              - button [ref=f19e1188] [cursor=pointer]:
+                - link "AG‑UI / A2‑UI 完整落地规范（协议规则 + 接入方案 + 迭代流程）" [ref=f19e1189]:
+                  - /url: /wufenpang/vkgo6q/dbtww12fpb1s27yn
+              - button [ref=f19e1195] [cursor=pointer]:
+                - link "Agent 面试【问答背诵版】" [ref=f19e1196]:
+                  - /url: /wufenpang/vkgo6q/ydmwu08tdtuqar2f
+              - button [ref=f19e1202] [cursor=pointer]:
+                - link "Agent 面试速记版（精简背记，适合口述）" [ref=f19e1203]:
+                  - /url: /wufenpang/vkgo6q/mdacieycxf8mu8em
+              - button [ref=f19e1209] [cursor=pointer]:
+                - link "Agent 开发大厂面试精解" [ref=f19e1210]:
+                  - /url: /wufenpang/vkgo6q/ok6kgx7k392bbwbw
+              - button [ref=f19e1216] [cursor=pointer]:
+                - link "APM 助手（/wx/chatbot）组件复用指南" [ref=f19e1217]:
+                  - /url: /wufenpang/vkgo6q/lcagzh4nyudcpyfc
+              - button [ref=f19e1223] [cursor=pointer]:
+                - link "本地大模型命令行调用通用手册（Intel CPU 专用版）" [ref=f19e1224]:
+                  - /url: /wufenpang/vkgo6q/ep4ve8rg5flkhoyu
+    - generic [ref=f19e1232] [cursor=pointer]
+  - generic [ref=f19e1235]:
+    - generic [ref=f19e1236]:
+      - generic [ref=f19e1237]: 大纲
+      - generic [ref=f19e1239] [cursor=pointer]
+      - generic [ref=f19e1243] [cursor=pointer]
+    - generic [ref=f19e1247]:
+      - generic [ref=f19e1249]:
+        - generic [ref=f19e1250] [cursor=pointer]: 
+        - generic "一、协议基础规则" [ref=f19e1253]:
+          - link "一、协议基础规则" [ref=f19e1254] [cursor=pointer]:
+            - /url: "#aad61f12"
+      - generic [ref=f19e1256]:
+        - generic [ref=f19e1257] [cursor=pointer]: 
+        - generic "1.1 AG‑UI（外层传输协议）规则" [ref=f19e1260]:
+          - link "1.1 AG‑UI（外层传输协议）规则" [ref=f19e1261] [cursor=pointer]:
+            - /url: "#baa1aec5"
+      - generic "AG‑UI 帧类型清单" [ref=f19e1264]:
+        - link "AG‑UI 帧类型清单" [ref=f19e1265] [cursor=pointer]:
+          - /url: "#3f13df8f"
+      - generic "AG‑UI 强制规则" [ref=f19e1268]:
+        - link "AG‑UI 强制规则" [ref=f19e1269] [cursor=pointer]:
+          - /url: "#179f8865"
+      - generic [ref=f19e1271]:
+        - generic [ref=f19e1272] [cursor=pointer]: 
+        - generic "1.2 A2‑UI（UI DSL）规则" [ref=f19e1275]:
+          - link "1.2 A2‑UI（UI DSL）规则" [ref=f19e1276] [cursor=pointer]:
+            - /url: "#d3b82c1c"
+      - generic "A2‑UI 核心约束" [ref=f19e1279]:
+        - link "A2‑UI 核心约束" [ref=f19e1280] [cursor=pointer]:
+          - /url: "#8705be15"
+      - generic [ref=f19e1282]:
+        - generic [ref=f19e1283] [cursor=pointer]: 
+        - generic "二、项目如何引入（React + TS 标准落地方案）" [ref=f19e1286]:
+          - link "二、项目如何引入（React + TS 标准落地方案）" [ref=f19e1287] [cursor=pointer]:
+            - /url: "#88e4283a"
+      - generic "2.1 类型定义 agui/types.ts（核心）" [ref=f19e1290]:
+        - link "2.1 类型定义 agui/types.ts（核心）" [ref=f19e1291] [cursor=pointer]:
+          - /url: "#131b7287"
+      - generic "2.2 SSE JSONL 解析器 streamParser.ts" [ref=f19e1294]:
+        - link "2.2 SSE JSONL 解析器 streamParser.ts" [ref=f19e1295] [cursor=pointer]:
+          - /url: "#f4f0b08e"
+      - generic "2.3 会话管理器 AguiSession.ts" [ref=f19e1298]:
+        - link "2.3 会话管理器 AguiSession.ts" [ref=f19e1299] [cursor=pointer]:
+          - /url: "#8ae394e1"
+      - generic "2.4 渲染入口 A2Node.tsx" [ref=f19e1302]:
+        - link "2.4 渲染入口 A2Node.tsx" [ref=f19e1303] [cursor=pointer]:
+          - /url: "#47b2d664"
+      - generic "2.5 业务层接入 Hook useAguiSession.ts" [ref=f19e1306]:
+        - link "2.5 业务层接入 Hook useAguiSession.ts" [ref=f19e1307] [cursor=pointer]:
+          - /url: "#115ee6da"
+      - generic "2.6 业务页面使用（极简）" [ref=f19e1310]:
+        - link "2.6 业务页面使用（极简）" [ref=f19e1311] [cursor=pointer]:
+          - /url: "#9ed27cf6"
+      - generic "2.7 后端侧接入要点（配套）" [ref=f19e1314]:
+        - link "2.7 后端侧接入要点（配套）" [ref=f19e1315] [cursor=pointer]:
+          - /url: "#c5858aff"
+      - generic [ref=f19e1317]:
+        - generic [ref=f19e1318] [cursor=pointer]: 
+        - generic "三、更新 & 迭代方案（协议、渲染器、组件库三个维度分开）" [ref=f19e1321]:
+          - link "三、更新 & 迭代方案（协议、渲染器、组件库三个维度分开）" [ref=f19e1322] [cursor=pointer]:
+            - /url: "#3ca22518"
+      - generic "3.1 协议版本迭代（AG‑UI / A2‑UI Schema 升级）" [ref=f19e1325]:
+        - link "3.1 协议版本迭代（AG‑UI / A2‑UI Schema 升级）" [ref=f19e1326] [cursor=pointer]:
+          - /url: "#d44c5d0d"
+      - generic "3.2 A2 组件库迭代（渲染器组件注册表）" [ref=f19e1329]:
+        - link "3.2 A2 组件库迭代（渲染器组件注册表）" [ref=f19e1330] [cursor=pointer]:
+          - /url: "#3c50ff10"
+      - generic "3.3 业务视图迭代（Agent 输出的 A2‑UI 内容变化）" [ref=f19e1333]:
+        - link "3.3 业务视图迭代（Agent 输出的 A2‑UI 内容变化）" [ref=f19e1334] [cursor=pointer]:
+          - /url: "#90425d66"
+      - generic "3.4 增量更新迭代的坑点（重点）" [ref=f19e1337]:
+        - link "3.4 增量更新迭代的坑点（重点）" [ref=f19e1338] [cursor=pointer]:
+          - /url: "#e79b1395"
+      - generic "3.5 发布流程（推荐）" [ref=f19e1341]:
+        - link "3.5 发布流程（推荐）" [ref=f19e1342] [cursor=pointer]:
+          - /url: "#9b6f1ebe"
+      - generic "四、错误处理 & 规范检查清单（Code Review 可用）" [ref=f19e1345]:
+        - link "四、错误处理 & 规范检查清单（Code Review 可用）" [ref=f19e1346] [cursor=pointer]:
+          - /url: "#6901194d"
+      - generic "五、可选扩展方向（按需落地）" [ref=f19e1349]:
+        - link "五、可选扩展方向（按需落地）" [ref=f19e1350] [cursor=pointer]:
+          - /url: "#4b771ce7"

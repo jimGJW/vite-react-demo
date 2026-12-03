@@ -1,0 +1,318 @@
+/* Galaxy 使用指南页样式：全部走 --c-* 主题变量，跟随全站明暗主题 */
+.gx-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-bottom: 36px;
+  color: var(--c-text-1);
+
+  h1, h2, h3, h4 { margin: 0; color: var(--c-text-1); }
+  h2 { font-size: 22px; font-weight: 700; }
+  h3 { font-size: 16px; font-weight: 650; }
+  p { margin: 0; }
+}
+
+/* —— Hero —— */
+.gx-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 32px 34px 30px;
+  border: 1px solid var(--c-border-soft);
+  border-radius: 16px;
+  background:
+    radial-gradient(900px 260px at 8% -30%, rgba(var(--c-primary-rgb), 0.16), transparent 70%),
+    radial-gradient(700px 220px at 88% -20%, rgba(114, 46, 209, 0.12), transparent 72%),
+    var(--c-card);
+  box-shadow: var(--sh-card-rest, 0 2px 10px rgba(0, 0, 0, 0.04));
+
+  &__eyebrow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--c-primary);
+    letter-spacing: 0.02em;
+  }
+
+  h1 { font-size: clamp(24px, 3vw, 34px); line-height: 1.32; letter-spacing: -0.02em; }
+
+  &__lead {
+    max-width: 860px;
+    margin-top: 14px;
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--c-text-2);
+
+    a { font-weight: 600; }
+  }
+
+  &__actions { margin-top: 20px; }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin-top: 28px;
+    overflow: hidden;
+    border: 1px solid var(--c-border-soft);
+    border-radius: 12px;
+    background: var(--c-border-soft);
+
+    > div {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 16px 18px;
+      background: var(--c-card);
+    }
+
+    strong { font-size: 24px; line-height: 1.2; color: var(--c-primary); font-variant-numeric: tabular-nums; }
+    span { font-size: 12px; color: var(--c-text-3); }
+  }
+}
+
+/* —— 通用分节 —— */
+.gx-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &--last { margin-bottom: 8px; }
+
+  .ant-typography-secondary { margin-top: -6px; }
+}
+
+/* —— 是什么 / 不是什么 —— */
+.gx-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.gx-fact {
+  display: flex;
+  gap: 14px;
+  padding: 20px 22px;
+  border: 1px solid var(--c-border-soft);
+  border-radius: 12px;
+  background: var(--c-card);
+
+  .color-icon { flex: 0 0 auto; margin-top: 2px; }
+  h4 { margin-bottom: 8px; font-size: 15px; }
+  p { font-size: 13px; line-height: 1.8; color: var(--c-text-2); }
+
+  &--yes { border-left: 3px solid var(--c-success); }
+  &--no { border-left: 3px solid var(--c-warning); }
+}
+
+.gx-alert { border-radius: 12px; }
+
+/* —— 上手四步 —— */
+.gx-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.gx-step {
+  min-width: 0;
+  padding: 18px 18px 20px;
+  border: 1px solid var(--c-border-soft);
+  border-radius: 12px;
+  background: var(--c-card);
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: var(--c-primary-ring);
+    box-shadow: var(--sh-card-hover, 0 8px 24px -6px rgba(22, 119, 255, 0.16));
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  &__no {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--c-primary-soft);
+    -webkit-text-stroke: 1px var(--c-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  h3 { margin-bottom: 8px; line-height: 1.5; }
+  p { font-size: 13px; line-height: 1.8; color: var(--c-text-2); }
+}
+
+/* —— 代码片段 —— */
+.gx-codes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.gx-code {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--c-border-soft);
+  border-radius: 12px;
+  background: var(--c-card);
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--c-border-soft);
+    background: var(--c-bg-soft);
+  }
+
+  &__title { flex: 1; min-width: 0; font-size: 12px; font-weight: 650; color: var(--c-text-2); }
+  &__lang { margin-inline-end: 0; }
+
+  pre {
+    max-height: 280px;
+    margin: 0;
+    padding: 14px 16px;
+    overflow: auto;
+    font-size: 12px;
+    line-height: 1.72;
+    background: transparent;
+    color: var(--c-text-2);
+    tab-size: 2;
+  }
+
+  code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+}
+
+/* —— 统计表 —— */
+.gx-table {
+  overflow: hidden;
+  border: 1px solid var(--c-border-soft);
+  border-radius: 12px;
+  background: var(--c-card);
+
+  .ant-table-thead > tr > th { font-size: 12px; font-weight: 650; }
+  .ant-table-tbody > tr > td { font-size: 13px; }
+}
+
+.gx-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+
+  &__name { font-weight: 600; }
+
+  code {
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--c-bg-soft);
+    color: var(--c-text-3);
+    font-size: 11px;
+  }
+}
+
+.gx-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 190px;
+
+  &__track {
+    flex: 1;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--c-border-soft);
+  }
+
+  &__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--c-primary), var(--c-accent-2));
+  }
+
+  &__num { min-width: 38px; text-align: right; font-size: 12px; color: var(--c-text-3); font-variant-numeric: tabular-nums; }
+}
+
+/* —— 踩坑清单 —— */
+.gx-pitfalls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.gx-pitfall {
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--c-border-soft);
+  border-radius: 12px;
+  background: var(--c-card);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+
+    code {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11px;
+      color: var(--c-text-3);
+    }
+  }
+
+  &__problem { margin: 12px 0 10px; font-size: 14px; font-weight: 650; line-height: 1.6; }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--c-text-2);
+
+    b { color: var(--c-text-1); font-weight: 600; }
+  }
+}
+
+/* —— 授权 —— */
+.gx-license {
+  display: flex;
+  gap: 14px;
+  padding: 20px 22px;
+  border: 1px solid var(--c-primary-ring);
+  border-radius: 12px;
+  background: var(--c-primary-softer);
+
+  .color-icon { flex: 0 0 auto; margin-top: 2px; }
+  p { font-size: 13px; line-height: 1.85; color: var(--c-text-2); }
+  p + p { margin-top: 8px; }
+
+  &__tip { color: var(--c-warning-text, var(--c-text-3)) !important; }
+}
+
+/* —— 响应式 —— */
+@media (max-width: 1100px) {
+  .gx-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gx-codes { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .gx-guide { gap: 22px; }
+  .gx-hero { padding: 24px 20px; }
+  .gx-hero__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gx-facts, .gx-steps, .gx-pitfalls { grid-template-columns: 1fr; }
+}

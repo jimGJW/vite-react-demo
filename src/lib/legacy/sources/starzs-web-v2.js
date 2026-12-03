@@ -1,0 +1,21 @@
+/**
+ * lib/legacy/sources/ · starzs_web_v2的副本 的脱敏原始源码索引（生成物，勿手改）
+ * ===============================================================
+ * 采集自存量项目 starzs_web_v2的副本，正文已在扫描阶段完成脱敏。
+ * 共 1 个模块带源码片段。
+ *
+ * ⚠ 由 scripts/legacy-sources.mjs 生成；改数据请改扫描器后重跑。
+ */
+export const PROJECT_SOURCES = [
+  {
+    "name": "app",
+    "label": "app",
+    "dir": "src/pages/app",
+    "file": "src/pages/app/views/CelebritySelling/index.vue",
+    "lang": "vue",
+    "lines": 380,
+    "code": "<template>\n     <app-layout bg=\"#F9F9F9\">\n       <jade-popup :visible = \"isVisibleWin\">\n          <div class=\"popup-1 color-5\">\n                <div class=\"block-top flex-row-center-center\">\n                  <jade-icon type=\"icon-bulb\" :size=\"0.9\" color=\"#E3E300\"></jade-icon>\n                </div>\n                <div class=\"flex-col-start-center\" v-if=\"offerCode===200\">\n                    <span class=\"font-size-44 font-size-40\">出价成功</span>\n                    <span class=\"margin-top-30 font-size-30\">如果竞拍成功</span>\n                    <span class=\"margin-top-10 font-size-30\">将直接扣除碎片并预约名人</span>\n                </div>\n                <div class=\"flex-row-center-center\" v-if=\"offerCode!==200\">\n                     {{errorInfo}}\n                </div>\n              <div class=\"popup-ok font-size-30\"  v-if=\"offerCode===200 && infoData.type===1\" @click=\"isVisibleWin=false,onPriviewOrder()\">\n                查看订单\n              </div>\n              <div class=\"popup-ok font-size-30\" @click=\"isVisibleWin=false\">\n                关闭\n              </div>\n          </div>\n       </jade-popup>\n        <app-head>\n          <span>{{infoData.name}}</span>\n          <!-- <jade-icon type=\"icon-fenxiang\" slot=\"right\" color=\"#FFF\"></jade-icon> -->\n        </app-head>\n          <div style=\"height:4.2rem;width:100%\" v-if=\"JSON.stringify(infoData)!=='{}'\">\n             <img :src=\"$imgUrl+infoData.cover\"\n          alt=\"\" class=\"head-bg-img\" style=\"height:4.2rem;width:100%\">\n          </div>\n        <div class=\"sell-counttime flex-row-start-center\">\n           <div class=\"font-size-24 color-1 background-9 padding-5-10 border-radius-6\">{{!!counDown ? '拍卖中': '拍卖结束'}}</div>\n           <span class=\"font-size-24 padding-left-30 color-9\" v-if=\"!!counDown\">距离拍卖结束还有：{{counDown}}</span>\n        </div>\n        <div class=\"content-block flex-col-start-center\">\n            <span class=\"font-size-32 color-5 font-weight-600\">{{infoData.serviceName}}</span>\n            <div class=\"flex-row-around-center width-100 margin-top-50\">\n              <div class=\"flex-col-start-center\">\n                  <span class=\"fong-size-20 color-4\">当前价</span>\n                  <span class=\"font-weight-600 fong-size-20 color-4 font-size-36 color-8 padding-top-20\">{{infoData.curPrice}} <span class=\"font-size-20\"></span></span>\n              </div>\n              <div class=\"flex-col-start-center\">\n                  <span class=\"fong-size-20 color-4\">起拍价</span>\n                  <span class=\"font-weight-600 fong-size-20 color-4 font-size-36 color-6 padding-top-20\">{{infoData.price}} <span class=\"font-size-20\"></span></span>\n              </div>\n              <div class=\"flex-col-start-center\">\n                  <span class=\"fong-size-20 color-4\">加价幅度</span>\n                  <span class=\"font-weight-600 fong-size-20 color-4 font-size-36 color-6 padding-top-20\">{{infoData.step}} <span class=\"font-size-20\"></span></span>\n              </div>\n              <div class=\"flex-col-start-center\">\n                  <span class=\"fong-size-20 color-4\">剩余份数</span>\n                  <span class=\"font-weight-600 fong-size-20 color-4 font-size-36 color-6 padding-top-20\">{{infoData.count}} <span class=\"font-size-20\">份</span></span>\n              </div>\n            </div>\n            <div class=\"flex-row-center-center margin-top-50  width-100\">\n                 <span class=\"font-size-20 padding-right-20 color-4\">所有名人服务均使用该名人碎片进行竞拍</span>\n                <!--  <jade-icon type=\"icon-icon_help\" :size=\"0.24\"></jade-icon>   -->\n            </div>\n        </div>"
+  }
+]
+
+export default PROJECT_SOURCES

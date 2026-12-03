@@ -68,12 +68,17 @@ const BUSINESS_PATTERNS = [
 
 /** 两个演示页里必须走目录接口的文件 */
 const CATALOG_CONSUMERS = [
-  'AguiDemo/index.jsx', 'AguiDemo/ChatPanel.jsx', 'AguiDemo/DocsTabs.jsx',
-  'A2uiDemo/index.jsx', 'A2uiDemo/ChatPanel.jsx', 'A2uiDemo/DocsTabs.jsx',
+  'AguiDemo/index.jsx', 'AguiDemo/DocsTabs.jsx',
+  'AguiCasesDemo/index.jsx', 'AguiCasesDemo/ChatPanel.jsx',
+  'A2uiDemo/index.jsx', 'A2uiDemo/DocsTabs.jsx',
+  'A2uiCasesDemo/index.jsx', 'A2uiCasesDemo/ChatPanel.jsx',
 ]
 
-/** 六处 AI 页面：AG-UI / A2UI / AgentLab / KbQaLab / ChatBot / AI 指南 */
-const AI_PAGE_DIRS = ['AguiDemo', 'A2uiDemo', 'AgentLab', 'KbQaLab', 'ChatBotDemo', 'AiGuide']
+/** 八处 AI 页面：流程页 / 案例对话页 / AgentLab / KbQaLab / ChatBot / AI 指南 */
+const AI_PAGE_DIRS = [
+  'AguiDemo', 'AguiCasesDemo', 'A2uiDemo', 'A2uiCasesDemo',
+  'AgentLab', 'KbQaLab', 'ChatBotDemo', 'AiGuide',
+]
 
 /** 旧的数据文件：现在只许存在于 backend/data/aiContent/，页面与组件不得回引 */
 const LEGACY_DATA_FILES = ['agentData.js', 'agentAnswers.js', 'kbData.js', 'chatbotConsts.js']
@@ -101,7 +106,7 @@ export default [
 
   ['静态边界：两个演示页不 import 任何 backend/ 数据或业务', () => {
     const bad = []
-    for (const dir of ['AguiDemo', 'A2uiDemo']) {
+    for (const dir of ['AguiDemo', 'AguiCasesDemo', 'A2uiDemo', 'A2uiCasesDemo']) {
       for (const file of walk(path.join(PAGES, dir))) {
         for (const s of specifiers(fs.readFileSync(file, 'utf8'))) {
           if (/backend\//.test(s)) bad.push(`${rel(file)} → ${s}`)
@@ -137,7 +142,9 @@ export default [
     const files = [
       ...walk(path.join(FEATURE, 'frontend')),
       ...walk(path.join(PAGES, 'AguiDemo')),
+      ...walk(path.join(PAGES, 'AguiCasesDemo')),
       ...walk(path.join(PAGES, 'A2uiDemo')),
+      ...walk(path.join(PAGES, 'A2uiCasesDemo')),
     ]
     for (const file of files) {
       const code = stripComments(fs.readFileSync(file, 'utf8'))
@@ -153,8 +160,8 @@ export default [
   ['静态边界：输入框例句由目录接口下发，页面只保留 UI 前缀', () => {
     const bad = []
     for (const [name, prefix] of [
-      ['AguiDemo/ChatPanel.jsx', '试着问'],
-      ['A2uiDemo/ChatPanel.jsx', '试着说'],
+      ['AguiCasesDemo/ChatPanel.jsx', '试着问'],
+      ['A2uiCasesDemo/ChatPanel.jsx', '试着说'],
     ]) {
       const src = fs.readFileSync(path.join(PAGES, name), 'utf8')
       if (!/catalog\.inputPlaceholder/.test(src)) bad.push(`${name}：没读目录下发的例句`)
@@ -209,7 +216,9 @@ export default [
     const files = [
       ...walk(path.join(FEATURE, 'frontend')),
       ...walk(path.join(PAGES, 'AguiDemo')),
+      ...walk(path.join(PAGES, 'AguiCasesDemo')),
       ...walk(path.join(PAGES, 'A2uiDemo')),
+      ...walk(path.join(PAGES, 'A2uiCasesDemo')),
     ]
     /* 唯一放行：thr_local* —— 协议层「本地演示、还没有服务端会话」的占位符。
        真正的会话 id 形如 thr_xxxxxx，一律由后端分配（FE-09）。 */

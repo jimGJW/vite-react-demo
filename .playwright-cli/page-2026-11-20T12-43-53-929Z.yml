@@ -1,0 +1,43 @@
+- generic [ref=e2]:
+  - main [ref=e20]:
+    - generic [ref=e21]:
+      - generic [ref=e22]: 🚀
+      - heading "星际控制台" [level=1] [ref=e24]
+      - paragraph [ref=e25]: 欢迎归来，舰长。请验证身份以进入主控系统。
+      - paragraph [ref=e26]: 验证通过后将自动返回 /data-viz-gallery
+    - generic [ref=e27]:
+      - generic [ref=e28]:
+        - generic [ref=e29]: 账号
+        - textbox "账号" [ref=e30]:
+          - /placeholder: captain@starfleet.io
+      - generic [ref=e31]:
+        - generic [ref=e32]: 访问密钥
+        - textbox "访问密钥" [ref=e33]:
+          - /placeholder: ••••••••
+      - generic [ref=e34]:
+        - generic [ref=e35] [cursor=pointer]:
+          - checkbox "保持登录" [checked] [ref=e36]
+          - generic [ref=e37]: 保持登录
+        - link "忘记密钥？" [ref=e38] [cursor=pointer]:
+          - /url: "#forgot"
+      - generic [ref=e39]:
+        - generic [ref=e40]: 界面风格
+        - generic [ref=e41]:
+          - button "A Ant Design" [ref=e42] [cursor=pointer]:
+            - generic [ref=e43]: A
+            - text: Ant Design
+          - button "V Vue 风格" [ref=e44] [cursor=pointer]:
+            - generic [ref=e45]: V
+            - text: Vue 风格
+      - button "进入星舰" [ref=e46] [cursor=pointer]
+    - generic [ref=e47]:
+      - text: 新舰员？
+      - link "申请入驻" [ref=e48] [cursor=pointer]:
+        - /url: /
+  - generic [aria-hidden] [ref=e49] [cursor=pointer]
+  - generic [ref=e59] [cursor=pointer]:
+    - generic [aria-hidden] [ref=e63]: 🚀
+    - heading "星际控制台" [level=1] [ref=e64]
+    - paragraph [ref=e65]: 深空 · 地球 · 海洋 · 时间
+    - paragraph [ref=e69]: 正在初始化星图引擎…
+  - paragraph [aria-hidden] [ref=e70] [cursor=pointer]: 点击跳过

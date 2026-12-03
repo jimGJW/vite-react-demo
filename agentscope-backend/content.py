@@ -1,13 +1,14 @@
 # AgentScope 接入演示页内容（中文直给，与前端 src/pages/AgentScopeDemo/content.js 对应）
 # 后续由真 AgentScope 后端或 CMS 下发，前端只渲染。
 
-MODULE_ORDER = ["intro", "tech", "docs", "knowledge", "faq", "deploy"]
+MODULE_ORDER = ["intro", "tech", "docs", "knowledge", "official", "faq", "deploy"]
 
 MODULE_LABELS = {
     "intro": "引入",
     "tech": "使用技术",
     "docs": "文档",
     "knowledge": "知识点",
+    "official": "官网详解",
     "faq": "注意点·常见问题",
     "deploy": "部署方式",
 }
@@ -150,5 +151,10 @@ CONTENT = {
             {"title": "与本项目 CI 门禁的关系", "type": "text",
              "content": "本项目前端已有 GitHub Actions + Gitee Go 双 CI（.workflow/code-safety.yml）。AgentScope 后端如纳入同一仓库，建议另加 Python lint/test 步骤，不与前端构建强耦合。"},
         ],
+    },
+    "official": {
+        "title": "官网详解：官方定义 / 设计原理 / 注释代码 / 使用规则 / 避坑",
+        "desc": "六段式详解的唯一真源在前端 src/components/OfficialGuide/data.js，本 mock 只下发模块目录。",
+        "sections": [],
     },
 }

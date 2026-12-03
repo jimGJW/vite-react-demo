@@ -334,6 +334,13 @@
     grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
     gap: 10px;
   }
+
+  /* 「展开更多」：居中一行，别贴着网格边 */
+  &__more {
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+  }
 }
 
 .work-case {
@@ -425,5 +432,343 @@
     .ant-btn {
       font-size: 0.72rem;
     }
+  }
+}
+
+/* 公司业务场景入口：知识库 / 问数两张卡；选中项高亮、未选中项变暗 */
+.biz-demos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__title {
+    display: block;
+    font-size: 0.88rem;
+  }
+
+  &__desc {
+    display: block;
+    font-size: 0.74rem;
+    line-height: 1.6;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+  }
+}
+
+.biz-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 0.5px solid var(--c-border, #0000001f);
+  border-radius: 12px;
+  background: var(--c-bg-soft, #fafafa);
+  opacity: 0.82;
+  transition: border-color 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+
+  &:hover {
+    opacity: 1;
+    border-color: var(--c-primary, #1677ff);
+  }
+
+  &.is-active {
+    opacity: 1;
+    border-color: var(--c-primary, #1677ff);
+    background: var(--c-primary-soft, rgb(22 119 255 / 6%));
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__name {
+    font-size: 0.84rem;
+  }
+
+  &__pain {
+    font-size: 0.76rem;
+    line-height: 1.6;
+    color: var(--c-text-2, #000000a6);
+  }
+
+  &__caps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    .ant-tag {
+      margin-inline-end: 0;
+      font-size: 0.68rem;
+    }
+  }
+
+  &__input {
+    display: block;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--c-bg-card, #fff);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    line-height: 1.55;
+    color: var(--c-text-2, #000000a6);
+  }
+
+  &__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+
+    > .ant-typography {
+      flex: 1 1 100%;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ant-btn {
+      font-size: 0.72rem;
+    }
+  }
+}
+
+/* ——— 会话侧栏（历史会话列表） ———
+   布局：侧栏固定 232px 宽 + 主区自适应；窄屏时侧栏落到底部占满。
+   选中项高亮（背景 + 左边框），未选中项变淡 —— 与全站交互一致。 */
+.agent-conv {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 232px;
+  flex: 0 0 232px;
+  max-height: 560px;
+  padding: 12px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--c-border-soft, #f0f0f0);
+  background: var(--c-bg-soft, #fafafa);
+
+  &__head {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* 标题行：栏目名 + 会话数（数量在服务端列表里数出来，不是写死的） */
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 2px;
+  }
+
+  &__brandname {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--c-text-1, #000000e6);
+  }
+
+  &__count {
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    line-height: 18px;
+    text-align: center;
+    color: var(--c-text-3, #00000073);
+    background: var(--c-border-soft, #f0f0f0);
+  }
+
+  &__search {
+    border-radius: 8px;
+  }
+
+  &__searchicon {
+    color: var(--c-text-3, #00000073);
+    font-size: 0.78rem;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  /* 时间分组：今天 / 昨天 / 更早（bucket 由服务端算好下发） */
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__grouplabel {
+    padding: 2px 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--c-text-3, #00000073);
+  }
+
+  &__hint {
+    font-size: 0.78rem;
+  }
+
+  &__item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 8px 8px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+
+    &:hover {
+      background: var(--c-card, #fff);
+      border-color: var(--c-border-soft, #f0f0f0);
+    }
+
+    /* 选中项：高亮底色 + 左侧强调条；其余项保持朴素 */
+    &.is-active {
+      background: var(--c-card, #fff);
+      border-color: var(--c-primary, #1677ff);
+      box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.12);
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 10px;
+        bottom: 10px;
+        width: 3px;
+        border-radius: 0 3px 3px 0;
+        background: var(--c-primary, #1677ff);
+      }
+
+      .agent-conv__title {
+        color: var(--c-primary, #1677ff);
+        font-weight: 600;
+      }
+    }
+  }
+
+  &__pick {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.82rem;
+    color: var(--c-text-1, #000000e6);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__icon {
+    font-size: 0.78rem;
+    color: var(--c-text-3, #00000073);
+  }
+
+  &__preview {
+    font-size: 0.72rem;
+    color: var(--c-text-3, #00000073);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 轮次数 + 时间：一眼看出哪段聊得多、哪段是刚才的 */
+  &__stats {
+    font-size: 0.66rem;
+    color: var(--c-text-3, #00000073);
+    opacity: 0.85;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__ops {
+    flex: 0 0 auto;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+
+    .ant-btn {
+      padding-inline: 4px;
+      font-size: 0.74rem;
+    }
+  }
+
+  &__item:hover &__ops,
+  &__item.is-active &__ops {
+    opacity: 1;
+  }
+
+  &__badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    margin: 0;
+    transform: scale(0.86);
+    transform-origin: top right;
+    pointer-events: none;
+  }
+}
+
+/* 工作台布局：侧栏 + 主区并排（两个案例页共用）
+   两侧等高：侧栏与聊天窗口一起撑开，避免「左边矮一截」的拼装感 */
+.agent-workbench {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  flex-wrap: wrap;
+
+  &__main {
+    flex: 1 1 520px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 900px) {
+  .agent-conv {
+    width: 100%;
+    flex: 1 1 100%;
+    max-height: 280px;
   }
 }

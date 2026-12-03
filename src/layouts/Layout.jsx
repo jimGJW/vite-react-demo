@@ -8,38 +8,32 @@
  * 新分组需同步登记进 NAV_GROUP_KEYS 才会自动为老用户展开。
  * 子应用功能菜单由 qiankun props.registerMenu 动态注册，离开宿主页即清空。
  * 改坏影响：全站导航、页面标题、阅读进度条与子应用联动同时失效。
- * 依赖/插件：antd + @ant-design/icons（菜单/按钮/下拉等 UI；React 19 需
- * v5-patch-for-react-19 补丁，已在 main.jsx 引入）。
+ * 依赖/插件：antd + @ant-design/icons（仅按钮/下拉等操作图标）；侧栏导航图标
+ * 统一用本地彩色 ColorIcon（icons.js 由 scripts/color-icons-gen.mjs 离线生成，
+ * 不依赖外网 iconfont）；React 19 需 v5-patch-for-react-19 补丁，已在 main.jsx 引入。
  */
-import { useEffect, useMemo, useRef, useState, Fragment } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, Fragment } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Menu, Button, Avatar, Dropdown, Typography, Tooltip, Badge } from 'antd'
+import { Menu, Button, Avatar, Dropdown, Typography, Tooltip, Badge, Input, Select } from 'antd'
 import {
-  HomeOutlined, RobotOutlined, AudioOutlined, AimOutlined,
-  ToolOutlined, ScanOutlined, DesktopOutlined, FormOutlined,
-  BgColorsOutlined, BarChartOutlined, DashboardOutlined, AppstoreOutlined, FieldTimeOutlined,
-  CodeOutlined, BellOutlined, TableOutlined, LockOutlined, CodepenOutlined,
-  ExperimentOutlined, InfoCircleOutlined,
-  MenuFoldOutlined, MenuUnfoldOutlined,
-  EyeInvisibleOutlined, EyeOutlined,
-  LogoutOutlined, ThunderboltOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  EyeInvisibleOutlined,
+  EyeOutlined,
+  LogoutOutlined,
+  ThunderboltOutlined,
   DownOutlined,
-  ApiOutlined, InteractionOutlined, ShareAltOutlined,
-  TeamOutlined, PartitionOutlined, AimOutlined as AimO2,
-  FundProjectionScreenOutlined,
-  DeploymentUnitOutlined,
-  MessageOutlined,
-  BulbOutlined, RocketOutlined,
-  SafetyCertificateOutlined, NodeIndexOutlined,
-  HighlightOutlined, StarOutlined, HeatMapOutlined, CompassOutlined, BlockOutlined,
-  VideoCameraOutlined, GlobalOutlined, EnvironmentOutlined, RadarChartOutlined,
-  HistoryOutlined, CheckOutlined, MenuOutlined,
-  ReadOutlined, FunctionOutlined, BookOutlined, FileSearchOutlined,
-  ClusterOutlined, ApartmentOutlined, BranchesOutlined, GoldOutlined,
-  FireOutlined, SunOutlined, MoonOutlined, NumberOutlined,
+  VideoCameraOutlined,
+  GlobalOutlined,
+  HistoryOutlined,
+  CheckOutlined,
+  MenuOutlined,
+  SearchOutlined,
 } from '@ant-design/icons'
+import ColorIcon from '../components/ColorIcon/index.jsx'
 import { useAuth } from '../contexts/useAuth.js'
 import Assistants from '../components/Assistants/index.jsx'
+import MenuLocator from '@components/MenuLocator'
 import { useI18n, LANGUAGES, pickText } from '../i18n/index.js'
 import { PeriodTag } from '../components/Changelog/PeriodTag.jsx'
 import { ChangelogDrawer } from '../components/Changelog/ChangelogDrawer.jsx'
@@ -47,8 +41,18 @@ import { useChangelog } from '../contexts/ChangelogContext.jsx'
 import { useSubApps } from '../contexts/SubAppContext.jsx'
 import { PageTransition } from '../motion/index.jsx'
 import { buildHeaderPanelSections } from './headerPanel.js'
+import { filterNavItems, filterByRelease, collectGroupKeys } from './navSearch.js'
+import {
+  flattenNavItems, findNavEntry, readNavRecent, writeNavRecent,
+  pushNavRecent, NAV_RECENT_LIMIT,
+} from './navLocate.js'
 import { MICRO_APPS } from '../micros/config.js'
 import { ROUTE_RELEASES, getRelease, RELEASES, TOTAL_CHANGES } from '../components/Changelog/releases.js'
+import { LEGACY_MANIFEST } from '../lib/legacy/manifest.js'
+import { titleOf } from '../lib/legacy/projectCode.js'
+import { LEGACY_HUB_ITEMS } from '../lib/legacy/hub.js'
+import { getPageMeta } from '../lib/pageMeta.js'
+import { SCREEN_ENABLED } from '../bigscreen/config.js'
 import './Layout.scss'
 
 const { Text } = Typography
@@ -56,8 +60,16 @@ const { Text } = Typography
 /* —— 分组 key 与语言无关（localStorage 迁移逻辑复用），单独抽出 —— */
 const NAV_GROUP_KEYS = [
   'group-ai', 'group-agentlab', 'group-agentlab-docs', 'group-agentlab-split', 'group-agentscope', 'group-learn', 'group-zhen', 'group-toolbox',
-  'group-compare', 'group-case', 'group-creative', 'group-databoards', 'group-dataviz', 'group-micro',
+  'group-compare', 'group-case', 'group-creative', 'group-databoards', 'group-dataviz', 'group-micro', 'group-legacy',
 ]
+
+/* —— 存量项目侧栏：五个模块作为菜单项，不再逐个列项目 / 不再铺页内 tabbar ——
+   ⚠ 12/01 用户要求「不要那么多 menu」：原来家族 + 47 个项目名铺成二级菜单；
+   ⚠ 12/02 十七轮曾把五模块收成页内一条 sticky tabbar；十八轮用户反馈
+     「tabbar 做成 menu 里更合适，现在四不像」——五模块回归侧栏菜单，
+     路由清单仍只从 hub.js 的 LEGACY_HUB_ITEMS 派生。
+   ⚠ 子应用 Vue 不在 React 主站显示，只统计 host='react' 的项目。 */
+const LEGACY_REACT_COUNT = LEGACY_MANIFEST.filter((p) => p.host === 'react').length
 
 /* —— 导航配置：icon 全部用 antd 图标组件，label 经 t() 取多语言文案 —— */
 /**
@@ -67,15 +79,15 @@ const NAV_GROUP_KEYS = [
  */
 function buildNavItems(t) {
   return [
-    { key: '/', icon: <HomeOutlined />, label: t('nav.home') },
+    { key: '/', icon: <ColorIcon name="Home" />, label: t('nav.home') },
     {
       /* AI 助手：对话 / 分享 / 语音 / 执行控制台，全部走 Agent 能力 */
-      key: 'group-ai', icon: <RobotOutlined />, label: t('nav.groupAi'),
+      key: 'group-ai', icon: <ColorIcon name="Robot" />, label: t('nav.groupAi'),
       children: [
-        { key: '/chatbot', icon: <MessageOutlined />, label: t('nav.chatbot') },
-        { key: '/share', icon: <ShareAltOutlined />, label: t('nav.share') },
-        { key: '/voice', icon: <AudioOutlined />, label: t('nav.voice') },
-        { key: '/agent', icon: <AimOutlined />, label: t('nav.agent') },
+        { key: '/chatbot', icon: <ColorIcon name="Message" />, label: t('nav.chatbot') },
+        { key: '/share', icon: <ColorIcon name="ShareAlt" />, label: t('nav.share') },
+        { key: '/voice', icon: <ColorIcon name="Audio" />, label: t('nav.voice') },
+        { key: '/agent', icon: <ColorIcon name="Aim" />, label: t('nav.agent') },
       ],
     },
     {
@@ -84,30 +96,32 @@ function buildNavItems(t) {
          ② 通用 AI 指南仍留在「智学馆」的 /ai-guide，这里只放 AG-UI / A2UI 专属六份，
             两组职责分开，不再两边重复同一个入口。
          文档项的 key 带 ?doc=xxx —— 点进去直接落到 /ai-guide 的对应那一份。 */
-      key: 'group-agentlab', icon: <NodeIndexOutlined />, label: t('nav.groupAgentLab'),
+      key: 'group-agentlab', icon: <ColorIcon name="NodeIndex" />, label: t('nav.groupAgentLab'),
       children: [
-        { key: '/ag-ui', icon: <ApiOutlined />, label: t('nav.agui') },
-        { key: '/a2ui', icon: <InteractionOutlined />, label: t('nav.a2ui') },
-        { key: '/agent-lab', icon: <AimOutlined />, label: t('nav.agentLab') },
-        { key: '/kb-qa', icon: <FileSearchOutlined />, label: t('nav.kbQa') },
+        { key: '/ag-ui', icon: <ColorIcon name="Api" />, label: t('nav.agui') },
+        { key: '/ag-ui-cases', icon: <ColorIcon name="Message" />, label: 'AG-UI 案例对话' },
+        { key: '/a2ui', icon: <ColorIcon name="Interaction" />, label: t('nav.a2ui') },
+        { key: '/a2ui-cases', icon: <ColorIcon name="Message" />, label: 'A2UI 案例对话' },
+        { key: '/agent-lab', icon: <ColorIcon name="Aim" />, label: t('nav.agentLab') },
+        { key: '/kb-qa', icon: <ColorIcon name="FileSearch" />, label: t('nav.kbQa') },
         {
           /* 分离模式：一份集中比较页 + 六个范式独立页，每页一台真功能工作台 */
           key: 'group-agentlab-split',
-          icon: <ApartmentOutlined />,
+          icon: <ColorIcon name="Apartment" />,
           label: t('nav.patternGroup'),
           children: [
-            { key: '/backend-patterns', icon: <AppstoreOutlined />, label: t('nav.backendPatterns') },
-            { key: '/pattern-typed-contract', icon: <CodeOutlined />, label: t('nav.patternTypedContract') },
-            { key: '/pattern-bff', icon: <ClusterOutlined />, label: t('nav.patternBff') },
-            { key: '/pattern-rsc', icon: <ThunderboltOutlined />, label: t('nav.patternRsc') },
-            { key: '/pattern-event-sourcing', icon: <HistoryOutlined />, label: t('nav.patternEventSourcing') },
-            { key: '/pattern-crdt', icon: <BranchesOutlined />, label: t('nav.patternCrdt') },
-            { key: '/pattern-sdui', icon: <SafetyCertificateOutlined />, label: t('nav.patternSdui') },
+            { key: '/backend-patterns', icon: <ColorIcon name="Appstore" />, label: t('nav.backendPatterns') },
+            { key: '/pattern-typed-contract', icon: <ColorIcon name="Code" />, label: t('nav.patternTypedContract') },
+            { key: '/pattern-bff', icon: <ColorIcon name="Cluster" />, label: t('nav.patternBff') },
+            { key: '/pattern-rsc', icon: <ColorIcon name="Thunderbolt" />, label: t('nav.patternRsc') },
+            { key: '/pattern-event-sourcing', icon: <ColorIcon name="History" />, label: t('nav.patternEventSourcing') },
+            { key: '/pattern-crdt', icon: <ColorIcon name="Branches" />, label: t('nav.patternCrdt') },
+            { key: '/pattern-sdui', icon: <ColorIcon name="SafetyCertificate" />, label: t('nav.patternSdui') },
           ],
         },
         {
           key: 'group-agentlab-docs',
-          icon: <ReadOutlined />,
+          icon: <ColorIcon name="Read" />,
           label: t('nav.agentLabDocs'),
           children: [
             { key: '/ai-guide?doc=agentuithreelists', label: '三张清单速查' },
@@ -126,36 +140,36 @@ function buildNavItems(t) {
     {
       /* Agent 框架 / 平台接入演示：前后端物理分离，后端为 Python 服务，前端只走 /api/* 接口。
          Microsoft IQ 是企业上下文层（非推理框架），与三框架并列便于横向对照 */
-      key: 'group-agentscope', icon: <RobotOutlined />, label: 'Agent 框架',
+      key: 'group-agentscope', icon: <ColorIcon name="Robot" />, label: 'Agent 框架',
       children: [
-        { key: '/agent-scope', icon: <CodeOutlined />, label: 'AgentScope 接入' },
-        { key: '/haeness-agent', icon: <CodeOutlined />, label: 'HaenessAgent 接入' },
-        { key: '/react-agent', icon: <CodeOutlined />, label: 'ReActAgent 接入' },
-        { key: '/msiq', icon: <CodeOutlined />, label: 'Microsoft IQ 接入' },
+        { key: '/agent-scope', icon: <ColorIcon name="Code" />, label: 'AgentScope 接入' },
+        { key: '/haeness-agent', icon: <ColorIcon name="Code" />, label: 'HaenessAgent 接入' },
+        { key: '/react-agent', icon: <ColorIcon name="Code" />, label: 'ReActAgent 接入' },
+        { key: '/msiq', icon: <ColorIcon name="Code" />, label: 'Microsoft IQ 接入' },
       ],
     },
     {
       /* 智学馆（原「学习类目」）：置于菜单顶层，把散落在 AI 与工具箱里的「学习向」入口
          归并到一处——文档归类（AI 指南）、知识点总结（Agent 实验室）、知识点教学（React Hooks）、
          函数图谱、以及两类快捷入口（命令面板 / 快捷助手），免得用户到处找。 */
-      key: 'group-learn', icon: <BookOutlined />, label: t('nav.groupLearn'),
+      key: 'group-learn', icon: <ColorIcon name="Book" />, label: t('nav.groupLearn'),
       children: [
-        { key: '/ai-guide', icon: <ReadOutlined />, label: t('nav.aiGuide') },
-        { key: '/react-hooks', icon: <BulbOutlined />, label: t('nav.reactHooks') },
-        { key: '/functions', icon: <FunctionOutlined />, label: t('nav.functions') },
-        { key: '/command-palette', icon: <CodeOutlined />, label: t('nav.commandPalette') },
-        { key: '/assistant-demo', icon: <ThunderboltOutlined />, label: t('nav.assistantDemo') },
+        { key: '/ai-guide', icon: <ColorIcon name="Read" />, label: t('nav.aiGuide') },
+        { key: '/react-hooks', icon: <ColorIcon name="Bulb" />, label: t('nav.reactHooks') },
+        { key: '/functions', icon: <ColorIcon name="Function" />, label: t('nav.functions') },
+        { key: '/command-palette', icon: <ColorIcon name="Code" />, label: t('nav.commandPalette') },
+        { key: '/assistant-demo', icon: <ColorIcon name="Thunderbolt" />, label: t('nav.assistantDemo') },
       ],
     },
     {
       /* 阵法（原「洪荒三阵」）：数术序列一元…九宫九阵（太一→阴阳→天地人→太少阴阳→五行→
          六道→七曜→八卦→洛书九宫）+ 洪荒小说招牌二阵（周天星斗 / 十二都天神煞）。
          独立成顶级分组：十一座阵各自成页，另有 /honghuang 总览页做入口与考据索引。 */
-      key: 'group-zhen', icon: <ClusterOutlined />, label: t('nav.groupZhen'),
+      key: 'group-zhen', icon: <ColorIcon name="Cluster" />, label: t('nav.groupZhen'),
       children: [
-        { key: '/honghuang', icon: <PartitionOutlined />, label: t('nav.honghuang') },
-        { key: '/zhen-war', icon: <ThunderboltOutlined />, label: t('nav.zhenWar') },
-        { key: '/trilogy', icon: <HighlightOutlined />, label: t('nav.trilogy') },
+        { key: '/honghuang', icon: <ColorIcon name="Partition" />, label: t('nav.honghuang') },
+        { key: '/zhen-war', icon: <ColorIcon name="Thunderbolt" />, label: t('nav.zhenWar') },
+        { key: '/trilogy', icon: <ColorIcon name="Highlight" />, label: t('nav.trilogy') },
         {
           key: '__sep-zhen-sequence__',
           disabled: true,
@@ -168,15 +182,15 @@ function buildNavItems(t) {
             </span>
           ),
         },
-        { key: '/zhen-yiyuan', icon: <ClusterOutlined />, label: t('nav.zhenYiyuan') },
-        { key: '/zhen-liangyi', icon: <ApartmentOutlined />, label: t('nav.zhenLiangyi') },
-        { key: '/zhen-sancai', icon: <BranchesOutlined />, label: t('nav.zhenSancai') },
-        { key: '/zhen-sixiang', icon: <GoldOutlined />, label: t('nav.zhenSixiang') },
-        { key: '/zhen-wuxing', icon: <FireOutlined />, label: t('nav.zhenWuxing') },
-        { key: '/zhen-liudao', icon: <NodeIndexOutlined />, label: t('nav.zhenLiudao') },
-        { key: '/zhen-qixing', icon: <SunOutlined />, label: t('nav.zhenQixing') },
-        { key: '/zhen-bagua', icon: <MoonOutlined />, label: t('nav.zhenBagua') },
-        { key: '/zhen-jiugong', icon: <NumberOutlined />, label: t('nav.zhenJiugong') },
+        { key: '/zhen-yiyuan', icon: <ColorIcon name="Cluster" />, label: t('nav.zhenYiyuan') },
+        { key: '/zhen-liangyi', icon: <ColorIcon name="Apartment" />, label: t('nav.zhenLiangyi') },
+        { key: '/zhen-sancai', icon: <ColorIcon name="Branches" />, label: t('nav.zhenSancai') },
+        { key: '/zhen-sixiang', icon: <ColorIcon name="Gold" />, label: t('nav.zhenSixiang') },
+        { key: '/zhen-wuxing', icon: <ColorIcon name="Fire" />, label: t('nav.zhenWuxing') },
+        { key: '/zhen-liudao', icon: <ColorIcon name="NodeIndex" />, label: t('nav.zhenLiudao') },
+        { key: '/zhen-qixing', icon: <ColorIcon name="Sun" />, label: t('nav.zhenQixing') },
+        { key: '/zhen-bagua', icon: <ColorIcon name="Moon" />, label: t('nav.zhenBagua') },
+        { key: '/zhen-jiugong', icon: <ColorIcon name="Number" />, label: t('nav.zhenJiugong') },
         {
           key: '__sep-zhen-novel__',
           disabled: true,
@@ -189,32 +203,35 @@ function buildNavItems(t) {
             </span>
           ),
         },
-        { key: '/zhen-xingdou', icon: <StarOutlined />, label: t('nav.zhenXingdou') },
-        { key: '/zhen-dutian', icon: <BlockOutlined />, label: t('nav.zhenDutian') },
+        { key: '/zhen-xingdou', icon: <ColorIcon name="Star" />, label: t('nav.zhenXingdou') },
+        { key: '/zhen-dutian', icon: <ColorIcon name="Block" />, label: t('nav.zhenDutian') },
       ],
     },
     {
-      key: 'group-toolbox', icon: <ToolOutlined />, label: t('nav.groupToolbox'),
+      key: 'group-toolbox', icon: <ColorIcon name="Tool" />, label: t('nav.groupToolbox'),
       children: [
-        { key: '/scan', icon: <ScanOutlined />, label: t('nav.scan') },
-        { key: '/kit', icon: <ThunderboltOutlined />, label: t('nav.kit') },
-        { key: '/studio', icon: <CodepenOutlined />, label: t('nav.studio') },
-        { key: '/templates', icon: <AppstoreOutlined />, label: t('nav.templates') },
-  { key: '/utils', icon: <ToolOutlined />, label: t('nav.utils') },
-        { key: '/embed', icon: <DesktopOutlined />, label: t('nav.embed') },
-        { key: '/form-builder', icon: <FormOutlined />, label: t('nav.formBuilder') },
-        { key: '/theme', icon: <BgColorsOutlined />, label: t('nav.theme') },
-        { key: '/charts', icon: <BarChartOutlined />, label: t('nav.charts') },
-        { key: '/echarts', icon: <DashboardOutlined />, label: t('nav.echarts') },
-        { key: '/notify', icon: <BellOutlined />, label: t('nav.notify') },
-        { key: '/data-table', icon: <TableOutlined />, label: t('nav.dataTable') },
-        { key: '/login', icon: <LockOutlined />, label: t('nav.login') },
+        { key: '/scan', icon: <ColorIcon name="Scan" />, label: t('nav.scan') },
+        { key: '/kit', icon: <ColorIcon name="Thunderbolt" />, label: t('nav.kit') },
+        { key: '/studio', icon: <ColorIcon name="Codepen" />, label: t('nav.studio') },
+        { key: '/templates', icon: <ColorIcon name="Appstore" />, label: t('nav.templates') },
+        /* Uiverse Galaxy 专题：指南 + 真实组件展厅，中文直给（不新增 i18n 键） */
+        { key: '/galaxy', icon: <ColorIcon name="Appstore" />, label: 'Galaxy 使用指南' },
+        { key: '/galaxy-demo', icon: <ColorIcon name="Highlight" />, label: 'Galaxy 组件展厅' },
+  { key: '/utils', icon: <ColorIcon name="Tool" />, label: t('nav.utils') },
+        { key: '/embed', icon: <ColorIcon name="Desktop" />, label: t('nav.embed') },
+        { key: '/form-builder', icon: <ColorIcon name="Form" />, label: t('nav.formBuilder') },
+        { key: '/theme', icon: <ColorIcon name="BgColors" />, label: t('nav.theme') },
+        { key: '/charts', icon: <ColorIcon name="BarChart" />, label: t('nav.charts') },
+        { key: '/echarts', icon: <ColorIcon name="Dashboard" />, label: t('nav.echarts') },
+        { key: '/notify', icon: <ColorIcon name="Bell" />, label: t('nav.notify') },
+        { key: '/data-table', icon: <ColorIcon name="Table" />, label: t('nav.dataTable') },
+        { key: '/login', icon: <ColorIcon name="Lock" />, label: t('nav.login') },
       ],
     },
     {
-      key: 'group-compare', icon: <FundProjectionScreenOutlined />, label: t('nav.groupCompare'),
+      key: 'group-compare', icon: <ColorIcon name="FundProjectionScreen" />, label: t('nav.groupCompare'),
       children: [
-        { key: '/antd', icon: <AppstoreOutlined />, label: t('nav.antd') },
+        { key: '/antd', icon: <ColorIcon name="Appstore" />, label: t('nav.antd') },
         {
           key: '__sep-compare__',
           disabled: true,
@@ -227,63 +244,62 @@ function buildNavItems(t) {
             </span>
           ),
         },
-        { key: '/compare-parent-child', icon: <ApiOutlined />, label: t('nav.parentChild') },
-        { key: '/compare-two-way', icon: <InteractionOutlined />, label: t('nav.twoWay') },
-        { key: '/compare-provide', icon: <ShareAltOutlined />, label: t('nav.provide') },
-        { key: '/compare-state', icon: <TeamOutlined />, label: t('nav.state') },
-        { key: '/compare-slot', icon: <PartitionOutlined />, label: t('nav.slot') },
-        { key: '/compare-ref', icon: <AimO2 />, label: t('nav.ref') },
+        { key: '/compare-parent-child', icon: <ColorIcon name="Api" />, label: t('nav.parentChild') },
+        { key: '/compare-two-way', icon: <ColorIcon name="Interaction" />, label: t('nav.twoWay') },
+        { key: '/compare-provide', icon: <ColorIcon name="ShareAlt" />, label: t('nav.provide') },
+        { key: '/compare-state', icon: <ColorIcon name="Team" />, label: t('nav.state') },
+        { key: '/compare-slot', icon: <ColorIcon name="Partition" />, label: t('nav.slot') },
+        { key: '/compare-ref', icon: <ColorIcon name="Aim" />, label: t('nav.ref') },
       ],
     },
     {
-      key: 'group-case', icon: <ExperimentOutlined />, label: t('nav.groupCase'),
+      key: 'group-case', icon: <ColorIcon name="Experiment" />, label: t('nav.groupCase'),
       children: [
-        { key: '/perf-lab', icon: <RocketOutlined />, label: t('nav.perfLab') },
-        { key: '/error-boundary', icon: <SafetyCertificateOutlined />, label: t('nav.errorBoundary') },
-        { key: '/state-machine', icon: <NodeIndexOutlined />, label: t('nav.stateMachine') },
-        { key: '/web-api', icon: <ApiOutlined />, label: t('nav.webApi') },
+        { key: '/perf-lab', icon: <ColorIcon name="Rocket" />, label: t('nav.perfLab') },
+        { key: '/error-boundary', icon: <ColorIcon name="SafetyCertificate" />, label: t('nav.errorBoundary') },
+        { key: '/state-machine', icon: <ColorIcon name="NodeIndex" />, label: t('nav.stateMachine') },
+        { key: '/web-api', icon: <ColorIcon name="Api" />, label: t('nav.webApi') },
       ],
     },
     {
       /* 创意分组：与两个子应用的「创意」分组一一对应（同一批 demo 三端各写一遍），
          便于横向对照 React / Vue / Angular 三套框架的写法差异 */
-      key: 'group-creative', icon: <HighlightOutlined />, label: t('nav.groupCreative'),
+      key: 'group-creative', icon: <ColorIcon name="Highlight" />, label: t('nav.groupCreative'),
       children: [
-        { key: '/creative', icon: <StarOutlined />, label: t('nav.creative') },
-        { key: '/data-viz', icon: <HeatMapOutlined />, label: t('nav.dataViz') },
-        { key: '/orbit', icon: <CompassOutlined />, label: t('nav.orbit') },
-        { key: '/stars', icon: <RadarChartOutlined />, label: t('nav.stars') },
-        { key: '/playground', icon: <BlockOutlined />, label: t('nav.playground') },
+        { key: '/creative', icon: <ColorIcon name="Star" />, label: t('nav.creative') },
+        { key: '/data-viz', icon: <ColorIcon name="HeatMap" />, label: t('nav.dataViz') },
+        { key: '/orbit', icon: <ColorIcon name="Compass" />, label: t('nav.orbit') },
+        { key: '/stars', icon: <ColorIcon name="RadarChart" />, label: t('nav.stars') },
+        { key: '/playground', icon: <ColorIcon name="Block" />, label: t('nav.playground') },
       ],
     },
     {
       /* 数据看板分组：深空 / 地球 / 海洋 / 时间版本——「天上、地下、海洋、时间」四位一体。
          与「控制台」同级的顶级分组（原先挤在「创意」分组尾部，现独立成组便于发现） */
-      key: 'group-databoards', icon: <BarChartOutlined />, label: t('nav.groupDataboards'),
+      key: 'group-databoards', icon: <ColorIcon name="BarChart" />, label: t('nav.groupDataboards'),
       children: [
-        { key: '/astro', icon: <GlobalOutlined />, label: t('nav.astro') },
-        { key: '/geo', icon: <EnvironmentOutlined />, label: t('nav.geo') },
-        { key: '/ocean', icon: <RadarChartOutlined />, label: t('nav.ocean') },
+        { key: '/astro', icon: <ColorIcon name="Global" />, label: t('nav.astro') },
+        { key: '/geo', icon: <ColorIcon name="Environment" />, label: t('nav.geo') },
+        { key: '/ocean', icon: <ColorIcon name="RadarChart" />, label: t('nav.ocean') },
         /* 时空档案：三大看板 18 个数据源的时间档案 + 聚合名词库（模糊检索） */
-        { key: '/timeline', icon: <FieldTimeOutlined />, label: t('nav.timeline') },
+        { key: '/timeline', icon: <ColorIcon name="FieldTime" />, label: t('nav.timeline') },
       ],
     },
-    {
-      /* 数据可视化大屏展厅：Downloads 里的 30 款大屏项目已组件化整理入项目，
-         进展厅后可按卡片进入固定 1920×1080 画布预览（首个 01 已改为 React 组件，
-         其余先按原页 iframe 还原预览，待续组件化） */
-      key: 'group-dataviz', icon: <DesktopOutlined />, label: '数据大屏',
+    /* 数据可视化大屏展厅：仅「大屏模式」启动才显示分组（开关见 bigscreen/config.js）。
+       30 款大屏已全部改为 React 组件（30/30），进入后按卡片等比预览，无 iframe 残留 */
+    ...(SCREEN_ENABLED ? [{
+      key: 'group-dataviz', icon: <ColorIcon name="Desktop" />, label: '数据大屏',
       children: [
-        { key: '/data-viz-gallery', icon: <AppstoreOutlined />, label: '大屏展厅' },
-        { key: '/data-viz-editor', icon: <CodeOutlined />, label: '大屏编辑器' },
+        { key: '/data-viz-gallery', icon: <ColorIcon name="Appstore" />, label: '大屏展厅' },
+        { key: '/data-viz-editor', icon: <ColorIcon name="Code" />, label: '大屏编辑器' },
       ],
-    },
+    }] : []),
     {
       /* 子应用固定入口：启动 npm run dev:all 后，点这两项直达独立宿主页，
          进入即自动加载对应子应用；加载后子应用自身的功能菜单会动态追加到侧边栏 */
-      key: 'group-micro', icon: <DeploymentUnitOutlined />, label: t('nav.groupMicro'),
+      key: 'group-micro', icon: <ColorIcon name="DeploymentUnit" />, label: t('nav.groupMicro'),
       children: [
-        { key: '/micro-frontend', icon: <PartitionOutlined />, label: t('nav.microFrontend') },
+        { key: '/micro-frontend', icon: <ColorIcon name="Partition" />, label: t('nav.microFrontend') },
         {
           key: '/micro-vue',
           icon: <span className="micro-dot" style={{ background: '#42b883' }} />,
@@ -296,9 +312,20 @@ function buildNavItems(t) {
         },
       ],
     },
-    { key: '/dashboard', icon: <DashboardOutlined />, label: t('nav.dashboard') },
-    { key: '/test-center', icon: <ExperimentOutlined />, label: t('nav.testCenter') },
-    { key: '/about', icon: <InfoCircleOutlined />, label: t('nav.about') },
+    {
+      /* 存量项目：五个模块直接作为侧栏菜单项（用户 12/02 十八轮要求
+         「把 tabbar 做成 menu 里更合适」）。路由清单唯一真源是 hub.js，
+         这里只做 map，不重复维护五个路径；项目详情页仍归到本分组下。 */
+      key: 'group-legacy', icon: <ColorIcon name="FolderOpen" />, label: `存量项目（${LEGACY_REACT_COUNT}）`,
+      children: LEGACY_HUB_ITEMS.map((it) => ({
+        key: it.value,
+        icon: <ColorIcon name="Appstore" />,
+        label: it.label,
+      })),
+    },
+    { key: '/dashboard', icon: <ColorIcon name="Dashboard" />, label: t('nav.dashboard') },
+    { key: '/test-center', icon: <ColorIcon name="Experiment" />, label: t('nav.testCenter') },
+    { key: '/about', icon: <ColorIcon name="InfoCircle" />, label: t('nav.about') },
   ]
 }
 
@@ -318,6 +345,23 @@ function findPageTitle(items, pathname) {
     .filter((it) => it.key !== '/' && pathname.startsWith(it.key))
     .sort((a, b) => b.key.length - a.key.length)
   return prefix.length ? prefix[0].label : null
+}
+
+/* 在侧边栏 antd Menu 里按菜单 key 找到对应的 DOM 项。
+   rc-menu 的 data-menu-id 形如 `${uuid}-${key}`，用「后缀比对」而非 CSS 选择器，
+   避免 key 里的 / ? : 等字符需要转义的问题（key 形如 /ai-guide?doc=agentui、micro:vue:/kit）。
+   只在侧边栏菜单作用域内查找，避免误命中页面自身的菜单。 */
+function findSidebarMenuItem(key) {
+  if (!key || typeof document === 'undefined') return null
+  const scope = document.querySelector('.app-shell .sidebar-menu')
+  if (!scope) return null
+  const suffix = `-${key}`
+  const nodes = scope.querySelectorAll('[data-menu-id]')
+  for (const node of nodes) {
+    const id = node.getAttribute('data-menu-id') || ''
+    if (id.endsWith(suffix)) return node
+  }
+  return null
 }
 
 /* 给「路由项」追加时间段下标 icon（侧边栏文字右上角小徽标），并按当前选中的批次高亮。
@@ -413,7 +457,7 @@ function writeLayout(v) {
 export default function Layout() {
   const { pathname, search } = useLocation()
   const { user, logout } = useAuth()
-  const { selected, openChangelog } = useChangelog()
+  const { selected, setSelected, openChangelog } = useChangelog()
   const { subApps, requestSubApp } = useSubApps()
   const { t, lang, setLang } = useI18n()
   const navigate = useNavigate()
@@ -421,10 +465,35 @@ export default function Layout() {
   /* 导航项随语言重建（label 全部走 i18n 文案） */
   const navItems = useMemo(() => buildNavItems(t), [t])
 
+  /* 版本下拉选项：全部 + 14 个批次（按时间正序），颜色点 + 短日期，悬停显示完整批次名 */
+  const versionOptions = useMemo(() => [
+    { value: 'all', label: '全部版本' },
+    ...RELEASES.map((r) => ({
+      value: r.id,
+      label: (
+        <span className="nav-version-opt" title={`${r.label} ${pickText(r.title, lang)}`}>
+          <span className="nav-version-dot" style={{ background: r.color }} />
+          {r.short}
+        </span>
+      ),
+    })),
+  ], [lang])
+
   /* header 中部标题：主菜单精确/前缀匹配；子应用内部页回退到子应用标题 */
   const pageTitle = useMemo(() => {
     const fromNav = findPageTitle(navItems, pathname)
     if (fromNav) return fromNav
+    /* 存量工作台侧栏只有一个入口，另外四个模块页不在 navItems 里；
+       标题回退到已登记的 pageMeta（中文直给），否则会掉回品牌名。
+       详情页 (/legacy/<slug>) 用加密代号，与页面 H1 一致，不显示真实项目名。 */
+    if (pathname.startsWith('/legacy')) {
+      const slug = pathname.slice('/legacy/'.length)
+      if (slug && !slug.includes('/')) {
+        const project = LEGACY_MANIFEST.find((p) => p.host === 'react' && p.slug === slug)
+        if (project) return titleOf(project)
+      }
+      return getPageMeta(pathname)?.title || null
+    }
     for (const appKey of Object.keys(MICRO_APPS)) {
       const internal = subApps[appKey]?.currentPath
       if (internal && MICRO_APPS[appKey]?.hostPath === pathname) {
@@ -441,6 +510,23 @@ export default function Layout() {
   const [sidebarMode, setSidebarMode] = useState(initial.sidebarMode)
   const [headerVisible, setHeaderVisible] = useState(initial.headerVisible)
   const [openKeys, setOpenKeys] = useState(initial.openKeys)
+  /* 左侧菜单搜索词：纯前端过滤，不进 localStorage（刷新即重置为全量菜单） */
+  const [navQuery, setNavQuery] = useState('')
+
+  /* —— 菜单定位器（⌘⇧K / 顶栏「定位」按钮）——
+     解决的问题：菜单条目过百，刷新后搜索清零，翻找成本高。
+     定位器列出全量条目 → 点一下 → 展开祖先分组 + 跳路由 + 侧边栏滚动并闪烁高亮。 */
+  const [locatorOpen, setLocatorOpen] = useState(false)
+  /* 定位目标：{key, seq}；seq 递增保证重复点同一项也会重新触发滚动高亮 */
+  const [locateTarget, setLocateTarget] = useState(null)
+  const locateSeqRef = useRef(0)
+  /* 最近访问的菜单 key（首次挂载读一次 localStorage，之后由导航动作累加） */
+  const [recentHistory, setRecentHistory] = useState(() => readNavRecent())
+
+  /* 记一条最近访问（由导航事件驱动，不在 effect 里 setState） */
+  const recordRecent = useCallback((key) => {
+    setRecentHistory((prev) => pushNavRecent(key, prev))
+  }, [])
 
   // 布局状态变化后写回 localStorage，并登记「已见过分组」清单
   useEffect(() => {
@@ -486,16 +572,21 @@ export default function Layout() {
   }, [pathname])
 
   // 侧边栏三态循环：expanded → collapsed → hidden → expanded
-  const toggleSidebar = () => setSidebarMode((prev) => {
-    if (prev === 'hidden') return 'expanded'
-    if (prev === 'expanded') return 'collapsed'
-    return 'hidden'
-  })
+  // 折叠/隐藏时清空搜索，避免留下「菜单被过滤但搜索框不可见」的困惑状态
+  const toggleSidebar = () => {
+    setNavQuery('')
+    setSidebarMode((prev) => {
+      if (prev === 'hidden') return 'expanded'
+      if (prev === 'expanded') return 'collapsed'
+      return 'hidden'
+    })
+  }
   // 切换顶栏显隐（隐藏时右下角出现应急浮钮重新唤起）
   const cycleHeader = () => setHeaderVisible((v) => !v)
 
-  // 侧边栏点击：子应用菜单（micro: 前缀）走 update 定位，普通路由直接 navigate
-  const onMenuClick = ({ key }) => {
+  /* 跳转到某个菜单 key：子应用菜单（micro: 前缀）走 update 定位，普通路由直接 navigate。
+     侧边栏点击与菜单定位器共用这一条路径，保证两边行为完全一致。 */
+  const gotoMenuKey = useCallback((key) => {
     /* 子应用功能菜单：key 形如 micro:vue:/pattern/state（path 内无冒号，安全拆分） */
     if (key.startsWith('micro:')) {
       const [, appKey, ...rest] = key.split(':')
@@ -513,7 +604,14 @@ export default function Layout() {
       return
     }
     navigate(key)
-  }
+  }, [subApps, pathname, navigate, requestSubApp])
+
+  // 侧边栏点击：复位搜索后跳转，并记一条最近访问
+  const onMenuClick = useCallback(({ key }) => {
+    setNavQuery('') // 选中后复位搜索，恢复完整菜单
+    recordRecent(key)
+    gotoMenuKey(key)
+  }, [recordRecent, gotoMenuKey])
 
   /* —— 顶栏「统一菜单」浮层：数据驱动的分区面板（配置抽自 headerPanel.js）。
         后续要加别的模块链接，只需往 actions 的 items 追加一项，或新增一个 list
@@ -629,10 +727,16 @@ export default function Layout() {
     const exact = all.filter(k => k === pathname || k === fullPath)
     let keys = exact
     if (!keys.length) {
-      const prefix = all
-        .filter(k => k !== '/' && pathname.startsWith(k))
-        .sort((a, b) => b.length - a.length)
-      keys = prefix.length ? [prefix[0]] : []
+      /* 五模块页现在是侧栏里的真实菜单项，exact 已能命中；
+         只有项目详情页（/legacy/<slug>）落到分组本身。 */
+      if (pathname.startsWith('/legacy') && all.includes('/legacy/intro')) {
+        keys = ['group-legacy']
+      } else {
+        const prefix = all
+          .filter(k => k !== '/' && pathname.startsWith(k))
+          .sort((a, b) => b.length - a.length)
+        keys = prefix.length ? [prefix[0]] : []
+      }
     }
     for (const appKey of Object.keys(MICRO_APPS)) {
       const internal = subApps[appKey]?.currentPath
@@ -677,17 +781,130 @@ export default function Layout() {
       .map((k) => `group-micro-${k}`),
     [pathname, subApps],
   )
-  // 合并用户手动展开的分组与子应用自动展开的分组
-  const menuOpenKeys = useMemo(
-    () => [...new Set([...openKeys, ...microAutoOpenKeys])],
-    [openKeys, microAutoOpenKeys],
+  /* 存量分组同理：用户若曾折叠它，进入 /legacy* 时高亮项藏在折叠里，
+     等于没有当前位置反馈。只在存量路径下自动展开，不影响其它分组。 */
+  const legacyAutoOpenKeys = useMemo(
+    () => (pathname.startsWith('/legacy') ? ['group-legacy'] : []),
+    [pathname],
   )
+  // 搜索词或版本筛选生效时强制展开全部分组，否则命中项藏在折叠里等于没筛到
+  const isFiltering = Boolean(navQuery.trim()) || selected !== 'all'
+  const menuOpenKeys = useMemo(() => {
+    if (isFiltering) {
+      return [...new Set([...collectGroupKeys(navItems), ...collectGroupKeys(microMenuItems)])]
+    }
+    return [...new Set([...openKeys, ...microAutoOpenKeys, ...legacyAutoOpenKeys])]
+  }, [openKeys, microAutoOpenKeys, legacyAutoOpenKeys, isFiltering, navItems, microMenuItems])
 
   // 注入时间段下标 icon 并按选中批次高亮的菜单项（仅 antd Menu 使用），末尾拼接子应用动态菜单
-  const menuItems = useMemo(
-    () => [...decorateMenuItems(navItems, selected), ...microMenuItems],
-    [navItems, selected, microMenuItems],
+  const menuItems = useMemo(() => {
+    const q = navQuery.trim()
+    /* 先按版本筛掉不在该批次的路由，再按关键词筛（micro 菜单不参与版本表，版本筛选时隐藏） */
+    let navPart = filterByRelease(navItems, selected, ROUTE_RELEASES)
+    let microPart = selected === 'all' ? microMenuItems : []
+    if (q) {
+      navPart = filterNavItems(navPart, q)
+      microPart = filterNavItems(microPart, q)
+    }
+    return [...decorateMenuItems(navPart, selected), ...microPart]
+  }, [navItems, selected, microMenuItems, navQuery])
+
+  /* ============================================================
+     菜单定位器（MenuLocator）
+     ------------------------------------------------------------
+     一次点击要同时做完四件事，缺一件用户都会觉得「没定位到」：
+       ① 侧边栏必须是展开态 —— 否则目标项根本不渲染，滚动/高亮都无从谈起；
+       ② 清掉搜索词 —— 过滤态下菜单被裁剪，目标项可能已被筛掉；
+       ③ 展开祖先分组 —— 分组折叠时目标项藏在里面；
+       ④ 跳路由 + 把目标项滚到视野中央并闪烁 —— 让用户看见「它在这」。
+     ============================================================ */
+
+  /* 定位条目清单：主应用菜单 + 已加载子应用的动态菜单 */
+  const locateEntries = useMemo(
+    () => flattenNavItems([...navItems, ...microMenuItems]),
+    [navItems, microMenuItems],
   )
+
+  /* 当前路由对应的菜单 key（带 ?doc= 参数的文档项优先精确匹配） */
+  const currentMenuKey = useMemo(() => {
+    const full = `${pathname}${search}`
+    const hit = findNavEntry(locateEntries, full) || findNavEntry(locateEntries, pathname)
+    return hit?.key || null
+  }, [locateEntries, pathname, search])
+
+  /* 最近访问列表：当前所在页置顶，其余取历史（跨刷新保留） */
+  const recentKeys = useMemo(() => {
+    const list = currentMenuKey
+      ? [currentMenuKey, ...recentHistory.filter((k) => k !== currentMenuKey)]
+      : recentHistory
+    return list.slice(0, NAV_RECENT_LIMIT)
+  }, [currentMenuKey, recentHistory])
+
+  /* 持久化最近访问（只写不读，不触发 setState） */
+  useEffect(() => {
+    writeNavRecent(recentKeys)
+  }, [recentKeys])
+
+  /* 当前版本筛选下可见的菜单 key：目标被筛掉时定位需要先放开筛选 */
+  const visibleNavKeys = useMemo(() => {
+    const keys = new Set()
+    const walk = (arr) => arr.forEach((it) => {
+      keys.add(it.key)
+      if (Array.isArray(it.children)) walk(it.children)
+    })
+    walk(filterByRelease(navItems, selected, ROUTE_RELEASES))
+    return keys
+  }, [navItems, selected])
+
+  /* 定位动作：顶栏定位器点条目时触发 */
+  const handleLocate = useCallback((entry) => {
+    if (!entry?.key) return
+    /* ① 展开态：折叠/隐藏时侧边栏渲染不出目标项 */
+    setSidebarMode('expanded')
+    /* ② 清搜索词 */
+    setNavQuery('')
+    /* ③ 目标被版本筛选挡住时先放开筛选，否则侧边栏里根本找不到它 */
+    if (!visibleNavKeys.has(entry.key)) setSelected('all')
+    /* ④ 展开祖先分组 */
+    if (entry.ancestors?.length) {
+      setOpenKeys((prev) => [...new Set([...prev, ...entry.ancestors])])
+    }
+    /* ⑤ 分组项只定位不跳转；路由项才跳转 */
+    if (entry.type === 'route') {
+      recordRecent(entry.key)
+      gotoMenuKey(entry.key)
+    }
+    /* ⑥ 标记定位目标，交给下面的副作用做滚动 + 闪烁 */
+    locateSeqRef.current += 1
+    setLocateTarget({ key: entry.key, seq: locateSeqRef.current })
+  }, [visibleNavKeys, recordRecent, gotoMenuKey, setSelected])
+
+  /* 定位副作用：等菜单展开动画把目标项挂上 DOM，再滚动到视野中央并闪烁高亮 */
+  useEffect(() => {
+    if (!locateTarget) return undefined
+    let raf = 0
+    let tries = 0
+    let flashTimer = 0
+
+    const attempt = () => {
+      const el = findSidebarMenuItem(locateTarget.key)
+      if (el) {
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+        el.classList.add('menu-locate-flash')
+        flashTimer = window.setTimeout(() => el.classList.remove('menu-locate-flash'), 1800)
+        return
+      }
+      /* 折叠分组展开有动画，元素可能晚几帧才挂载 —— 最多重试约 0.3s */
+      tries += 1
+      if (tries < 20) raf = requestAnimationFrame(attempt)
+    }
+    raf = requestAnimationFrame(attempt)
+
+    return () => {
+      cancelAnimationFrame(raf)
+      if (flashTimer) window.clearTimeout(flashTimer)
+    }
+  }, [locateTarget])
 
   /* 侧边栏工具提示随三态切换 */
   const sidebarTip = sidebarMode === 'expanded'
@@ -721,6 +938,14 @@ export default function Layout() {
         </div>
 
         <div className="header-right">
+          {/* 菜单定位器：顶栏按钮 / ⌘⇧K 唤起，点条目直达对应菜单并高亮 */}
+          <MenuLocator
+            entries={locateEntries}
+            recentKeys={recentKeys}
+            open={locatorOpen}
+            onOpenChange={setLocatorOpen}
+            onLocate={handleLocate}
+          />
           {/* 统一入口：语言 / 功能版本时间轴 / 隐藏页眉 / 退出登录 全部收进一个下拉，
               与「退出登录」同级，header 不再散布零散按钮 */}
           <Dropdown
@@ -757,7 +982,33 @@ export default function Layout() {
             el.style.setProperty('--my', `${e.clientY - r.top}px`)
           }}
         >
+          {/* 侧边栏菜单搜索 + 功能版本筛选：均只过滤 menuItems，不触发路由跳转 */}
+          {sidebarMode === 'expanded' && (
+            <div className="sidebar-search">
+              <Input
+                allowClear
+                size="small"
+                value={navQuery}
+                onChange={(e) => setNavQuery(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Escape') setNavQuery('') }}
+                prefix={<SearchOutlined />}
+                placeholder="搜索菜单 / 路径"
+                aria-label="搜索菜单"
+              />
+              <Select
+                size="small"
+                className="sidebar-version-select"
+                value={selected}
+                onChange={(v) => setSelected(v)}
+                options={versionOptions}
+                aria-label="按功能版本筛选菜单"
+              />
+            </div>
+          )}
           <div className="sidebar-scroll">
+            {isFiltering && menuItems.length === 0 && (
+              <div className="sidebar-search__empty">当前条件下没有匹配的菜单</div>
+            )}
             <Menu
               mode="inline"
               theme="light"
@@ -795,6 +1046,8 @@ export default function Layout() {
 
         <div className="app-main-wrap">
           <main className="app-main-scroll" role="main" ref={mainRef}>
+            {/* 18 轮：五模块导航回归侧栏 menu，内容区不再铺 sticky tabbar
+                （用户反馈「四不像」）。业务域 Tab 仍由各项目页自己渲染。 */}
             <PageTransition>
               <Outlet />
             </PageTransition>

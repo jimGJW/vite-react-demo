@@ -28,6 +28,8 @@ import Provide from './pages/patterns/Provide.vue'
 import State from './pages/patterns/State.vue'
 import Slot from './pages/patterns/Slot.vue'
 import Ref from './pages/patterns/Ref.vue'
+import { LEGACY_ROUTES } from './pages/legacy/registry.js'
+import LegacyIntro from './pages/legacy/LegacyIntro.vue'
 
 /** 懒加载工具：Vite 会为每个 import() 生成独立 chunk */
 const lazy = (loader) => () => loader()
@@ -84,6 +86,69 @@ export const routes = [
     meta: { title: '创意 Playground', group: '创意' },
   },
 
+  /* —— 存量项目移植：脱敏重实现自旧仓库的 Vue 项目 ——
+     菜单里只保留 /legacy/intro 一个入口，项目清单由该页 tabbar 收敛，
+     不再把 16 个项目逐个铺开在侧栏（12/03 用户要求）。
+     手工精修的两个页面（车型配置中心 / 经销商订单工作台）先写死，
+     其余 Vue 系存量项目由 pages/legacy/registry.js 派生。
+
+     ⚠ registry.js 是**生成物**（scripts/legacy-port-vue.mjs），
+       import 必须是静态的（不能 dynamic import 一个变量路径，
+       否则 Vite 打包时无法静态分析、chunk 拆不出来）。 */
+  {
+    path: '/legacy/intro',
+    name: 'legacy-intro',
+    component: LegacyIntro,
+    meta: { title: '存量项目工作台', group: '存量移植' },
+  },
+  {
+    path: '/legacy/vehicle-config',
+    name: 'legacy-vehicle-config',
+    component: lazy(() => import('./pages/legacy/VehicleConfig/index.vue')),
+    meta: { title: '车型配置中心', group: '存量移植' },
+  },
+  {
+    path: '/legacy/dealer-workbench',
+    name: 'legacy-dealer-workbench',
+    component: lazy(() => import('./pages/legacy/DealerWorkbench/index.vue')),
+    meta: { title: '经销商订单工作台', group: '存量移植' },
+  },
+  ...LEGACY_ROUTES,
+
+  /* —— AI 协议与交互实验室（与 React 主项目 /ag-ui /a2ui /agent-lab 同构）——
+     Vue 端独立演进：协议层用组合式函数重写，场景数据本地内置，不走 React 的 catalog 接口。 */
+  {
+    path: '/ai/a2ui',
+    name: 'ai-a2ui',
+    component: lazy(() => import('./ai/pages/A2uiDemo.vue')),
+    meta: { title: 'A2UI 声明式界面协议', group: 'AI' },
+  },
+  {
+    path: '/ai/a2ui-cases',
+    name: 'ai-a2ui-cases',
+    component: lazy(() => import('./ai/pages/A2uiCases.vue')),
+    meta: { title: 'A2UI 案例对话', group: 'AI' },
+  },
+  {
+    path: '/ai/ag-ui',
+    name: 'ai-agui',
+    component: lazy(() => import('./ai/pages/AguiDemo.vue')),
+    meta: { title: 'AG-UI 事件协议', group: 'AI' },
+  },
+  {
+    path: '/ai/ag-ui-cases',
+    name: 'ai-agui-cases',
+    component: lazy(() => import('./ai/pages/AguiCases.vue')),
+    meta: { title: 'AG-UI 案例对话', group: 'AI' },
+  },
+  /* /ai/chat 为旧入口别名：与 /ai/ag-ui-cases 共用同一页面，不再单独维护薄包装 */
+  {
+    path: '/ai/chat',
+    name: 'ai-chat',
+    component: lazy(() => import('./ai/pages/AguiCases.vue')),
+    meta: { title: 'AG-UI 案例对话', group: 'AI', hidden: true },
+  },
+
   /* —— 嵌套路由：父级持有 <router-view />，子级渲染在父组件内部 —— */
   {
     path: '/nested',
@@ -138,15 +203,39 @@ export const routes = [
  * 三端（主应用侧边栏 / Vue 页内导航 / Angular 页内导航）共用同一份口径，
  * 由 utils 的 `buildNavGroups()` 消费，避免各写一遍慢慢跑偏。
  */
-export const MENU_GROUP_ORDER = ['基础', '能力', '通信', '鉴权', '创意', '其它']
+export const MENU_GROUP_ORDER = ['基础', '能力', '通信', '鉴权', '创意', 'AI', '存量移植', '其它']
 
-/** 侧边栏菜单：由 routes 自动派生（带 meta.title 且未标 hidden） */
+/**
+ * 菜单图标真源（vue-element-admin 口径）。
+ * 分组给默认图标，具体页面可覆盖；App.vue 与内嵌顶栏都读这里，不再另维护一份映射。
+ */
+export const NAV_GROUP_ICONS = {
+  基础: 'House', 能力: 'Tools', 通信: 'Connection', 鉴权: 'Lock',
+  创意: 'MagicStick', AI: 'Cpu', 存量移植: 'FolderOpened', 其它: 'Grid',
+}
+export const NAV_ICON_BY_PATH = {
+  '/': 'House', '/style': 'Brush', '/utils': 'Tools', '/composables': 'MagicStick',
+  '/kit': 'Box', '/charts': 'TrendCharts', '/table': 'Tickets', '/form': 'EditPen',
+  '/feedback': 'Message', '/directives': 'Operation', '/store': 'Coin',
+  '/patterns': 'Connection', '/pattern/parent-child': 'Rank', '/pattern/two-way': 'Sort',
+  '/pattern/provide': 'Share', '/pattern/state': 'Files', '/pattern/slot': 'Collection',
+  '/pattern/ref': 'Pointer', '/creative': 'MagicStick', '/data-viz': 'DataLine',
+  '/orbit': 'Monitor', '/playground': 'Star', '/legacy/intro': 'FolderOpened',
+  '/ai/a2ui': 'Cpu', '/ai/a2ui-cases': 'ChatLineRound', '/ai/ag-ui': 'Connection',
+  '/ai/ag-ui-cases': 'ChatLineRound', '/ai/chat': 'ChatDotRound', '/nested': 'Menu',
+  '/admin': 'Lock', '/login': 'Lock',
+}
+
+/** 侧边栏菜单：由 routes 自动派生（带 meta.title 且未标 hidden）
+ *  存量移植只保留 /legacy/intro 一个入口，项目在页面内用 tabbar 切换。 */
 export const MENU_ITEMS = routes
   .filter((r) => r.meta?.title && !r.meta.hidden)
+  .filter((r) => r.meta.group !== '存量移植' || r.path === '/legacy/intro')
   .map((r) => ({
     path: r.path,
-    label: `${r.meta.title}${r.path === '/kit' ? ' · 自有组件' : ''}`,
+    label: r.meta.title,
     group: r.meta.group,
+    icon: r.meta.icon || NAV_ICON_BY_PATH[r.path] || NAV_GROUP_ICONS[r.meta.group] || 'Grid',
   }))
 
 /** 访问日志：守卫里 append，页面可展示「路由跳转轨迹」 */

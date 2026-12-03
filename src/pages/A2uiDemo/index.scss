@@ -164,37 +164,79 @@
   margin-top: 2px;
 }
 
-/* ——— 对话式生成（输入 → 界面） ——— */
+/* ——— 对话式生成（输入 → 界面） ———
+   外壳由 chat-shell.scss 提供（头部 / 可滚动消息区 / 底部输入区），
+   这里只负责 A2UI 专属的轮次排版与生成的界面容器。 */
 .a2ui-chat {
-  &__examples,
-  &__history {
+  &__shell {
+    /* A2UI 的界面块更高（图表 / 表格 / 表单），窗口给得比 AG-UI 页更高 */
+    --chat-shell-h: 640px;
+  }
+
+  /* 消息流：多轮对话，每轮一问一答 */
+  &__stream {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
+    flex-direction: column;
+    gap: 18px;
+    flex: 1 1 auto;
+    min-height: 0;
   }
 
-  &__examples {
-    margin-bottom: 8px;
-  }
+  &__turn {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-radius: 12px;
+    transition: box-shadow 0.2s ease;
 
-  &__history {
-    margin-top: 8px;
-  }
-
-  &__chip {
-    cursor: pointer;
-    margin-inline-end: 0;
-    transition: transform 0.15s ease;
-
-    &:hover {
-      transform: translateY(-1px);
+    /* 当前轮次：左侧一道强调条，用户一眼知道在操作哪一块界面 */
+    &.is-current {
+      box-shadow: -3px 0 0 0 var(--c-primary, #1677ff);
+      padding-left: 8px;
     }
   }
 
   /* 生成的界面：给一个最小高度，切换轮次时不会跳动 */
   &__surface {
-    min-height: 168px;
-    padding: 4px 2px;
+    min-height: 120px;
+    padding: 2px;
+  }
+
+  /* 助手头像里的字母 */
+  &__glyph {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  /* 气泡里的「后续动作」区 */
+  &__examples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+}
+
+/* ——— 历史记录抽屉：一轮问答的上下对照（A2UI 与 AG-UI 共用一套类名） ——— */
+.a2ui-chat {
+  &__historyrow {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    background: var(--c-card, #fff);
+  }
+
+  &__historyq,
+  &__historya {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 0.82rem;
+    line-height: 1.55;
   }
 }

@@ -1,10 +1,12 @@
 # AG-UI / A2UI 前后端物理分层说明
+> **页面分工（11/24）**：`/ag-ui`、`/a2ui` 只讲知识与协议流程；全部具体案例与「输入一句话」对话已独立到 `/ag-ui-cases`、`/a2ui-cases`。本文中出现「下方对话 / 底部案例库」的历史描述，均按此分工理解。
+
 
 > 配套：`AG-UI-A2UI-GUIDE.md`（协议与模块地图）、`AG-UI-A2UI-CASES.md`（20 个案例解释）、
 > `AG-UI-A2UI-LEARNING.md`（严格分开的前端 10 条 / 后端 8 条 / 契约 4 条注意点）、
 > `A2UI-AGUI-PIPELINE.md`（两套 UI 的处理逻辑与流程规则：R1-R6 共用 / B1-B3 收益边界与发版判据 / A1-A9 / G1-G8 + 硬规则清单）。
 > 本文只回答一件事：**真实产品里，哪些代码跑在浏览器、哪些跑在服务器，两者怎么只通过接口说话。**
-> 演示入口：`/ag-ui`、`/a2ui`。守卫：`tests/unit/agent-boundary.test.mjs`（边界 20 条）、
+> 演示入口：知识流程 `/ag-ui`、`/a2ui`；案例对话 `/ag-ui-cases`、`/a2ui-cases`。守卫：`tests/unit/agent-boundary.test.mjs`（边界 20 条）、
 > `tests/unit/agent-learning.test.mjs`（学习注意点与新场景 10 条）。
 
 ---
@@ -47,16 +49,30 @@ src/features/agent-ui/
 │  │    turnClient.js            POST /api/agent/run（ask / resume）
 │  │    dataClient.js            GET  /api/metrics（数据接口演示，页面默认不用）
 │  │    sessionClient.js         POST /api/agent/session（会话 id 由后端下发）
+│  │                           + POST /api/agent/sessions（会话列表 / 历史 / 改名 / 删除）
+│  │    backendStatus.js         真后端探测 + 端点解析（11/25：整条会话链路同源，
+│  │                           真后端当不了会话中心则三项全走项目内 mock）
 │  ├─ hooks/                    # 把接口结果变成 React 状态
 │  │    useCatalog.js            hydrate → revalidate
 │  │    useAgUiChat.js           多轮事件流播放（默认走 turnClient，可切流式端点）
 │  │    useAgentTrace.js         前后端 console 开关状态（views 只吃它的返回值）
-│  │    useAgentThread.js        会话 id 的申请 / 持久化 / 收下服务端权威值
+│  │    useAgentThread.js        会话 id 的申请 / 持久化 / 收下服务端权威值 / 切换会话
+│  │    useConversations.js      会话列表：新建 / 切换 / 重命名 / 删除 / 取历史
+│  │                           + markDirty（内容变了重新拉列表，11/25）
 │  │    useAgUiRun.js / useFramePlayback.js / useAgentData.js
 │  └─ views/                    # 纯渲染：只吃 props、画界面、回传动作（不 import shared）
 │       A2uiSurface.jsx / ChartView.jsx / DataView.jsx / DataTable.jsx /
 │       MarkdownText.jsx / ArtifactView.jsx / WorkCaseGallery.jsx / CodeBlock.jsx /
-│       TraceControl.jsx
+│       ConversationSidebar.jsx / TraceControl.jsx
+│       chat/                     # 聊天产品骨架（11/25 UI 改造，两页共用）
+│         ChatShell.jsx            窗口外壳：头部 / 可滚动消息区 / 底部输入区
+│         ChatBubble.jsx           消息气泡：用户右对齐 / 助手左对齐 + 可嵌卡片 + 可复制
+│         ChatComposer.jsx         底部输入区：Enter 发送 / Shift+Enter 换行
+│         ChatSuggestions.jsx      空状态引导卡（示例问题收在这里）
+│         ChatDevPanel.jsx         开发者选项：端点切换 / console / 「试试这样问」三组（11/25）
+│         ChatHistoryTurn.jsx      历史轮次回填气泡（切回会话时渲染那场对话，11/25）
+│         chatPresets.js           预置问题归一化（字符串 / 案例对象两种形态，两处共用）
+│         chat-shell.scss          聊天骨架视觉（走 --c-* 主题变量）
 │
 ├─ backend/                     # 服务端进程（浏览器不许 import）
 │  ├─ data/                     # 数据层 = 数据库 / CMS / 对象存储
@@ -70,10 +86,13 @@ src/features/agent-ui/
 │  │    generalAnswer.js         任意输入的基础应答
 │  │    workCaseChat.js          案例命中、id 重绑、增量回复
 │  │    turn.js                  一份答案 → 一个完整回合
-│  │    session.js               会话登记簿：分配 / 复用 / 换新 threadId
+│  │    session.js               会话登记簿：分配 / 复用 / 换新 threadId / 轮次历史
+│  │                           + describeSessionTime（bucket / timeLabel 由后端算）
+│  │    sessionStore.js          会话落盘层（真项目是 DB / Redis，本仓库 localStorage）
+│  │    context.js               上下文继承：指代式追问 → 沿用上一轮意图
 │  │    index.js                 runAgent / resumeAgent（唯一业务门面）
 │  └─ transport/                # 传输层 = 路由 + 序列化 + HTTP server
-│       endpoints.js             23 个端点目录（url → 数据 × 档位）
+│       endpoints.js             24 个端点目录（url → 数据 × 档位）
 │       profiles.js              传输档位：延迟 / 切块 / 心跳 / 断流 / 谎报头 / 挂死
 │       server.js                resolveMockSpec() → 响应计划
 │       fetch.js                 响应计划 → 真 Response + 真 ReadableStream
@@ -226,7 +245,7 @@ createTurnClient({ fetchImpl: getMockFetch() })
 | 10 | `frontend/views` 只渲染，不接 client / hooks / backend、不自己 fetch | 静态 |
 | 11 | 六个页面文件都从 `useCatalog` 取内容 | 静态 |
 | 12 | `main.jsx` 与 `ssr-smoke.mjs` 都在挂载前调 `bootstrapRuntime()` | 静态 |
-| 13 | 目录接口真返回两份目录、例句、23 个端点与会话端点 | 真发一次 GET |
+| 13 | 目录接口真返回两份目录、例句、24 个端点与会话端点 | 真发一次 GET |
 | 14 | A2UI 默认提问真走 POST，返回带服务端重绑 `surfaceId` 的消息与 `layer` | 真发一次 POST |
 | 15 | AG-UI 拿到完整帧表；按钮 / HITL 续跑由 `resume` 接口补发 | 真发两次 POST |
 | 16 | 后端只信自己的 `DATASETS`，前端伪造无效 | 调用 `runAgent()` |
@@ -313,7 +332,7 @@ BE 不在 frontend/、条目四要素齐全**。想加一条注意点，必须�
 
 ## 九、六处 AI 页面统一内容层（11/16 补）
 
-`/ag-ui`、`/a2ui`、`/agent-lab`、`/kb-qa`、`/chatbot`、`/ai-guide` 六处页面现在共用
+`/ag-ui`、`/ag-ui-cases`、`/a2ui`、`/a2ui-cases`、`/agent-lab`、`/kb-qa`、`/chatbot`、`/ai-guide` 八处页面现在共用
 `GET /api/catalog`：前两页是 chips / 案例 / 场景脚本，后四页是知识点、回答规则、文档清单与展示文本。
 内容源统一放在 `backend/data/aiContent/`：
 

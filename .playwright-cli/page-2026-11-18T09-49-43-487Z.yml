@@ -1,0 +1,99 @@
+- generic [ref=f22e8]:
+  - generic [ref=f22e11]:
+    - generic [ref=f22e15]:
+      - heading [level=3] [ref=f22e16]
+      - list [ref=f22e17]:
+        - listitem [ref=f22e18]
+        - listitem [ref=f22e19]
+    - list [ref=f22e23]:
+      - listitem [ref=f22e24]
+      - listitem [ref=f22e25]
+      - listitem [ref=f22e26]
+    - list [ref=f22e31]:
+      - listitem [ref=f22e32]
+      - listitem [ref=f22e33]
+      - listitem [ref=f22e34]
+      - listitem [ref=f22e35]
+      - listitem [ref=f22e36]
+      - listitem [ref=f22e37]
+  - generic [ref=f22e38]:
+    - generic [ref=f22e39]:
+      - generic [ref=f22e40]:
+        - generic [ref=f22e42]:
+          - link [ref=f22e43] [cursor=pointer]:
+            - /url: /dashboard
+          - link "个人知识库" [ref=f22e54] [cursor=pointer]:
+            - /url: /dashboard/books
+        - generic [ref=f22e55]:
+          - generic [ref=f22e63]:
+            - generic "智能 AI" [ref=f22e64]
+            - img [ref=f22e75] [cursor=pointer]
+          - generic [ref=f22e77] [cursor=pointer]
+      - navigation [ref=f22e80]:
+        - generic [ref=f22e81]:
+          - generic [ref=f22e82] [cursor=pointer]:
+            - generic [ref=f22e85]: 搜索
+            - generic [ref=f22e86]: ⌘ + J
+          - generic [ref=f22e88] [cursor=pointer]
+        - generic [ref=f22e91] [cursor=pointer]: 首页
+        - generic [ref=f22e95]:
+          - generic [ref=f22e96]:
+            - generic [ref=f22e97] [cursor=pointer]: 目录
+            - generic [ref=f22e102] [cursor=pointer]
+          - tabpanel [ref=f22e107]:
+            - generic [ref=f22e111]:
+              - button [ref=f22e112] [cursor=pointer]:
+                - link "技术总纲 · vite-react-demo 工程技术全景地图" [ref=f22e113]:
+                  - /url: /wufenpang/vkgo6q/rqwur4wd2d9glhoe
+              - button [ref=f22e119] [cursor=pointer]:
+                - link "T01 · 技术栈、构建与 monorepo 工程体系" [ref=f22e120]:
+                  - /url: /wufenpang/vkgo6q/lqoh2y1kzzkqk9x6
+              - button [ref=f22e126] [cursor=pointer]:
+                - link "T02 · 路由、页面架构与全站外壳" [ref=f22e127]:
+                  - /url: /wufenpang/vkgo6q/gfrgbomqglsp2l0c
+              - button [ref=f22e133] [cursor=pointer]:
+                - link "T03 · i18n 十语种体系与治理守卫" [ref=f22e134]:
+                  - /url: /wufenpang/vkgo6q/qqfi0sl86vepd121
+              - button [ref=f22e140] [cursor=pointer]:
+                - link "T04 · 设计令牌、主题与动效中枢" [ref=f22e141]:
+                  - /url: /wufenpang/vkgo6q/dyvvp1511cgkwauu
+              - button [ref=f22e147] [cursor=pointer]:
+                - link "T05 · 路径别名体系：单一真源与三条消费链" [ref=f22e148]:
+                  - /url: /wufenpang/vkgo6q/kz5nfe4tz9rb3skg
+              - button [ref=f22e154] [cursor=pointer]:
+                - link "T06 · 可复用组件资产与 AI 助手基座" [ref=f22e155]:
+                  - /url: /wufenpang/vkgo6q/bh6f9085c072e56a
+              - button [ref=f22e161] [cursor=pointer]:
+                - link "T07 · ESLint 红线与性能工程" [ref=f22e162]:
+                  - /url: /wufenpang/vkgo6q/cgisu962u4789wmi
+              - button [ref=f22e168] [cursor=pointer]:
+                - link "T08 · qiankun 微前端三端架构" [ref=f22e169]:
+                  - /url: /wufenpang/vkgo6q/ni2via17903lh3g6
+              - button [ref=f22e175] [cursor=pointer]:
+                - link "T09 · 天·地·海·时间：四大数据看板" [ref=f22e176]:
+                  - /url: /wufenpang/vkgo6q/lku7cim9lf717eby
+              - button [ref=f22e182] [cursor=pointer]:
+                - link "T12 · 测试体系、Changelog 与工程纪律" [ref=f22e183]:
+                  - /url: /wufenpang/vkgo6q/ull4xbg06w7w9t8l
+              - button [ref=f22e189] [cursor=pointer]:
+                - link "总纲 · AG-UI / A2UI AI 工程实践知识地图" [ref=f22e190]:
+                  - /url: /wufenpang/vkgo6q/asmpydq1932l5kz9
+              - button [ref=f22e196] [cursor=pointer]:
+                - link "01 · 分层架构与工程边界（前后端物理分家）" [ref=f22e197]:
+                  - /url: /wufenpang/vkgo6q/oipsnii1xoiz670c
+              - button [ref=f22e203] [cursor=pointer]:
+                - link "02 · 两份协议：AG-UI 事件流 与 A2UI 界面消息" [ref=f22e204]:
+                  - /url: /wufenpang/vkgo6q/lbld1gvziepoynap
+              - button [ref=f22e210] [cursor=pointer]:
+                - link "03 · 会话标识 threadId/runId/surfaceId 的归属与全链路" [ref=f22e211]:
+                  - /url: /wufenpang/vkgo6q/abiaeter63xfoer5
+              - button [ref=f22e217] [cursor=pointer]:
+                - link "04 · 流程硬规则与「要不要发版」判据" [ref=f22e218]:
+                  - /url: /wufenpang/vkgo6q/hayhdkmrg1lsdgzm
+              - button [ref=f22e224] [cursor=pointer]:
+                - link "05 · 20 个真实工作场景案例手册" [ref=f22e225]:
+                  - /url: /wufenpang/vkgo6q/aspvea31ktyylcs0
+              - button [ref=f22e231] [cursor=pointer]:
+                - link "06 · 前后端分离：22 条编号化学习注意点" [ref=f22e232]:
+                  - /url: /wufenpang/vkgo6q/nvv7n3xlhgaiygrf
+    - generic [ref=f22e240] [cursor=pointer]

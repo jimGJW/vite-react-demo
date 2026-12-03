@@ -29,7 +29,7 @@ import { DATASETS, DATASET_STAMP, OPS_DATASETS, BUSINESS_DOMAINS } from '../data
 import { TRANSPORT_PROFILES } from './profiles.js'
 import { buildCatalogPayload } from '../data/catalog.js'
 import { runAgent, resumeAgent } from '../agent/index.js'
-import { openSession } from '../agent/session.js'
+import { openSession, listSessions, getSessionHistory, renameSession, deleteSession } from '../agent/session.js'
 import { traceLine } from '@/features/agent-ui/shared/trace.js'
 
 /* ------------------------------------------------------------------ *
@@ -285,11 +285,13 @@ export function resolveMockSpec(url, body = {}) {
       const output = ['a2ui', 'answer', 'markdown', 'turn', 'resume', 'auto'].includes(asked) ? asked : 'agui'
       const scope = (output === 'a2ui' || body?.scope === 'a2ui') ? 'a2ui' : 'agui'
 
-      /* HITL 续跑：前端把决策 id 送回来，服务端补发第二段剧本 */
+      /* HITL 续跑：前端把决策 id + 用户填的表单上下文送回来，服务端补发第二段剧本。
+         context 只含「用户在界面上填的值」（杯型 / 甜度 / 备注…），不含业务规则 —— 规则仍只在后端。 */
       if (output === 'resume') {
         const extra = resumeAgent(body?.caseId, body?.decision, {
           scope, threadId: body?.threadId, runId: body?.runId,
           surfaceId: body?.surfaceId, offset: Number(body?.offset) || 0,
+          context: body?.context || {},
         })
         return {
           status: 200,
@@ -368,6 +370,71 @@ export function resolveMockSpec(url, body = {}) {
         headers: applyHeaders({ ...HEADERS_JSON, 'X-Agent-Thread': opened.threadId }),
         ttfb,
         chunks: jsonChunks({ ok: true, ...opened.session, created: opened.created }, { gap }),
+      }
+    }
+
+    /* ---------- 会话列表 / 历史记录 ----------
+     * 真实产品里这是会话中心的一组接口：
+     *   GET  /api/agent/sessions?scope=agui   → 历史会话列表（侧栏渲染）
+     *   GET  /api/agent/sessions/:id/messages  → 某段会话的完整对话记录
+     *   PATCH /api/agent/sessions/:id          → 重命名
+     *   DELETE /api/agent/sessions/:id        → 删除
+     * 本仓库用一个端点 + body 里的 action 区分，避免为演示铺四个端点。
+     * 注意：会话 id 仍然由服务端分配与校验，前端只是把 id 原样带回来。 */
+    case 'sessions': {
+      const action = String(body?.action || 'list')
+      const scope = body?.scope === 'a2ui' ? 'a2ui' : 'agui'
+      if (action === 'history') {
+        const history = getSessionHistory(body?.threadId)
+        if (!history) {
+          return {
+            status: 404,
+            headers: HEADERS_JSON,
+            ttfb,
+            chunks: jsonChunks({ ok: false, error: '会话不存在或已过期' }, { gap }),
+          }
+        }
+        return {
+          status: 200,
+          headers: HEADERS_JSON,
+          ttfb,
+          chunks: jsonChunks({ ok: true, ...history }, { gap }),
+        }
+      }
+      if (action === 'rename') {
+        const renamed = renameSession(body?.threadId, body?.title)
+        if (!renamed) {
+          return {
+            status: 404,
+            headers: HEADERS_JSON,
+            ttfb,
+            chunks: jsonChunks({ ok: false, error: '会话不存在' }, { gap }),
+          }
+        }
+        return {
+          status: 200,
+          headers: HEADERS_JSON,
+          ttfb,
+          chunks: jsonChunks({ ok: true, ...renamed }, { gap }),
+        }
+      }
+      if (action === 'delete') {
+        const deleted = deleteSession(body?.threadId)
+        return {
+          status: 200,
+          headers: HEADERS_JSON,
+          ttfb,
+          chunks: jsonChunks({ ok: true, deleted, threadId: body?.threadId || null }, { gap }),
+        }
+      }
+      /* 默认：列出会话（侧栏的历史列表） */
+      const sessions = listSessions(scope)
+      { const _t = traceLine('B', `后端·会话列表：scope=${scope} 共 ${sessions.length} 段会话`); if (_t) console.log(..._t) }
+      return {
+        status: 200,
+        headers: HEADERS_JSON,
+        ttfb,
+        chunks: jsonChunks({ ok: true, scope, sessions }, { gap }),
       }
     }
 

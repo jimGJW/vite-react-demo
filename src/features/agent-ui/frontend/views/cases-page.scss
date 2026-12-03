@@ -1,0 +1,58 @@
+/* 案例对话页共用样式：只负责两页自己的 hero 导航，卡片与对话区沿用协议页样式 */
+
+.cases-page {
+  &__hero {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+
+    /* 紧凑型页头：这个页的主角是下方对话区，页头不该占掉半屏。
+       缩小内边距与外边距，描述收一行，标签贴着标题走。 */
+    padding: var(--sp-sm, 12px) var(--sp-lg, 20px);
+    margin-bottom: var(--sp-md, 14px);
+
+    :is(h3) {
+      font-size: 1.05rem;
+      line-height: 1.4;
+    }
+
+    .ant-typography-secondary {
+      margin-bottom: 6px !important;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      /* 描述最多两行，超出省略 —— 页头高度固定，不把对话区顶下去 */
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+
+  &__nav {
+    padding-top: 4px;
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    border-radius: 6px;
+    background: var(--c-card, #fff);
+    color: var(--c-text-2, #000000a6);
+    font-size: 0.76rem;
+    transition: color 0.2s, border-color 0.2s;
+
+    &:hover {
+      color: var(--c-primary, #1677ff);
+      border-color: var(--c-primary, #1677ff);
+    }
+  }
+
+  &__note {
+    margin-bottom: 14px;
+  }
+}

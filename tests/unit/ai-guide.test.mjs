@@ -93,41 +93,63 @@ export default [
     ok(page.includes('RAW_DOCS[doc.path]'), '页面没有按后端路径读正文')
   }],
 
-  ['侧边栏「AI Agent 实验场」：三个演示页 + 配套文档链接齐全且不重号', () => {
+  ['侧边栏「AI 助手 / AI Agent 实验场 / Agent 框架接入」：AI 相关分组排前面，齐全且不重号', () => {
     const layout = fs.readFileSync(path.join(ROOT, 'src', 'layouts', 'Layout.jsx'), 'utf8')
-    const page = fs.readFileSync(path.join(ROOT, 'src', 'pages', 'AiGuide', 'index.jsx'), 'utf8')
 
-    /* 新分组存在，且排在「智学馆」之后 */
-    const groupIdx = layout.indexOf("key: 'group-agentlab'")
-    ok(groupIdx > 0, 'Layout.jsx 缺少 group-agentlab 分组')
-    ok(groupIdx > layout.indexOf("key: 'group-learn'"), '「AI Agent 实验场」应排在「智学馆」下面')
-    ok(layout.includes("'group-agentlab', 'group-learn'") === false, 'NAV_GROUP_KEYS 里分组顺序应与页面一致')
-    ok(layout.includes("'group-learn', 'group-agentlab'"), 'NAV_GROUP_KEYS 里 group-agentlab 应紧跟 group-learn')
+    /* AI 相关分组排在最前面（紧跟首页） */
+    const aiIdx = layout.indexOf("key: 'group-ai'")
+    const agentlabIdx = layout.indexOf("key: 'group-agentlab'")
+    const agentscopeIdx = layout.indexOf("key: 'group-agentscope'")
+    ok(aiIdx > 0, 'Layout.jsx 缺少 group-ai 分组')
+    ok(agentlabIdx > aiIdx, 'group-agentlab 应在 group-ai 之后')
+    ok(agentscopeIdx > agentlabIdx, 'group-agentscope 应在 group-agentlab 之后')
 
-    /* 三个演示页都在这个分组里 */
-    const groupBlock = layout.slice(groupIdx, layout.indexOf('key: \'group-zhen\'', groupIdx))
-    for (const route of ['/ag-ui', '/a2ui', '/agent-lab']) {
-      ok(groupBlock.includes(`key: '${route}'`), `「AI Agent 实验场」缺少 ${route}`)
+    /* NAV_GROUP_KEYS 顺序与页面一致 */
+    ok(layout.includes("'group-ai', 'group-agentlab'"), 'NAV_GROUP_KEYS 里 group-agentlab 应紧跟 group-ai')
+    ok(layout.includes("'group-agentlab', 'group-agentlab-docs'"), 'NAV_GROUP_KEYS 里分组顺序应一致')
+    ok(layout.includes("'group-agentscope', 'group-learn'"), 'NAV_GROUP_KEYS 里 group-learn 应紧跟 group-agentscope 之后')
+
+    /* group-ai：四个 AI 助手页面 */
+    const aiBlock = layout.slice(aiIdx, layout.indexOf('key: \'group-learn\'', aiIdx))
+    for (const route of ['/chatbot', '/share', '/voice', '/agent']) {
+      ok(aiBlock.includes(`key: '${route}'`), `「AI 助手」缺少 ${route}`)
+    }
+
+    /* group-agentlab：三个演示页 + 配套文档链接 */
+    const agentlabBlock = layout.slice(agentlabIdx, layout.indexOf('key: \'group-agentscope\'', agentlabIdx))
+    for (const route of ['/ag-ui', '/a2ui', '/agent-lab', '/kb-qa']) {
+      ok(agentlabBlock.includes(`key: '${route}'`), `「AI Agent 实验场」缺少 ${route}`)
+      const all = layout.match(new RegExp(`key: '${route}'`, 'g')) || []
+      eq(all.length, 1, `${route} 只应出现在一个菜单分组里（现在 ${all.length} 处）`)
+    }
+    ok(agentlabBlock.includes("key: 'group-agentlab-docs'"), '协议文档应收进可展开的子菜单，不与演示页平铺')
+    const docsBlock = agentlabBlock.slice(agentlabBlock.indexOf("key: 'group-agentlab-docs'"))
+    ok(docsBlock.includes('/ai-guide?doc=agentuithreelists'), '子菜单缺少三张清单速查链接')
+    ok(docsBlock.includes("/ai-guide?doc=agentui"), '子菜单缺少 AG-UI 指南链接')
+    ok(docsBlock.includes("/ai-guide?doc=agentuicases"), '子菜单缺少 AG-UI 案例手册链接')
+    ok(docsBlock.includes("/ai-guide?doc=agentuilayers"), '子菜单缺少 AG-UI 分层链接')
+    ok(docsBlock.includes("/ai-guide?doc=agentuilearning"), '子菜单缺少 AG-UI 分层学习手册链接')
+    ok(docsBlock.includes("/ai-guide?doc=agentuipipeline"), '子菜单缺少 AG-UI 处理逻辑链接')
+    ok(docsBlock.includes("/ai-guide?doc=agentuisessioncase"), '子菜单缺少 AG-UI 会话案例链接')
+    ok(docsBlock.includes("/ai-guide?doc=agentuicompare"), '子菜单缺少协议对照链接')
+    ok(docsBlock.includes("/ai-guide?doc=agentuifilemap"), '子菜单缺少文件地图链接')
+    ok(!docsBlock.includes('/ai-guide?doc=guide'), '通用 AI 指南应留在智学馆，不在协议文档子菜单里重复')
+
+    /* group-agentscope：三个 Agent 框架 + Microsoft IQ 平台接入演示页（结束于 group-learn） */
+    const agentscopeBlock = layout.slice(agentscopeIdx, layout.indexOf('key: \'group-learn\'', agentscopeIdx))
+    for (const route of ['/agent-scope', '/haeness-agent', '/react-agent', '/msiq']) {
+      ok(agentscopeBlock.includes(`key: '${route}'`), `「Agent 框架」缺少 ${route}`)
       const all = layout.match(new RegExp(`key: '${route}'`, 'g')) || []
       eq(all.length, 1, `${route} 只应出现在一个菜单分组里（现在 ${all.length} 处）`)
     }
 
-    /* AG-UI / A2UI 九份专属文档收进「指南文档」子菜单，不与三个演示页平铺；
-       通用 AI 指南留在智学馆，不在实验场重复一份入口 */
-    const registry = fs.readFileSync(path.join(ROOT, 'src/features/agent-ui/backend/data/aiContent/aiGuide.js'), 'utf8')
-    const agentBlock = registry.slice(registry.indexOf('export const AGENT_DOCS'), registry.indexOf('export const AI_GUIDE_GROUPS'))
-    const agentKeys = [...agentBlock.matchAll(/key: '([a-z]+)'/g)].map((m) => m[1])
-    ok(agentKeys.length === 9, `AG-UI 专属文档应有 9 份，实际 ${agentKeys.length}`)
-    ok(groupBlock.includes("key: 'group-agentlab-docs'"), '协议文档应收进可展开的子菜单，不与演示页平铺')
-    const docsBlock = groupBlock.slice(groupBlock.indexOf("key: 'group-agentlab-docs'"))
-    for (const key of agentKeys) {
-      ok(docsBlock.includes(`/ai-guide?doc=${key}`), `子菜单缺少文档直达链接：${key}`)
-    }
-    ok(!docsBlock.includes('/ai-guide?doc=guide'), '通用 AI 指南应留在智学馆，不在协议文档子菜单里重复')
-    const learnBlock = layout.slice(layout.indexOf("key: 'group-learn'"), groupIdx)
+    /* 智学馆：通用 AI 指南留在智学馆，不与协议文档子菜单重复入口 */
+    const learnIdx = layout.indexOf("key: 'group-learn'")
+    const learnBlock = layout.slice(learnIdx, layout.indexOf('key: \'group-zhen\'', learnIdx))
     ok(learnBlock.includes("key: '/ai-guide'"), '通用 AI 指南应留在智学馆')
 
     /* 页面两级 tab：一级选分类（弱化、不吸顶）、二级选文档（唯一吸顶） */
+    const page = fs.readFileSync(path.join(ROOT, 'src', 'pages', 'AiGuide', 'index.jsx'), 'utf8')
     ok(page.includes('const groupOptions'), '页面缺少一级「文档分类」tab（应由目录下发）')
     ok(page.includes('ai-guide__group-nav'), '一级 tab 应走弱化样式类，与二级拉开主次')
     eq((page.match(/^\s+sticky$/gm) || []).length, 1, '只允许二级文档 tab 吸顶（两条都 sticky 会叠层）')

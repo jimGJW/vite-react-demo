@@ -1,0 +1,538 @@
+// pages/legacy/DealerWorkbench/index.scss · 经销商订单工作台样式
+// 体例对齐主 React 工程：页面样式独立成文件，组件内用
+// <style lang="scss" src="./index.scss" scoped> 引入。
+
+.dw-page {
+  padding: 28px 36px 40px;
+
+  @media (max-width: 720px) {
+    padding: 18px 16px 28px;
+  }
+}
+
+/* ---------- 页头 ---------- */
+.dw-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1f2d3d;
+  }
+
+  &__sub {
+    margin: 0;
+    max-width: 780px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #6b7c93;
+
+    b {
+      color: #2f6f4f;
+      font-weight: 600;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+}
+
+/* ---------- 顶部：KPI + 趋势 ---------- */
+.dw-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 12px;
+  align-items: stretch;
+}
+
+.dw-kpi {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border: 1px solid #e6ebf2;
+    border-left: 3px solid var(--el-color-primary);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(31, 45, 61, 0.05);
+  }
+
+  &__num {
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #1f2d3d;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__label {
+    font-size: 12px;
+    color: #8a99ad;
+  }
+}
+
+.dw-trend {
+  padding: 12px 14px 8px;
+  border: 1px solid #e6ebf2;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(31, 45, 61, 0.05);
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f2d3d;
+  }
+
+  &__delta {
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 700;
+    color: #d4761c;
+  }
+}
+
+/* ---------- 分区 ---------- */
+.dw-tabs {
+  padding: 4px 14px 16px;
+  border: 1px solid #e6ebf2;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(31, 45, 61, 0.05);
+}
+
+/* ---------- 筛选区 ---------- */
+.dw-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 12px;
+
+  &__kw {
+    width: 210px;
+  }
+
+  &__sel {
+    width: 140px;
+  }
+
+  &__count {
+    margin-left: auto;
+    font-size: 12px;
+    color: #8a99ad;
+
+    b {
+      color: #2f6f4f;
+      font-size: 13px;
+    }
+  }
+}
+
+/* ---------- 表格 ---------- */
+.dw-table {
+  width: 100%;
+
+  &--analysis :deep(.el-table__cell) {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.dw-pager {
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+
+/* ---------- 单元格内的小结构 ---------- */
+.dw-cust {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+
+  &__name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1f2d3d;
+  }
+
+  &__code {
+    font-size: 11px;
+    color: #9aa8ba;
+  }
+}
+
+.dw-model {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+
+  em {
+    font-size: 11px;
+    font-style: normal;
+    color: #9aa8ba;
+  }
+}
+
+.dw-money {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.4;
+
+  &__total {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f2d3d;
+    font-variant-numeric: tabular-nums;
+  }
+
+  em {
+    font-size: 11px;
+    font-style: normal;
+    color: #9aa8ba;
+  }
+}
+
+.dw-up {
+  color: #c0392b;
+  font-weight: 700;
+}
+
+.dw-down {
+  color: #1e8449;
+  font-weight: 700;
+}
+
+.dw-rate {
+  font-weight: 700;
+  color: #2f6f4f;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 有效率条 */
+.dw-bar {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: #f0f2f5;
+  overflow: hidden;
+
+  &__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--el-color-primary), var(--el-color-primary-light-3));
+  }
+
+  em {
+    position: relative;
+    display: block;
+    padding-left: 8px;
+    font-size: 11px;
+    font-style: normal;
+    color: #1f2d3d;
+    line-height: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ---------- 漏斗 ---------- */
+.dw-flow {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+
+  &__chart {
+    padding: 12px;
+    border: 1px solid #edf1f6;
+    border-radius: 8px;
+    background: #fbfdff;
+  }
+}
+
+/* ---------- 规则卡片 ---------- */
+.dw-rules {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: start;
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  &__form {
+    padding: 14px;
+    border: 1px solid #e6ebf2;
+    border-radius: 8px;
+    background: #fbfdff;
+
+    h3 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1f2d3d;
+    }
+  }
+}
+
+.dw-rule {
+  padding: 11px 12px;
+  border: 1px solid #e6ebf2;
+  border-radius: 8px;
+  background: #fff;
+  transition: border-color 0.16s, box-shadow 0.16s;
+
+  &:hover {
+    border-color: var(--el-color-primary);
+    box-shadow: 0 4px 14px rgba(66, 184, 131, 0.14);
+  }
+
+  &.is-off {
+    opacity: 0.55;
+    background: #f7f9fb;
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1f2d3d;
+  }
+
+  &__cond {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 9px 0;
+    padding: 7px 9px;
+    border-radius: 6px;
+    background: #f4faf7;
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+
+  &__key {
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: #dcefe5;
+    color: #2f6f4f;
+    font-weight: 600;
+  }
+
+  &__op {
+    color: #8a99ad;
+    font-weight: 600;
+  }
+
+  &__val {
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: #fff;
+    border: 1px solid #d7e6dd;
+    color: #1f2d3d;
+  }
+
+  &__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #9aa8ba;
+  }
+
+  &__weight {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__weightbar {
+    display: inline-block;
+    width: 66px;
+    height: 5px;
+    border-radius: 999px;
+    background: #eef1f5;
+    overflow: hidden;
+
+    i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f0a13a, #f5c26b);
+    }
+  }
+}
+
+/* ---------- 详情抽屉 ---------- */
+.dw-detail {
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  &__id {
+    font-size: 15px;
+    font-weight: 800;
+    color: #1f2d3d;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  &__title {
+    margin: 18px 0 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f2d3d;
+  }
+}
+
+/* 状态流转进度 */
+.dw-flowsteps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.dw-flowstep {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: #a3b0c2;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    right: 50%;
+    left: -50%;
+    height: 2px;
+    background: #eef1f5;
+  }
+
+  &:first-child::before {
+    display: none;
+  }
+
+  &__dot {
+    position: relative;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #dfe4ea;
+  }
+
+  &.is-done {
+    color: var(--el-color-success);
+
+    &::before {
+      background: var(--el-color-success-light-5);
+    }
+
+    .dw-flowstep__dot {
+      border-color: var(--el-color-primary);
+      background: var(--el-color-primary);
+    }
+  }
+
+  &.is-current {
+    color: #1f2d3d;
+    font-weight: 700;
+
+    .dw-flowstep__dot {
+      border-color: var(--el-color-primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(66, 184, 131, 0.24);
+    }
+  }
+}
+
+/* ---------- 提示与上传 ---------- */
+.dw-tip {
+  margin: 10px 0 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #f4faf7;
+  border-left: 3px solid var(--el-color-primary);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #5d7a6c;
+
+  b {
+    color: #2f6f4f;
+  }
+}
+
+.dw-full {
+  width: 100%;
+}
+
+.dw-file {
+  display: block;
+  width: 100%;
+
+  :deep(.el-upload) { width: 100%; }
+  :deep(.el-upload__tip) { margin-top: 6px; color: var(--el-text-color-secondary); }
+}
+
+.dw-upload {
+  margin-top: 12px;
+
+  &__stat {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: #6b7c93;
+
+    b {
+      color: #1f2d3d;
+    }
+  }
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 1080px) {
+  .dw-top,
+  .dw-flow,
+  .dw-rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dw-kpi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

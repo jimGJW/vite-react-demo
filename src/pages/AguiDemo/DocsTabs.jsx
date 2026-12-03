@@ -70,8 +70,8 @@ const START_ROWS = [
   { key: '5', n: '5', act: '切「人工确认」→ 播放 → 点批准', see: '跑到一半挂起，批准后继续', why: 'HITL：真挂起，不是假确认' },
   { key: '6', n: '6', act: '切「错误重试」', see: 'RUN_ERROR 后已收到的内容仍在', why: '失败要保留现场，不能白屏' },
   { key: '7', n: '7', act: '切「富内容周报」→ 播放', see: '文字后依次出现图表 / 封面 / 结论', why: '产物只下发描述，渲染器由宿主决定' },
-  { key: '8', n: '8', act: '下方问答面板：点示例或输入', see: '现场生成一轮回答，可连续追问', why: '换真后端后的真实形态（threadId 复用）' },
-  { key: '9', n: '9', act: '问答面板点「随便问」或输入任意一句', see: '工具卡 + 4 条贴题要点 + 产物提纲，随输入变化', why: '基础应答：没命中案例 / 意图也不会冷场' },
+  { key: '8', n: '8', act: '到 /ag-ui-cases 案例对话页点示例或输入', see: '现场生成一轮回答，可连续追问', why: '换真后端后的真实形态（threadId 复用）' },
+  { key: '9', n: '9', act: '案例对话页点「随便问」或输入任意一句', see: '工具卡 + 4 条贴题要点 + 产物提纲，随输入变化', why: '基础应答：没命中案例 / 意图也不会冷场' },
 ]
 
 function StartTab() {
@@ -641,7 +641,7 @@ function CasesTab() {
       <Paragraph type="secondary">
         页面上方的「预录演示」讲协议形状；这一组讲<b>实际工作里怎么排事件</b>。
         每张卡片两个按钮：<b>载入播放</b>多出一个场景、右栏事件流同步可查；
-        <b>在对话中提问</b>把它丢进下方的对话输入框，按真实用法问一遍（人工确认就在对话里点）。
+        <b>在对话中提问</b>把它丢进案例对话页（/ag-ui-cases）的输入框，按真实用法问一遍（人工确认就在对话里点）。
         案例源码在
         <Text code>src/features/agent-ui/backend/data/workCases/aguiWorkCases.js</Text>，一个案例约 20 行；
         对话路由在服务端 <Text code>backend/agent/workCaseChat.js</Text>（原话与触发词都写在案例数据里）。
@@ -703,6 +703,8 @@ async function runReal(ticket) {
 
 /**
  * AG-UI 文档页签组。
+ * 官网详解已提升为页面上的独立模块（见 AguiDemo/index.jsx 的「官网详解」Card），
+ * 不再作为页签藏在文档区里；此处只保留八份操作型文档。
  * @returns {JSX.Element} 八页签
  */
 export default function AguiDocs() {

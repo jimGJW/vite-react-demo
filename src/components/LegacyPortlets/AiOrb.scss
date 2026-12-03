@@ -1,0 +1,297 @@
+// LegacyDemo/portlets/AiOrb.scss · AI 光球动效（移植自源项目 AiOrb.less）
+// ===============================================================
+// 节奏照源设计稿 orb.html，用 LESS 变量改写为 SCSS 变量。
+//
+// 关键坑（源文件已踩过，这里保留）：
+//   SVG 元素的数值 transform-origin 按元素自身局部坐标系解析。
+//   有父级 transform 的元素只能写局部坐标（球心一律 0 0、环心 3px 5px），
+//   百分比 origin 会按 viewBox 尺寸解析、等于把缩放中心甩飞，禁止使用。
+//
+// 类名一律收在 .ai-orb 里、keyframes 一律带 ai-orb- 前缀：
+// 同一页面可能同时出现多个实例，全局类名与 keyframes 会互相污染。
+
+$orb-dur-float: 5.4s; // 球体上下浮动
+$orb-dur-sweep: 7s;   // 球面高光扫过 + 光带脉冲
+$orb-dur-ring: 9s;    // 光环摆动 + 光圈流转
+$orb-dur-breath: 8s;  // 球后光晕呼吸
+$orb-dur-bloom: 7.5s; // 光晕脉动
+$orb-ease-soft: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+$orb-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+.ai-orb {
+  .orb__body {
+    animation: ai-orb-in 1.15s cubic-bezier(0.2, 1.35, 0.4, 1) 0.12s both;
+  }
+
+  .ring__tilt {
+    transform-origin: 3px 5px; // 局部坐标：环心相对球心
+    animation:
+      ai-orb-fade-in 1.2s $orb-ease-out 0.2s both,
+      ai-orb-ring-wobble $orb-dur-ring $orb-ease-soft 1.4s infinite;
+  }
+
+  .sparkle__shape {
+    animation: ai-orb-pop-in 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+
+  .sparkle--a .sparkle__shape {
+    animation-delay: 0.6s;
+  }
+
+  .sparkle--b .sparkle__shape {
+    animation-delay: 0.76s;
+  }
+
+  .orb__float {
+    animation: ai-orb-float $orb-dur-float $orb-ease-soft infinite;
+  }
+
+  .orb__breathe {
+    transform-origin: 0 0;
+    animation: ai-orb-breathe ($orb-dur-float * 1.35) $orb-ease-soft infinite;
+  }
+
+  .orb__sweep {
+    transform-origin: 0 0;
+    animation: ai-orb-sweep $orb-dur-sweep $orb-ease-soft infinite;
+  }
+
+  .swoosh__pulse {
+    // 与 pathLength=1000 配套：一圈恰好一段光
+    stroke-dasharray: 86 914;
+    animation:
+      ai-orb-pulse-run ($orb-dur-sweep * 0.66) linear infinite,
+      ai-orb-pulse-fade ($orb-dur-sweep * 0.66) linear infinite;
+  }
+
+  .swoosh__glow {
+    animation: ai-orb-micro-glow ($orb-dur-bloom * 0.8) $orb-ease-soft infinite;
+  }
+
+  .ring__run {
+    stroke-dasharray: 70 930;
+    animation: ai-orb-ring-run ($orb-dur-ring * 0.44) linear infinite;
+  }
+
+  .ring__mag,
+  .ring__magGlow {
+    animation: ai-orb-mag-pulse ($orb-dur-bloom * 0.9) $orb-ease-soft infinite;
+  }
+
+  .sparkle__tw {
+    transform-origin: 0 0;
+    animation: ai-orb-twinkle 2.9s $orb-ease-soft infinite;
+  }
+
+  .sparkle--b .sparkle__tw {
+    animation-duration: 3.7s;
+    animation-delay: -1.1s;
+  }
+
+  .orb__halo-pulse {
+    transform-origin: 0 0;
+    animation: ai-orb-halo-breathe $orb-dur-breath $orb-ease-soft infinite;
+  }
+}
+
+// 入场：各层错峰进场，跑完停在 to 帧（both）
+@keyframes ai-orb-in {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ai-orb-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ai-orb-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-70deg);
+  }
+
+  68% {
+    opacity: 1;
+    transform: scale(1.2) rotate(8deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes ai-orb-float {
+  0%,
+  100% {
+    transform: translateY(-3.5px);
+  }
+
+  50% {
+    transform: translateY(3.5px);
+  }
+}
+
+@keyframes ai-orb-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.018);
+  }
+}
+
+@keyframes ai-orb-ring-wobble {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+
+  33% {
+    transform: scale(1.022, 0.982);
+  }
+
+  66% {
+    transform: scale(0.982, 1.022);
+  }
+}
+
+// 光带扫过球面：28% 那一刻正好在球心
+@keyframes ai-orb-sweep {
+  0% {
+    transform: translateX(-200px) rotate(16deg);
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 0.12;
+  }
+
+  28% {
+    opacity: 0.55;
+  }
+
+  40%,
+  100% {
+    transform: translateX(200px) rotate(16deg);
+    opacity: 0;
+  }
+}
+
+@keyframes ai-orb-pulse-run {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -1000;
+  }
+}
+
+@keyframes ai-orb-pulse-fade {
+  0%,
+  90%,
+  100% {
+    opacity: 0;
+  }
+
+  42% {
+    opacity: 0.8;
+  }
+
+  68% {
+    opacity: 0.34;
+  }
+}
+
+@keyframes ai-orb-ring-run {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -1000;
+  }
+}
+
+@keyframes ai-orb-mag-pulse {
+  0%,
+  100% {
+    opacity: 0.62;
+  }
+
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes ai-orb-micro-glow {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+
+  50% {
+    opacity: 0.72;
+  }
+}
+
+@keyframes ai-orb-halo-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes ai-orb-twinkle {
+  0%,
+  100% {
+    transform: scale(0.85) rotate(0);
+    opacity: 0.75;
+  }
+
+  50% {
+    transform: scale(1.15) rotate(10deg);
+    opacity: 1;
+  }
+}
+
+// 关停动效时 animation-delay 必须一起清掉：入场帧停在 opacity 0，
+// 只压时长会让球、星芒和文案永久是透明的。
+@media (prefers-reduced-motion: reduce) {
+  .ai-orb,
+  .ai-orb * {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+  }
+}

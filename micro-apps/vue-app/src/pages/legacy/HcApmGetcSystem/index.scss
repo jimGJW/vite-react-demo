@@ -1,0 +1,301 @@
+/**
+ * pages/legacy/HcApmGetcSystem/index.scss
+ * ===============================================================
+ * hc-apm-getc-system 存量功能工作台的样式。
+ * 布局：页头 + KPI + 业务域顶部 tabbar + 域内容。
+ */
+
+.lvw-page {
+  /* 与手工精修页（VehicleConfig / DealerWorkbench）、其它 Vue 页面同口径：
+     根容器自带内边距。App.vue 的 .app-view 刻意 padding: 0，
+     不能在那里统一加，否则会和这些页面的自身 padding 叠加成双倍留白。 */
+  padding: 28px 36px 40px;
+  max-width: 100%;
+  min-width: 0;
+
+  @media (max-width: 720px) {
+    padding: 18px 16px 28px;
+  }
+
+  .lvw-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .lvw-head__sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--c-text-weak, #999);
+    max-width: 760px;
+  }
+
+  .lvw-head__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+    margin: 8px 0 0;
+  }
+
+  .lvw-empty-domain {
+    padding: 8px 12px;
+    min-width: 0;
+    color: var(--c-text-weak, #999);
+    font-size: 13px;
+  }
+
+  .lvw-step-click {
+    cursor: pointer;
+  }
+
+  .lvw-kpi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .lvw-kpi__item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 1px solid var(--c-border, #f0f0f0);
+    border-radius: 8px;
+    background: var(--c-surface, #fff);
+  }
+
+  .lvw-kpi__num {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--c-primary, #1677ff);
+  }
+
+  .lvw-kpi__label {
+    font-size: 12px;
+    color: var(--c-text-weak, #999);
+  }
+
+  .lvw-body {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .lvw-side {
+    border: 1px solid var(--c-border, #f0f0f0);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: var(--c-surface, #fff);
+    max-height: 66vh;
+    overflow: auto;
+  }
+
+  .lvw-side__head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 8px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--c-border, #f0f0f0);
+    font-weight: 500;
+
+    em {
+      margin-left: auto;
+      font-style: normal;
+      color: var(--c-text-weak, #999);
+      font-size: 12px;
+    }
+  }
+
+  .lvw-tree-node__badge {
+    margin-left: 6px;
+    padding: 0 5px;
+    border-radius: 8px;
+    background: var(--c-primary-soft, #e6f4ff);
+    color: var(--c-primary, #1677ff);
+    font-size: 11px;
+  }
+
+  .lvw-main {
+    border: 1px solid var(--c-border, #f0f0f0);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: var(--c-surface, #fff);
+    min-width: 0;
+  }
+
+  /* 业务域顶部 tabbar：横滑轨道 / sticky / 选中高亮全在 LegacyPageNav 里。
+     这里只保证外层不撑破页面：域内长表格必须能横向滚动而不是裁掉。 */
+  .lvw-domain-outer {
+    margin-top: 12px;
+    min-width: 0;
+  }
+
+  .lvw-domain {
+    min-width: 0;
+  }
+
+  .lvw-main__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--c-border, #f0f0f0);
+    font-size: 13px;
+  }
+
+  .lvw-muted {
+    color: var(--c-text-weak, #999);
+    font-size: 12px;
+  }
+
+  .lvw-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .lvw-filter__kw {
+    width: 210px;
+  }
+
+  .lvw-filter__sel {
+    width: 150px;
+  }
+
+  .lvw-filter__count {
+    font-size: 12px;
+    color: var(--c-text-weak, #999);
+  }
+
+  .lvw-pager {
+    margin-top: 10px;
+    justify-content: flex-end;
+  }
+
+  .lvw-tip {
+    margin: 0 0 10px;
+    font-size: 12px;
+    color: var(--c-text-weak, #999);
+  }
+
+  .lvw-dash {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .lvw-dash__item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 1px solid var(--c-border, #f0f0f0);
+    border-radius: 8px;
+  }
+
+  .lvw-dash__num {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--c-primary, #1677ff);
+  }
+
+  .lvw-dash__label {
+    font-size: 12px;
+    color: var(--c-text-weak, #999);
+  }
+
+  .lvw-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    height: 220px;
+    padding: 8px 4px 0;
+    border-bottom: 1px solid var(--c-border, #f0f0f0);
+  }
+
+  .lvw-chart__col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+  }
+
+  .lvw-chart__bar-wrap {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .lvw-chart__bar {
+    width: 60%;
+    max-width: 44px;
+    min-height: 4px;
+    border-radius: 3px 3px 0 0;
+    background: linear-gradient(180deg, var(--c-primary, #1677ff) 0%, var(--c-primary-soft, #4096ff) 100%);
+    transition: height 0.25s ease;
+  }
+
+  .lvw-chart__value {
+    font-size: 12px;
+    color: var(--c-text-weak, #999);
+    margin-top: 4px;
+  }
+
+  .lvw-chart__label {
+    font-size: 11px;
+    color: var(--c-text-weak, #999);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lvw-settings__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--c-border, #f0f0f0);
+    font-size: 13px;
+  }
+
+  .lvw-card__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    padding: 2px 0;
+  }
+
+  .lvw-actions {
+    margin-top: 12px;
+  }
+
+
+}
+
+@media (max-width: 900px) {
+  .lvw-page .lvw-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lvw-page .lvw-side {
+    max-height: none;
+  }
+}

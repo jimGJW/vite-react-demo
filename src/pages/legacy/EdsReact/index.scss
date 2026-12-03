@@ -1,0 +1,146 @@
+/**
+ * pages/legacy/EdsReact/index.scss
+ * ===============================================================
+ * eds-react 存量功能工作台的样式。
+ * 布局：页头 → KPI → 顶部业务域 Tabbar → 业务域视图。
+ *
+ * 留白口径：主站唯一滚动容器 .app-main-scroll 已有 padding: var(--pad)
+ * （桌面 28px / 1100px 16px / 640px 14px）。这里只补差值，
+ * 让最终视觉留白与 Vue 子应用 .lvw-page 的 28/36/40 对齐，
+ * 而不是把两层 padding 直接相加。
+ * 响应式：720px 以下页头压缩、Tab 收窄、统计卡两列排布。
+ */
+
+.legacy-workbench {
+  padding: 0 8px 12px;
+  max-width: 100%;
+  min-width: 0;
+
+  /* 页头外观沿用全局 .page-hero（渐变色标 + 入场动效），
+     这里只补最小宽度，避免长项目名把 flex 父项撑破。 */
+  .page-hero {
+    min-width: 0;
+  }
+
+  .lw-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--c-primary, #1677ff);
+
+    &:hover { text-decoration: underline; }
+  }
+
+  .lw-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+    min-width: 0;
+  }
+
+  .lw-stat {
+    min-width: 0;
+    border-radius: 10px;
+    background: var(--c-bg-soft, rgba(255, 255, 255, 0.72));
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--sh-sm);
+    }
+  }
+
+  /* 顶部业务域 Tabbar：域可多达 121 个，横向滚动不撑破主容器。
+     PageNav 已钉死 min-width:0 / overflow-x / 可见滚动条 / 滚轮横滑契约，
+     这里只补页面级间距与长标签省略。
+
+     ⚠ 双层 sticky 分层：Layout 在 .app-main-scroll 顶部还挂了一条 sticky 的
+     工作台导航（.legacy-hub-nav，z-index:5 / top:0）。本页业务域 tabbar 同为
+     sticky，若也停在 top:0 且层级相同，DOM 靠后的它会盖住「存量工作台」入口，
+     长列表滚下去后用户就切不回其它模块了。故这里下移一个导航高度并降一层级：
+     工作台导航保持最上层，业务域 tabbar 钉在它下方一层。 */
+  .lw-tabbar {
+    margin-bottom: 14px;
+
+    &.is-sticky {
+      top: 46px;
+      z-index: 4;
+    }
+
+    .pg-navbar__item {
+      min-width: 0;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .lw-card-meta {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 30px;
+    margin-bottom: 12px;
+  }
+
+  .lw-card {
+    border-radius: 10px;
+    min-width: 0;
+    /* 不再 overflow hidden：内部表格自带 scroll.x，
+       外层裁切会让横向内容不可见且没有滚动条 */
+    overflow: visible;
+  }
+
+  /* 域标签 + 模块数角标 */
+  .lw-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+
+    > span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    em {
+      flex: 0 0 auto;
+      font-style: normal;
+      padding: 0 5px;
+      border-radius: 8px;
+      background: var(--c-primary-soft, #e6f4ff);
+      color: var(--c-primary, #1677ff);
+      font-size: 11px;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    padding: 12px 20px 24px;
+  }
+
+  @media (max-width: 720px) {
+    padding: 14px 22px 26px;
+
+    .page-hero {
+      padding: 12px 14px;
+    }
+
+    .lw-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .lw-tabbar .pg-navbar__item {
+      max-width: 180px;
+    }
+
+    .lw-card-meta {
+      align-items: flex-start;
+    }
+  }
+}
+

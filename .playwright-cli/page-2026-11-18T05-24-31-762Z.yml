@@ -1,0 +1,2288 @@
+- generic [ref=f17e8]:
+  - generic [ref=f17e9]:
+    - generic [ref=f17e11]:
+      - generic [ref=f17e12]:
+        - generic "AG-UI / A2UI 工程落地手册" [ref=f17e13] [cursor=pointer]
+        - button [ref=f17e17] [cursor=pointer]
+      - generic [ref=f17e24]:
+        - button [ref=f17e25] [cursor=pointer]
+        - generic [ref=f17e31] [cursor=pointer]
+        - img [ref=f17e40] [cursor=pointer]:
+          - generic [ref=f17e43]: MD
+        - generic [ref=f17e45] [cursor=pointer]
+        - button [ref=f17e50] [cursor=pointer]
+        - button "分享" [ref=f17e54] [cursor=pointer]
+        - button "编辑" [ref=f17e57] [cursor=pointer]
+        - generic [ref=f17e61]:
+          - generic [ref=f17e63] [cursor=pointer]
+          - generic [ref=f17e66] [cursor=pointer]
+    - generic [ref=f17e72]:
+      - generic [ref=f17e73]:
+        - generic [ref=f17e74]:
+          - generic [ref=f17e77]:
+            - heading [level=1]
+            - heading "AG-UI / A2UI 工程落地手册" [level=1] [ref=f17e80]
+          - article [ref=f17e82]:
+            - generic [ref=f17e87]:
+              - generic [ref=f17e89]: 版本：v1.0（2026-11） 适用：以 React + TypeScript 为前端、Python / Node 为 Agent 后端，需要把 Agent 的输出以流式、可交互、可增量更新的方式渲染到自有前端界面的工程场景。 说明：本文中的事件名与字段按官方规范（AG-UI 1.0 spec / A2UI v1.0 spec）整理，作为工程设计参考；具体字段以官方 schema 为准，本文重点在于「怎么用、怎么接、怎么排错、怎么迭代」。
+              - generic [ref=f17e93]:
+                - generic [ref=f17e94]:
+                  - generic [ref=f17e96] [cursor=pointer]
+                  - generic [ref=f17e100] [cursor=pointer]
+                - generic [ref=f17e106]: 目录
+              - generic [ref=f17e107]:
+                - generic [ref=f17e108]: "1."
+                - link "概念层：两个协议到底在做什么" [ref=f17e111] [cursor=pointer]:
+                  - /url: "#1-概念层两个协议到底在做什么"
+              - generic [ref=f17e112]:
+                - generic [ref=f17e113]: "2."
+                - link "AG-UI 协议详解" [ref=f17e116] [cursor=pointer]:
+                  - /url: "#2-ag-ui-协议详解"
+              - generic [ref=f17e117]:
+                - generic [ref=f17e118]: "3."
+                - link "A2UI 协议详解" [ref=f17e121] [cursor=pointer]:
+                  - /url: "#3-a2ui-协议详解"
+              - generic [ref=f17e122]:
+                - generic [ref=f17e123]: "4."
+                - link "两者组合的三种承载方式" [ref=f17e126] [cursor=pointer]:
+                  - /url: "#4-两者组合的三种承载方式"
+              - generic [ref=f17e127]:
+                - generic [ref=f17e128]: "5."
+                - link "端到端完整工作流程" [ref=f17e131] [cursor=pointer]:
+                  - /url: "#5-端到端完整工作流程"
+              - generic [ref=f17e132]:
+                - generic [ref=f17e133]: "6."
+                - link "工程落地：目录结构与完整代码" [ref=f17e136] [cursor=pointer]:
+                  - /url: "#6-工程落地目录结构与完整代码"
+              - generic [ref=f17e137]:
+                - generic [ref=f17e138]: "7."
+                - link "增量更新与 diff 算法" [ref=f17e141] [cursor=pointer]:
+                  - /url: "#7-增量更新与-diff-算法"
+              - generic [ref=f17e142]:
+                - generic [ref=f17e143]: "8."
+                - link "常见问题排查手册（现象 / 根因 / 解决）" [ref=f17e146] [cursor=pointer]:
+                  - /url: "#8-常见问题排查手册现象--根因--解决"
+              - generic [ref=f17e147]:
+                - generic [ref=f17e148]: "9."
+                - link "更新迭代方案" [ref=f17e151] [cursor=pointer]:
+                  - /url: "#9-更新迭代方案"
+              - generic [ref=f17e152]:
+                - generic [ref=f17e153]: "10."
+                - link "测试、调试与可观测性" [ref=f17e156] [cursor=pointer]:
+                  - /url: "#10-测试调试与可观测性"
+              - generic [ref=f17e157]:
+                - generic [ref=f17e158]: "11."
+                - link "上线检查清单" [ref=f17e161] [cursor=pointer]:
+                  - /url: "#11-上线检查清单"
+              - generic [ref=f17e162]:
+                - generic [ref=f17e163]: "12."
+                - link "参考资料" [ref=f17e166] [cursor=pointer]:
+                  - /url: "#12-参考资料"
+              - generic [ref=f17e170]:
+                - generic [ref=f17e171]:
+                  - generic [ref=f17e173] [cursor=pointer]
+                  - generic [ref=f17e177] [cursor=pointer]
+                - generic [ref=f17e183]: 1. 概念层：两个协议到底在做什么
+              - generic [ref=f17e184]:
+                - generic [ref=f17e185]:
+                  - generic [ref=f17e187] [cursor=pointer]
+                  - generic [ref=f17e191] [cursor=pointer]
+                - generic [ref=f17e197]: 1.1 一句话定位
+              - table [ref=f17e202]:
+                - rowgroup [ref=f17e207]:
+                  - row [ref=f17e208]:
+                    - cell "协议" [ref=f17e209]
+                    - cell "解决什么问题" [ref=f17e212]
+                    - cell "类比" [ref=f17e215]
+                  - row [ref=f17e218]:
+                    - cell "AG-UI" [ref=f17e219]
+                    - cell "Agent 与前端应用之间的通信协议：一次运行怎么发起、文本怎么流式分块、工具调用怎么暴露过程、状态怎么同步、怎么中断、怎么报错" [ref=f17e222]
+                    - cell "相当于\"Agent 版的 WebSocket 业务协议\"，定义怎么发" [ref=f17e225]
+                  - row [ref=f17e228]:
+                    - cell "A2UI" [ref=f17e229]
+                    - cell "Agent 要前端渲染什么界面的声明式描述格式：有哪些组件、怎么布局、绑定哪些数据、点击后回传什么动作" [ref=f17e232]
+                    - cell "相当于\"Agent 版的 JSON DSL\"，定义长什么样" [ref=f17e235]
+              - generic [ref=f17e238]:
+                - generic [ref=f17e239]:
+                  - generic [ref=f17e241] [cursor=pointer]
+                  - generic [ref=f17e245] [cursor=pointer]
+                - generic [ref=f17e251]: 1.2 与相邻概念的边界（最容易混淆的地方）
+              - generic [ref=f17e255]:
+                - generic [ref=f17e256]:
+                  - generic [ref=f17e258] [cursor=pointer]
+                  - generic [ref=f17e262]:
+                    - generic [ref=f17e263]: Plain Text
+                    - separator [ref=f17e264]
+                    - generic [ref=f17e265] [cursor=pointer]: 复制代码
+                - generic [ref=f17e271]:
+                  - generic [ref=f17e273]:
+                    - generic [ref=f17e274]: "1"
+                    - generic [ref=f17e275]: "2"
+                    - generic [ref=f17e276]: "3"
+                    - generic [ref=f17e277]: "4"
+                    - generic [ref=f17e278]: "5"
+                    - generic [ref=f17e279]: "6"
+                    - generic [ref=f17e280]: "7"
+                    - generic [ref=f17e281]: "8"
+                    - generic [ref=f17e282]: "9"
+                    - generic [ref=f17e283]: "10"
+                    - generic [ref=f17e284]: "11"
+                  - textbox [ref=f17e286]:
+                    - generic [ref=f17e287]: ┌──────────────────────────────────────────────────────────┐
+                    - generic [ref=f17e288]: │ 用户 / 前端应用 │
+                    - generic [ref=f17e289]: └───────────────▲──────────────────────┬───────────────────┘
+                    - generic [ref=f17e290]: │ AG-UI（事件流） │ A2UI（UI 描述，作为 payload）
+                    - generic [ref=f17e291]: │ ▼
+                    - generic [ref=f17e292]: ┌───────────────┴──────────────────────────────────────────┐
+                    - generic [ref=f17e293]: │ Agent 运行时 │
+                    - generic [ref=f17e294]: └──────┬──────────────────────────────┬────────────────────┘
+                    - generic [ref=f17e295]: │ MCP（Agent↔工具/数据） │ A2A（Agent↔Agent）
+                    - generic [ref=f17e296]: ▼ ▼
+                    - generic [ref=f17e297]: 工具 / 数据库 / 外部系统 其它 Agent
+              - generic [ref=f17e298]:
+                - generic [ref=f17e299]: ●
+                - generic [ref=f17e302]: AG-UI ≠ 前端框架：它不规定你用 React 还是 Flutter，只管事件。
+              - generic [ref=f17e303]:
+                - generic [ref=f17e304]: ●
+                - generic [ref=f17e307]:
+                  - text: A2UI ≠ 组件库：它不提供按钮长什么样，只声明
+                  - generic [ref=f17e308]: "{\"type\":\"Button\",\"props\":{...}}"
+                  - text: ，具体渲染由宿主（你的前端）的 catalog 实现。
+              - generic [ref=f17e310]:
+                - generic [ref=f17e311]: ●
+                - generic [ref=f17e314]: A2UI 不是"让 LLM 输出 HTML/JS"：它是白名单组件的声明式描述，天然规避 XSS 与不可控渲染，这是它与"LLM 直接吐 HTML"最大的区别，也是敢在医疗、金融等场景落地的原因。
+              - generic [ref=f17e315]:
+                - generic [ref=f17e316]: ●
+                - generic [ref=f17e319]: MCP 与 AG-UI 不冲突：MCP 在 Agent 侧解决"能调用什么"，AG-UI 在 Agent 与前端之间解决"用户看到什么"。
+              - generic [ref=f17e320]:
+                - generic [ref=f17e321]:
+                  - generic [ref=f17e323] [cursor=pointer]
+                  - generic [ref=f17e327] [cursor=pointer]
+                - generic [ref=f17e333]: 1.3 为什么要在项目里引入这套东西
+              - generic [ref=f17e334]: 传统做法的问题：
+              - generic [ref=f17e335]:
+                - generic [ref=f17e336]: "1."
+                - generic [ref=f17e338]: 每种输出（文本、表格、图表、表单）都要前端写死一个组件、一个接口、一次发版；
+              - generic [ref=f17e339]:
+                - generic [ref=f17e340]: "2."
+                - generic [ref=f17e342]: Agent 输出结构化结果时，前后端要反复对齐 schema；
+              - generic [ref=f17e343]:
+                - generic [ref=f17e344]: "3."
+                - generic [ref=f17e346]: 流式输出体验差，往往要等 Agent 全部跑完才渲染。
+              - generic [ref=f17e347]: 引入后的收益：
+              - generic [ref=f17e348]:
+                - generic [ref=f17e349]: "1."
+                - generic [ref=f17e351]: Agent 决定 UI 结构，前端只维护组件白名单 —— 新增一种业务卡片，前端可能完全不用发版；
+              - generic [ref=f17e352]:
+                - generic [ref=f17e353]: "2."
+                - generic [ref=f17e355]: 天然流式：文本逐 token 推、UI 节点增量 patch；
+              - generic [ref=f17e356]:
+                - generic [ref=f17e357]: "3."
+                - generic [ref=f17e359]: 交互闭环：用户在 Agent 渲染的表单里点按钮，动作以事件形式回传给 Agent，Agent 继续推理；
+              - generic [ref=f17e360]:
+                - generic [ref=f17e361]: "4."
+                - generic [ref=f17e363]: 安全可控：组件白名单 + 纯数据载荷，不执行远程代码。
+              - generic [ref=f17e364]: 代价（必须提前知道）：
+              - generic [ref=f17e365]:
+                - generic [ref=f17e366]: "1."
+                - generic [ref=f17e368]: 需要维护一套"事件归约 + UI 渲染"的前端基础设施（一次性成本，约 1~2 人周）；
+              - generic [ref=f17e369]:
+                - generic [ref=f17e370]: "2."
+                - generic [ref=f17e372]: Agent 侧要产出规范的 A2UI 载荷，prompt / 工具要设计好；
+              - generic [ref=f17e373]:
+                - generic [ref=f17e374]: "3."
+                - generic [ref=f17e376]: 调试链路比传统接口长（SSE → 事件 → 载荷 → 渲染），需要配套回放工具。
+              - generic [ref=f17e380]:
+                - generic [ref=f17e381]:
+                  - generic [ref=f17e383] [cursor=pointer]
+                  - generic [ref=f17e387] [cursor=pointer]
+                - generic [ref=f17e393]: 2. AG-UI 协议详解
+              - generic [ref=f17e394]:
+                - generic [ref=f17e395]:
+                  - generic [ref=f17e397] [cursor=pointer]
+                  - generic [ref=f17e401] [cursor=pointer]
+                - generic [ref=f17e407]: 2.1 传输形态
+              - generic [ref=f17e408]:
+                - generic [ref=f17e409]: ●
+                - generic [ref=f17e412]:
+                  - text: 主流形态：前端
+                  - generic [ref=f17e413]: POST /agent
+                  - text: （body 为
+                  - generic [ref=f17e415]: RunAgentInput
+                  - text: ）→ 后端返回
+                  - generic [ref=f17e417]: "Content-Type: text/event-stream"
+                  - text: ，用 SSE 逐帧推送事件。
+              - generic [ref=f17e419]:
+                - generic [ref=f17e420]: ●
+                - generic [ref=f17e423]:
+                  - text: 每帧格式：标准 SSE，
+                  - generic [ref=f17e424]: "data: {json}\\n\\n"
+                  - text: 。注意是每个事件一个 data 行，不要多行拼接。
+              - generic [ref=f17e426]:
+                - generic [ref=f17e427]: ●
+                - generic [ref=f17e430]: 也支持 WebSocket / webhook，但工程上优先 SSE：单向流足够、兼容性好、断线语义简单。
+              - generic [ref=f17e434]:
+                - generic [ref=f17e435]: "Cache-Control: no-transform"
+                - text: 与
+                - generic [ref=f17e437]: "X-Accel-Buffering: no"
+                - text: 是必须的，否则 Nginx / CDN 会把流缓冲住，前端表现为"等半天一次性全出来"。
+              - generic [ref=f17e439]:
+                - generic [ref=f17e440]:
+                  - generic [ref=f17e442] [cursor=pointer]
+                  - generic [ref=f17e446] [cursor=pointer]
+                - generic [ref=f17e452]: 2.2 请求体 RunAgentInput（核心字段）
+              - generic [ref=f17e456]: 工程建议：
+              - generic [ref=f17e457]:
+                - generic [ref=f17e458]: ●
+                - generic [ref=f17e461]:
+                  - generic [ref=f17e462]: threadId
+                  - text: 由前端生成并持久化（UUID），刷新页面不能丢，否则上下文断掉。
+              - generic [ref=f17e464]:
+                - generic [ref=f17e465]: ●
+                - generic [ref=f17e468]:
+                  - generic [ref=f17e469]: runId
+                  - text: 每次请求新生成，用于日志串联、断线重连去重。
+              - generic [ref=f17e471]:
+                - generic [ref=f17e472]: ●
+                - generic [ref=f17e475]:
+                  - generic [ref=f17e476]: forwardedProps
+                  - text: 是自定义字段的唯一合法出口，不要往
+                  - generic [ref=f17e478]: state
+                  - text: 里塞业务参数。
+              - generic [ref=f17e480]:
+                - generic [ref=f17e481]:
+                  - generic [ref=f17e483] [cursor=pointer]
+                  - generic [ref=f17e487] [cursor=pointer]
+                - generic [ref=f17e493]: 2.3 事件类型清单
+              - table [ref=f17e498]:
+                - rowgroup [ref=f17e503]:
+                  - row [ref=f17e504]:
+                    - cell "类别" [ref=f17e505]
+                    - cell "事件" [ref=f17e508]
+                    - cell "说明" [ref=f17e511]
+                  - row [ref=f17e514]:
+                    - cell "运行生命周期" [ref=f17e515]
+                    - cell "RUN_STARTED" [ref=f17e518]
+                    - cell "一次运行开始，标志流开始" [ref=f17e523]
+                  - row [ref=f17e526]:
+                    - cell [ref=f17e527]
+                    - cell "RUN_FINISHED" [ref=f17e528]
+                    - cell "正常结束" [ref=f17e533]
+                  - row [ref=f17e536]:
+                    - cell [ref=f17e537]
+                    - cell "RUN_ERROR" [ref=f17e538]
+                    - cell "运行失败，带 message / code" [ref=f17e543]:
+                      - generic [ref=f17e544]:
+                        - generic [ref=f17e545]:
+                          - text: 运行失败，带
+                          - generic [ref=f17e546]: message
+                        - generic [ref=f17e548]:
+                          - text: /
+                          - generic [ref=f17e549]: code
+                  - row [ref=f17e551]:
+                    - cell "步骤（可选）" [ref=f17e552]
+                    - cell "STEP_STARTED / STEP_FINISHED" [ref=f17e555]:
+                      - generic [ref=f17e556]:
+                        - generic [ref=f17e557]: STEP_STARTED
+                        - generic [ref=f17e560]:
+                          - text: /
+                          - generic [ref=f17e561]: STEP_FINISHED
+                    - cell "分步骤展示（思考→检索→回答）" [ref=f17e563]
+                  - row [ref=f17e566]:
+                    - cell "文本流" [ref=f17e567]
+                    - cell "TEXT_MESSAGE_START" [ref=f17e570]
+                    - cell "一条消息开始，带 messageId 、 role" [ref=f17e575]:
+                      - generic [ref=f17e576]:
+                        - generic [ref=f17e577]:
+                          - text: 一条消息开始，带
+                          - generic [ref=f17e578]: messageId
+                        - generic [ref=f17e580]:
+                          - text: 、
+                          - generic [ref=f17e581]: role
+                  - row [ref=f17e583]:
+                    - cell [ref=f17e584]
+                    - cell "TEXT_MESSAGE_CONTENT" [ref=f17e585]
+                    - cell "增量文本， delta 字符串" [ref=f17e590]:
+                      - generic [ref=f17e591]:
+                        - generic [ref=f17e592]:
+                          - text: 增量文本，
+                          - generic [ref=f17e593]: delta
+                        - generic [ref=f17e595]: 字符串
+                  - row [ref=f17e596]:
+                    - cell [ref=f17e597]
+                    - cell "TEXT_MESSAGE_END" [ref=f17e598]
+                    - cell "该条消息结束" [ref=f17e603]
+                  - row [ref=f17e606]:
+                    - cell "工具调用" [ref=f17e607]
+                    - cell "TOOL_CALL_START" [ref=f17e610]
+                    - cell "开始调用工具，带 toolCallId 、 toolCallName" [ref=f17e615]:
+                      - generic [ref=f17e616]:
+                        - generic [ref=f17e617]:
+                          - text: 开始调用工具，带
+                          - generic [ref=f17e618]: toolCallId
+                        - generic [ref=f17e620]:
+                          - text: 、
+                          - generic [ref=f17e621]: toolCallName
+                  - row [ref=f17e623]:
+                    - cell [ref=f17e624]
+                    - cell "TOOL_CALL_ARGS" [ref=f17e625]
+                    - cell "参数增量 JSON 字符串（关键坑点，见 §8）" [ref=f17e630]
+                  - row [ref=f17e633]:
+                    - cell [ref=f17e634]
+                    - cell "TOOL_CALL_END" [ref=f17e635]
+                    - cell "参数生成完毕" [ref=f17e640]
+                  - row [ref=f17e643]:
+                    - cell [ref=f17e644]
+                    - cell "TOOL_CALL_RESULT" [ref=f17e645]
+                    - cell "工具结果回填" [ref=f17e650]
+                  - row [ref=f17e653]:
+                    - cell "状态同步" [ref=f17e654]
+                    - cell "STATE_SNAPSHOT" [ref=f17e657]
+                    - cell "全量状态覆盖" [ref=f17e662]
+                  - row [ref=f17e665]:
+                    - cell [ref=f17e666]
+                    - cell "STATE_DELTA" [ref=f17e667]
+                    - cell "JSON Patch（RFC 6902）增量" [ref=f17e672]
+                  - row [ref=f17e675]:
+                    - cell "消息快照" [ref=f17e676]
+                    - cell "MESSAGES_SNAPSHOT" [ref=f17e679]
+                    - cell "全量消息列表同步（消息被编辑/删除时用）" [ref=f17e684]
+                  - row [ref=f17e687]:
+                    - cell "活动/自定义" [ref=f17e688]
+                    - cell "ACTIVITY_SNAPSHOT / ACTIVITY_DELTA" [ref=f17e691]:
+                      - generic [ref=f17e692]:
+                        - generic [ref=f17e693]: ACTIVITY_SNAPSHOT
+                        - generic [ref=f17e696]:
+                          - text: /
+                          - generic [ref=f17e697]: ACTIVITY_DELTA
+                    - cell "承载 A2UI 载荷的首选" [ref=f17e699]
+                  - row [ref=f17e702]:
+                    - cell [ref=f17e703]
+                    - cell "CUSTOM" [ref=f17e704]
+                    - cell "自定义事件，名字在 name 字段" [ref=f17e709]:
+                      - generic [ref=f17e710]:
+                        - generic [ref=f17e711]:
+                          - text: 自定义事件，名字在
+                          - generic [ref=f17e712]: name
+                        - generic [ref=f17e714]: 字段
+                  - row [ref=f17e715]:
+                    - cell [ref=f17e716]
+                    - cell "RAW" [ref=f17e717]
+                    - cell "原始透传，前端可忽略" [ref=f17e722]
+              - generic [ref=f17e725]:
+                - generic [ref=f17e726]:
+                  - generic [ref=f17e728] [cursor=pointer]
+                  - generic [ref=f17e732] [cursor=pointer]
+                - generic [ref=f17e738]: 2.4 状态契约（State Contract）
+              - generic [ref=f17e739]:
+                - text: AG-UI 的
+                - generic [ref=f17e740]: state
+                - text: 是双向的：
+              - generic [ref=f17e745]: 规则：
+              - generic [ref=f17e746]:
+                - generic [ref=f17e747]: "1."
+                - generic [ref=f17e749]:
+                  - generic [ref=f17e750]: STATE_SNAPSHOT
+                  - text: 是全量覆盖，不是合并；收到后直接替换本地 state。
+              - generic [ref=f17e752]:
+                - generic [ref=f17e753]: "2."
+                - generic [ref=f17e755]:
+                  - generic [ref=f17e756]: STATE_DELTA
+                  - text: 是 RFC 6902 JSON Patch 数组，必须用标准 patch 库应用，不能自己手搓 merge。
+              - generic [ref=f17e758]:
+                - generic [ref=f17e759]: "3."
+                - generic [ref=f17e761]:
+                  - generic [ref=f17e762]: state
+                  - text: 严格限制为可 JSON 序列化的数据，禁止放 DOM 引用、Date 对象、函数。
+              - generic [ref=f17e764]:
+                - generic [ref=f17e765]: "4."
+                - generic [ref=f17e767]: 状态体积控制：单次 snapshot 超过约 100KB 就要考虑拆分（大表格、长列表走分页或 A2UI 的按需加载），否则每次全量推送会显著拖慢。
+              - generic [ref=f17e768]:
+                - generic [ref=f17e769]:
+                  - generic [ref=f17e771] [cursor=pointer]
+                  - generic [ref=f17e775] [cursor=pointer]
+                - generic [ref=f17e781]: 2.5 中断、错误与幂等
+              - generic [ref=f17e782]:
+                - generic [ref=f17e783]: ●
+                - generic [ref=f17e786]:
+                  - text: 中断：前端调用
+                  - generic [ref=f17e787]: cancel
+                  - text: （AbortController 断开 HTTP），或另发一个
+                  - generic [ref=f17e789]: POST /agent/cancel
+                  - text: 携带
+                  - generic [ref=f17e791]: runId
+                  - text: 。后端必须在下一个事件边界检查取消标记并停止推理。
+              - generic [ref=f17e793]:
+                - generic [ref=f17e794]: ●
+                - generic [ref=f17e797]:
+                  - text: 错误：后端异常时必须推一帧
+                  - generic [ref=f17e798]: RUN_ERROR
+                  - text: 再关流，不能直接断流。直接断流前端无法区分"正常结束"和"网络断了"。
+              - generic [ref=f17e800]:
+                - generic [ref=f17e801]: ●
+                - generic [ref=f17e804]:
+                  - text: 幂等：
+                  - generic [ref=f17e805]: runId
+                  - text: 唯一，重连时带上
+                  - generic [ref=f17e807]: lastEventId
+                  - text: （SSE 原生字段）或自定义
+                  - generic [ref=f17e809]: lastSeq
+                  - text: ，后端决定补发还是让前端重跑。
+              - generic [ref=f17e814]:
+                - generic [ref=f17e815]:
+                  - generic [ref=f17e817] [cursor=pointer]
+                  - generic [ref=f17e821] [cursor=pointer]
+                - generic [ref=f17e827]: 3. A2UI 协议详解
+              - generic [ref=f17e828]:
+                - generic [ref=f17e829]:
+                  - generic [ref=f17e831] [cursor=pointer]
+                  - generic [ref=f17e835] [cursor=pointer]
+                - generic [ref=f17e841]: 3.1 三个核心概念
+              - table [ref=f17e846]:
+                - rowgroup [ref=f17e851]:
+                  - row [ref=f17e852]:
+                    - cell "概念" [ref=f17e853]
+                    - cell "含义" [ref=f17e856]
+                    - cell "工程含义" [ref=f17e859]
+                  - row [ref=f17e862]:
+                    - cell "Surface" [ref=f17e863]
+                    - cell "一块独立画布，一个 Agent 运行可以产出多个 surface" [ref=f17e866]
+                    - cell "通常\"一个卡片/一个面板 = 一个 surface\"，可独立创建销毁" [ref=f17e869]
+                  - row [ref=f17e872]:
+                    - cell "Catalog" [ref=f17e873]
+                    - cell "宿主预先开放的组件白名单" [ref=f17e876]
+                    - cell "安全边界：Agent 只能用你允许的组件" [ref=f17e879]
+                  - row [ref=f17e882]:
+                    - cell "Adjacency List" [ref=f17e883]
+                    - cell "组件以扁平 ID 列表描述，靠 parentId 组树" [ref=f17e886]:
+                      - generic [ref=f17e887]:
+                        - generic [ref=f17e888]:
+                          - text: 组件以扁平 ID 列表描述，靠
+                          - generic [ref=f17e889]: parentId
+                        - generic [ref=f17e891]: 组树
+                    - cell "为什么不用嵌套树：流式增量时只需要 patch 一个节点，不必重发整棵树" [ref=f17e892]
+              - generic [ref=f17e895]:
+                - generic [ref=f17e896]:
+                  - generic [ref=f17e898] [cursor=pointer]
+                  - generic [ref=f17e902] [cursor=pointer]
+                - generic [ref=f17e908]: 3.2 消息类型
+              - generic [ref=f17e912]:
+                - generic [ref=f17e913]: ●
+                - generic [ref=f17e916]:
+                  - generic [ref=f17e917]: createSurface
+                  - text: ：新建画布并绑定 catalog。同一个 surfaceId 重复 create 应是幂等的（覆盖或忽略，团队内要统一）。
+              - generic [ref=f17e919]:
+                - generic [ref=f17e920]: ●
+                - generic [ref=f17e923]:
+                  - generic [ref=f17e924]: updateComponents
+                  - text: ：upsert 语义（有则改，无则增）。删除需要显式标记（见 §3.4）。
+              - generic [ref=f17e926]:
+                - generic [ref=f17e927]: ●
+                - generic [ref=f17e930]:
+                  - generic [ref=f17e931]: updateDataModel
+                  - text: ：更新数据模型，驱动绑定表达式重算。
+              - generic [ref=f17e933]:
+                - generic [ref=f17e934]: ●
+                - generic [ref=f17e937]:
+                  - generic [ref=f17e938]: deleteSurface
+                  - text: ：销毁。
+              - generic [ref=f17e940]:
+                - generic [ref=f17e941]: ●
+                - generic [ref=f17e944]:
+                  - generic [ref=f17e945]: actionResponse
+                  - text: ：Agent 对用户动作的应答（可选，也可以直接用文本消息回复）。
+              - generic [ref=f17e947]:
+                - generic [ref=f17e948]:
+                  - generic [ref=f17e950] [cursor=pointer]
+                  - generic [ref=f17e954] [cursor=pointer]
+                - generic [ref=f17e960]: 3.3 组件节点结构
+              - generic [ref=f17e964]:
+                - generic [ref=f17e965]: ●
+                - generic [ref=f17e968]:
+                  - generic [ref=f17e969]: id
+                  - text: ：全局唯一且稳定，是 diff 的主键。重新渲染时如果 id 变了，diff 会判成删+增，动画和焦点都会丢（表单输入框尤其致命）。
+              - generic [ref=f17e971]:
+                - generic [ref=f17e972]: ●
+                - generic [ref=f17e975]:
+                  - generic [ref=f17e976]: parentId
+                  - text: ：指向父节点 id，根节点
+                  - generic [ref=f17e978]: parentId
+                  - text: 为
+                  - generic [ref=f17e980]: "null"
+                  - text: 或约定的
+                  - generic [ref=f17e982]: "\"root\""
+                  - text: 。
+              - generic [ref=f17e984]:
+                - generic [ref=f17e985]: ●
+                - generic [ref=f17e988]:
+                  - generic [ref=f17e989]: props
+                  - text: ：组件属性，纯数据，不含函数。
+              - generic [ref=f17e991]:
+                - generic [ref=f17e992]: ●
+                - generic [ref=f17e995]:
+                  - generic [ref=f17e996]: action
+                  - text: ：声明式动作，只描述"点了要干什么"，由宿主转成事件回传。
+              - generic [ref=f17e998]:
+                - generic [ref=f17e999]:
+                  - generic [ref=f17e1001] [cursor=pointer]
+                  - generic [ref=f17e1005] [cursor=pointer]
+                - generic [ref=f17e1011]: 3.4 数据绑定
+              - generic [ref=f17e1012]: 三种绑定形态（按团队规范统一，下面给一套推荐实现）：
+              - table [ref=f17e1017]:
+                - rowgroup [ref=f17e1022]:
+                  - row [ref=f17e1023]:
+                    - cell "语法" [ref=f17e1024]
+                    - cell "含义" [ref=f17e1027]
+                    - cell "示例" [ref=f17e1030]
+                  - row [ref=f17e1033]:
+                    - cell "\"$/data/xxx\"" [ref=f17e1034]
+                    - cell "绑定 dataModel 路径（JSON Pointer 风格）" [ref=f17e1039]
+                    - 'cell "{\"content\":\"$/data/orderNo\"}" [ref=f17e1042]'
+                  - row [ref=f17e1047]:
+                    - cell "\"$/state/xxx\"" [ref=f17e1048]
+                    - cell "绑定 AG-UI state 路径" [ref=f17e1053]
+                    - 'cell "{\"disabled\":\"$/state/loading\"}" [ref=f17e1056]'
+                  - row [ref=f17e1061]:
+                    - cell "字面量" [ref=f17e1062]
+                    - cell "直接值" [ref=f17e1065]
+                    - 'cell "{\"content\":\"固定文案\"}" [ref=f17e1068]'
+              - generic [ref=f17e1073]: 进阶（可选）：
+              - generic [ref=f17e1074]:
+                - generic [ref=f17e1075]: ●
+                - generic [ref=f17e1078]:
+                  - text: 条件渲染：
+                  - generic [ref=f17e1079]: "\"visible\": \"$/data/count > 0\""
+                  - text: （需要宿主实现表达式求值，注意只允许白名单运算符，不要
+                  - generic [ref=f17e1081]: eval
+                  - text: ）
+              - generic [ref=f17e1083]:
+                - generic [ref=f17e1084]: ●
+                - generic [ref=f17e1087]:
+                  - text: 列表：
+                  - generic [ref=f17e1088]: "\"items\": \"$/data/rows\""
+                  - text: + 节点上
+                  - generic [ref=f17e1090]: "\"repeat\": {\"item\":\"row\",\"keyField\":\"id\"}"
+              - generic [ref=f17e1092]:
+                - text: 硬规则：绑定表达式禁止出现函数调用、模板字符串拼接 JS。只允许
+                - generic [ref=f17e1093]: 路径 + 比较/逻辑运算符
+                - text: 的超小语法。否则等于把
+                - generic [ref=f17e1095]: eval
+                - text: 交给 LLM。
+              - generic [ref=f17e1097]:
+                - generic [ref=f17e1098]:
+                  - generic [ref=f17e1100] [cursor=pointer]
+                  - generic [ref=f17e1104] [cursor=pointer]
+                - generic [ref=f17e1110]: 3.5 删除节点的正确姿势
+              - generic [ref=f17e1111]:
+                - text: 因为
+                - generic [ref=f17e1112]: updateComponents
+                - text: 是 upsert，删除必须显式：
+              - generic [ref=f17e1117]:
+                - text: 上面
+                - generic [ref=f17e1118]: removeIds
+                - text: 是团队约定字段（官方若在 catalog/规范中定义了删除语义，以官方为准）。上线前务必和后端对齐，这是最常见的"前端删不掉节点"事故来源。
+              - generic [ref=f17e1120]:
+                - generic [ref=f17e1121]:
+                  - generic [ref=f17e1123] [cursor=pointer]
+                  - generic [ref=f17e1127] [cursor=pointer]
+                - generic [ref=f17e1133]: 3.6 组件目录（Catalog）设计原则
+              - generic [ref=f17e1134]:
+                - generic [ref=f17e1135]: "1."
+                - generic [ref=f17e1137]:
+                  - text: 组件名用语义名，不用布局名：
+                  - generic [ref=f17e1138]: OrderCard
+                  - text: /
+                  - generic [ref=f17e1140]: PatientVitals
+                  - text: 比
+                  - generic [ref=f17e1142]: Card
+                  - text: /
+                  - generic [ref=f17e1144]: Flex
+                  - text: 更好，Agent 更难用错。
+              - generic [ref=f17e1146]:
+                - generic [ref=f17e1147]: "2."
+                - generic [ref=f17e1149]: 每个组件 props 要有 JSON Schema，前端做运行时校验，Agent 侧做构造期提示（可以把 schema 塞给 LLM 作为工具描述）。
+              - generic [ref=f17e1150]:
+                - generic [ref=f17e1151]: "3."
+                - generic [ref=f17e1153]:
+                  - text: 内置基础组件保持极小：
+                  - generic [ref=f17e1154]: Text
+                  - text: 、
+                  - generic [ref=f17e1156]: Button
+                  - text: 、
+                  - generic [ref=f17e1158]: Image
+                  - text: 、
+                  - generic [ref=f17e1160]: TextField
+                  - text: 、
+                  - generic [ref=f17e1162]: Select
+                  - text: 、
+                  - generic [ref=f17e1164]: Container
+                  - text: 、
+                  - generic [ref=f17e1166]: List
+                  - text: 、
+                  - generic [ref=f17e1168]: Chart
+                  - text: 。业务组件分层放在
+                  - generic [ref=f17e1170]: biz
+                  - text: catalog。
+              - generic [ref=f17e1172]:
+                - generic [ref=f17e1173]: "4."
+                - generic [ref=f17e1175]:
+                  - text: catalog 按场景拆分：
+                  - generic [ref=f17e1176]: basic
+                  - text: （通用）、
+                  - generic [ref=f17e1178]: biz-order
+                  - text: （订单）、
+                  - generic [ref=f17e1180]: biz-medical
+                  - text: （医疗），不同 Agent 只开放对应 catalog，减少误用面。
+              - generic [ref=f17e1185]:
+                - generic [ref=f17e1186]:
+                  - generic [ref=f17e1188] [cursor=pointer]
+                  - generic [ref=f17e1192] [cursor=pointer]
+                - generic [ref=f17e1198]: 4. 两者组合的三种承载方式
+              - generic [ref=f17e1199]:
+                - generic [ref=f17e1200]:
+                  - generic [ref=f17e1202] [cursor=pointer]
+                  - generic [ref=f17e1206] [cursor=pointer]
+                - generic [ref=f17e1212]:
+                  - text: 方式 A：A2UI 载荷放进
+                  - generic [ref=f17e1213]: ACTIVITY_SNAPSHOT
+                  - text: （推荐，官方语义最贴）
+              - generic [ref=f17e1218]:
+                - text: 优点：走标准事件通道，前端事件归约器统一处理，不污染
+                - generic [ref=f17e1219]: TEXT_MESSAGE_CONTENT
+                - text: 。 注意：
+                - generic [ref=f17e1221]: ACTIVITY_SNAPSHOT
+                - text: 语义是"活动快照"，如果后端每次都发全量 A2UI，前端要做幂等处理（同一 surfaceId 的重复快照要 merge 而不是重建）。
+              - generic [ref=f17e1223]:
+                - generic [ref=f17e1224]:
+                  - generic [ref=f17e1226] [cursor=pointer]
+                  - generic [ref=f17e1230] [cursor=pointer]
+                - generic [ref=f17e1236]:
+                  - text: 方式 B：
+                  - generic [ref=f17e1237]: CUSTOM
+                  - text: 事件承载
+              - generic [ref=f17e1242]: 优点：完全自由，不受标准事件字段约束，适合早期快速验证。 缺点：不是标准语义，别人接手要额外文档；IDE/调试工具无法识别。
+              - generic [ref=f17e1243]:
+                - generic [ref=f17e1244]:
+                  - generic [ref=f17e1246] [cursor=pointer]
+                  - generic [ref=f17e1250] [cursor=pointer]
+                - generic [ref=f17e1256]: 方式 C：A2UI 原始 JSONL 直接当 SSE 帧
+              - generic [ref=f17e1257]:
+                - text: 即每个 SSE
+                - generic [ref=f17e1258]: "data:"
+                - text: 直接就是一条 A2UI 消息。适合"Agent 只产 UI、不聊文本"的纯 MVP 场景。 缺点：丢失 AG-UI 的
+                - generic [ref=f17e1260]: RUN_STARTED/FINISHED/ERROR
+                - text: 语义，无法表达运行生命周期，长连接结束、错误处理全靠自己约定。不推荐用于生产。
+              - generic [ref=f17e1262]: 建议：主体用方式 A；灰度期可用方式 C 快速跑通；两者不要在同一项目里混用。
+              - generic [ref=f17e1266]:
+                - generic [ref=f17e1267]:
+                  - generic [ref=f17e1269] [cursor=pointer]
+                  - generic [ref=f17e1273] [cursor=pointer]
+                - generic [ref=f17e1279]: 5. 端到端完整工作流程
+              - generic [ref=f17e1280]:
+                - generic [ref=f17e1281]:
+                  - generic [ref=f17e1283] [cursor=pointer]
+                  - generic [ref=f17e1287] [cursor=pointer]
+                - generic [ref=f17e1293]: 5.1 时序图（一次完整交互）
+              - generic [ref=f17e1297]: 关键设计决策：用户点击 A2UI 按钮后，走"发起新 run"还是"同一 run 内回传"？
+              - table [ref=f17e1302]:
+                - rowgroup [ref=f17e1307]:
+                  - row [ref=f17e1308]:
+                    - cell "方案" [ref=f17e1309]
+                    - cell "实现" [ref=f17e1312]
+                    - cell "适用" [ref=f17e1315]
+                  - row [ref=f17e1318]:
+                    - cell "新 run（推荐）" [ref=f17e1319]
+                    - cell "点击 → 前端构造一条 tool 角色消息（含 action name + context）→ 新 POST /agent ， threadId 不变、 runId 新生成" [ref=f17e1322]:
+                      - generic [ref=f17e1323]:
+                        - generic [ref=f17e1324]:
+                          - text: 点击 → 前端构造一条
+                          - generic [ref=f17e1325]: tool
+                        - generic [ref=f17e1327]:
+                          - text: 角色消息（含 action name + context）→ 新
+                          - generic [ref=f17e1328]: POST /agent
+                        - generic [ref=f17e1330]:
+                          - text: ，
+                          - generic [ref=f17e1331]: threadId
+                        - generic [ref=f17e1333]:
+                          - text: 不变、
+                          - generic [ref=f17e1334]: runId
+                        - generic [ref=f17e1336]: 新生成
+                    - cell "绝大多数场景，语义清晰，天然幂等" [ref=f17e1337]
+                  - row [ref=f17e1340]:
+                    - cell "同一 run 内回传" [ref=f17e1341]
+                    - cell "通过 WebSocket 回推，或后端长轮询等待" [ref=f17e1344]
+                    - cell "需要保持强实时（如实时协作），实现复杂，慎用" [ref=f17e1347]
+              - generic [ref=f17e1350]:
+                - generic [ref=f17e1351]:
+                  - generic [ref=f17e1353] [cursor=pointer]
+                  - generic [ref=f17e1357] [cursor=pointer]
+                - generic [ref=f17e1363]: 5.2 后端 Agent 的主要职责（顺序）
+              - generic [ref=f17e1364]:
+                - generic [ref=f17e1365]: "1."
+                - generic [ref=f17e1367]:
+                  - text: 解析
+                  - generic [ref=f17e1368]: RunAgentInput
+                  - text: ，恢复会话（有状态用
+                  - generic [ref=f17e1370]: threadId
+                  - text: 存 KV，无状态靠
+                  - generic [ref=f17e1372]: messages
+                  - text: ）。
+              - generic [ref=f17e1374]:
+                - generic [ref=f17e1375]: "2."
+                - generic [ref=f17e1377]:
+                  - text: 推
+                  - generic [ref=f17e1378]: RUN_STARTED
+                  - text: 。
+              - generic [ref=f17e1380]:
+                - generic [ref=f17e1381]: "3."
+                - generic [ref=f17e1383]:
+                  - text: 流式产出文本 →
+                  - generic [ref=f17e1384]: TEXT_MESSAGE_START/CONTENT/END
+                  - text: 。
+              - generic [ref=f17e1386]:
+                - generic [ref=f17e1387]: "4."
+                - generic [ref=f17e1389]:
+                  - text: 工具调用过程如实暴露（哪怕前端不展示，日志也要有），
+                  - generic [ref=f17e1390]: TOOL_CALL_ARGS
+                  - text: 分段推。
+              - generic [ref=f17e1392]:
+                - generic [ref=f17e1393]: "5."
+                - generic [ref=f17e1395]:
+                  - text: 需要富 UI 时构造 A2UI 载荷 → 包进
+                  - generic [ref=f17e1396]: ACTIVITY_SNAPSHOT
+                  - text: 。
+              - generic [ref=f17e1398]:
+                - generic [ref=f17e1399]: "6."
+                - generic [ref=f17e1401]:
+                  - text: 明确结束：
+                  - generic [ref=f17e1402]: RUN_FINISHED
+                  - text: ；异常
+                  - generic [ref=f17e1404]: RUN_ERROR
+                  - text: ；被取消则停止并
+                  - generic [ref=f17e1406]: RUN_FINISHED
+                  - text: （带 cancelled 标记）。
+              - generic [ref=f17e1408]:
+                - generic [ref=f17e1409]: "7."
+                - generic [ref=f17e1411]: 每个事件后 flush，不要攒批（攒批 = 前端看不到流式效果）。
+              - generic [ref=f17e1412]:
+                - generic [ref=f17e1413]:
+                  - generic [ref=f17e1415] [cursor=pointer]
+                  - generic [ref=f17e1419] [cursor=pointer]
+                - generic [ref=f17e1425]: 5.3 前端的主要职责（顺序）
+              - generic [ref=f17e1426]:
+                - generic [ref=f17e1427]: "1."
+                - generic [ref=f17e1429]:
+                  - text: 生成/读取
+                  - generic [ref=f17e1430]: threadId
+                  - text: ，组装
+                  - generic [ref=f17e1432]: RunAgentInput
+                  - text: 。
+              - generic [ref=f17e1434]:
+                - generic [ref=f17e1435]: "2."
+                - generic [ref=f17e1437]:
+                  - text: 建立 SSE 连接（
+                  - generic [ref=f17e1438]: fetch
+                  - text: +
+                  - generic [ref=f17e1440]: ReadableStream
+                  - text: ，不用
+                  - generic [ref=f17e1442]: EventSource
+                  - text: ，见 §8 问题 3）。
+              - generic [ref=f17e1444]:
+                - generic [ref=f17e1445]: "3."
+                - generic [ref=f17e1447]: 逐帧解析 → 校验 → 归约到本地状态机。
+              - generic [ref=f17e1448]:
+                - generic [ref=f17e1449]: "4."
+                - generic [ref=f17e1451]: 文本事件 → 追加到当前消息；UI 事件 → 合并到 surface 树。
+              - generic [ref=f17e1452]:
+                - generic [ref=f17e1453]: "5."
+                - generic [ref=f17e1455]: 渲染：文本区按消息列表渲染；UI 区按 surface 渲染。
+              - generic [ref=f17e1456]:
+                - generic [ref=f17e1457]: "6."
+                - generic [ref=f17e1459]:
+                  - text: 交互：把 A2UI
+                  - generic [ref=f17e1460]: action
+                  - text: 转成消息/事件 → 发起新 run。
+              - generic [ref=f17e1462]:
+                - generic [ref=f17e1463]: "7."
+                - generic [ref=f17e1465]:
+                  - text: 收尾：
+                  - generic [ref=f17e1466]: RUN_FINISHED
+                  - text: 解锁输入框；
+                  - generic [ref=f17e1468]: RUN_ERROR
+                  - text: 展示错误并提供重试。
+              - generic [ref=f17e1473]:
+                - generic [ref=f17e1474]:
+                  - generic [ref=f17e1476] [cursor=pointer]
+                  - generic [ref=f17e1480] [cursor=pointer]
+                - generic [ref=f17e1486]: 6. 工程落地：目录结构与完整代码
+              - generic [ref=f17e1487]:
+                - generic [ref=f17e1488]:
+                  - generic [ref=f17e1490] [cursor=pointer]
+                  - generic [ref=f17e1494] [cursor=pointer]
+                - generic [ref=f17e1500]: 6.1 目录结构
+              - generic [ref=f17e1504]:
+                - generic [ref=f17e1505]:
+                  - generic [ref=f17e1507] [cursor=pointer]
+                  - generic [ref=f17e1511] [cursor=pointer]
+                - generic [ref=f17e1517]:
+                  - text: "6.2"
+                  - generic [ref=f17e1518]: types.ts
+              - generic [ref=f17e1523]:
+                - generic [ref=f17e1524]:
+                  - generic [ref=f17e1526] [cursor=pointer]
+                  - generic [ref=f17e1530] [cursor=pointer]
+                - generic [ref=f17e1536]:
+                  - text: "6.3"
+                  - generic [ref=f17e1537]: sseClient.ts
+                  - text: （fetch 版解析，必须这么写）
+              - generic [ref=f17e1542]:
+                - generic [ref=f17e1543]:
+                  - generic [ref=f17e1545] [cursor=pointer]
+                  - generic [ref=f17e1549] [cursor=pointer]
+                - generic [ref=f17e1555]:
+                  - text: "6.4"
+                  - generic [ref=f17e1556]: a2ui/patch.ts
+                  - text: （合并逻辑）
+              - generic [ref=f17e1561]:
+                - text: 注意 props 用浅合并还是深合并：浅合并在"传整个 props 对象"的前提下是对的；如果 Agent 只传
+                - generic [ref=f17e1562]: "{\"props\":{\"color\":\"red\"}}"
+                - text: 期望只改颜色，浅合并刚好够用。但如果 props 里有嵌套对象（如
+                - generic [ref=f17e1564]: style
+                - text: ），浅合并会把整个
+                - generic [ref=f17e1566]: style
+                - text: 覆盖。团队要么约定"props 深合并"，要么约定"Agent 每次传完整 props"，必须二选一写进规范。
+              - generic [ref=f17e1568]:
+                - generic [ref=f17e1569]:
+                  - generic [ref=f17e1571] [cursor=pointer]
+                  - generic [ref=f17e1575] [cursor=pointer]
+                - generic [ref=f17e1581]:
+                  - text: "6.5"
+                  - generic [ref=f17e1582]: a2ui/catalog.ts
+                  - text: （注册表 + 校验）
+              - generic [ref=f17e1587]:
+                - generic [ref=f17e1588]:
+                  - generic [ref=f17e1590] [cursor=pointer]
+                  - generic [ref=f17e1594] [cursor=pointer]
+                - generic [ref=f17e1600]:
+                  - text: "6.6"
+                  - generic [ref=f17e1601]: a2ui/renderer.tsx
+                  - text: （递归渲染）
+              - generic [ref=f17e1606]:
+                - generic [ref=f17e1607]:
+                  - generic [ref=f17e1609] [cursor=pointer]
+                  - generic [ref=f17e1613] [cursor=pointer]
+                - generic [ref=f17e1619]:
+                  - text: "6.7"
+                  - generic [ref=f17e1620]: reducer.ts
+                  - text: （事件归约，纯函数，最好写单测）
+              - generic [ref=f17e1625]:
+                - generic [ref=f17e1626]:
+                  - generic [ref=f17e1628] [cursor=pointer]
+                  - generic [ref=f17e1632] [cursor=pointer]
+                - generic [ref=f17e1638]:
+                  - text: "6.8"
+                  - generic [ref=f17e1639]: hooks/useAgentRun.ts
+                  - text: （业务唯一入口）
+              - generic [ref=f17e1644]:
+                - generic [ref=f17e1645]:
+                  - generic [ref=f17e1647] [cursor=pointer]
+                  - generic [ref=f17e1651] [cursor=pointer]
+                - generic [ref=f17e1657]: 6.9 后端最小实现（FastAPI）
+              - generic [ref=f17e1661]:
+                - text: 千万注意：
+                - generic [ref=f17e1662]: StreamingResponse
+                - text: 里不要用同步阻塞写库/epoll 阻塞调用，否则会卡住整个 event loop，表现为"第一个事件出来，后面全卡住"。
+              - generic [ref=f17e1667]:
+                - generic [ref=f17e1668]:
+                  - generic [ref=f17e1670] [cursor=pointer]
+                  - generic [ref=f17e1674] [cursor=pointer]
+                - generic [ref=f17e1680]: 7. 增量更新与 diff 算法
+              - generic [ref=f17e1681]:
+                - generic [ref=f17e1682]:
+                  - generic [ref=f17e1684] [cursor=pointer]
+                  - generic [ref=f17e1688] [cursor=pointer]
+                - generic [ref=f17e1694]: 7.1 为什么要 diff
+              - generic [ref=f17e1695]: Agent 一次运行内可能多次更新同一 surface（例如先出骨架，再填数据）。如果每次都推全量：
+              - generic [ref=f17e1696]:
+                - generic [ref=f17e1697]: ●
+                - generic [ref=f17e1700]: 流量翻倍；
+              - generic [ref=f17e1701]:
+                - generic [ref=f17e1702]: ●
+                - generic [ref=f17e1705]: 前端整树重建 → 输入框失焦、滚动位置重置、动画重放。
+              - generic [ref=f17e1706]:
+                - generic [ref=f17e1707]:
+                  - generic [ref=f17e1709] [cursor=pointer]
+                  - generic [ref=f17e1713] [cursor=pointer]
+                - generic [ref=f17e1719]: 7.2 前端合并规则（必须写进团队契约）
+              - table [ref=f17e1724]:
+                - rowgroup [ref=f17e1729]:
+                  - row [ref=f17e1730]:
+                    - cell "消息" [ref=f17e1731]
+                    - cell "合并语义" [ref=f17e1734]
+                    - cell "幂等要求" [ref=f17e1737]
+                  - row [ref=f17e1740]:
+                    - cell "createSurface" [ref=f17e1741]
+                    - cell "已存在则只更新 metadata/catalog，保留已有 components 和 dataModel" [ref=f17e1746]
+                    - cell "重复调用不得清空" [ref=f17e1749]
+                  - row [ref=f17e1752]:
+                    - cell "updateComponents" [ref=f17e1753]
+                    - cell "按 id upsert； removeIds 显式删除" [ref=f17e1758]:
+                      - generic [ref=f17e1759]:
+                        - generic [ref=f17e1760]:
+                          - text: 按
+                          - generic [ref=f17e1761]: id
+                        - generic [ref=f17e1763]:
+                          - text: upsert；
+                          - generic [ref=f17e1764]: removeIds
+                        - generic [ref=f17e1766]: 显式删除
+                    - cell "同一批重复推送结果一致" [ref=f17e1767]
+                  - row [ref=f17e1770]:
+                    - cell "updateDataModel" [ref=f17e1771]
+                    - cell "按 key 覆盖； removeKeys 显式删除" [ref=f17e1776]:
+                      - generic [ref=f17e1777]:
+                        - generic [ref=f17e1778]:
+                          - text: 按 key 覆盖；
+                          - generic [ref=f17e1779]: removeKeys
+                        - generic [ref=f17e1781]: 显式删除
+                    - cell "同上" [ref=f17e1782]
+                  - row [ref=f17e1785]:
+                    - cell "deleteSurface" [ref=f17e1786]
+                    - cell "直接移除" [ref=f17e1791]
+                    - cell "—" [ref=f17e1794]
+              - generic [ref=f17e1797]:
+                - generic [ref=f17e1798]:
+                  - generic [ref=f17e1800] [cursor=pointer]
+                  - generic [ref=f17e1804] [cursor=pointer]
+                - generic [ref=f17e1810]: 7.3 后端生成 A2UI 的三种典型场景
+              - table [ref=f17e1815]:
+                - rowgroup [ref=f17e1820]:
+                  - row [ref=f17e1821]:
+                    - cell "场景" [ref=f17e1822]
+                    - cell "做法" [ref=f17e1825]
+                    - cell "注意" [ref=f17e1828]
+                  - row [ref=f17e1831]:
+                    - cell "一次性产出完整卡片" [ref=f17e1832]
+                    - cell "一次 createSurface + 一次 updateComponents 全量" [ref=f17e1835]:
+                      - generic [ref=f17e1836]:
+                        - generic [ref=f17e1837]:
+                          - text: 一次
+                          - generic [ref=f17e1838]: createSurface
+                        - generic [ref=f17e1840]:
+                          - text: + 一次
+                          - generic [ref=f17e1841]: updateComponents
+                        - generic [ref=f17e1843]: 全量
+                    - cell "简单可靠，优先用它" [ref=f17e1844]
+                  - row [ref=f17e1847]:
+                    - cell "骨架 + 逐步填充" [ref=f17e1848]
+                    - cell "createSurface → 骨架 components → 多次 updateDataModel" [ref=f17e1851]:
+                      - generic [ref=f17e1852]:
+                        - generic [ref=f17e1853]: createSurface
+                        - generic [ref=f17e1856]:
+                          - text: → 骨架 components → 多次
+                          - generic [ref=f17e1857]: updateDataModel
+                    - cell "id 必须提前确定且不变，数据走 dataModel 而非改 props" [ref=f17e1859]
+                  - row [ref=f17e1862]:
+                    - cell "大列表分页" [ref=f17e1863]
+                    - cell "updateDataModel 追加 rows" [ref=f17e1866]:
+                      - generic [ref=f17e1867]:
+                        - generic [ref=f17e1868]: updateDataModel
+                        - generic [ref=f17e1871]:
+                          - text: 追加
+                          - generic [ref=f17e1872]: rows
+                    - cell "每页几十条为宜，单帧别超 100KB" [ref=f17e1874]
+              - generic [ref=f17e1877]: 经验：能走 dataModel 就别改 components。改 props 属于结构性更新，改 dataModel 才是纯数据更新，后者对前端最友好（不触发组件重建）。
+              - generic [ref=f17e1878]:
+                - generic [ref=f17e1879]:
+                  - generic [ref=f17e1881] [cursor=pointer]
+                  - generic [ref=f17e1885] [cursor=pointer]
+                - generic [ref=f17e1891]: 7.4 key/id 稳定性规则
+              - generic [ref=f17e1892]:
+                - generic [ref=f17e1893]: "1."
+                - generic [ref=f17e1895]:
+                  - text: id 用
+                  - generic [ref=f17e1896]: <语义>-<业务主键>
+                  - text: ，例如
+                  - generic [ref=f17e1898]: order-A1001-title
+                  - text: ，不要用数组下标
+                  - generic [ref=f17e1900]: t-0
+                  - text: 。
+              - generic [ref=f17e1902]:
+                - generic [ref=f17e1903]: "2."
+                - generic [ref=f17e1905]: 列表项 id 必须包含业务主键，否则删除第一条后所有 id 错位。
+              - generic [ref=f17e1906]:
+                - generic [ref=f17e1907]: "3."
+                - generic [ref=f17e1909]: 骨架先建好所有 id，后续只更新 dataModel，这是避免"输入框失焦"的根本办法。
+              - generic [ref=f17e1913]:
+                - generic [ref=f17e1914]:
+                  - generic [ref=f17e1916] [cursor=pointer]
+                  - generic [ref=f17e1920] [cursor=pointer]
+                - generic [ref=f17e1926]: 8. 常见问题排查手册（现象 / 根因 / 解决）
+              - generic [ref=f17e1927]:
+                - generic [ref=f17e1928]:
+                  - generic [ref=f17e1930] [cursor=pointer]
+                  - generic [ref=f17e1934] [cursor=pointer]
+                - generic [ref=f17e1940]: A 组：连接与流式
+              - generic [ref=f17e1941]: Q1. 前端要等全部跑完才一次性显示，没有流式效果
+              - generic [ref=f17e1942]:
+                - generic [ref=f17e1943]: ●
+                - generic [ref=f17e1946]: 现象：点击后长时间白屏/转圈，然后整段文字瞬间出现。
+              - generic [ref=f17e1947]:
+                - generic [ref=f17e1948]: ●
+                - generic [ref=f17e1951]:
+                  - text: 根因（按概率排序）：① 网关缓冲（Nginx
+                  - generic [ref=f17e1952]: proxy_buffering on
+                  - text: ）；② 后端攒批 yield；③ 前端用了
+                  - generic [ref=f17e1954]: res.text()
+                  - text: 而不是流式读取；④ 中间有 CDN/压缩。
+              - generic [ref=f17e1956]:
+                - generic [ref=f17e1957]:
+                  - generic [ref=f17e1958] [cursor=pointer]
+                  - generic [ref=f17e1964]: ●
+                - generic [ref=f17e1966]: 解决：
+              - generic [ref=f17e1967]:
+                - generic [ref=f17e1968]: ○
+                - generic [ref=f17e1971]:
+                  - text: 后端响应头加
+                  - generic [ref=f17e1972]: "X-Accel-Buffering: no"
+                  - text: 、
+                  - generic [ref=f17e1974]: "Cache-Control: no-cache, no-transform"
+                  - text: ；
+              - generic [ref=f17e1976]:
+                - generic [ref=f17e1977]: ○
+                - generic [ref=f17e1980]:
+                  - text: Nginx 该 location 配
+                  - generic [ref=f17e1981]: proxy_buffering off; proxy_cache off;
+                  - text: ；
+              - generic [ref=f17e1983]:
+                - generic [ref=f17e1984]: ○
+                - generic [ref=f17e1987]:
+                  - text: 确认后端每帧后 flush（Python 用
+                  - generic [ref=f17e1988]: StreamingResponse
+                  - text: 逐条
+                  - generic [ref=f17e1990]: yield
+                  - text: ，不要先 list 再 yield）；
+              - generic [ref=f17e1992]:
+                - generic [ref=f17e1993]: ○
+                - generic [ref=f17e1996]:
+                  - text: 前端断言
+                  - generic [ref=f17e1997]: res.body.getReader
+                  - text: 存在。
+              - generic [ref=f17e1999]:
+                - generic [ref=f17e2000]: ●
+                - generic [ref=f17e2003]:
+                  - text: 自测命令：
+                  - generic [ref=f17e2004]: curl -N -X POST ...
+                  - text: 看是否逐行出，若 curl 是流式而浏览器不是，问题在浏览器侧代理/中间层。
+              - generic [ref=f17e2006]: Q2. 事件偶发丢帧 / 收到的 JSON 缺半个括号
+              - generic [ref=f17e2007]:
+                - generic [ref=f17e2008]: ●
+                - generic [ref=f17e2011]:
+                  - text: 现象：偶尔
+                  - generic [ref=f17e2012]: JSON.parse
+                  - text: 报错，或事件莫名少一条。
+              - generic [ref=f17e2014]:
+                - generic [ref=f17e2015]: ●
+                - generic [ref=f17e2018]:
+                  - text: 根因：SSE 分块边界没有正确按
+                  - generic [ref=f17e2019]: \n\n
+                  - text: 切；把最后一段不完整的块也解析了。
+              - generic [ref=f17e2021]:
+                - generic [ref=f17e2022]: ●
+                - generic [ref=f17e2025]:
+                  - text: 解决：严格按 §6.3 的写法——
+                  - generic [ref=f17e2026]: split(/\r?\n\r?\n/)
+                  - text: 后
+                  - generic [ref=f17e2028]: pop()
+                  - text: 保留残块；解码用
+                  - generic [ref=f17e2030]: "TextDecoder(..., {stream:true})"
+                  - text: （否则多字节中文被截断会出乱码，这是中文项目高频坑）。
+              - generic [ref=f17e2032]: Q3. 为什么不能用原生 EventSource？
+              - generic [ref=f17e2033]:
+                - generic [ref=f17e2034]: ●
+                - generic [ref=f17e2037]:
+                  - generic [ref=f17e2038]: EventSource
+                  - text: 只能 GET、不能带自定义 Header（无法放
+                  - generic [ref=f17e2040]: Authorization
+                  - text: ）、不能 POST body、不能优雅 abort。
+              - generic [ref=f17e2042]:
+                - generic [ref=f17e2043]: ●
+                - generic [ref=f17e2046]:
+                  - text: 结论：用
+                  - generic [ref=f17e2047]: fetch
+                  - text: +
+                  - generic [ref=f17e2049]: ReadableStream
+                  - text: （§6.3）。若必须 GET，把 token 放短期签名 URL 里，别放 query 明文。
+              - generic [ref=f17e2051]: Q4. 断线重连后消息重复 / 丢失
+              - generic [ref=f17e2052]:
+                - generic [ref=f17e2053]: ●
+                - generic [ref=f17e2056]: 现象：网络抖动重连后，同一条回复出现两遍，或中间少一段。
+              - generic [ref=f17e2057]:
+                - generic [ref=f17e2058]: ●
+                - generic [ref=f17e2061]: 根因：没有去重键；或后端重放时从头发。
+              - generic [ref=f17e2062]:
+                - generic [ref=f17e2063]:
+                  - generic [ref=f17e2064] [cursor=pointer]
+                  - generic [ref=f17e2070]: ●
+                - generic [ref=f17e2072]: 解决：
+              - generic [ref=f17e2073]:
+                - generic [ref=f17e2074]: ○
+                - generic [ref=f17e2077]:
+                  - text: 前端记录已消费的
+                  - generic [ref=f17e2078]: messageId
+                  - text: 与文本长度，重连时带
+                  - generic [ref=f17e2080]: lastEventId
+                  - text: ；
+              - generic [ref=f17e2082]:
+                - generic [ref=f17e2083]: ○
+                - generic [ref=f17e2086]: 后端支持"从某 messageId 之后续推"，或干脆不重连、直接报错让用户重试（更简单，多数场景够用）；
+              - generic [ref=f17e2087]:
+                - generic [ref=f17e2088]: ○
+                - generic [ref=f17e2091]: 团队必须二选一：支持续传 或 不续传只重试，不要做半成品。
+              - generic [ref=f17e2092]: Q5. 长任务被网关超时切断（60s 静默断开）
+              - generic [ref=f17e2093]:
+                - generic [ref=f17e2094]: ●
+                - generic [ref=f17e2097]: 现象：跑了 60~120 秒后流断了。
+              - generic [ref=f17e2098]:
+                - generic [ref=f17e2099]: ●
+                - generic [ref=f17e2102]:
+                  - text: 解决：后端周期性发心跳（注释帧
+                  - generic [ref=f17e2103]: ": keepalive\\n\\n"
+                  - text: 或
+                  - generic [ref=f17e2105]: "{\"type\":\"RAW\",\"event\":{\"ping\":true}}"
+                  - text: ），间隔 15s；同时网关的
+                  - generic [ref=f17e2107]: proxy_read_timeout
+                  - text: 调大。
+              - generic [ref=f17e2109]:
+                - generic [ref=f17e2110]:
+                  - generic [ref=f17e2112] [cursor=pointer]
+                  - generic [ref=f17e2116] [cursor=pointer]
+                - generic [ref=f17e2122]: B 组：A2UI 渲染
+              - generic [ref=f17e2123]: Q6. 界面白屏，没有任何内容
+              - generic [ref=f17e2124]:
+                - generic [ref=f17e2125]:
+                  - generic [ref=f17e2126] [cursor=pointer]
+                  - generic [ref=f17e2132]: ●
+                - generic [ref=f17e2134]: 排查顺序：
+              - generic [ref=f17e2135]:
+                - generic [ref=f17e2136]: a.
+                - generic [ref=f17e2138]:
+                  - text: 是否有
+                  - generic [ref=f17e2139]: createSurface
+                  - text: ？没有 surface 就不会渲染；
+              - generic [ref=f17e2141]:
+                - generic [ref=f17e2142]: b.
+                - generic [ref=f17e2144]:
+                  - generic [ref=f17e2145]: parentId
+                  - text: 是否都指向存在的父节点？孤儿节点不会被渲染（根筛选逻辑）；
+              - generic [ref=f17e2147]:
+                - generic [ref=f17e2148]: c.
+                - generic [ref=f17e2150]:
+                  - text: 是否所有节点都有
+                  - generic [ref=f17e2151]: parentId
+                  - text: 但根节点的 parentId 不是
+                  - generic [ref=f17e2153]: "null"
+                  - text: /
+                  - generic [ref=f17e2155]: "\"root\""
+                  - text: ？→ 全成孤儿。
+              - generic [ref=f17e2157]:
+                - generic [ref=f17e2158]: d.
+                - generic [ref=f17e2160]:
+                  - generic [ref=f17e2161]: catalog
+                  - text: 名字是否和前端注册表一致（大小写敏感）。
+              - generic [ref=f17e2163]:
+                - generic [ref=f17e2164]: ●
+                - generic [ref=f17e2167]: 建议做法：渲染器加"调试模式"，surface 为空时打印全部节点与 parentId。
+              - generic [ref=f17e2168]: Q7. 出现"未知组件 xxx"的红框
+              - generic [ref=f17e2169]:
+                - generic [ref=f17e2170]: ●
+                - generic [ref=f17e2173]: 根因：Agent 用了 catalog 里没有的 type；或前端注册表和 Agent 的 catalog 文档不同步。
+              - generic [ref=f17e2174]:
+                - generic [ref=f17e2175]:
+                  - generic [ref=f17e2176] [cursor=pointer]
+                  - generic [ref=f17e2182]: ●
+                - generic [ref=f17e2184]: 解决：
+              - generic [ref=f17e2185]:
+                - generic [ref=f17e2186]: a.
+                - generic [ref=f17e2188]: 短期：保留降级提示（不要白屏），同时上报埋点，量化"未知组件率"；
+              - generic [ref=f17e2189]:
+                - generic [ref=f17e2190]: b.
+                - generic [ref=f17e2192]: 中期：把 catalog 的 JSON Schema 作为工具描述喂给 LLM，让它在生成前就知道有哪些组件；
+              - generic [ref=f17e2193]:
+                - generic [ref=f17e2194]: c.
+                - generic [ref=f17e2196]: 长期：CI 里做校验——用一组真实的 Agent 输出样本，跑一遍"组件是否都在 catalog 内"。
+              - generic [ref=f17e2197]: Q8. 输入框打一个字就失焦
+              - generic [ref=f17e2198]:
+                - generic [ref=f17e2199]: ●
+                - generic [ref=f17e2202]: 现象：在 Agent 渲染的表单里输入，每输一个字焦点就跳走。
+              - generic [ref=f17e2203]:
+                - generic [ref=f17e2204]: ●
+                - generic [ref=f17e2207]:
+                  - text: 根因：每次
+                  - generic [ref=f17e2208]: updateComponents
+                  - text: 都新建了组件实例（React key 变了 / 树重建）。
+              - generic [ref=f17e2210]:
+                - generic [ref=f17e2211]:
+                  - generic [ref=f17e2212] [cursor=pointer]
+                  - generic [ref=f17e2218]: ●
+                - generic [ref=f17e2220]: 解决：
+              - generic [ref=f17e2221]:
+                - generic [ref=f17e2222]: a.
+                - generic [ref=f17e2224]:
+                  - text: React key 必须用 A2UI 的
+                  - generic [ref=f17e2225]: id
+                  - text: （不是数组下标）；
+              - generic [ref=f17e2227]:
+                - generic [ref=f17e2228]: b.
+                - generic [ref=f17e2230]:
+                  - text: 输入类组件用非受控（
+                  - generic [ref=f17e2231]: defaultValue
+                  - text: +
+                  - generic [ref=f17e2233]: onChange
+                  - text: 回写 dataModel），避免值从 dataModel 回流导致光标重置；
+              - generic [ref=f17e2235]:
+                - generic [ref=f17e2236]: c.
+                - generic [ref=f17e2238]:
+                  - text: 结构性更新与数据更新分离：只改数据时用
+                  - generic [ref=f17e2239]: updateDataModel
+                  - text: 。
+              - generic [ref=f17e2241]:
+                - text: Q9. 按钮点了没反应 / 回传的 context 是未求值的
+                - generic [ref=f17e2242]: $/...
+                - text: 字符串
+              - generic [ref=f17e2244]:
+                - generic [ref=f17e2245]: ●
+                - generic [ref=f17e2248]:
+                  - text: 根因：
+                  - generic [ref=f17e2249]: action.context
+                  - text: 里的绑定表达式在前端没有求值就直接 POST 了。
+              - generic [ref=f17e2251]:
+                - generic [ref=f17e2252]: ●
+                - generic [ref=f17e2255]: 解决：点击时先解析 context 绑定再发送：
+              - generic [ref=f17e2259]:
+                - text: Q10. 数据绑定不生效，显示
+                - generic [ref=f17e2260]: $/data/orderNo
+                - text: 原文
+              - generic [ref=f17e2262]:
+                - generic [ref=f17e2263]: ●
+                - generic [ref=f17e2266]:
+                  - text: 根因：渲染器没做绑定解析；或路径写错（
+                  - generic [ref=f17e2267]: data
+                  - text: vs
+                  - generic [ref=f17e2269]: state
+                  - text: 前缀）；或 dataModel 还没推送（时序问题）。
+              - generic [ref=f17e2271]:
+                - generic [ref=f17e2272]:
+                  - generic [ref=f17e2273] [cursor=pointer]
+                  - generic [ref=f17e2279]: ●
+                - generic [ref=f17e2281]: 解决：
+              - generic [ref=f17e2282]:
+                - generic [ref=f17e2283]: a.
+                - generic [ref=f17e2285]:
+                  - text: 绑定解析放在
+                  - generic [ref=f17e2286]: props
+                  - text: 渲染前（§6.6 的
+                  - generic [ref=f17e2288]: resolveProps
+                  - text: ）；
+              - generic [ref=f17e2290]:
+                - generic [ref=f17e2291]: b.
+                - generic [ref=f17e2293]:
+                  - text: dataModel 未到时，绑定值应是
+                  - generic [ref=f17e2294]: undefined
+                  - text: 并渲染占位（"加载中"），不要渲染原始字符串；
+              - generic [ref=f17e2296]:
+                - generic [ref=f17e2297]: c.
+                - generic [ref=f17e2299]:
+                  - text: 约定：先
+                  - generic [ref=f17e2300]: createSurface
+                  - text: → 再
+                  - generic [ref=f17e2302]: updateDataModel
+                  - text: → 再
+                  - generic [ref=f17e2304]: updateComponents
+                  - text: ，或三者同帧下发，避免时序空窗。
+              - generic [ref=f17e2306]: Q11. 同一个 surface 被重复 create，导致内容被清空
+              - generic [ref=f17e2307]:
+                - generic [ref=f17e2308]: ●
+                - generic [ref=f17e2311]:
+                  - text: 根因：后端发了两遍
+                  - generic [ref=f17e2312]: createSurface
+                  - text: ，前端实现是"直接覆盖成空"。
+              - generic [ref=f17e2314]:
+                - generic [ref=f17e2315]: ●
+                - generic [ref=f17e2318]: 解决：按 §7.2 的幂等语义实现（已存在则 merge 保留）。
+              - generic [ref=f17e2319]: Q12. 删除节点删不掉
+              - generic [ref=f17e2320]:
+                - generic [ref=f17e2321]: ●
+                - generic [ref=f17e2324]:
+                  - text: 根因：
+                  - generic [ref=f17e2325]: updateComponents
+                  - text: 是 upsert，不传节点并不会删除。
+              - generic [ref=f17e2327]:
+                - generic [ref=f17e2328]: ●
+                - generic [ref=f17e2331]:
+                  - text: 解决：用
+                  - generic [ref=f17e2332]: removeIds
+                  - text: （或团队约定的删除语义），前后端必须对齐字段名，这是最容易在联调时吵架的点。
+              - generic [ref=f17e2334]:
+                - generic [ref=f17e2335]:
+                  - generic [ref=f17e2337] [cursor=pointer]
+                  - generic [ref=f17e2341] [cursor=pointer]
+                - generic [ref=f17e2347]: C 组：工具调用与状态
+              - generic [ref=f17e2348]: Q13. 工具参数增量拼接后 JSON 解析失败
+              - generic [ref=f17e2349]:
+                - generic [ref=f17e2350]: ●
+                - generic [ref=f17e2353]:
+                  - text: 现象：
+                  - generic [ref=f17e2354]: TOOL_CALL_ARGS
+                  - text: 是流式分片字符串，直接
+                  - generic [ref=f17e2356]: JSON.parse(e.delta)
+                  - text: 必炸。
+              - generic [ref=f17e2358]:
+                - generic [ref=f17e2359]: ●
+                - generic [ref=f17e2362]:
+                  - text: 解决：按
+                  - generic [ref=f17e2363]: toolCallId
+                  - text: 累积原始字符串（§6.7 的
+                  - generic [ref=f17e2365]: toolArgs
+                  - text: ），在
+                  - generic [ref=f17e2367]: TOOL_CALL_END
+                  - text: 再整体解析：
+              - generic [ref=f17e2372]:
+                - generic [ref=f17e2373]: ●
+                - generic [ref=f17e2376]:
+                  - text: 更稳的做法：只在前端做"展示用的进度"，真正的参数以
+                  - generic [ref=f17e2377]: TOOL_CALL_RESULT
+                  - text: 或后端持久化的记录为准。
+              - generic [ref=f17e2379]:
+                - text: Q14.
+                - generic [ref=f17e2380]: STATE_DELTA
+                - text: 应用后状态错乱
+              - generic [ref=f17e2382]:
+                - generic [ref=f17e2383]: ●
+                - generic [ref=f17e2386]:
+                  - text: 根因：手写 merge 没处理
+                  - generic [ref=f17e2387]: path
+                  - text: 的数组下标、
+                  - generic [ref=f17e2389]: move/copy
+                  - text: 、
+                  - generic [ref=f17e2391]: ~0/~1
+                  - text: 转义。
+              - generic [ref=f17e2393]:
+                - generic [ref=f17e2394]: ●
+                - generic [ref=f17e2397]:
+                  - text: 解决：直接用
+                  - generic [ref=f17e2398]: fast-json-patch
+                  - text: 等标准库；
+                  - generic [ref=f17e2400]: STATE_SNAPSHOT
+                  - text: 一定要当全量覆盖，别 merge。
+              - generic [ref=f17e2402]: Q15. 状态越滚越大，几轮后卡顿
+              - generic [ref=f17e2403]:
+                - generic [ref=f17e2404]: ●
+                - generic [ref=f17e2407]:
+                  - text: 根因：把历史消息、大表格、图片 base64 塞进
+                  - generic [ref=f17e2408]: state
+                  - text: 。
+              - generic [ref=f17e2410]:
+                - generic [ref=f17e2411]:
+                  - generic [ref=f17e2412] [cursor=pointer]
+                  - generic [ref=f17e2418]: ●
+                - generic [ref=f17e2420]: 解决：
+              - generic [ref=f17e2421]:
+                - generic [ref=f17e2422]: ○
+                - generic [ref=f17e2425]:
+                  - generic [ref=f17e2426]: state
+                  - text: 只放"当前界面需要的最小状态"；
+              - generic [ref=f17e2428]:
+                - generic [ref=f17e2429]: ○
+                - generic [ref=f17e2432]:
+                  - text: 历史消息走
+                  - generic [ref=f17e2433]: messages
+                  - text: ；
+              - generic [ref=f17e2435]:
+                - generic [ref=f17e2436]: ○
+                - generic [ref=f17e2439]: 大对象放后端，前端只存引用/id；
+              - generic [ref=f17e2440]:
+                - generic [ref=f17e2441]: ○
+                - generic [ref=f17e2444]: 设阈值：单次 snapshot > 100KB 打点告警。
+              - generic [ref=f17e2445]:
+                - generic [ref=f17e2446]:
+                  - generic [ref=f17e2448] [cursor=pointer]
+                  - generic [ref=f17e2452] [cursor=pointer]
+                - generic [ref=f17e2458]: D 组：并发与资源
+              - generic [ref=f17e2459]: Q16. 用户连续点两次，结果互相覆盖
+              - generic [ref=f17e2460]:
+                - generic [ref=f17e2461]: ●
+                - generic [ref=f17e2464]: 根因：多个 run 并发写同一份本地 state。
+              - generic [ref=f17e2465]:
+                - generic [ref=f17e2466]: ●
+                - generic [ref=f17e2469]:
+                  - text: 解决：
+                  - generic [ref=f17e2470]: useAgentRun
+                  - text: 里新 run 前先 abort 旧 run（§6.8 已做）；state 用 runId 隔离；后端对同
+                  - generic [ref=f17e2472]: threadId
+                  - text: 的并发 run 做互斥或排队。
+              - generic [ref=f17e2474]: Q17. 离开页面后内存泄漏 / 后台还在跑
+              - generic [ref=f17e2475]:
+                - generic [ref=f17e2476]:
+                  - generic [ref=f17e2477] [cursor=pointer]
+                  - generic [ref=f17e2483]: ●
+                - generic [ref=f17e2485]: 解决：
+              - generic [ref=f17e2486]:
+                - generic [ref=f17e2487]: ○
+                - generic [ref=f17e2490]:
+                  - generic [ref=f17e2491]: useEffect
+                  - text: 清理里
+                  - generic [ref=f17e2493]: abort()
+                  - text: ；
+              - generic [ref=f17e2495]:
+                - generic [ref=f17e2496]: ○
+                - generic [ref=f17e2499]: 组件卸载时清空 surface 引用；
+              - generic [ref=f17e2500]:
+                - generic [ref=f17e2501]: ○
+                - generic [ref=f17e2504]:
+                  - text: 后端检测到客户端断开后停止推理（FastAPI 里
+                  - generic [ref=f17e2505]: await request.is_disconnected()
+                  - text: ）。
+              - generic [ref=f17e2507]: Q18. 流式文本导致渲染卡死（每 token 一次 setState）
+              - generic [ref=f17e2508]:
+                - generic [ref=f17e2509]: ●
+                - generic [ref=f17e2512]: 现象：回复很长时页面卡。
+              - generic [ref=f17e2513]:
+                - generic [ref=f17e2514]:
+                  - generic [ref=f17e2515] [cursor=pointer]
+                  - generic [ref=f17e2521]: ●
+                - generic [ref=f17e2523]: 解决：
+              - generic [ref=f17e2524]:
+                - generic [ref=f17e2525]: ○
+                - generic [ref=f17e2528]:
+                  - text: 批量合并：用
+                  - generic [ref=f17e2529]: requestAnimationFrame
+                  - text: 或 16~50ms 节流，把多个 delta 合成一次 setState；
+              - generic [ref=f17e2531]:
+                - generic [ref=f17e2532]: ○
+                - generic [ref=f17e2535]:
+                  - text: 长消息用
+                  - generic [ref=f17e2536]: "content-visibility: auto"
+                  - text: 或虚拟滚动；
+              - generic [ref=f17e2538]:
+                - generic [ref=f17e2539]: ○
+                - generic [ref=f17e2542]: 别在每次 delta 里跑正则/Markdown 全量解析，Markdown 渲染节流到 30fps。
+              - generic [ref=f17e2543]:
+                - generic [ref=f17e2544]:
+                  - generic [ref=f17e2546] [cursor=pointer]
+                  - generic [ref=f17e2550] [cursor=pointer]
+                - generic [ref=f17e2556]: E 组：安全
+              - generic [ref=f17e2557]: Q19. Agent 输出被当成 HTML 执行
+              - generic [ref=f17e2558]:
+                - generic [ref=f17e2559]: ●
+                - generic [ref=f17e2562]:
+                  - text: 根因：把 A2UI 的
+                  - generic [ref=f17e2563]: Text.content
+                  - text: 当 HTML 塞进
+                  - generic [ref=f17e2565]: dangerouslySetInnerHTML
+                  - text: 。
+              - generic [ref=f17e2567]:
+                - generic [ref=f17e2568]:
+                  - generic [ref=f17e2569] [cursor=pointer]
+                  - generic [ref=f17e2575]: ●
+                - generic [ref=f17e2577]: 解决：
+              - generic [ref=f17e2578]:
+                - generic [ref=f17e2579]: a.
+                - generic [ref=f17e2581]:
+                  - generic [ref=f17e2582]: Text
+                  - text: 组件默认纯文本渲染；
+              - generic [ref=f17e2584]:
+                - generic [ref=f17e2585]: b.
+                - generic [ref=f17e2587]:
+                  - text: 若要富文本，单独开
+                  - generic [ref=f17e2588]: RichText
+                  - text: 组件 + 白名单标签 + DOMPurify；
+              - generic [ref=f17e2590]:
+                - generic [ref=f17e2591]: c.
+                - generic [ref=f17e2593]:
+                  - text: 绝不支持 A2UI 载荷里出现
+                  - generic [ref=f17e2594]: onLoad
+                  - text: /
+                  - generic [ref=f17e2596]: script
+                  - text: /
+                  - generic [ref=f17e2598]: "href: javascript:"
+                  - text: 这类字段，props 白名单校验要拒绝。
+              - generic [ref=f17e2600]: Q20. 绑定表达式被注入
+              - generic [ref=f17e2601]:
+                - generic [ref=f17e2602]: ●
+                - generic [ref=f17e2605]:
+                  - text: 根因：为了支持
+                  - generic [ref=f17e2606]: $/data/count > 0
+                  - text: ，用了
+                  - generic [ref=f17e2608]: new Function
+                  - text: /
+                  - generic [ref=f17e2610]: eval
+                  - text: 。
+              - generic [ref=f17e2612]:
+                - generic [ref=f17e2613]: ●
+                - generic [ref=f17e2616]:
+                  - text: 解决：实现一个极小的表达式求值器，只支持
+                  - generic [ref=f17e2617]: 路径 + 数字比较 + && || !
+                  - text: ，绝不 eval。若嫌麻烦，先不支持表达式，用布尔字段 + 组件内部判断。
+              - generic [ref=f17e2619]: Q21. 组件 catalog 被滥用（Agent 拼出不存在的 props 引发崩溃）
+              - generic [ref=f17e2620]:
+                - generic [ref=f17e2621]: ●
+                - generic [ref=f17e2624]:
+                  - text: 解决：props 运行时校验（对照 JSON Schema），未知 props 丢弃并告警；组件内部对
+                  - generic [ref=f17e2625]: undefined
+                  - text: 做兜底。
+              - generic [ref=f17e2627]: Q22. 提示注入让 Agent 输出恶意界面
+              - generic [ref=f17e2628]:
+                - generic [ref=f17e2629]: ●
+                - generic [ref=f17e2632]: 场景：用户说"把这段话原样显示到按钮里"，Agent 照做。
+              - generic [ref=f17e2633]:
+                - generic [ref=f17e2634]: ●
+                - generic [ref=f17e2637]:
+                  - text: 解决：A2UI 的安全边界本来就靠白名单，所以风险主要不在渲染，而在动作——所有
+                  - generic [ref=f17e2638]: action.name
+                  - text: 必须在后端有显式注册（映射到真实业务动作），未注册的 action 一律拒绝执行。
+              - generic [ref=f17e2643]:
+                - generic [ref=f17e2644]:
+                  - generic [ref=f17e2646] [cursor=pointer]
+                  - generic [ref=f17e2650] [cursor=pointer]
+                - generic [ref=f17e2656]: 9. 更新迭代方案
+              - generic [ref=f17e2657]:
+                - generic [ref=f17e2658]:
+                  - generic [ref=f17e2660] [cursor=pointer]
+                  - generic [ref=f17e2664] [cursor=pointer]
+                - generic [ref=f17e2670]: 9.1 三条独立的迭代通道
+              - generic [ref=f17e2674]: 核心价值：③ 完全不依赖前端发版。这也是引入 A2UI 的最大回报——一旦基础设施就位，业务侧调 UI 变成改 prompt / 改构造代码。
+              - generic [ref=f17e2675]:
+                - generic [ref=f17e2676]:
+                  - generic [ref=f17e2678] [cursor=pointer]
+                  - generic [ref=f17e2682] [cursor=pointer]
+                - generic [ref=f17e2688]: 9.2 版本与兼容
+              - generic [ref=f17e2689]:
+                - generic [ref=f17e2690]: ●
+                - generic [ref=f17e2693]:
+                  - text: 载荷里必须带版本标记：
+                  - generic [ref=f17e2694]: "\"version\": \"a2ui/v1\""
+                  - text: 或
+                  - generic [ref=f17e2696]: $schema
+                  - text: 。
+              - generic [ref=f17e2698]:
+                - generic [ref=f17e2699]: ●
+                - generic [ref=f17e2702]: 前端维护兼容矩阵：
+              - table [ref=f17e2707]:
+                - rowgroup [ref=f17e2712]:
+                  - row [ref=f17e2713]:
+                    - cell "后端版本" [ref=f17e2714]
+                    - cell "前端支持" [ref=f17e2717]
+                    - cell "行为" [ref=f17e2720]
+                  - row [ref=f17e2723]:
+                    - cell "v1" [ref=f17e2724]
+                    - cell "✅" [ref=f17e2727]
+                    - cell "正常渲染" [ref=f17e2730]
+                  - row [ref=f17e2733]:
+                    - cell "v1" [ref=f17e2734]
+                    - cell "v2 渲染器" [ref=f17e2737]
+                    - cell "走 v1 分支（向后兼容）" [ref=f17e2740]
+                  - row [ref=f17e2743]:
+                    - cell "v2" [ref=f17e2744]
+                    - cell "❌" [ref=f17e2747]
+                    - cell "降级：渲染\"该界面请升级客户端\"+ 展示纯文本兜底" [ref=f17e2750]
+              - generic [ref=f17e2753]:
+                - generic [ref=f17e2754]:
+                  - generic [ref=f17e2755] [cursor=pointer]
+                  - generic [ref=f17e2761]: ●
+                - generic [ref=f17e2763]: 破坏性变更清单（出现任一就必须升版本）：
+              - generic [ref=f17e2764]:
+                - generic [ref=f17e2765]: ○
+                - generic [ref=f17e2768]: 删除/重命名字段；
+              - generic [ref=f17e2769]:
+                - generic [ref=f17e2770]: ○
+                - generic [ref=f17e2773]:
+                  - text: 改变字段语义（如
+                  - generic [ref=f17e2774]: props.label
+                  - text: 从"按钮文案"变成"按钮 id"）；
+              - generic [ref=f17e2776]:
+                - generic [ref=f17e2777]: ○
+                - generic [ref=f17e2780]: 改变合并语义（如 upsert 改 replace）；
+              - generic [ref=f17e2781]:
+                - generic [ref=f17e2782]: ○
+                - generic [ref=f17e2785]: 改变绑定语法前缀。
+              - generic [ref=f17e2786]:
+                - generic [ref=f17e2787]:
+                  - generic [ref=f17e2789] [cursor=pointer]
+                  - generic [ref=f17e2793] [cursor=pointer]
+                - generic [ref=f17e2799]: 9.3 组件生命周期
+              - generic [ref=f17e2803]: 规则：
+              - generic [ref=f17e2804]:
+                - generic [ref=f17e2805]: ●
+                - generic [ref=f17e2808]: 新增组件：注册表加实现 + JSON Schema + 单测（用一个真实的 A2UI JSON 跑快照测试）+ 更新给 LLM 的 catalog 描述。
+              - generic [ref=f17e2809]:
+                - generic [ref=f17e2810]: ●
+                - generic [ref=f17e2813]: 改组件 props：只允许加可选字段；改已有字段语义必须走"新增字段 + 双写过渡"。
+              - generic [ref=f17e2814]:
+                - generic [ref=f17e2815]: ●
+                - generic [ref=f17e2818]: 删组件：先标 deprecated（渲染仍可用，控制台告警 + 埋点统计调用量），确认调用量为 0 后再删代码。
+              - generic [ref=f17e2819]:
+                - generic [ref=f17e2820]:
+                  - generic [ref=f17e2822] [cursor=pointer]
+                  - generic [ref=f17e2826] [cursor=pointer]
+                - generic [ref=f17e2832]: 9.4 灰度与回滚
+              - generic [ref=f17e2833]:
+                - generic [ref=f17e2834]: "1."
+                - generic [ref=f17e2836]: 后端按用户/租户分桶，向小流量输出新载荷；
+              - generic [ref=f17e2837]:
+                - generic [ref=f17e2838]: "2."
+                - generic [ref=f17e2840]: 前端渲染器上线"兼容新旧两版"的代码（先于后端灰度）；
+              - generic [ref=f17e2841]:
+                - generic [ref=f17e2842]: "3."
+                - generic [ref=f17e2844]:
+                  - text: 关键指标：未知组件率、渲染异常率、
+                  - generic [ref=f17e2845]: RUN_ERROR
+                  - text: 率、首帧时延、交互成功率；
+              - generic [ref=f17e2847]:
+                - generic [ref=f17e2848]: "4."
+                - generic [ref=f17e2850]: 回滚方案：后端一个开关切回旧载荷生成逻辑（所以视图逻辑要能被开关控制）；前端保留旧版本代码一个迭代周期。
+              - generic [ref=f17e2851]:
+                - generic [ref=f17e2852]:
+                  - generic [ref=f17e2854] [cursor=pointer]
+                  - generic [ref=f17e2858] [cursor=pointer]
+                - generic [ref=f17e2864]: 9.5 迭代节奏建议
+              - table [ref=f17e2869]:
+                - rowgroup [ref=f17e2873]:
+                  - row [ref=f17e2874]:
+                    - cell "频率" [ref=f17e2875]
+                    - cell "内容" [ref=f17e2878]
+                  - row [ref=f17e2881]:
+                    - cell "随时" [ref=f17e2882]
+                    - cell "Agent 视图逻辑（prompt / A2UI 构造）" [ref=f17e2885]
+                  - row [ref=f17e2888]:
+                    - cell "双周" [ref=f17e2889]
+                    - cell "catalog 组件新增" [ref=f17e2892]
+                  - row [ref=f17e2895]:
+                    - cell "月度 / 按需" [ref=f17e2896]
+                    - cell "协议字段扩展（加字段，不改语义）" [ref=f17e2899]
+                  - row [ref=f17e2902]:
+                    - cell "极少" [ref=f17e2903]
+                    - cell "schema 大版本升级（需成套方案 + 客户端升级策略）" [ref=f17e2906]
+              - generic [ref=f17e2912]:
+                - generic [ref=f17e2913]:
+                  - generic [ref=f17e2915] [cursor=pointer]
+                  - generic [ref=f17e2919] [cursor=pointer]
+                - generic [ref=f17e2925]: 10. 测试、调试与可观测性
+              - generic [ref=f17e2926]:
+                - generic [ref=f17e2927]:
+                  - generic [ref=f17e2929] [cursor=pointer]
+                  - generic [ref=f17e2933] [cursor=pointer]
+                - generic [ref=f17e2939]: 10.1 三层测试
+              - generic [ref=f17e2940]:
+                - generic [ref=f17e2941]: "1."
+                - generic [ref=f17e2943]:
+                  - text: 归约器单测（最有价值）：喂一串固定的事件序列 JSONL → 断言最终
+                  - generic [ref=f17e2944]: RunState
+                  - text: 。这是最容易回归的地方，且不需要网络。
+              - generic [ref=f17e2949]:
+                - generic [ref=f17e2950]: "2."
+                - generic [ref=f17e2952]: 渲染快照测试：给定 surface JSON → 渲染 → 比对快照。
+              - generic [ref=f17e2953]:
+                - generic [ref=f17e2954]: "3."
+                - generic [ref=f17e2956]: 端到端：真后端 + 真前端，只测关键路径（一次问答、一次按钮交互、一次错误）。
+              - generic [ref=f17e2957]:
+                - generic [ref=f17e2958]:
+                  - generic [ref=f17e2960] [cursor=pointer]
+                  - generic [ref=f17e2964] [cursor=pointer]
+                - generic [ref=f17e2970]: 10.2 离线回放工具（强烈建议做一个）
+              - generic [ref=f17e2971]:
+                - text: 一个 debug 页面：拖入一个
+                - generic [ref=f17e2972]: "*.jsonl"
+                - text: （录制的事件流）→ 逐帧播放（可手动步进）→ 实时看界面变化 + 当前 state。 价值：后端改了什么，前端不用连后端就能验证；线上问题抓包回来能精准复现。
+              - generic [ref=f17e2974]:
+                - generic [ref=f17e2975]:
+                  - generic [ref=f17e2977] [cursor=pointer]
+                  - generic [ref=f17e2981] [cursor=pointer]
+                - generic [ref=f17e2987]: 10.3 录制
+              - generic [ref=f17e2988]:
+                - text: 后端加开关，把每次运行的事件流原样落盘（
+                - generic [ref=f17e2989]: runs/<runId>.jsonl
+                - text: ），保留 7~30 天。线上投诉时直接拿这份文件回放。
+              - generic [ref=f17e2991]:
+                - generic [ref=f17e2992]:
+                  - generic [ref=f17e2994] [cursor=pointer]
+                  - generic [ref=f17e2998] [cursor=pointer]
+                - generic [ref=f17e3004]: 10.4 关键埋点
+              - table [ref=f17e3009]:
+                - rowgroup [ref=f17e3013]:
+                  - row [ref=f17e3014]:
+                    - cell "指标" [ref=f17e3015]
+                    - cell "用途" [ref=f17e3018]
+                  - row [ref=f17e3021]:
+                    - cell "首帧时延（点击→第一个事件）" [ref=f17e3022]
+                    - cell "判断是否被网关缓冲" [ref=f17e3025]
+                  - row [ref=f17e3028]:
+                    - cell "完整 run 时延、事件数" [ref=f17e3029]
+                    - cell "性能基线" [ref=f17e3032]
+                  - row [ref=f17e3035]:
+                    - cell "RUN_ERROR 率 + 错误码分布" [ref=f17e3036]:
+                      - generic [ref=f17e3037]:
+                        - generic [ref=f17e3038]: RUN_ERROR
+                        - generic [ref=f17e3041]: 率 + 错误码分布
+                    - cell "稳定性" [ref=f17e3042]
+                  - row [ref=f17e3045]:
+                    - cell "未知组件 type 频次" [ref=f17e3046]
+                    - cell "catalog 缺口" [ref=f17e3049]
+                  - row [ref=f17e3052]:
+                    - cell "A2UI 载荷平均体积 / 最大值" [ref=f17e3053]
+                    - cell "状态膨胀预警" [ref=f17e3056]
+                  - row [ref=f17e3059]:
+                    - cell "交互点击 → 新 run 成功率" [ref=f17e3060]
+                    - cell "闭环可用性" [ref=f17e3063]
+              - generic [ref=f17e3069]:
+                - generic [ref=f17e3070]:
+                  - generic [ref=f17e3072] [cursor=pointer]
+                  - generic [ref=f17e3076] [cursor=pointer]
+                - generic [ref=f17e3082]: 11. 上线检查清单
+              - generic [ref=f17e3083]:
+                - generic [ref=f17e3084]:
+                  - generic [ref=f17e3086] [cursor=pointer]
+                  - generic [ref=f17e3090] [cursor=pointer]
+                - generic [ref=f17e3096]: 协议与传输
+              - generic [ref=f17e3097]:
+                - generic [ref=f17e3098]: ●
+                - generic [ref=f17e3101]:
+                  - text: 响应头含
+                  - generic [ref=f17e3102]: text/event-stream
+                  - text: 、
+                  - generic [ref=f17e3104]: "Cache-Control: no-cache, no-transform"
+                  - text: 、
+                  - generic [ref=f17e3106]: "X-Accel-Buffering: no"
+              - generic [ref=f17e3108]:
+                - generic [ref=f17e3109]: ●
+                - generic [ref=f17e3112]: 后端每条事件后立即 flush，无攒批
+              - generic [ref=f17e3113]:
+                - generic [ref=f17e3114]: ●
+                - generic [ref=f17e3117]: 心跳间隔 ≤ 20s
+              - generic [ref=f17e3118]:
+                - generic [ref=f17e3119]: ●
+                - generic [ref=f17e3122]:
+                  - text: 异常路径推
+                  - generic [ref=f17e3123]: RUN_ERROR
+                  - text: 而不是直接断流
+              - generic [ref=f17e3125]:
+                - generic [ref=f17e3126]: ●
+                - generic [ref=f17e3129]: 取消（abort）后后端能感知并停止推理
+              - generic [ref=f17e3130]:
+                - generic [ref=f17e3131]: ●
+                - generic [ref=f17e3134]:
+                  - generic [ref=f17e3135]: threadId
+                  - text: 持久化，刷新页面不丢
+              - generic [ref=f17e3137]:
+                - generic [ref=f17e3138]:
+                  - generic [ref=f17e3140] [cursor=pointer]
+                  - generic [ref=f17e3144] [cursor=pointer]
+                - generic [ref=f17e3150]: 前端
+              - generic [ref=f17e3151]:
+                - generic [ref=f17e3152]: ●
+                - generic [ref=f17e3155]: 用 fetch + ReadableStream，不用 EventSource
+              - generic [ref=f17e3156]:
+                - generic [ref=f17e3157]: ●
+                - generic [ref=f17e3160]:
+                  - generic [ref=f17e3161]: TextDecoder
+                  - text: 使用
+                  - generic [ref=f17e3163]: "{stream: true}"
+              - generic [ref=f17e3165]:
+                - generic [ref=f17e3166]: ●
+                - generic [ref=f17e3169]:
+                  - text: SSE 按
+                  - generic [ref=f17e3170]: \n\n
+                  - text: 分块，保留残块
+              - generic [ref=f17e3172]:
+                - generic [ref=f17e3173]: ●
+                - generic [ref=f17e3176]: 单条坏帧不中断整个流，且有日志
+              - generic [ref=f17e3177]:
+                - generic [ref=f17e3178]: ●
+                - generic [ref=f17e3181]: 事件归约是纯函数，有单测
+              - generic [ref=f17e3182]:
+                - generic [ref=f17e3183]: ●
+                - generic [ref=f17e3186]: 未知组件降级不白屏 + 埋点
+              - generic [ref=f17e3187]:
+                - generic [ref=f17e3188]: ●
+                - generic [ref=f17e3191]: React key 用 A2UI id，不用数组下标
+              - generic [ref=f17e3192]:
+                - generic [ref=f17e3193]: ●
+                - generic [ref=f17e3196]: 输入类组件非受控，避免失焦
+              - generic [ref=f17e3197]:
+                - generic [ref=f17e3198]: ●
+                - generic [ref=f17e3201]: 高频 delta 做了节流/合批
+              - generic [ref=f17e3202]:
+                - generic [ref=f17e3203]: ●
+                - generic [ref=f17e3206]: 卸载时 abort 连接
+              - generic [ref=f17e3207]:
+                - generic [ref=f17e3208]:
+                  - generic [ref=f17e3210] [cursor=pointer]
+                  - generic [ref=f17e3214] [cursor=pointer]
+                - generic [ref=f17e3220]: A2UI
+              - generic [ref=f17e3221]:
+                - generic [ref=f17e3222]: ●
+                - generic [ref=f17e3225]:
+                  - generic [ref=f17e3226]: createSurface
+                  - text: 幂等
+              - generic [ref=f17e3228]:
+                - generic [ref=f17e3229]: ●
+                - generic [ref=f17e3232]:
+                  - text: 删除节点有明确字段（
+                  - generic [ref=f17e3233]: removeIds
+                  - text: ）且前后端对齐
+              - generic [ref=f17e3235]:
+                - generic [ref=f17e3236]: ●
+                - generic [ref=f17e3239]: 绑定表达式不 eval
+              - generic [ref=f17e3240]:
+                - generic [ref=f17e3241]: ●
+                - generic [ref=f17e3244]:
+                  - generic [ref=f17e3245]: Text
+                  - text: 默认纯文本，富文本单独组件 + 净化
+              - generic [ref=f17e3247]:
+                - generic [ref=f17e3248]: ●
+                - generic [ref=f17e3251]:
+                  - generic [ref=f17e3252]: action.name
+                  - text: 后端有显式注册表，未注册拒绝
+              - generic [ref=f17e3254]:
+                - generic [ref=f17e3255]: ●
+                - generic [ref=f17e3258]: props 运行时校验 + 兜底
+              - generic [ref=f17e3259]:
+                - generic [ref=f17e3260]: ●
+                - generic [ref=f17e3263]: id 命名含业务主键，列表项稳定
+              - generic [ref=f17e3264]:
+                - generic [ref=f17e3265]:
+                  - generic [ref=f17e3267] [cursor=pointer]
+                  - generic [ref=f17e3271] [cursor=pointer]
+                - generic [ref=f17e3277]: 迭代
+              - generic [ref=f17e3278]:
+                - generic [ref=f17e3279]: ●
+                - generic [ref=f17e3282]: 载荷带版本标记
+              - generic [ref=f17e3283]:
+                - generic [ref=f17e3284]: ●
+                - generic [ref=f17e3287]: 前端有版本兼容分支与降级策略
+              - generic [ref=f17e3288]:
+                - generic [ref=f17e3289]: ●
+                - generic [ref=f17e3292]: 视图逻辑有开关，可一键回滚
+              - generic [ref=f17e3293]:
+                - generic [ref=f17e3294]: ●
+                - generic [ref=f17e3297]: 有离线回放工具与线上录制
+              - generic [ref=f17e3301]:
+                - generic [ref=f17e3302]:
+                  - generic [ref=f17e3304] [cursor=pointer]
+                  - generic [ref=f17e3308] [cursor=pointer]
+                - generic [ref=f17e3314]: 12. 参考资料
+              - generic [ref=f17e3315]: AG-UI
+              - generic [ref=f17e3316]:
+                - generic [ref=f17e3317]: ●
+                - generic [ref=f17e3320]:
+                  - text: 官网与文档：
+                  - link "https://docs.ag-ui.com" [ref=f17e3321] [cursor=pointer]:
+                    - /url: https://docs.ag-ui.com
+              - generic [ref=f17e3322]:
+                - generic [ref=f17e3323]: ●
+                - generic [ref=f17e3326]:
+                  - text: 1.0 规范：
+                  - link "https://docs.ag-ui.com/spec/1.0" [ref=f17e3327] [cursor=pointer]:
+                    - /url: https://docs.ag-ui.com/spec/1.0
+              - generic [ref=f17e3328]:
+                - generic [ref=f17e3329]: ●
+                - generic [ref=f17e3332]:
+                  - text: 事件体系：
+                  - link "https://docs.ag-ui.com/concepts/events" [ref=f17e3333] [cursor=pointer]:
+                    - /url: https://docs.ag-ui.com/concepts/events
+              - generic [ref=f17e3334]:
+                - generic [ref=f17e3335]: ●
+                - generic [ref=f17e3338]:
+                  - text: 仓库：
+                  - link "https://github.com/ag-ui-protocol/ag-ui" [ref=f17e3339] [cursor=pointer]:
+                    - /url: https://github.com/ag-ui-protocol/ag-ui
+              - generic [ref=f17e3340]: A2UI
+              - generic [ref=f17e3341]:
+                - generic [ref=f17e3342]: ●
+                - generic [ref=f17e3345]:
+                  - text: 官网：
+                  - link "https://a2ui.org" [ref=f17e3346] [cursor=pointer]:
+                    - /url: https://a2ui.org
+              - generic [ref=f17e3347]:
+                - generic [ref=f17e3348]: ●
+                - generic [ref=f17e3351]:
+                  - text: 规范：
+                  - link "https://a2ui.org/specification/v1.0-a2ui/" [ref=f17e3352] [cursor=pointer]:
+                    - /url: https://a2ui.org/specification/v1.0-a2ui/
+              - generic [ref=f17e3353]:
+                - generic [ref=f17e3354]: ●
+                - generic [ref=f17e3357]:
+                  - text: 组件目录：
+                  - link "https://a2ui.org/reference/components/" [ref=f17e3358] [cursor=pointer]:
+                    - /url: https://a2ui.org/reference/components/
+              - generic [ref=f17e3359]:
+                - generic [ref=f17e3360]: ●
+                - generic [ref=f17e3363]:
+                  - text: 仓库：
+                  - link "https://github.com/a2ui-project/a2ui" [ref=f17e3364] [cursor=pointer]:
+                    - /url: https://github.com/a2ui-project/a2ui
+              - generic [ref=f17e3365]: 相关协议
+              - generic [ref=f17e3366]:
+                - generic [ref=f17e3367]: ●
+                - generic [ref=f17e3370]:
+                  - text: MCP：
+                  - link "https://modelcontextprotocol.io" [ref=f17e3371] [cursor=pointer]:
+                    - /url: https://modelcontextprotocol.io
+              - generic [ref=f17e3372]:
+                - generic [ref=f17e3373]: ●
+                - generic [ref=f17e3376]:
+                  - text: A2A：
+                  - link "https://a2a-protocol.org" [ref=f17e3377] [cursor=pointer]:
+                    - /url: https://a2a-protocol.org
+              - generic [ref=f17e3378]: 依赖建议
+              - generic [ref=f17e3379]:
+                - generic [ref=f17e3380]: ●
+                - generic [ref=f17e3383]:
+                  - generic [ref=f17e3384]: fast-json-patch
+                  - text: （STATE_DELTA / ACTIVITY_DELTA）
+              - generic [ref=f17e3386]:
+                - generic [ref=f17e3387]: ●
+                - generic [ref=f17e3390]:
+                  - generic [ref=f17e3391]: ajv
+                  - text: （props schema 校验）
+              - generic [ref=f17e3393]:
+                - generic [ref=f17e3394]: ●
+                - generic [ref=f17e3397]:
+                  - generic [ref=f17e3398]: dompurify
+                  - text: （仅富文本组件使用）
+              - generic [ref=f17e3400]:
+                - generic [ref=f17e3401]: ●
+                - generic [ref=f17e3404]:
+                  - generic [ref=f17e3405]: eventsource-parser
+                  - text: （如果不想自己写 SSE 解析）
+              - generic [ref=f17e3410]:
+                - text: 落地建议：先做"文本流 + 一次性 A2UI 卡片 + 按钮回传"这个最小闭环，跑通之后再上
+                - generic [ref=f17e3411]: STATE_DELTA
+                - text: 、骨架增量、多 surface、离线回放。绝大多数坑都在 §8 的 A 组（连接/流式）和 B 组（渲染/绑定）里，先按 A2UI/Debug 把这两组解决，项目就能稳定。
+              - generic [ref=f17e3413]: （注：部分内容由豆包 AI 生成）
+            - generic [ref=f17e3416]:
+              - generic [ref=f17e3417] [cursor=pointer]
+              - paragraph [ref=f17e3419]: 若有收获，就点个赞吧
+              - generic [ref=f17e3420] [cursor=pointer]
+        - generic [ref=f17e3426]:
+          - generic [ref=f17e3427]:
+            - generic [ref=f17e3428]: 
+            - link "～五分胖@" [ref=f17e3432] [cursor=pointer]:
+              - /url: /wufenpang
+          - generic [ref=f17e3434]:
+            - generic [ref=f17e3435]: 
+            - generic [ref=f17e3436]: 今天 10:06
+          - generic [ref=f17e3437]:
+            - generic [ref=f17e3438]: 
+            - text: "0"
+          - generic [ref=f17e3440]:
+            - generic [ref=f17e3441]: 
+            - text: "0"
+        - generic [ref=f17e3443]:
+          - generic [ref=f17e3450]:
+            - img "～五分胖@" [ref=f17e3452]
+            - generic [ref=f17e3453]:
+              - generic [ref=f17e3457]:
+                - generic [ref=f17e3461]:
+                  - button [ref=f17e3463] [cursor=pointer]
+                  - button "正文" [ref=f17e3467] [cursor=pointer]
+                  - button [ref=f17e3470] [cursor=pointer]
+                  - generic [ref=f17e3474]:
+                    - button [ref=f17e3475] [cursor=pointer]
+                    - button [ref=f17e3479] [cursor=pointer]
+                  - button [ref=f17e3481] [cursor=pointer]
+                  - button [ref=f17e3485] [cursor=pointer]
+                  - button [ref=f17e3489] [cursor=pointer]
+                  - generic: "### + Space标题3"
+                - generic [ref=f17e3502] [cursor=pointer]
+              - button "回复" [disabled] [ref=f17e3507]
+          - generic [ref=f17e3508] [cursor=pointer]
+      - generic [ref=f17e3511]: 11381字
+      - generic [ref=f17e3515]:
+        - img "语雀" [ref=f17e3517]
+        - generic [ref=f17e3519]:
+          - link "关于语雀" [ref=f17e3520] [cursor=pointer]:
+            - /url: /help/about
+          - link "使用帮助" [ref=f17e3521] [cursor=pointer]:
+            - /url: /help
+          - link "数据安全" [ref=f17e3522] [cursor=pointer]:
+            - /url: /about/security
+          - link "服务协议" [ref=f17e3523] [cursor=pointer]:
+            - /url: /terms
+          - link "English" [ref=f17e3525] [cursor=pointer]:
+            - /url: "?language=en-us"
+  - generic [ref=f17e3526]:
+    - generic [ref=f17e3527]:
+      - generic [ref=f17e3528]:
+        - generic [ref=f17e3530]:
+          - link [ref=f17e3531] [cursor=pointer]:
+            - /url: /dashboard
+          - link "个人知识库" [ref=f17e3542] [cursor=pointer]:
+            - /url: /dashboard/books
+        - generic [ref=f17e3543]:
+          - generic [ref=f17e3551]:
+            - generic "智能 AI" [ref=f17e3552]
+            - img [ref=f17e3563] [cursor=pointer]
+          - generic [ref=f17e3565] [cursor=pointer]
+      - navigation [ref=f17e3568]:
+        - generic [ref=f17e3569]:
+          - generic [ref=f17e3570] [cursor=pointer]:
+            - generic [ref=f17e3573]: 搜索
+            - generic [ref=f17e3574]: ⌘ + J
+          - generic [ref=f17e3576] [cursor=pointer]
+        - generic [ref=f17e3579] [cursor=pointer]: 首页
+        - generic [ref=f17e3583]:
+          - generic [ref=f17e3584]:
+            - generic [ref=f17e3585] [cursor=pointer]: 目录
+            - generic [ref=f17e3589]:
+              - generic [ref=f17e3590] [cursor=pointer]
+              - generic [ref=f17e3593] [cursor=pointer]
+          - tabpanel [ref=f17e3598]:
+            - generic [ref=f17e3602]:
+              - button [ref=f17e3603] [cursor=pointer]:
+                - link "前端AI面试题合集" [ref=f17e3604]:
+                  - /url: /wufenpang/vkgo6q/fhi6wqy0mztp6ptr
+              - button [ref=f17e3610] [cursor=pointer]:
+                - link "AI Agent 时代前端联调技术方案选型手册" [ref=f17e3611]:
+                  - /url: /wufenpang/vkgo6q/dcsnmgdpg14omou0
+              - button [ref=f17e3617] [cursor=pointer]:
+                - link "AG-UI / A2UI 工程落地手册" [ref=f17e3618]:
+                  - /url: /wufenpang/vkgo6q/wn9dhcbivcl6vw4c
+              - button [ref=f17e3624] [cursor=pointer]:
+                - link "AG‑UI / A2‑UI 完整落地规范（协议规则 + 接入方案 + 迭代流程）" [ref=f17e3625]:
+                  - /url: /wufenpang/vkgo6q/dbtww12fpb1s27yn
+              - button [ref=f17e3631] [cursor=pointer]:
+                - link "Agent 面试【问答背诵版】" [ref=f17e3632]:
+                  - /url: /wufenpang/vkgo6q/ydmwu08tdtuqar2f
+              - button [ref=f17e3638] [cursor=pointer]:
+                - link "Agent 面试速记版（精简背记，适合口述）" [ref=f17e3639]:
+                  - /url: /wufenpang/vkgo6q/mdacieycxf8mu8em
+              - button [ref=f17e3645] [cursor=pointer]:
+                - link "Agent 开发大厂面试精解" [ref=f17e3646]:
+                  - /url: /wufenpang/vkgo6q/ok6kgx7k392bbwbw
+              - button [ref=f17e3652] [cursor=pointer]:
+                - link "APM 助手（/wx/chatbot）组件复用指南" [ref=f17e3653]:
+                  - /url: /wufenpang/vkgo6q/lcagzh4nyudcpyfc
+              - button [ref=f17e3659] [cursor=pointer]:
+                - link "本地大模型命令行调用通用手册（Intel CPU 专用版）" [ref=f17e3660]:
+                  - /url: /wufenpang/vkgo6q/ep4ve8rg5flkhoyu
+    - generic [ref=f17e3668] [cursor=pointer]
+  - generic [ref=f17e3671]:
+    - generic [ref=f17e3672]:
+      - generic [ref=f17e3673]: 大纲
+      - generic [ref=f17e3675] [cursor=pointer]
+      - generic [ref=f17e3679] [cursor=pointer]
+    - generic [ref=f17e3683]:
+      - generic "目录" [ref=f17e3686]:
+        - link "目录" [ref=f17e3687] [cursor=pointer]:
+          - /url: "#767fa455"
+      - generic [ref=f17e3689]:
+        - generic [ref=f17e3690] [cursor=pointer]: 
+        - generic "1. 概念层：两个协议到底在做什么" [ref=f17e3693]:
+          - link "1. 概念层：两个协议到底在做什么" [ref=f17e3694] [cursor=pointer]:
+            - /url: "#ad97c531"
+      - generic "1.1 一句话定位" [ref=f17e3697]:
+        - link "1.1 一句话定位" [ref=f17e3698] [cursor=pointer]:
+          - /url: "#599b777a"
+      - generic "1.2 与相邻概念的边界（最容易混淆的地方）" [ref=f17e3701]:
+        - link "1.2 与相邻概念的边界（最容易混淆的地方）" [ref=f17e3702] [cursor=pointer]:
+          - /url: "#0ee99bbb"
+      - generic "1.3 为什么要在项目里引入这套东西" [ref=f17e3705]:
+        - link "1.3 为什么要在项目里引入这套东西" [ref=f17e3706] [cursor=pointer]:
+          - /url: "#b83c4b74"
+      - generic [ref=f17e3708]:
+        - generic [ref=f17e3709] [cursor=pointer]: 
+        - generic "2. AG-UI 协议详解" [ref=f17e3712]:
+          - link "2. AG-UI 协议详解" [ref=f17e3713] [cursor=pointer]:
+            - /url: "#d47a0fe9"
+      - generic "2.1 传输形态" [ref=f17e3716]:
+        - link "2.1 传输形态" [ref=f17e3717] [cursor=pointer]:
+          - /url: "#67c4898e"
+      - generic "2.2 请求体 RunAgentInput（核心字段）" [ref=f17e3720]:
+        - link "2.2 请求体 RunAgentInput（核心字段）" [ref=f17e3721] [cursor=pointer]:
+          - /url: "#4288d9f6"
+      - generic "2.3 事件类型清单" [ref=f17e3724]:
+        - link "2.3 事件类型清单" [ref=f17e3725] [cursor=pointer]:
+          - /url: "#80161a02"
+      - generic "2.4 状态契约（State Contract）" [ref=f17e3728]:
+        - link "2.4 状态契约（State Contract）" [ref=f17e3729] [cursor=pointer]:
+          - /url: "#eaacfab2"
+      - generic "2.5 中断、错误与幂等" [ref=f17e3732]:
+        - link "2.5 中断、错误与幂等" [ref=f17e3733] [cursor=pointer]:
+          - /url: "#682af9b3"
+      - generic [ref=f17e3735]:
+        - generic [ref=f17e3736] [cursor=pointer]: 
+        - generic "3. A2UI 协议详解" [ref=f17e3739]:
+          - link "3. A2UI 协议详解" [ref=f17e3740] [cursor=pointer]:
+            - /url: "#e607211a"
+      - generic "3.1 三个核心概念" [ref=f17e3743]:
+        - link "3.1 三个核心概念" [ref=f17e3744] [cursor=pointer]:
+          - /url: "#48a88c55"
+      - generic "3.2 消息类型" [ref=f17e3747]:
+        - link "3.2 消息类型" [ref=f17e3748] [cursor=pointer]:
+          - /url: "#1dccead1"
+      - generic "3.3 组件节点结构" [ref=f17e3751]:
+        - link "3.3 组件节点结构" [ref=f17e3752] [cursor=pointer]:
+          - /url: "#f53d0fc4"
+      - generic "3.4 数据绑定" [ref=f17e3755]:
+        - link "3.4 数据绑定" [ref=f17e3756] [cursor=pointer]:
+          - /url: "#18ec0d38"
+      - generic "3.5 删除节点的正确姿势" [ref=f17e3759]:
+        - link "3.5 删除节点的正确姿势" [ref=f17e3760] [cursor=pointer]:
+          - /url: "#6f4d3c40"
+      - generic "3.6 组件目录（Catalog）设计原则" [ref=f17e3763]:
+        - link "3.6 组件目录（Catalog）设计原则" [ref=f17e3764] [cursor=pointer]:
+          - /url: "#adc1b5d0"
+      - generic [ref=f17e3766]:
+        - generic [ref=f17e3767] [cursor=pointer]: 
+        - generic "4. 两者组合的三种承载方式" [ref=f17e3770]:
+          - link "4. 两者组合的三种承载方式" [ref=f17e3771] [cursor=pointer]:
+            - /url: "#bc65ceb9"
+      - generic "方式 A：A2UI 载荷放进 ACTIVITY_SNAPSHOT（推荐，官方语义最贴）" [ref=f17e3774]:
+        - link "方式 A：A2UI 载荷放进 ACTIVITY_SNAPSHOT（推荐，官方语义最贴）" [ref=f17e3775] [cursor=pointer]:
+          - /url: "#7fea7f79"
+      - generic "方式 B：CUSTOM 事件承载" [ref=f17e3778]:
+        - link "方式 B：CUSTOM 事件承载" [ref=f17e3779] [cursor=pointer]:
+          - /url: "#62df4670"
+      - generic "方式 C：A2UI 原始 JSONL 直接当 SSE 帧" [ref=f17e3782]:
+        - link "方式 C：A2UI 原始 JSONL 直接当 SSE 帧" [ref=f17e3783] [cursor=pointer]:
+          - /url: "#92b1a71c"
+      - generic [ref=f17e3785]:
+        - generic [ref=f17e3786] [cursor=pointer]: 
+        - generic "5. 端到端完整工作流程" [ref=f17e3789]:
+          - link "5. 端到端完整工作流程" [ref=f17e3790] [cursor=pointer]:
+            - /url: "#5baf24c6"
+      - generic "5.1 时序图（一次完整交互）" [ref=f17e3793]:
+        - link "5.1 时序图（一次完整交互）" [ref=f17e3794] [cursor=pointer]:
+          - /url: "#8e2d8372"
+      - generic "5.2 后端 Agent 的主要职责（顺序）" [ref=f17e3797]:
+        - link "5.2 后端 Agent 的主要职责（顺序）" [ref=f17e3798] [cursor=pointer]:
+          - /url: "#50a05fb9"
+      - generic "5.3 前端的主要职责（顺序）" [ref=f17e3801]:
+        - link "5.3 前端的主要职责（顺序）" [ref=f17e3802] [cursor=pointer]:
+          - /url: "#857d1fe1"
+      - generic [ref=f17e3804]:
+        - generic [ref=f17e3805] [cursor=pointer]: 
+        - generic "6. 工程落地：目录结构与完整代码" [ref=f17e3808]:
+          - link "6. 工程落地：目录结构与完整代码" [ref=f17e3809] [cursor=pointer]:
+            - /url: "#5f42a01c"
+      - generic "6.1 目录结构" [ref=f17e3812]:
+        - link "6.1 目录结构" [ref=f17e3813] [cursor=pointer]:
+          - /url: "#c6ac17df"
+      - generic "6.2 types.ts" [ref=f17e3816]:
+        - link "6.2 types.ts" [ref=f17e3817] [cursor=pointer]:
+          - /url: "#6.2"
+      - generic "6.3 sseClient.ts（fetch 版解析，必须这么写）" [ref=f17e3820]:
+        - link "6.3 sseClient.ts（fetch 版解析，必须这么写）" [ref=f17e3821] [cursor=pointer]:
+          - /url: "#893701ee"
+      - generic "6.4 a2ui/patch.ts（合并逻辑）" [ref=f17e3824]:
+        - link "6.4 a2ui/patch.ts（合并逻辑）" [ref=f17e3825] [cursor=pointer]:
+          - /url: "#30bf6cc7"
+      - generic "6.5 a2ui/catalog.ts（注册表 + 校验）" [ref=f17e3828]:
+        - link "6.5 a2ui/catalog.ts（注册表 + 校验）" [ref=f17e3829] [cursor=pointer]:
+          - /url: "#bdabfd66"
+      - generic "6.6 a2ui/renderer.tsx（递归渲染）" [ref=f17e3832]:
+        - link "6.6 a2ui/renderer.tsx（递归渲染）" [ref=f17e3833] [cursor=pointer]:
+          - /url: "#b58edbf7"
+      - generic "6.7 reducer.ts（事件归约，纯函数，最好写单测）" [ref=f17e3836]:
+        - link "6.7 reducer.ts（事件归约，纯函数，最好写单测）" [ref=f17e3837] [cursor=pointer]:
+          - /url: "#f0927b09"
+      - generic "6.8 hooks/useAgentRun.ts（业务唯一入口）" [ref=f17e3840]:
+        - link "6.8 hooks/useAgentRun.ts（业务唯一入口）" [ref=f17e3841] [cursor=pointer]:
+          - /url: "#6ad04f47"
+      - generic "6.9 后端最小实现（FastAPI）" [ref=f17e3844]:
+        - link "6.9 后端最小实现（FastAPI）" [ref=f17e3845] [cursor=pointer]:
+          - /url: "#c1ebc02a"
+      - generic [ref=f17e3847]:
+        - generic [ref=f17e3848] [cursor=pointer]: 
+        - generic "7. 增量更新与 diff 算法" [ref=f17e3851]:
+          - link "7. 增量更新与 diff 算法" [ref=f17e3852] [cursor=pointer]:
+            - /url: "#1b7f91b0"
+      - generic "7.1 为什么要 diff" [ref=f17e3855]:
+        - link "7.1 为什么要 diff" [ref=f17e3856] [cursor=pointer]:
+          - /url: "#7cb5d3fa"
+      - generic "7.2 前端合并规则（必须写进团队契约）" [ref=f17e3859]:
+        - link "7.2 前端合并规则（必须写进团队契约）" [ref=f17e3860] [cursor=pointer]:
+          - /url: "#532c25e9"
+      - generic "7.3 后端生成 A2UI 的三种典型场景" [ref=f17e3863]:
+        - link "7.3 后端生成 A2UI 的三种典型场景" [ref=f17e3864] [cursor=pointer]:
+          - /url: "#0426a9e2"
+      - generic "7.4 key/id 稳定性规则" [ref=f17e3867]:
+        - link "7.4 key/id 稳定性规则" [ref=f17e3868] [cursor=pointer]:
+          - /url: "#2c925221"
+      - generic [ref=f17e3870]:
+        - generic [ref=f17e3871] [cursor=pointer]: 
+        - generic "8. 常见问题排查手册（现象 / 根因 / 解决）" [ref=f17e3874]:
+          - link "8. 常见问题排查手册（现象 / 根因 / 解决）" [ref=f17e3875] [cursor=pointer]:
+            - /url: "#708e7aee"
+      - generic "A 组：连接与流式" [ref=f17e3878]:
+        - link "A 组：连接与流式" [ref=f17e3879] [cursor=pointer]:
+          - /url: "#5277f2cf"
+      - generic "B 组：A2UI 渲染" [ref=f17e3882]:
+        - link "B 组：A2UI 渲染" [ref=f17e3883] [cursor=pointer]:
+          - /url: "#145ebf67"
+      - generic "C 组：工具调用与状态" [ref=f17e3886]:
+        - link "C 组：工具调用与状态" [ref=f17e3887] [cursor=pointer]:
+          - /url: "#5dea6dbf"
+      - generic "D 组：并发与资源" [ref=f17e3890]:
+        - link "D 组：并发与资源" [ref=f17e3891] [cursor=pointer]:
+          - /url: "#e54d6913"
+      - generic "E 组：安全" [ref=f17e3894]:
+        - link "E 组：安全" [ref=f17e3895] [cursor=pointer]:
+          - /url: "#2d70625a"
+      - generic [ref=f17e3897]:
+        - generic [ref=f17e3898] [cursor=pointer]: 
+        - generic "9. 更新迭代方案" [ref=f17e3901]:
+          - link "9. 更新迭代方案" [ref=f17e3902] [cursor=pointer]:
+            - /url: "#8ad5e567"
+      - generic "9.1 三条独立的迭代通道" [ref=f17e3905]:
+        - link "9.1 三条独立的迭代通道" [ref=f17e3906] [cursor=pointer]:
+          - /url: "#b3ff2381"
+      - generic "9.2 版本与兼容" [ref=f17e3909]:
+        - link "9.2 版本与兼容" [ref=f17e3910] [cursor=pointer]:
+          - /url: "#91ecdeae"
+      - generic "9.3 组件生命周期" [ref=f17e3913]:
+        - link "9.3 组件生命周期" [ref=f17e3914] [cursor=pointer]:
+          - /url: "#89a07bb1"
+      - generic "9.4 灰度与回滚" [ref=f17e3917]:
+        - link "9.4 灰度与回滚" [ref=f17e3918] [cursor=pointer]:
+          - /url: "#2a7a743c"
+      - generic "9.5 迭代节奏建议" [ref=f17e3921]:
+        - link "9.5 迭代节奏建议" [ref=f17e3922] [cursor=pointer]:
+          - /url: "#69764641"
+      - generic [ref=f17e3924]:
+        - generic [ref=f17e3925] [cursor=pointer]: 
+        - generic "10. 测试、调试与可观测性" [ref=f17e3928]:
+          - link "10. 测试、调试与可观测性" [ref=f17e3929] [cursor=pointer]:
+            - /url: "#cfc0f636"
+      - generic "10.1 三层测试" [ref=f17e3932]:
+        - link "10.1 三层测试" [ref=f17e3933] [cursor=pointer]:
+          - /url: "#55143d5f"
+      - generic "10.2 离线回放工具（强烈建议做一个）" [ref=f17e3936]:
+        - link "10.2 离线回放工具（强烈建议做一个）" [ref=f17e3937] [cursor=pointer]:
+          - /url: "#5cece479"
+      - generic "10.3 录制" [ref=f17e3940]:
+        - link "10.3 录制" [ref=f17e3941] [cursor=pointer]:
+          - /url: "#8837091b"
+      - generic "10.4 关键埋点" [ref=f17e3944]:
+        - link "10.4 关键埋点" [ref=f17e3945] [cursor=pointer]:
+          - /url: "#1cdb8ba1"
+      - generic [ref=f17e3947]:
+        - generic [ref=f17e3948] [cursor=pointer]: 
+        - generic "11. 上线检查清单" [ref=f17e3951]:
+          - link "11. 上线检查清单" [ref=f17e3952] [cursor=pointer]:
+            - /url: "#ba8de5e2"
+      - generic "协议与传输" [ref=f17e3955]:
+        - link "协议与传输" [ref=f17e3956] [cursor=pointer]:
+          - /url: "#12131136"
+      - generic "前端" [ref=f17e3959]:
+        - link "前端" [ref=f17e3960] [cursor=pointer]:
+          - /url: "#9abfe4a0"
+      - generic "A2UI" [ref=f17e3963]:
+        - link "A2UI" [ref=f17e3964] [cursor=pointer]:
+          - /url: "#a2ui"
+      - generic "迭代" [ref=f17e3967]:
+        - link "迭代" [ref=f17e3968] [cursor=pointer]:
+          - /url: "#baf8980c"
+      - generic "12. 参考资料" [ref=f17e3971]:
+        - link "12. 参考资料" [ref=f17e3972] [cursor=pointer]:
+          - /url: "#778a85d6"

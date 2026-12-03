@@ -1,0 +1,1087 @@
+- generic [ref=f69e8]:
+  - generic [ref=f69e9]:
+    - generic [ref=f69e11]:
+      - generic [ref=f69e12]:
+        - generic "01 · 分层架构与工程边界（前后端物理分家）" [ref=f69e13] [cursor=pointer]
+        - button [ref=f69e17] [cursor=pointer]
+      - generic [ref=f69e24]:
+        - button [ref=f69e25] [cursor=pointer]
+        - generic [ref=f69e31] [cursor=pointer]
+        - img [ref=f69e40] [cursor=pointer]:
+          - generic [ref=f69e43]: MD
+        - generic [ref=f69e45] [cursor=pointer]
+        - button [ref=f69e50] [cursor=pointer]
+        - button "分享" [ref=f69e54] [cursor=pointer]
+        - button "编辑" [ref=f69e57] [cursor=pointer]
+        - generic [ref=f69e61]:
+          - generic [ref=f69e63] [cursor=pointer]
+          - generic [ref=f69e66] [cursor=pointer]
+    - generic [ref=f69e72]:
+      - generic [ref=f69e73]:
+        - generic [ref=f69e74]:
+          - generic [ref=f69e77]:
+            - heading [level=1]
+            - heading "01 · 分层架构与工程边界（前后端物理分家）" [level=1] [ref=f69e80]
+          - article [ref=f69e82]:
+            - generic [ref=f69e87]:
+              - generic [ref=f69e88]:
+                - generic [ref=f69e89]:
+                  - generic [ref=f69e91] [cursor=pointer]
+                  - generic [ref=f69e95] [cursor=pointer]
+                - generic [ref=f69e101]: Agent UI 的分层架构与工程边界：删掉 backend 换真服务，前端一行不改
+              - generic [ref=f69e102]:
+                - generic [ref=f69e103]:
+                  - generic [ref=f69e105] [cursor=pointer]
+                  - generic [ref=f69e109] [cursor=pointer]
+                - generic [ref=f69e115]: 本文讲什么
+              - generic [ref=f69e116]:
+                - text: 这篇文档讲的是一套 Agent UI 工程（AG-UI / A2UI 两个演示页及其背后的问答链路）如何按进程边界把代码切成
+                - generic [ref=f69e117]: frontend/
+                - text: 、
+                - generic [ref=f69e119]: backend/
+                - text: 、
+                - generic [ref=f69e121]: shared/
+                - text: 三层，以及用什么判据、什么守卫把这条边界钉死。核心判据只有一句：把
+                - generic [ref=f69e123]: backend/
+                - text: 整个删掉、换成一台真的 Go/Node 服务，前端页面一行都不该改。 全文围绕这句话展开：为什么这么切、三层各管什么、一次提问的完整调用链、返回形态怎么判别、依赖注入槽怎么让"换后端"变成删一行代码、20 条边界守卫如何自动拦截回退、旧文件名映射到哪里、以及最容易踩的三个坑。
+              - generic [ref=f69e125]:
+                - generic [ref=f69e126]:
+                  - generic [ref=f69e128] [cursor=pointer]
+                  - generic [ref=f69e132] [cursor=pointer]
+                - generic [ref=f69e138]: 适用读者
+              - generic [ref=f69e139]:
+                - generic [ref=f69e140]: ●
+                - generic [ref=f69e143]: 要把这套 Agent UI 搬到自己项目、或要接真后端的前端工程师；
+              - generic [ref=f69e144]:
+                - generic [ref=f69e145]: ●
+                - generic [ref=f69e148]: 需要判断"某段逻辑该放前端还是服务端"的架构评审者；
+              - generic [ref=f69e149]:
+                - generic [ref=f69e150]: ●
+                - generic [ref=f69e153]: 维护边界守卫、想理解每条断言背后意图的人。
+              - generic [ref=f69e154]:
+                - generic [ref=f69e155]:
+                  - generic [ref=f69e157] [cursor=pointer]
+                  - generic [ref=f69e161] [cursor=pointer]
+                - generic [ref=f69e167]: 来源说明
+              - generic [ref=f69e168]:
+                - text: 内容提炼自项目内
+                - generic [ref=f69e169]: docs/AG-UI-A2UI-LAYERS.md
+                - text: 、
+                - generic [ref=f69e171]: docs/AG-UI-A2UI-GUIDE.md
+                - text: 与工作记忆。这套分层是最近（11/13~11/17）新增的工程实践：11/12 按进程边界完成三层拆分，11/13 补上前后端学习注意点与守卫交叉校验，11/16 把六处 AI 页面统一到内容接口，11/17 把对照与范式沉淀成文档。文中的路径、字段名、行数与判据均来自仓库实测，可反查源码。
+              - generic [ref=f69e176]:
+                - generic [ref=f69e177]:
+                  - generic [ref=f69e179] [cursor=pointer]
+                  - generic [ref=f69e183] [cursor=pointer]
+                - generic [ref=f69e189]: 一、为什么按进程边界切目录，而不是"逻辑上分开"
+              - generic [ref=f69e190]:
+                - text: 早期版本把意图表
+                - generic [ref=f69e191]: INTENTS
+                - text: （关键词 + 回复模板）、业务数字
+                - generic [ref=f69e193]: REVENUE
+                - text: 、20 份案例脚本、基础应答引擎都写在
+                - generic [ref=f69e195]: src/features/agent-ui/
+                - text: 根目录，页面直接
+                - generic [ref=f69e197]: import
+                - text: 。表面看只是"文件多"，实质是把 CMS 内容和 Agent 服务编译进了浏览器 bundle：
+              - table [ref=f69e203]:
+                - rowgroup [ref=f69e207]:
+                  - row [ref=f69e208]:
+                    - cell "问题" [ref=f69e209]
+                    - cell "真实产品里的后果" [ref=f69e212]
+                  - row [ref=f69e215]:
+                    - cell "前端持有关键词表和回复模板" [ref=f69e216]
+                    - cell "后端改一条话术要重新发前端版本；规则可被客户端绕过" [ref=f69e219]
+                  - row [ref=f69e222]:
+                    - cell "前端内置业务数字" [ref=f69e223]
+                    - cell "数字只有一个来源时才可信；演示里抄第二份必然对不上" [ref=f69e226]
+                  - row [ref=f69e229]:
+                    - cell "页面直接 import 案例脚本" [ref=f69e230]
+                    - cell "案例库变成前端代码，不能由运营后台动态增删" [ref=f69e233]
+                  - row [ref=f69e236]:
+                    - cell "答案在浏览器现场生成" [ref=f69e237]
+                    - cell "换真 LLM / 检索 / 权限校验时，整条链路要重写" [ref=f69e240]
+                  - row [ref=f69e243]:
+                    - cell "前端 client 直接 import 后端传输层" [ref=f69e244]
+                    - cell "目录上前后端缠在一起，静态检查拦不住回退" [ref=f69e247]
+              - generic [ref=f69e250]:
+                - text: 所以按进程边界切目录，而不是按文件类型：
+                - generic [ref=f69e251]: frontend/
+                - text: （浏览器）、
+                - generic [ref=f69e253]: backend/
+                - text: （服务器）、
+                - generic [ref=f69e255]: shared/
+                - text: （两侧共同链接的契约）。判断标准只有一句：删掉
+                - generic [ref=f69e257]: backend/
+                - text: 换成真服务，前端一行不改。
+              - generic [ref=f69e259]:
+                - generic [ref=f69e260]:
+                  - generic [ref=f69e262] [cursor=pointer]
+                  - generic [ref=f69e266] [cursor=pointer]
+                - generic [ref=f69e272]: 二、三层职责与三条硬边界
+              - generic [ref=f69e276]:
+                - text: 三层职责一句话：
+                - generic [ref=f69e277]: backend/data
+                - text: （数据）→
+                - generic [ref=f69e279]: backend/agent
+                - text: （业务）→
+                - generic [ref=f69e281]: backend/transport
+                - text: （传输）→
+                - generic [ref=f69e283]: shared
+                - text: （契约/装配）→
+                - generic [ref=f69e285]: frontend
+                - text: （协议/client/hooks/views）→ 页面 → 测试，越靠上越稳定、越靠下越常改。
+              - generic [ref=f69e287]: 三条硬边界：
+              - generic [ref=f69e288]:
+                - generic [ref=f69e289]: "1."
+                - generic [ref=f69e291]:
+                  - generic [ref=f69e292]: frontend/**
+                  - text: 不得 import
+                  - generic [ref=f69e294]: backend/**
+                  - text: ；
+                  - generic [ref=f69e296]: backend/**
+                  - text: 不得 import
+                  - generic [ref=f69e298]: frontend/**
+                  - text: 。
+              - generic [ref=f69e300]:
+                - generic [ref=f69e301]: "2."
+                - generic [ref=f69e303]:
+                  - generic [ref=f69e304]: shared/**
+                  - text: 里只有
+                  - generic [ref=f69e306]: bootstrap.js
+                  - text: 可以同时看见两侧，且它只做装配、不含业务。
+              - generic [ref=f69e308]:
+                - generic [ref=f69e309]: "3."
+                - generic [ref=f69e311]:
+                  - text: 前端不得出现
+                  - generic [ref=f69e312]: INTENTS
+                  - text: 、
+                  - generic [ref=f69e314]: keywords
+                  - text: 、
+                  - generic [ref=f69e316]: reply()
+                  - text: 、案例脚本、业务数值等任何业务定义。
+              - generic [ref=f69e319]:
+                - text: 为什么
+                - generic [ref=f69e320]: shared/encoder.js
+                - text: 不算"业务漏到前端"：它是把已经生成好的 answer 按协议编成字节的契约，类似 protobuf 生成的 stub。前端保留它是为了校验收到的结构、以及在后端只吐
+                - generic [ref=f69e322]: answer
+                - text: 时做本地桥接（
+                - generic [ref=f69e324]: +local-bridge
+                - text: ）。它不判断意图、不查数据、不写文案。
+              - generic [ref=f69e326]:
+                - generic [ref=f69e327]:
+                  - generic [ref=f69e329] [cursor=pointer]
+                  - generic [ref=f69e333] [cursor=pointer]
+                - generic [ref=f69e339]: 三、一次完整调用链
+              - generic [ref=f69e343]:
+                - text: 注意一个关键事实：页面从头到尾没有拿到过
+                - generic [ref=f69e344]: DATASETS
+                - text: 。
+                - generic [ref=f69e346]: runAgent()
+                - text: 里写死
+                - generic [ref=f69e348]: const datasets = DATASETS
+                - text: ，前端就算伪造一个
+                - generic [ref=f69e350]: datasets
+                - text: 传进来也影响不了答案（守卫有对应用例）。这正是真实产品里"客户端不可信"的最小演示。
+              - generic [ref=f69e352]:
+                - generic [ref=f69e353]:
+                  - generic [ref=f69e355] [cursor=pointer]
+                  - generic [ref=f69e359] [cursor=pointer]
+                - generic [ref=f69e365]: 接口清单（真实路径 ↔ 本仓库 mock 地址）
+              - table [ref=f69e370]:
+                - rowgroup [ref=f69e377]:
+                  - row [ref=f69e378]:
+                    - cell "真实路径" [ref=f69e379]
+                    - cell "mock 地址" [ref=f69e382]
+                    - cell "方法" [ref=f69e385]
+                    - cell "请求" [ref=f69e388]
+                    - cell "响应" [ref=f69e391]
+                  - row [ref=f69e394]:
+                    - cell "/api/catalog" [ref=f69e395]
+                    - cell "mock://catalog" [ref=f69e400]
+                    - cell "GET" [ref=f69e405]
+                    - cell "?scope=agui|a2ui" [ref=f69e408]
+                    - 'cell "{ stamp, catalogs, intents, skills, endpoints }" [ref=f69e413]'
+                  - row [ref=f69e418]:
+                    - cell "/api/agent/run" [ref=f69e419]
+                    - cell "mock://agent/run" [ref=f69e424]
+                    - cell "POST" [ref=f69e429]
+                    - 'cell "{ input, output, scope, threadId, runId, surfaceId }" [ref=f69e432]'
+                    - cell "按 output 见下；三个 id 由服务端分配后回传" [ref=f69e437]:
+                      - generic [ref=f69e439]:
+                        - text: 按
+                        - generic [ref=f69e440]: output
+                        - text: 见下；三个 id 由服务端分配后回传
+                  - row [ref=f69e442]:
+                    - cell "/api/agent/resume" [ref=f69e443]
+                    - cell "同上 output:'resume'" [ref=f69e448]:
+                      - generic [ref=f69e450]:
+                        - text: 同上
+                        - generic [ref=f69e451]: output:'resume'
+                    - cell "POST" [ref=f69e453]
+                    - 'cell "{ caseId, decision, scope, surfaceId, offset }" [ref=f69e456]'
+                    - 'cell "{ ok, frames, messages, threadId, runId, surfaceId }" [ref=f69e461]'
+                  - row [ref=f69e466]:
+                    - cell "/api/agent/session" [ref=f69e467]
+                    - cell "mock://agent/session" [ref=f69e472]
+                    - cell "POST" [ref=f69e477]
+                    - 'cell "{ resume, scope }" [ref=f69e480]'
+                    - 'cell "{ ok, threadId, createdAt, turns, created }" [ref=f69e485]'
+                  - row [ref=f69e490]:
+                    - cell "/api/metrics" [ref=f69e491]
+                    - cell "mock://data/metrics" [ref=f69e496]
+                    - cell "GET" [ref=f69e501]
+                    - cell "—" [ref=f69e504]
+                    - 'cell "{ datasets, stamp } （数据接口演示）" [ref=f69e507]':
+                      - generic [ref=f69e509]:
+                        - generic [ref=f69e510]: "{ datasets, stamp }"
+                        - text: （数据接口演示）
+                  - row [ref=f69e512]:
+                    - cell "协议演示端点" [ref=f69e513]
+                    - cell "mock://agui / a2ui / answer / plain / flood / timeout / cut …" [ref=f69e516]:
+                      - generic [ref=f69e518]:
+                        - generic [ref=f69e519]: mock://agui
+                        - text: /
+                        - generic [ref=f69e521]: a2ui
+                        - text: /
+                        - generic [ref=f69e523]: answer
+                        - text: /
+                        - generic [ref=f69e525]: plain
+                        - text: /
+                        - generic [ref=f69e527]: flood
+                        - text: /
+                        - generic [ref=f69e529]: timeout
+                        - text: /
+                        - generic [ref=f69e531]: cut
+                        - text: …
+                    - cell "POST" [ref=f69e533]
+                    - 'cell "{ input, output }" [ref=f69e536]'
+                    - cell "SSE / NDJSON / JSON / 文本 / 错误码" [ref=f69e541]
+              - generic [ref=f69e544]:
+                - generic [ref=f69e545]: output
+                - text: 决定服务端怎么编码同一份回合：
+              - table [ref=f69e551]:
+                - rowgroup [ref=f69e556]:
+                  - row [ref=f69e557]:
+                    - cell "output" [ref=f69e558]
+                    - cell "响应形态" [ref=f69e561]
+                    - cell "前端接法" [ref=f69e564]
+                  - row [ref=f69e567]:
+                    - cell "turn" [ref=f69e568]
+                    - 'cell "JSON { answer, frames, messages, caseId, layer }" [ref=f69e573]':
+                      - generic [ref=f69e575]:
+                        - text: JSON
+                        - generic [ref=f69e576]: "{ answer, frames, messages, caseId, layer }"
+                    - cell "帧表逐帧播放 / 消息归约成 surface（默认）" [ref=f69e578]
+                  - row [ref=f69e581]:
+                    - cell "resume" [ref=f69e582]
+                    - 'cell "JSON { frames, messages }" [ref=f69e587]':
+                      - generic [ref=f69e589]:
+                        - text: JSON
+                        - generic [ref=f69e590]: "{ frames, messages }"
+                    - cell "接在当前轮尾部" [ref=f69e592]
+                  - row [ref=f69e595]:
+                    - cell "agui" [ref=f69e596]
+                    - cell "SSE 事件流" [ref=f69e601]
+                    - cell "边收边归约" [ref=f69e604]
+                  - row [ref=f69e607]:
+                    - cell "a2ui" [ref=f69e608]
+                    - cell "NDJSON 界面消息" [ref=f69e613]
+                    - cell "边收边归约" [ref=f69e616]
+                  - row [ref=f69e619]:
+                    - cell "answer / markdown" [ref=f69e620]:
+                      - generic [ref=f69e622]:
+                        - generic [ref=f69e623]: answer
+                        - text: /
+                        - generic [ref=f69e625]: markdown
+                    - cell "纯内容" [ref=f69e627]
+                    - cell "toAguiFrames() / toA2uiMessages() 本地桥接（ +local-bridge ）" [ref=f69e630]:
+                      - generic [ref=f69e632]:
+                        - generic [ref=f69e633]: toAguiFrames()
+                        - text: /
+                        - generic [ref=f69e635]: toA2uiMessages()
+                        - text: 本地桥接（
+                        - generic [ref=f69e637]: +local-bridge
+                        - text: ）
+                  - row [ref=f69e639]:
+                    - cell "auto" [ref=f69e640]
+                    - cell "后端按输入自己挑形态" [ref=f69e645]
+                    - cell "前端以实际返回为准" [ref=f69e648]
+              - generic [ref=f69e651]:
+                - generic [ref=f69e652]:
+                  - generic [ref=f69e654] [cursor=pointer]
+                  - generic [ref=f69e658] [cursor=pointer]
+                - generic [ref=f69e664]: 四、返回形态判别：transport × payload 是两个正交维度
+              - generic [ref=f69e665]: 别把"字节怎么传"和"字节里装什么"混成一个枚举：
+              - generic [ref=f69e666]:
+                - generic [ref=f69e667]: ●
+                - generic [ref=f69e670]:
+                  - text: transport：
+                  - generic [ref=f69e671]: sse / ndjson / json / text
+                  - text: ；
+              - generic [ref=f69e673]:
+                - generic [ref=f69e674]: ●
+                - generic [ref=f69e677]:
+                  - text: payload：
+                  - generic [ref=f69e678]: agui / a2ui / answer / markdown / unknown
+                  - text: 。
+              - generic [ref=f69e680]:
+                - text: 判据四层递进，
+                - generic [ref=f69e681]: by
+                - text: 字段全程可追溯，界面上用
+                - generic [ref=f69e683]: describeFormat()
+                - text: 直接显示依据：
+              - generic [ref=f69e685]:
+                - generic [ref=f69e686]: "1."
+                - generic [ref=f69e688]:
+                  - text: 后端声明头
+                  - generic [ref=f69e689]: X-Agent-Protocol
+                  - text: （
+                  - generic [ref=f69e691]: "by: header"
+                  - text: ）；
+              - generic [ref=f69e693]:
+                - generic [ref=f69e694]: "2."
+                - generic [ref=f69e696]:
+                  - generic [ref=f69e697]: Content-Type
+                  - text: （
+                  - generic [ref=f69e699]: "by: content-type"
+                  - text: ，配合首块嗅探可成
+                  - generic [ref=f69e701]: content-type+sniff
+                  - text: ）；
+              - generic [ref=f69e703]:
+                - generic [ref=f69e704]: "3."
+                - generic [ref=f69e706]:
+                  - text: 首块内容嗅探（
+                  - generic [ref=f69e707]: "by: sniff"
+                  - text: ，
+                  - generic [ref=f69e709]: "data:"
+                  - text: 开头判 SSE、
+                  - generic [ref=f69e711]: "{"
+                  - text: 判结构化）；
+              - generic [ref=f69e713]:
+                - generic [ref=f69e714]: "4."
+                - generic [ref=f69e716]:
+                  - text: 都没有 → 按 JSON 赌一把（
+                  - generic [ref=f69e717]: "by: fallback"
+                  - text: ）；空 body / 超时 →
+                  - generic [ref=f69e719]: "by: none"
+                  - text: 、
+                  - generic [ref=f69e721]: "wire: 'none'"
+                  - text: 。
+              - generic [ref=f69e723]:
+                - generic [ref=f69e724]: sniff-over-ct
+                - text: 是重要一条：
+                - generic [ref=f69e726]: Content-Type
+                - text: 说是
+                - generic [ref=f69e728]: text/plain
+                - text: 、首块却明显是
+                - generic [ref=f69e730]: "data:"
+                - text: 或
+                - generic [ref=f69e732]: "{"
+                - text: 时，信内容不信头——这模拟的是网关改写响应头的真实事故。后端有权无视前端的
+                - generic [ref=f69e734]: Accept
+                - text: 协商，所以前端永远以实际返回为准，而不是以"我请求了什么"为准。形态判别的 22 个用例在
+                - generic [ref=f69e736]: tests/unit/agent-client.test.mjs
+                - text: 。
+              - generic [ref=f69e738]:
+                - generic [ref=f69e739]:
+                  - generic [ref=f69e741] [cursor=pointer]
+                  - generic [ref=f69e745] [cursor=pointer]
+                - generic [ref=f69e751]:
+                  - text: 五、为什么要有
+                  - generic [ref=f69e752]: shared/runtime.js
+                  - text: ：依赖注入而非依赖导入
+              - generic [ref=f69e754]:
+                - text: 真实产品里浏览器永远拿不到服务器代码，只认
+                - generic [ref=f69e755]: fetch(url)
+                - text: 。本仓库要在不起服务的前提下把链路演完整，就得让假后端也跑在浏览器进程里。若各 client 直接
+                - generic [ref=f69e757]: import backend/transport/...
+                - text: ，前端目录就和后端缠在一起，物理分层名存实亡。
+              - generic [ref=f69e759]: 解法是依赖注入，而不是依赖导入：
+              - generic [ref=f69e763]:
+                - text: 前端 client 既不知道这个 fetch 来自
+                - generic [ref=f69e764]: backend/
+                - text: ，也不知道它是不是真的在发网络包。
+                - generic [ref=f69e766]: installMockFetch
+                - text: 只在
+                - generic [ref=f69e768]: bootstrap
+                - text: 调用一次，运行时通过
+                - generic [ref=f69e770]: getMockFetch()
+                - text: 读取。
+                - generic [ref=f69e772]: runtime.js
+                - text: 的槽位未装配返回
+                - generic [ref=f69e774]: "null"
+                - text: 、装配拿到实现、卸载恢复——这条由守卫第 17 条单测钉死。
+              - generic [ref=f69e776]:
+                - generic [ref=f69e777]:
+                  - generic [ref=f69e779] [cursor=pointer]
+                  - generic [ref=f69e783] [cursor=pointer]
+                - generic [ref=f69e789]: 六、换真后端的四步
+              - generic [ref=f69e790]:
+                - generic [ref=f69e791]: "1."
+                - generic [ref=f69e793]:
+                  - text: 删装配：
+                  - generic [ref=f69e794]: shared/bootstrap.js
+                  - text: 里去掉
+                  - generic [ref=f69e796]: installMockFetch(createMockFetch)
+                  - text: ；
+                  - generic [ref=f69e798]: main.jsx
+                  - text: 改回
+                  - generic [ref=f69e800]: bootstrapCatalog()
+                  - text: （有真 SSR 时连这个也删，由模板引擎注水）。
+              - generic [ref=f69e802]:
+                - generic [ref=f69e803]: "2."
+                - generic [ref=f69e805]:
+                  - text: 改端点：
+                  - generic [ref=f69e806]: catalogClient.js
+                  - text: 的
+                  - generic [ref=f69e808]: CATALOG_ENDPOINT
+                  - text: 、
+                  - generic [ref=f69e810]: turnClient.js
+                  - text: 的
+                  - generic [ref=f69e812]: TURN_ENDPOINT
+                  - text: 、
+                  - generic [ref=f69e814]: sessionClient.js
+                  - text: 的
+                  - generic [ref=f69e816]: SESSION_ENDPOINT
+                  - text: 换成
+                  - generic [ref=f69e818]: https://…
+                  - text: ；
+                  - generic [ref=f69e820]: isMock()
+                  - text: 分支自动不生效，
+                  - generic [ref=f69e822]: fetchImpl
+                  - text: 为
+                  - generic [ref=f69e824]: "null"
+                  - text: → 走原生
+                  - generic [ref=f69e826]: fetch
+                  - text: 。
+              - generic [ref=f69e828]:
+                - generic [ref=f69e829]: "3."
+                - generic [ref=f69e831]:
+                  - text: 实现四个接口：
+                  - generic [ref=f69e832]: GET /api/catalog
+                  - text: 、
+                  - generic [ref=f69e834]: POST /api/agent/run
+                  - text: 、
+                  - generic [ref=f69e836]: POST /api/agent/resume
+                  - text: 、
+                  - generic [ref=f69e838]: POST /api/agent/session
+                  - text: （下发会话 id），返回形状照上文接口清单；SSE 记得带
+                  - generic [ref=f69e840]: X-Agent-Protocol
+                  - text: 与
+                  - generic [ref=f69e842]: "X-Accel-Buffering: no"
+                  - text: 。
+              - generic [ref=f69e844]:
+                - generic [ref=f69e845]: "4."
+                - generic [ref=f69e847]:
+                  - text: 删 mock 依赖：
+                  - generic [ref=f69e848]: backend/transport/
+                  - text: 整层可移除（保留
+                  - generic [ref=f69e850]: backend/data
+                  - text: +
+                  - generic [ref=f69e852]: backend/agent
+                  - text: 作为服务端实现参考）；守卫里"前端不 import backend"的断言继续有效。
+              - generic [ref=f69e854]: 前端不需要改的东西：协议归约器、播放器、组件白名单、渲染器、两个页面的 JSX。这正是"分层"兑现的承诺。
+              - generic [ref=f69e855]:
+                - generic [ref=f69e856]:
+                  - generic [ref=f69e858] [cursor=pointer]
+                  - generic [ref=f69e862] [cursor=pointer]
+                - generic [ref=f69e868]:
+                  - text: 七、20 条边界守卫（
+                  - generic [ref=f69e869]: npm test
+                  - text: 自动跑）
+              - generic [ref=f69e871]:
+                - generic [ref=f69e872]: tests/unit/agent-boundary.test.mjs
+                - text: 把边界钉成 20 条可执行断言，前 12 条以静态扫描为主，后 8 条真发请求：
+              - table [ref=f69e878]:
+                - rowgroup [ref=f69e883]:
+                  - row [ref=f69e884]:
+                    - cell "#" [ref=f69e885]
+                    - cell "约束" [ref=f69e888]
+                    - cell "验证方式" [ref=f69e891]
+                  - row [ref=f69e894]:
+                    - cell "1" [ref=f69e895]
+                    - cell "frontend/ 不 import backend/" [ref=f69e898]:
+                      - generic [ref=f69e900]:
+                        - generic [ref=f69e901]: frontend/
+                        - text: 不 import
+                        - generic [ref=f69e903]: backend/
+                    - cell "静态扫描所有 js/jsx" [ref=f69e905]
+                  - row [ref=f69e908]:
+                    - cell "2" [ref=f69e909]
+                    - cell "两个演示页不 import backend/ 数据或业务" [ref=f69e912]:
+                      - generic [ref=f69e914]:
+                        - text: 两个演示页不 import
+                        - generic [ref=f69e915]: backend/
+                        - text: 数据或业务
+                    - cell "静态" [ref=f69e917]
+                  - row [ref=f69e920]:
+                    - cell "3" [ref=f69e921]
+                    - cell "backend/ 不反向 import frontend/" [ref=f69e924]:
+                      - generic [ref=f69e926]:
+                        - generic [ref=f69e927]: backend/
+                        - text: 不反向 import
+                        - generic [ref=f69e929]: frontend/
+                    - cell "静态" [ref=f69e931]
+                  - row [ref=f69e934]:
+                    - cell "4" [ref=f69e935]
+                    - cell "shared/ 只有 bootstrap.js 可跨界" [ref=f69e938]:
+                      - generic [ref=f69e940]:
+                        - generic [ref=f69e941]: shared/
+                        - text: 只有
+                        - generic [ref=f69e943]: bootstrap.js
+                        - text: 可跨界
+                    - cell "静态" [ref=f69e945]
+                  - row [ref=f69e948]:
+                    - cell "5" [ref=f69e949]
+                    - cell "前端/页面无关键词表、意图模板、案例脚本、营收数字" [ref=f69e952]
+                    - cell "去注释后扫业务特征" [ref=f69e955]
+                  - row [ref=f69e958]:
+                    - cell "6" [ref=f69e959]
+                    - cell "输入框例句来自 catalog.inputPlaceholder ，页面只拼 UI 前缀" [ref=f69e962]:
+                      - generic [ref=f69e964]:
+                        - text: 输入框例句来自
+                        - generic [ref=f69e965]: catalog.inputPlaceholder
+                        - text: ，页面只拼 UI 前缀
+                    - cell "静态扫两页 ChatPanel" [ref=f69e967]
+                  - row [ref=f69e970]:
+                    - cell "7" [ref=f69e971]
+                    - cell "mock 协议判定只有 mockUrl.js 一份实现（FE-10）" [ref=f69e974]:
+                      - generic [ref=f69e976]:
+                        - text: mock 协议判定只有
+                        - generic [ref=f69e977]: mockUrl.js
+                        - text: 一份实现（FE-10）
+                    - cell "静态扫 frontend/client/" [ref=f69e979]:
+                      - generic [ref=f69e981]:
+                        - text: 静态扫
+                        - generic [ref=f69e982]: frontend/client/
+                  - row [ref=f69e984]:
+                    - cell "8" [ref=f69e985]
+                    - cell "shared/ 契约层不含点单业务事实，文档示例不另抄数字" [ref=f69e988]:
+                      - generic [ref=f69e990]:
+                        - generic [ref=f69e991]: shared/
+                        - text: 契约层不含点单业务事实，文档示例不另抄数字
+                    - cell "静态 + 数据集比对" [ref=f69e993]
+                  - row [ref=f69e996]:
+                    - cell "9" [ref=f69e997]
+                    - cell "前端不硬编码 threadId / runId / surfaceId" [ref=f69e1000]:
+                      - generic [ref=f69e1002]:
+                        - text: 前端不硬编码
+                        - generic [ref=f69e1003]: threadId
+                        - text: /
+                        - generic [ref=f69e1005]: runId
+                        - text: /
+                        - generic [ref=f69e1007]: surfaceId
+                    - cell "静态扫字面量与自造拼接" [ref=f69e1009]
+                  - row [ref=f69e1012]:
+                    - cell "10" [ref=f69e1013]
+                    - cell "frontend/views 只渲染，不接 client / hooks / backend、不自己 fetch" [ref=f69e1016]:
+                      - generic [ref=f69e1018]:
+                        - generic [ref=f69e1019]: frontend/views
+                        - text: 只渲染，不接 client / hooks / backend、不自己 fetch
+                    - cell "静态" [ref=f69e1021]
+                  - row [ref=f69e1024]:
+                    - cell "11" [ref=f69e1025]
+                    - cell "六个页面文件都从 useCatalog 取内容" [ref=f69e1028]:
+                      - generic [ref=f69e1030]:
+                        - text: 六个页面文件都从
+                        - generic [ref=f69e1031]: useCatalog
+                        - text: 取内容
+                    - cell "静态" [ref=f69e1033]
+                  - row [ref=f69e1036]:
+                    - cell "12" [ref=f69e1037]
+                    - cell "main.jsx 与 ssr-smoke.mjs 挂载前都调 bootstrapRuntime()" [ref=f69e1040]:
+                      - generic [ref=f69e1042]:
+                        - generic [ref=f69e1043]: main.jsx
+                        - text: 与
+                        - generic [ref=f69e1045]: ssr-smoke.mjs
+                        - text: 挂载前都调
+                        - generic [ref=f69e1047]: bootstrapRuntime()
+                    - cell "静态" [ref=f69e1049]
+                  - row [ref=f69e1052]:
+                    - cell "13" [ref=f69e1053]
+                    - cell "目录接口真返回两份目录、例句、23 个端点与会话端点" [ref=f69e1056]
+                    - cell "真发一次 GET" [ref=f69e1059]
+                  - row [ref=f69e1062]:
+                    - cell "14" [ref=f69e1063]
+                    - cell "A2UI 默认提问真走 POST，返回带服务端重绑 surfaceId 的消息与 layer" [ref=f69e1066]:
+                      - generic [ref=f69e1068]:
+                        - text: A2UI 默认提问真走 POST，返回带服务端重绑
+                        - generic [ref=f69e1069]: surfaceId
+                        - text: 的消息与
+                        - generic [ref=f69e1071]: layer
+                    - cell "真发一次 POST" [ref=f69e1073]
+                  - row [ref=f69e1076]:
+                    - cell "15" [ref=f69e1077]
+                    - cell "AG-UI 拿到完整帧表；按钮 / HITL 续跑由 resume 接口补发" [ref=f69e1080]:
+                      - generic [ref=f69e1082]:
+                        - text: AG-UI 拿到完整帧表；按钮 / HITL 续跑由
+                        - generic [ref=f69e1083]: resume
+                        - text: 接口补发
+                    - cell "真发两次 POST" [ref=f69e1085]
+                  - row [ref=f69e1088]:
+                    - cell "16" [ref=f69e1089]
+                    - cell "后端只信自己的 DATASETS ，前端伪造无效" [ref=f69e1092]:
+                      - generic [ref=f69e1094]:
+                        - text: 后端只信自己的
+                        - generic [ref=f69e1095]: DATASETS
+                        - text: ，前端伪造无效
+                    - cell "调用 runAgent()" [ref=f69e1097]:
+                      - generic [ref=f69e1099]:
+                        - text: 调用
+                        - generic [ref=f69e1100]: runAgent()
+                  - row [ref=f69e1102]:
+                    - cell "17" [ref=f69e1103]
+                    - cell "runtime 槽位未装配返回 null、装配拿到实现、卸载恢复" [ref=f69e1106]
+                    - cell "单测" [ref=f69e1109]
+                  - row [ref=f69e1112]:
+                    - cell "18" [ref=f69e1113]
+                    - cell "六处 AI 页面统一走 useCatalog ，不回引 agentData.js / kbData.js 等旧文件" [ref=f69e1116]:
+                      - generic [ref=f69e1118]:
+                        - text: 六处 AI 页面统一走
+                        - generic [ref=f69e1119]: useCatalog
+                        - text: ，不回引
+                        - generic [ref=f69e1121]: agentData.js
+                        - text: /
+                        - generic [ref=f69e1123]: kbData.js
+                        - text: 等旧文件
+                    - cell "静态扫 6 个页面目录" [ref=f69e1125]
+                  - row [ref=f69e1128]:
+                    - cell "19" [ref=f69e1129]
+                    - cell "AgentLab / KbQaLab 回答规则不在前端，通用执行器不含业务词" [ref=f69e1132]
+                    - cell "静态扫规则字面量" [ref=f69e1135]
+                  - row [ref=f69e1138]:
+                    - cell "20" [ref=f69e1139]
+                    - cell "六处 AI 内容随目录接口下发；乐享 5 份文档带原文链接与正文" [ref=f69e1142]
+                    - cell "真发一次 GET" [ref=f69e1145]
+              - generic [ref=f69e1148]:
+                - text: 配套还有
+                - generic [ref=f69e1149]: agent-client.test.mjs
+                - text: （形态判别 22 例）、
+                - generic [ref=f69e1151]: agent-mock.test.mjs
+                - text: （端点与端到端）、
+                - generic [ref=f69e1153]: agent-ui.test.mjs
+                - text: （协议与案例 45 例）。11/13 还补了
+                - generic [ref=f69e1155]: agent-learning.test.mjs
+                - text: ，交叉校验前端 10 条 / 后端 8 条 / 契约 4 条注意点编号不重不漏、FE 不在 backend/、BE 不在 frontend/——想加一条注意点，必须同时改注释、文档与守卫，否则单测红。
+              - generic [ref=f69e1157]:
+                - generic [ref=f69e1158]:
+                  - generic [ref=f69e1160] [cursor=pointer]
+                  - generic [ref=f69e1164] [cursor=pointer]
+                - generic [ref=f69e1170]: 八、旧名 → 新位置映射（读旧文档时用）
+              - table [ref=f69e1175]:
+                - rowgroup [ref=f69e1179]:
+                  - row [ref=f69e1180]:
+                    - cell "分层前" [ref=f69e1181]
+                    - cell "现在" [ref=f69e1184]
+                  - row [ref=f69e1187]:
+                    - cell "agentBrain.js （意图 + 回答模板）" [ref=f69e1188]:
+                      - generic [ref=f69e1190]:
+                        - generic [ref=f69e1191]: agentBrain.js
+                        - text: （意图 + 回答模板）
+                    - cell "backend/agent/intents.js" [ref=f69e1193]
+                  - row [ref=f69e1198]:
+                    - cell "agentBrain.js （ buildTurn ）" [ref=f69e1199]:
+                      - generic [ref=f69e1201]:
+                        - generic [ref=f69e1202]: agentBrain.js
+                        - text: （
+                        - generic [ref=f69e1204]: buildTurn
+                        - text: ）
+                    - cell "backend/agent/turn.js" [ref=f69e1206]
+                  - row [ref=f69e1211]:
+                    - cell "agentBrain.js （ toAguiFrames / toA2uiMessages ）" [ref=f69e1212]:
+                      - generic [ref=f69e1214]:
+                        - generic [ref=f69e1215]: agentBrain.js
+                        - text: （
+                        - generic [ref=f69e1217]: toAguiFrames
+                        - text: /
+                        - generic [ref=f69e1219]: toA2uiMessages
+                        - text: ）
+                    - cell "shared/encoder.js" [ref=f69e1221]
+                  - row [ref=f69e1226]:
+                    - cell "agentBrain.js （ REVENUE / TREND ）" [ref=f69e1227]:
+                      - generic [ref=f69e1229]:
+                        - generic [ref=f69e1230]: agentBrain.js
+                        - text: （
+                        - generic [ref=f69e1232]: REVENUE
+                        - text: /
+                        - generic [ref=f69e1234]: TREND
+                        - text: ）
+                    - cell "backend/data/datasets.js" [ref=f69e1236]
+                  - row [ref=f69e1241]:
+                    - cell "generalAnswer.js / workCaseChat.js" [ref=f69e1242]:
+                      - generic [ref=f69e1244]:
+                        - generic [ref=f69e1245]: generalAnswer.js
+                        - text: /
+                        - generic [ref=f69e1247]: workCaseChat.js
+                    - cell "backend/agent/ 同名文件" [ref=f69e1249]:
+                      - generic [ref=f69e1251]:
+                        - generic [ref=f69e1252]: backend/agent/
+                        - text: 同名文件
+                  - row [ref=f69e1254]:
+                    - cell "aguiWorkCases.js / a2uiWorkCases.js" [ref=f69e1255]:
+                      - generic [ref=f69e1257]:
+                        - generic [ref=f69e1258]: aguiWorkCases.js
+                        - text: /
+                        - generic [ref=f69e1260]: a2uiWorkCases.js
+                    - cell "backend/data/workCases/" [ref=f69e1262]
+                  - row [ref=f69e1267]:
+                    - cell "aguiScenarios.js / a2uiScenarios.js" [ref=f69e1268]:
+                      - generic [ref=f69e1270]:
+                        - generic [ref=f69e1271]: aguiScenarios.js
+                        - text: /
+                        - generic [ref=f69e1273]: a2uiScenarios.js
+                    - cell "backend/data/scenarios/" [ref=f69e1275]
+                  - row [ref=f69e1280]:
+                    - cell "mock/ （fixtures / profiles / endpoints / server / fetch）" [ref=f69e1281]:
+                      - generic [ref=f69e1283]:
+                        - generic [ref=f69e1284]: mock/
+                        - text: （fixtures / profiles / endpoints / server / fetch）
+                    - cell "backend/transport/ + backend/data/" [ref=f69e1286]:
+                      - generic [ref=f69e1288]:
+                        - generic [ref=f69e1289]: backend/transport/
+                        - text: +
+                        - generic [ref=f69e1291]: backend/data/
+                  - row [ref=f69e1293]:
+                    - cell "agentClient.js" [ref=f69e1294]
+                    - cell "frontend/client/agentClient.js" [ref=f69e1299]
+                  - row [ref=f69e1304]:
+                    - cell "useAgUiChat.js / useAgUiRun.js / useAgentTrace.js" [ref=f69e1305]:
+                      - generic [ref=f69e1307]:
+                        - generic [ref=f69e1308]: useAgUiChat.js
+                        - text: /
+                        - generic [ref=f69e1310]: useAgUiRun.js
+                        - text: /
+                        - generic [ref=f69e1312]: useAgentTrace.js
+                    - cell "frontend/hooks/" [ref=f69e1314]
+                  - row [ref=f69e1319]:
+                    - cell "A2uiSurface.jsx / ChartView.jsx / …" [ref=f69e1320]:
+                      - generic [ref=f69e1322]:
+                        - generic [ref=f69e1323]: A2uiSurface.jsx
+                        - text: /
+                        - generic [ref=f69e1325]: ChartView.jsx
+                        - text: / …
+                    - cell "frontend/views/" [ref=f69e1327]
+                  - row [ref=f69e1332]:
+                    - cell "页面直接 import AGUI_WORK_CASES" [ref=f69e1333]:
+                      - generic [ref=f69e1335]:
+                        - text: 页面直接
+                        - generic [ref=f69e1336]: import AGUI_WORK_CASES
+                    - cell "useCatalog(scope) → GET /api/catalog" [ref=f69e1338]:
+                      - generic [ref=f69e1340]:
+                        - generic [ref=f69e1341]: useCatalog(scope)
+                        - text: →
+                        - generic [ref=f69e1343]: GET /api/catalog
+                  - row [ref=f69e1345]:
+                    - 'cell "页面直接 buildTurn(input, { datasets })" [ref=f69e1346]':
+                      - generic [ref=f69e1348]:
+                        - text: 页面直接
+                        - generic [ref=f69e1349]: "buildTurn(input, { datasets })"
+                    - cell "createDefaultTurnClient().ask() → POST /api/agent/run" [ref=f69e1351]:
+                      - generic [ref=f69e1353]:
+                        - generic [ref=f69e1354]: createDefaultTurnClient().ask()
+                        - text: →
+                        - generic [ref=f69e1356]: POST /api/agent/run
+                  - row [ref=f69e1358]:
+                    - cell "页面直接 continueA2uiCase(...)" [ref=f69e1359]:
+                      - generic [ref=f69e1361]:
+                        - text: 页面直接
+                        - generic [ref=f69e1362]: continueA2uiCase(...)
+                    - cell "createDefaultTurnClient().resume() → POST /api/agent/resume" [ref=f69e1364]:
+                      - generic [ref=f69e1366]:
+                        - generic [ref=f69e1367]: createDefaultTurnClient().resume()
+                        - text: →
+                        - generic [ref=f69e1369]: POST /api/agent/resume
+              - generic [ref=f69e1371]:
+                - generic [ref=f69e1372]:
+                  - generic [ref=f69e1374] [cursor=pointer]
+                  - generic [ref=f69e1378] [cursor=pointer]
+                - generic [ref=f69e1384]: 九、最容易踩的三个坑
+              - generic [ref=f69e1385]:
+                - generic [ref=f69e1386]: "1."
+                - generic [ref=f69e1388]:
+                  - text: 把"方便"当理由在页面里写一份数据（例如文档示例里的营收数组）。一旦有第二份真源，改后端数字时前端示例永远对不上——现在文档示例也由
+                  - generic [ref=f69e1389]: backend/data/catalog.js
+                  - text: 从
+                  - generic [ref=f69e1391]: REVENUE_DATASET
+                  - text: 现场序列化，经目录接口下发。
+              - generic [ref=f69e1393]:
+                - generic [ref=f69e1394]: "2."
+                - generic [ref=f69e1396]:
+                  - text: 前端 client 直接 import
+                  - generic [ref=f69e1397]: backend/transport/fetch.js
+                  - text: 拿 mock。目录上看似只多一行，实际让前端编译产物绑死后端实现；一律走
+                  - generic [ref=f69e1399]: shared/runtime.js
+                  - text: 的注入槽。反过来也一样：
+                  - generic [ref=f69e1401]: backend/transport/index.js
+                  - text: 为图方便 import 前端的
+                  - generic [ref=f69e1403]: createAgentClient
+                  - text: 会造成
+                  - generic [ref=f69e1405]: backend → frontend
+                  - text: 反向依赖，便捷工厂应属于装配层。还有一条构建期的隐蔽坑：backend 引用 shared 必须用路径别名
+                  - generic [ref=f69e1407]: "@/features/agent-ui/shared/encoder.js"
+                  - text: ，写相对路径
+                  - generic [ref=f69e1409]: ../../../shared/encoder.js
+                  - text: 会被路径别名守卫拦下。
+              - generic [ref=f69e1411]:
+                - generic [ref=f69e1412]: "3."
+                - generic [ref=f69e1414]:
+                  - text: "\"运行期炸弹\"：静态守卫全绿也不代表安全，同名变量遮蔽只有浏览器冒烟能抓到。 项目里出现过真实事故：某页面在作用域内写了"
+                  - generic [ref=f69e1415]: const t = new Date(...)
+                  - text: （时间对象），遮蔽了文件顶部的
+                  - generic [ref=f69e1417]: t
+                  - text: 函数，同一作用域又调用它取文案，结果页面在运行期抛
+                  - generic [ref=f69e1419]: TypeError
+                  - text: ，而 ESLint、单测、
+                  - generic [ref=f69e1421]: build
+                  - text: 三层全绿，只有
+                  - generic [ref=f69e1423]: test:browser
+                  - text: 暴露。教训有两条：一是接任何全局函数前先确认当前作用域没有
+                  - generic [ref=f69e1425]: const t =
+                  - text: /
+                  - generic [ref=f69e1427]: let t =
+                  - text: （时间对象、
+                  - generic [ref=f69e1429]: setInterval
+                  - text: 句柄、循环变量、数值最易撞名）；二是分层守卫是静态的，覆盖不到运行期绑定，批量改动后必须跑一遍浏览器冒烟。这与本讲的边界守卫互补：守卫管"代码放在哪"，冒烟管"跑起来对不对"。
+              - generic [ref=f69e1431]:
+                - generic [ref=f69e1432]:
+                  - generic [ref=f69e1434] [cursor=pointer]
+                  - generic [ref=f69e1438] [cursor=pointer]
+                - generic [ref=f69e1444]: 十、11/16 补充：六处 AI 页面统一内容层
+              - generic [ref=f69e1445]:
+                - generic [ref=f69e1446]: /ag-ui
+                - text: 、
+                - generic [ref=f69e1448]: /a2ui
+                - text: 、
+                - generic [ref=f69e1450]: /agent-lab
+                - text: 、
+                - generic [ref=f69e1452]: /kb-qa
+                - text: 、
+                - generic [ref=f69e1454]: /chatbot
+                - text: 、
+                - generic [ref=f69e1456]: /ai-guide
+                - text: 六处页面现在共用
+                - generic [ref=f69e1458]: GET /api/catalog
+                - text: ：前两页是 chips / 案例 / 场景脚本，后四页是知识点、回答规则、文档清单与展示文本。内容源统一放在
+                - generic [ref=f69e1460]: backend/data/aiContent/
+                - text: ：
+              - table [ref=f69e1466]:
+                - rowgroup [ref=f69e1471]:
+                  - row [ref=f69e1472]:
+                    - cell "模块" [ref=f69e1473]
+                    - cell "内容" [ref=f69e1476]
+                    - cell "下发 scope" [ref=f69e1479]
+                  - row [ref=f69e1482]:
+                    - cell "agentLabData.js + agentAnswerRules.js" [ref=f69e1483]:
+                      - generic [ref=f69e1485]:
+                        - generic [ref=f69e1486]: agentLabData.js
+                        - text: +
+                        - generic [ref=f69e1488]: agentAnswerRules.js
+                    - cell "22 知识点 / 6 框架 / 5 提示词 / 流式矩阵 / 回答规则" [ref=f69e1490]
+                    - cell "agent-lab" [ref=f69e1493]
+                  - row [ref=f69e1498]:
+                    - cell "kbQaData.js + kbMockContent.js" [ref=f69e1499]:
+                      - generic [ref=f69e1501]:
+                        - generic [ref=f69e1502]: kbQaData.js
+                        - text: +
+                        - generic [ref=f69e1504]: kbMockContent.js
+                    - cell "32 知识点 / 帧协议 / 3 份设备手册 / 4 条回答脚本" [ref=f69e1506]
+                    - cell "kb-qa" [ref=f69e1509]
+                  - row [ref=f69e1514]:
+                    - cell "chatBotContent.js" [ref=f69e1515]
+                    - cell "接入示例与帧协议说明" [ref=f69e1520]
+                    - cell "chatbot" [ref=f69e1523]
+                  - row [ref=f69e1528]:
+                    - cell "aiGuide.js + lexiang.js" [ref=f69e1529]:
+                      - generic [ref=f69e1531]:
+                        - generic [ref=f69e1532]: aiGuide.js
+                        - text: +
+                        - generic [ref=f69e1534]: lexiang.js
+                    - cell "11 份本地归档文档清单 + 5 份乐享知识库条目" [ref=f69e1536]
+                    - cell "ai-guide / lexiang" [ref=f69e1539]:
+                      - generic [ref=f69e1541]:
+                        - generic [ref=f69e1542]: ai-guide
+                        - text: /
+                        - generic [ref=f69e1544]: lexiang
+              - generic [ref=f69e1546]:
+                - text: 前端
+                - generic [ref=f69e1547]: frontend/client/catalogAnswer.js
+                - text: 只是规则执行器（
+                - generic [ref=f69e1549]: new RegExp(rule.pattern, rule.flags)
+                - text: ），页面侧的旧文件
+                - generic [ref=f69e1551]: agentData.js
+                - text: /
+                - generic [ref=f69e1553]: agentAnswers.js
+                - text: /
+                - generic [ref=f69e1555]: kbData.js
+                - text: /
+                - generic [ref=f69e1557]: chatbotConsts.js
+                - text: 已删除。这把第一节说的"前端持有内容"问题从两个演示页推广到了全部 AI 页面。
+              - generic [ref=f69e1562]:
+                - generic [ref=f69e1563]:
+                  - generic [ref=f69e1565] [cursor=pointer]
+                  - generic [ref=f69e1569] [cursor=pointer]
+                - generic [ref=f69e1575]: 小结
+              - generic [ref=f69e1576]:
+                - text: 三层架构的价值不在目录好看，而在把"变化"关进正确的进程：业务规则、数据、会话 id 全在服务端，前端只保留与业务无关的纯函数归约器和白名单渲染器。
+                - generic [ref=f69e1577]: installMockFetch
+                - text: 一个装配点撑起"不起了服务也能演示"与"删一行就接真后端"两个看似矛盾的目标；20 条守卫把边界从约定变成可执行断言。记住那句判据——删掉
+                - generic [ref=f69e1579]: backend/
+                - text: 换真服务，前端一行不改——任何时候某段改动违反了它，就是边界被破坏了。
+            - generic [ref=f69e1583]:
+              - generic [ref=f69e1584] [cursor=pointer]
+              - paragraph [ref=f69e1586]: 若有收获，就点个赞吧
+              - generic [ref=f69e1587] [cursor=pointer]
+        - generic [ref=f69e1593]:
+          - generic [ref=f69e1594]:
+            - generic [ref=f69e1595]: 
+            - link "～五分胖@" [ref=f69e1599] [cursor=pointer]:
+              - /url: /wufenpang
+          - generic [ref=f69e1601]:
+            - generic [ref=f69e1602]: 
+            - generic [ref=f69e1603]: 今天 13:46
+          - generic [ref=f69e1604]:
+            - generic [ref=f69e1605]: 
+            - text: "0"
+          - generic [ref=f69e1606]: 
+        - generic [ref=f69e1614] [cursor=pointer]
+      - generic [ref=f69e1617]: 4463字
+      - generic [ref=f69e1621]:
+        - img "语雀" [ref=f69e1623]
+        - generic [ref=f69e1625]:
+          - link "关于语雀" [ref=f69e1626] [cursor=pointer]:
+            - /url: /help/about
+          - link "使用帮助" [ref=f69e1627] [cursor=pointer]:
+            - /url: /help
+          - link "数据安全" [ref=f69e1628] [cursor=pointer]:
+            - /url: /about/security
+          - link "服务协议" [ref=f69e1629] [cursor=pointer]:
+            - /url: /terms
+          - link "English" [ref=f69e1631] [cursor=pointer]:
+            - /url: "?language=en-us"
+  - generic [ref=f69e1632]:
+    - generic [ref=f69e1633]:
+      - generic [ref=f69e1634]:
+        - generic [ref=f69e1636]:
+          - link [ref=f69e1637] [cursor=pointer]:
+            - /url: /dashboard
+          - link "个人知识库" [ref=f69e1648] [cursor=pointer]:
+            - /url: /dashboard/books
+        - generic [ref=f69e1649]:
+          - generic [ref=f69e1657]:
+            - generic "智能 AI" [ref=f69e1658]
+            - img [ref=f69e1669] [cursor=pointer]
+          - generic [ref=f69e1671] [cursor=pointer]
+      - navigation [ref=f69e1674]:
+        - generic [ref=f69e1675]:
+          - generic [ref=f69e1676] [cursor=pointer]:
+            - generic [ref=f69e1679]: 搜索
+            - generic [ref=f69e1680]: ⌘ + J
+          - generic [ref=f69e1682] [cursor=pointer]
+        - generic [ref=f69e1685] [cursor=pointer]: 首页
+        - generic [ref=f69e1689]:
+          - generic [ref=f69e1690]:
+            - generic [ref=f69e1691] [cursor=pointer]: 目录
+            - generic [ref=f69e1695]:
+              - generic [ref=f69e1696] [cursor=pointer]
+              - generic [ref=f69e1699] [cursor=pointer]
+          - tabpanel [ref=f69e1704]:
+            - generic [ref=f69e1708]:
+              - button [ref=f69e1709] [cursor=pointer]:
+                - link "06 · 前后端分离：22 条编号化学习注意点" [ref=f69e1710]:
+                  - /url: /wufenpang/vkgo6q/nvv7n3xlhgaiygrf
+              - button [ref=f69e1716] [cursor=pointer]:
+                - link "07 · 知识库问答：从旧仓库梳理的 32 条经验" [ref=f69e1717]:
+                  - /url: /wufenpang/vkgo6q/le7728tm8f5549o0
+              - button [ref=f69e1723] [cursor=pointer]:
+                - link "08 · 选型对照与 6 种前后端分离实现模式" [ref=f69e1724]:
+                  - /url: /wufenpang/vkgo6q/xxguwp5z2diq07fq
+              - button [ref=f69e1730] [cursor=pointer]:
+                - link "09 · AI 内容真源与 /ai-guide 文档中心" [ref=f69e1731]:
+                  - /url: /wufenpang/vkgo6q/bxkcm2uw3l1dae0c
+              - button [ref=f69e1737] [cursor=pointer]:
+                - link "01 · 分层架构与工程边界（前后端物理分家）" [ref=f69e1738]:
+                  - /url: /wufenpang/vkgo6q/oipsnii1xoiz670c
+              - button [ref=f69e1744] [cursor=pointer]:
+                - link "05 · 20 个真实工作场景案例手册" [ref=f69e1745]:
+                  - /url: /wufenpang/vkgo6q/aspvea31ktyylcs0
+              - button [ref=f69e1751] [cursor=pointer]:
+                - link "04 · 流程硬规则与「要不要发版」判据" [ref=f69e1752]:
+                  - /url: /wufenpang/vkgo6q/hayhdkmrg1lsdgzm
+              - button [ref=f69e1758] [cursor=pointer]:
+                - link "03 · 会话标识 threadId/runId/surfaceId 的归属与全链路" [ref=f69e1759]:
+                  - /url: /wufenpang/vkgo6q/abiaeter63xfoer5
+              - button [ref=f69e1765] [cursor=pointer]:
+                - link "02 · 两份协议：AG-UI 事件流 与 A2UI 界面消息" [ref=f69e1766]:
+                  - /url: /wufenpang/vkgo6q/lbld1gvziepoynap
+              - button [ref=f69e1772] [cursor=pointer]:
+                - link "总纲 · AG-UI / A2UI AI 工程实践知识地图" [ref=f69e1773]:
+                  - /url: /wufenpang/vkgo6q/asmpydq1932l5kz9
+              - button [ref=f69e1779] [cursor=pointer]:
+                - link "前端AI面试题合集" [ref=f69e1780]:
+                  - /url: /wufenpang/vkgo6q/fhi6wqy0mztp6ptr
+              - button [ref=f69e1786] [cursor=pointer]:
+                - link "AI Agent 时代前端联调技术方案选型手册" [ref=f69e1787]:
+                  - /url: /wufenpang/vkgo6q/dcsnmgdpg14omou0
+              - button [ref=f69e1793] [cursor=pointer]:
+                - link "AG-UI / A2UI 工程落地手册" [ref=f69e1794]:
+                  - /url: /wufenpang/vkgo6q/wn9dhcbivcl6vw4c
+    - generic [ref=f69e1802] [cursor=pointer]
+  - generic [ref=f69e1805]:
+    - generic [ref=f69e1806]:
+      - generic [ref=f69e1807]: 大纲
+      - generic [ref=f69e1809] [cursor=pointer]
+      - generic [ref=f69e1813] [cursor=pointer]
+    - generic [ref=f69e1817]:
+      - generic [ref=f69e1819]:
+        - generic [ref=f69e1820] [cursor=pointer]: 
+        - generic "Agent UI 的分层架构与工程边界：删掉 backend 换真服务，前端一行不改" [ref=f69e1823]:
+          - link "Agent UI 的分层架构与工程边界：删掉 backend 换真服务，前端一行不改" [ref=f69e1824] [cursor=pointer]:
+            - /url: "#md-f2d18af152b7672ffb38e236c5b1008b-0-0"
+      - generic "本文讲什么" [ref=f69e1827]:
+        - link "本文讲什么" [ref=f69e1828] [cursor=pointer]:
+          - /url: "#md-f2d18af152b7672ffb38e236c5b1008b-0-1"
+      - generic "适用读者" [ref=f69e1831]:
+        - link "适用读者" [ref=f69e1832] [cursor=pointer]:
+          - /url: "#md-f2d18af152b7672ffb38e236c5b1008b-0-3"
+      - generic "来源说明" [ref=f69e1835]:
+        - link "来源说明" [ref=f69e1836] [cursor=pointer]:
+          - /url: "#md-f2d18af152b7672ffb38e236c5b1008b-0-7"
+      - generic "一、为什么按进程边界切目录，而不是\"逻辑上分开\"" [ref=f69e1839]:
+        - link "一、为什么按进程边界切目录，而不是\"逻辑上分开\"" [ref=f69e1840] [cursor=pointer]:
+          - /url: "#md-f2d18af152b7672ffb38e236c5b1008b-0-10"
+      - generic "二、三层职责与三条硬边界" [ref=f69e1843]:
+        - link "二、三层职责与三条硬边界" [ref=f69e1844] [cursor=pointer]:
+          - /url: "#md-f2d18af152b7672ffb38e236c5b1008b-0-14"
+      - generic [ref=f69e1846]:
+        - generic [ref=f69e1847] [cursor=pointer]: 
+        - generic "三、一次完整调用链" [ref=f69e1850]:
+          - link "三、一次完整调用链" [ref=f69e1851] [cursor=pointer]:
+            - /url: "#md-f2d18af152b7672ffb38e236c5b1008b-0-22"
+      - generic "接口清单（真实路径 ↔ 本仓库 mock 地址）" [ref=f69e1854]:
+        - link "接口清单（真实路径 ↔ 本仓库 mock 地址）" [ref=f69e1855] [cursor=pointer]:
+          - /url: "#md-f2d18af152b7672ffb38e236c5b1008b-0-25"
+      - generic "四、返回形态判别：transport × payload 是两个正交维度" [ref=f69e1858]:
+        - link "四、返回形态判别：transport × payload 是两个正交维度" [ref=f69e1859] [cursor=pointer]:
+          - /url: "#md-f2d18af152b7672ffb38e236c5b1008b-0-29"
+      - generic "五、为什么要有 shared/runtime.js：依赖注入而非依赖导入" [ref=f69e1862]:
+        - link "五、为什么要有 shared/runtime.js：依赖注入而非依赖导入" [ref=f69e1863] [cursor=pointer]:
+          - /url: "#md-f2d18af152b7672ffb38e236c5b1008b-0-39"
+      - generic "六、换真后端的四步" [ref=f69e1866]:
+        - link "六、换真后端的四步" [ref=f69e1867] [cursor=pointer]:
+          - /url: "#md-f2d18af152b7672ffb38e236c5b1008b-0-44"
+      - generic "七、20 条边界守卫（npm test 自动跑）" [ref=f69e1870]:
+        - link "七、20 条边界守卫（npm test 自动跑）" [ref=f69e1871] [cursor=pointer]:
+          - /url: "#md-f2d18af152b7672ffb38e236c5b1008b-0-50"
+      - generic "八、旧名 → 新位置映射（读旧文档时用）" [ref=f69e1874]:
+        - link "八、旧名 → 新位置映射（读旧文档时用）" [ref=f69e1875] [cursor=pointer]:
+          - /url: "#md-f2d18af152b7672ffb38e236c5b1008b-0-54"
+      - generic "九、最容易踩的三个坑" [ref=f69e1878]:
+        - link "九、最容易踩的三个坑" [ref=f69e1879] [cursor=pointer]:
+          - /url: "#md-f2d18af152b7672ffb38e236c5b1008b-0-56"
+      - generic "十、11/16 补充：六处 AI 页面统一内容层" [ref=f69e1882]:
+        - link "十、11/16 补充：六处 AI 页面统一内容层" [ref=f69e1883] [cursor=pointer]:
+          - /url: "#md-f2d18af152b7672ffb38e236c5b1008b-0-60"
+      - generic "小结" [ref=f69e1886]:
+        - link "小结" [ref=f69e1887] [cursor=pointer]:
+          - /url: "#md-f2d18af152b7672ffb38e236c5b1008b-0-65"

@@ -9,6 +9,7 @@ export const MODULE_ORDER = [
   'tech',
   'docs',
   'knowledge',
+  'official',
   'faq',
   'deploy',
 ]
@@ -18,6 +19,7 @@ export const MODULE_LABELS = {
   tech: '使用技术',
   docs: '文档',
   knowledge: '知识点',
+  official: '官网详解',
   faq: '注意点·常见问题',
   deploy: '部署方式',
 }
@@ -33,35 +35,10 @@ export const reactAgentCatalog = {
         content: 'ReActAgent 定位为「可工具调用、多步推理」的单智能体，适合需要模型先思考、再调用工具、再观察结果、再思考的场景。核心循环：思考（Thought） → 行动（Action） → 观察（Observement），直至得出最终答案。',
       },
       {
-        title: '与 AgentScope / HaenessAgent 的定位差异',
-        type: 'table',
-        columnOrder: ['框架', '定位', '适合场景', '核心循环', '后端语言', '通信方式'],
-        content: [
-          {
-            框架: 'ReActAgent',
-            定位: 'ReAct（推理+行动）单智能体模式',
-            适合场景: '需要工具调用与多步推理的单智能体',
-            核心循环: '思考 → 行动 → 观察',
-            后端语言: 'Python / Node.js 等',
-            通信方式: 'HTTP / SSE',
-          },
-          {
-            框架: 'AgentScope',
-            定位: '生产级多智能体，ReAct 循环 + 工具沙箱 + A2A',
-            适合场景: '企业级多智能体系统、复杂推理任务',
-            核心循环: 'ReAct 循环 + 结构化输出',
-            后端语言: 'Python (FastAPI)',
-            通信方式: 'HTTP / SSE / WebSocket',
-          },
-          {
-            框架: 'HaenessAgent',
-            定位: '轻量多智能体，插件式工具 + 轻量编排',
-            适合场景: '中小型业务快速接入、中文优先场景',
-            核心循环: '轻量推理循环',
-            后端语言: 'Python',
-            通信方式: 'HTTP / SSE',
-          },
-        ],
+        title: '四者定位一览（当前页高亮）',
+        type: 'frameworkCompare',
+        variant: 'positioning',
+        current: 'reactAgent',
       },
       {
         title: '环境要求',
@@ -94,7 +71,7 @@ export const reactAgentCatalog = {
     sections: [
       {
         title: '技术栈对照表',
-        type: 'table',
+        type: 'infoCards',
         columnOrder: ['层', '技术', '说明'],
         content: [
           { 层: '后端（ReActAgent 服务）', 技术: 'Python 3.10+ + FastAPI / Flask', 说明: 'ReAct 推理循环服务，管理会话、工具调用、思考轨迹' },
@@ -195,6 +172,27 @@ export const reactAgentCatalog = {
         ],
       },
       {
+        title: 'ReAct 单轮循环的四个节拍',
+        type: 'steps',
+        items: [
+          { title: 'Thought 思考', desc: '分析当前状态，决定下一步：调用工具还是直接作答' },
+          { title: 'Action 行动', desc: '按工具 schema 传入结构化参数发起调用' },
+          { title: 'Observation 观察', desc: '工具结果回填上下文，成为下一轮思考的输入' },
+          { title: '收敛判定', desc: '答案充分则输出 Final Answer，否则回到 Thought 继续' },
+        ],
+        note: '终止条件必须显式：最大步数、工具失败上限、无进展检测，建议三者同时启用兜底。',
+      },
+      {
+        title: '循环失控的三种典型与对策',
+        type: 'infoCards',
+        columnOrder: ['失控形态', '现象', '对策'],
+        content: [
+          { 失控形态: '死循环', 现象: '反复调用同一工具，Thought 原地踏步', 对策: '设最大步数上限 + 检测重复调用签名，超限强制收敛' },
+          { 失控形态: '观察爆上下文', 现象: '工具返回超长内容，几轮就把上下文窗口占满', 对策: '观察结果先截断 / 摘要再入上下文，只保留关键字段' },
+          { 失控形态: '工具报错连锁', 现象: '一次失败后，模型反复用同样的错误参数重试', 对策: '把报错原文回给模型并附修正提示，连续失败即熔断' },
+        ],
+      },
+      {
         title: '前后端边界（照搬本项目 AG-UI/A2UI 约定）',
         type: 'list',
         content: [
@@ -205,16 +203,21 @@ export const reactAgentCatalog = {
         ],
       },
       {
-        title: '与 AgentScope / HaenessAgent 的知识点对比',
-        type: 'table',
-        columnOrder: ['概念', 'ReActAgent', 'AgentScope', 'HaenessAgent'],
-        content: [
-          { 概念: '推理模型', ReActAgent: 'ReAct（思考→行动→观察）', AgentScope: 'ReAct 循环 + 结构化输出', HaenessAgent: '轻量循环' },
-          { 概念: '工具体系', ReActAgent: 'Function Calling / 工具集', AgentScope: 'Toolkit / MCP / Skills', HaenessAgent: '插件式注册表' },
-          { 概念: '多智能体', ReActAgent: '通常为单智能体', AgentScope: '流水线 / 团队流水线 / A2A', HaenessAgent: '轻量编排' },
-          { 概念: '人机协作', ReActAgent: '依赖具体实现', AgentScope: '可中断恢复 + 人工确认', HaenessAgent: '内置 HITL 挂钩' },
-          { 概念: '持久化', ReActAgent: 'SQLite / JSON（轻量）', AgentScope: 'SQL / Redis（生产级）', HaenessAgent: 'SQLite / JSON（轻量）' },
-        ],
+        title: '关键能力对照（当前页高亮）',
+        type: 'frameworkCompare',
+        variant: 'capability',
+        current: 'reactAgent',
+      },
+    ],
+  },
+  official: {
+    title: '官网详解：论文定义 / 协同原理 / 逐行注释代码 / 使用规则 / 避坑',
+    desc: '按官方资料逐项核对的六段式详解：官方定义与出处、设计原理、API/概念速查、带逐行注释代码、使用规则（推荐/禁止）、常见坑与排查。所有内容集中在 src/components/OfficialGuide/data.js，一处修改六页同步。',
+    sections: [
+      {
+        title: '官方定义 / 设计原理 / 注释代码 / 使用规则 / 避坑（六段式）',
+        type: 'officialGuide',
+        tech: 'react',
       },
     ],
   },

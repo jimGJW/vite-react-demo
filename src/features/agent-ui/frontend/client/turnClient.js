@@ -28,9 +28,13 @@
 import { getMockFetch } from '@/features/agent-ui/shared/runtime.js'
 import { traceLine } from '@/features/agent-ui/shared/trace.js'
 import { isMockUrl } from './mockUrl.js'
+import { resolveEndpoint } from './backendStatus.js'
 
 /** 默认推理端点 */
 export const TURN_ENDPOINT = 'mock://agent/run'
+
+/** back-AI 真实推理端点路径（back-AI 在线时优先用它，离线回退 mock://） */
+const REAL_TURN_PATH = '/agent/run'
 
 /**
  * 创建答案客户端。
@@ -42,8 +46,6 @@ export const TURN_ENDPOINT = 'mock://agent/run'
  * @returns {{ask: Function, resume: Function}} 客户端
  */
 export function createTurnClient({ url = TURN_ENDPOINT, fetchImpl, headers = {}, timeoutMs = 15000 } = {}) {
-  const doFetch = fetchImpl || (typeof fetch === 'function' ? fetch : null)
-
   /**
    * 发一次请求（两个接口共用同一套错误翻译）。
    * @param {object} body 请求体
@@ -51,14 +53,20 @@ export function createTurnClient({ url = TURN_ENDPOINT, fetchImpl, headers = {},
    */
   async function post(body) {
     const base = { ok: false, status: 0, data: null, error: null }
-    if (!doFetch) return { ...base, error: '当前环境没有 fetch' }
-    { const _t = traceLine('F', `③ [前端·组装请求体] POST ${url}（真实请求体如下，只含 input+会话标识，不含业务数据，FE-01）`, body); if (_t) console.log(..._t) }
+    /* url 可以是函数：每次请求前解析一次（back-AI 在线走真端点，离线回退 mock://）。
+       fetch 实现也按实际 url 再定：mock:// 用注入的模拟 fetch，真地址走原生 fetch。 */
+    const targetUrl = typeof url === 'function' ? await url() : url
+    const doFetch2 = isMockUrl(targetUrl)
+      ? getMockFetch()
+      : (fetchImpl || (typeof fetch === 'function' ? fetch : null))
+    if (!doFetch2) return { ...base, error: '当前环境没有 fetch' }
+    { const _t = traceLine('F', `③ [前端·组装请求体] POST ${targetUrl}（真实请求体如下，只含 input+会话标识，不含业务数据，FE-01）`, body); if (_t) console.log(..._t) }
     const controller = typeof AbortController === 'function' ? new AbortController() : null
     const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null
     let res
     try {
-      { const _t = traceLine('F', `③↘ [前端·真正发起 POST] await doFetch(${url}, { method:'POST', body:JSON } ) —— POST 调用的真正起点就在这里`); if (_t) console.log(..._t) }
-      res = await doFetch(url, {
+      { const _t = traceLine('F', `③↘ [前端·真正发起 POST] await doFetch(${targetUrl}, { method:'POST', body:JSON } ) —— POST 调用的真正起点就在这里`); if (_t) console.log(..._t) }
+      res = await doFetch2(targetUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...headers },
         body: JSON.stringify(body),
@@ -91,9 +99,10 @@ export function createTurnClient({ url = TURN_ENDPOINT, fetchImpl, headers = {},
       return post({ ...request, output: 'turn' })
     },
     /**
-     * HITL 决策落定：把「哪个案例、批准还是驳回」送回服务端，拿续跑剧本。
-     * @param {object} request { caseId, decision, scope?, threadId, runId, surfaceId, offset }
-     * @returns {Promise<{ok, status, data, error}>} data 含 frames / messages
+     * 交互落定：把「哪个动作、用户填的值」送回服务端，拿续跑回执。
+     * context 只是界面上用户填的值（杯型 / 甜度 / 备注…），前端不做任何业务判断。
+     * @param {object} request { caseId?, decision, scope?, threadId, runId, surfaceId, offset?, context? }
+     * @returns {Promise<{ok, status, data, error}>} data 含 frames / messages / source / action
      */
     resume(request) {
       return post({ ...request, output: 'resume' })
@@ -101,11 +110,10 @@ export function createTurnClient({ url = TURN_ENDPOINT, fetchImpl, headers = {},
   }
 }
 
-/** 默认实例：mock 端点自动注入模拟 fetch；换真后端时把 url 改掉即可 */
+/** 默认实例：back-AI 在线优先调真实端点，离线自动回退 mock://（fetch 实现按实际 url 再定） */
 export function createDefaultTurnClient(options = {}) {
   return createTurnClient({
-    /* 模拟实现由启动装配层注入 shared/runtime，前端 client 不 import 任何后端目录 */
-    ...(isMockUrl(TURN_ENDPOINT) ? { fetchImpl: getMockFetch() } : {}),
+    url: () => resolveEndpoint(TURN_ENDPOINT, REAL_TURN_PATH),
     ...options,
   })
 }

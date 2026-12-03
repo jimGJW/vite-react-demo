@@ -1,40 +1,30 @@
 /**
  * HaenessAgentDemo · HaenessAgent 接入演示页（前后端分离）
  * 路由：/haeness-agent
- * 内容模块：引入 / 使用技术 / 文档 / 知识点 / 注意点·常见问题 / 部署方式
+ * 内容模块：引入 / 使用技术 / 文档 / 知识点 / 官网详解 / 注意点·常见问题 / 部署方式
  * 前端只通过 /api/haeness-agent/* 接口与 Python 后端交互，不 import 任何后端代码
  */
-import { useState, useMemo, useRef } from 'react'
-import { Menu, Card, Divider, Avatar, Button, Space, Typography, Tag, Skeleton, Tooltip } from 'antd'
-import { BookOutlined, CodeOutlined, FileTextOutlined, BulbOutlined, AlertOutlined, DeploymentUnitOutlined, RobotOutlined, DeleteOutlined, CopyOutlined, UpOutlined, DownOutlined } from '@ant-design/icons'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
+import { useState, useRef } from 'react'
+import { Menu, Card, Divider, Avatar, Button, Typography, Tag, Skeleton, Tooltip } from 'antd'
+import { BookOutlined, CodeOutlined, FileTextOutlined, BulbOutlined, AlertOutlined, DeploymentUnitOutlined, RobotOutlined, DeleteOutlined, CopyOutlined, UpOutlined, DownOutlined, ReadOutlined } from '@ant-design/icons'
 import { MODULE_ORDER, MODULE_LABELS, haenessAgentCatalog } from './content.js'
+import RichSections from '@components/FrameworkCompare/RichSections.jsx'
 import './index.scss'
 
-const { Title, Text, Paragraph } = Typography
+const { Title, Text } = Typography
 
 const MODULE_ICONS = {
   intro: <BookOutlined />,
   tech: <CodeOutlined />,
   docs: <FileTextOutlined />,
   knowledge: <BulbOutlined />,
+  official: <ReadOutlined />,
   faq: <AlertOutlined />,
   deploy: <DeploymentUnitOutlined />,
 }
 
 /* ---------- 极简内容客户端 ---------- */
 const API_BASE = '/api/haeness-agent'
-
-async function fetchCatalog() {
-  try {
-    const res = await fetch(`${API_BASE}/catalog`, { credentials: 'include' })
-    if (res.ok) return await res.json()
-  } catch (e) {
-    /* mock 兜底：后端未启动时直接用本地 content.js */
-  }
-  return { modules: MODULE_ORDER.map((k) => ({ key: k, label: MODULE_LABELS[k] })) }
-}
 
 async function askHaenessAgent(input) {
   try {
@@ -55,7 +45,7 @@ async function askHaenessAgent(input) {
     }
     text += decoder.decode()
     return text
-  } catch (e) {
+  } catch {
     return `(后端未启动，模拟返回) HaenessAgent 收到你的输入：「${input}」。\n\n接入方式：启动 haeness-agent-backend（uvicorn main:app），前端走 /api/haeness-agent/run SSE 接口即可。`
   }
 }
@@ -92,31 +82,9 @@ function ContentBody({ moduleKey, loading }) {
     )
   }
 
-  const md = mod.sections
-    .map((s) => {
-      const head = `## ${s.title}\n\n`
-      if (s.type === 'code') {
-        return `${head}\`\`\`\n${s.content}\n\`\`\`\n\n`
-      }
-      if (s.type === 'table') {
-        // 显式指定列顺序，避免不同行字段顺序不一致导致列错位
-        const keys = s.columnOrder || Object.keys(s.content[0] || {})
-        const header = `| ${keys.join(' | ')} |\n| ${'--- | '.repeat(keys.length)} |\n`
-        const rows = s.content.map((r) => `| ${keys.map((k) => r[k] || '').join(' | ')} |`).join('\n')
-        return `${head}${header}${rows}\n\n`
-      }
-      if (s.type === 'list') {
-        return `${head}${s.content.map((i) => `- ${i}`).join('\n')}\n\n`
-      }
-      return `${head}${s.content}\n\n`
-    })
-    .join('')
-
   return (
     <Card className="haad-content-card">
-      <div className="haad-markdown">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{md}</ReactMarkdown>
-      </div>
+      <RichSections sections={mod.sections} className="haad-markdown" />
     </Card>
   )
 }
@@ -231,13 +199,9 @@ function DebugPanel() {
 
 export default function HaenessAgentDemo() {
   const [activeKey, setActiveKey] = useState(MODULE_ORDER[0])
-  const [catalog, setCatalog] = useState(null)
   const [contentLoading, setContentLoading] = useState(false)
 
-  const catalogModules = useMemo(() => {
-    if (!catalog?.modules) return MODULE_ORDER.map((k) => ({ key: k, label: MODULE_LABELS[k] }))
-    return catalog.modules
-  }, [catalog])
+  const catalogModules = MODULE_ORDER.map((k) => ({ key: k, label: MODULE_LABELS[k] }))
 
   const handleMenuClick = ({ key }) => {
     setContentLoading(true)

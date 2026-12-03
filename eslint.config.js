@@ -7,7 +7,11 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 export default defineConfig([
   // 忽略根目录与各子包的构建产物（dist / dist-local 不参与 lint）
   // 同时忽略 .vue 文件（由 Vite + Vue SFC 编译器处理，eslint 原生不支持 SFC 语法）
-  globalIgnores(['dist', 'dist-local', 'packages/**/dist', 'packages/**/dist-local', '**/*.vue', 'micro-apps', 'micro-apps/**']),
+  // public/ 是纯静态资源目录（构建时整目录拷贝，不参与编译）：
+  //   legacy-demo 是**旧项目导出的已脱敏资源**（里面有旧项目自带的 eslint.config.js，
+  //   若参与 lint，eslint 会把它当自己的配置加载并直接报错）；
+  //   data-viz-gallery 等是历史大屏产物残留，同样不该被 lint 扫。
+  globalIgnores(['dist', 'dist-local', 'packages/**/dist', 'packages/**/dist-local', '**/*.vue', 'micro-apps', 'micro-apps/**', 'public', 'public/**']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

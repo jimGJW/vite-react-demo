@@ -9,7 +9,7 @@
     </header>
 
     <!-- 组件目录 -->
-    <section class="kit-card">
+    <el-card class="kit-card" shadow="never">
       <h3>组件目录</h3>
       <div class="kit-registry">
         <div v-for="c in COMPONENT_REGISTRY" :key="c.name" class="kit-registry__item">
@@ -18,10 +18,10 @@
           <span class="kit-registry__desc">{{ c.desc }}</span>
         </div>
       </div>
-    </section>
+    </el-card>
 
     <!-- 指标卡 -->
-    <section class="kit-card">
+    <el-card class="kit-card" shadow="never">
       <h3>MStatCard 指标卡</h3>
       <p class="kit-desc">主数值 + 单位 + 环比趋势（涨红跌绿）+ 迷你走势，dashboard 头图必备。</p>
       <div class="kit-grid3">
@@ -38,30 +38,30 @@
           :spark="sparkC" :digits="0"
         />
       </div>
-    </section>
+    </el-card>
 
     <!-- 图表 -->
-    <section class="kit-card">
+    <el-card class="kit-card" shadow="never">
       <h3>MChart 纯 SVG 图表</h3>
       <p class="kit-desc">折线 / 面积 / 柱状 / 环形 / 迷你走势，全部零依赖、可主题化。</p>
       <div class="kit-grid2">
         <div class="kit-panel">
           <div class="kit-panel__title">面积图 · 7 日请求量</div>
-          <MChart type="area" :data="week" :labels="weekLabels" :height="130" color="#409eff" />
+          <MChart type="area" :data="week" :labels="weekLabels" :height="130" :color="C.primary" />
         </div>
         <div class="kit-panel">
           <div class="kit-panel__title">柱状图 · 各框架占比</div>
-          <MChart type="bar" :data="[38, 32, 18, 12]" :labels="['Vue', 'React', 'Angular', '其它']" :height="130" color="#67c23a" />
+          <MChart type="bar" :data="[38, 32, 18, 12]" :labels="['Vue', 'React', 'Angular', '其它']" :height="130" :color="C.success" />
         </div>
         <div class="kit-panel">
           <div class="kit-panel__title">环形图 · 流量来源</div>
           <MChart
             type="donut"
             :data="[
-              { label: '自然搜索', value: 46, color: '#409eff' },
-              { label: '直接访问', value: 28, color: '#67c23a' },
-              { label: '外部链接', value: 18, color: '#e6a23c' },
-              { label: '其它', value: 8, color: '#909399' },
+              { label: '自然搜索', value: 46, color: C.primary },
+              { label: '直接访问', value: 28, color: C.success },
+              { label: '外部链接', value: 18, color: C.warning },
+              { label: '其它', value: 8, color: C.info },
             ]"
             center-text="46%"
             center-sub="自然搜索"
@@ -69,19 +69,19 @@
         </div>
         <div class="kit-panel">
           <div class="kit-panel__title">实时流（每 1.5s 推一点）</div>
-          <MChart type="line" :data="streamPoints" :height="130" color="#f56c6c" :show-grid="false" />
+          <MChart type="line" :data="streamPoints" :height="130" :color="C.danger" :show-grid="false" />
           <div class="kit-row">
-            <button class="m-btn m-btn--primary" type="button" @click="toggleStream">
+            <el-button size="small" type="primary" plain @click="toggleStream">
               {{ streamRunning ? '停止' : '开始' }}
-            </button>
+            </el-button>
             <span class="m-chip m-chip--info">样本 {{ streamPoints.length }}</span>
           </div>
         </div>
       </div>
-    </section>
+    </el-card>
 
     <!-- 进度环 + 倒计时 -->
-    <section class="kit-card">
+    <el-card class="kit-card" shadow="never">
       <h3>ProgressRing + Countdown</h3>
       <p class="kit-desc">环形进度 + 倒计时联动，剩余不足 20% 自动转红。</p>
       <div class="kit-grid2">
@@ -99,10 +99,10 @@
           <Countdown :seconds="45" @finish="toast.success('倒计时结束！')" />
         </div>
       </div>
-    </section>
+    </el-card>
 
     <!-- 跑马灯 + 省略 + 时间轴 -->
-    <section class="kit-card">
+    <el-card class="kit-card" shadow="never">
       <h3>Marquee / Ellipsis / Timeline</h3>
       <div class="kit-grid2">
         <div class="kit-panel">
@@ -118,10 +118,10 @@
           <Timeline :nodes="tlNodes" />
         </div>
       </div>
-    </section>
+    </el-card>
 
     <!-- 标签输入 + 异步选择器 -->
-    <section class="kit-card">
+    <el-card class="kit-card" shadow="never">
       <h3>TagInput / AsyncSelect</h3>
       <div class="kit-grid2">
         <div class="kit-panel">
@@ -136,10 +136,10 @@
           </div>
         </div>
       </div>
-    </section>
+    </el-card>
 
     <!-- 虚拟滚动 + 触底加载 -->
-    <section class="kit-card">
+    <el-card class="kit-card" shadow="never">
       <h3>VirtualList / InfiniteScroll</h3>
       <div class="kit-grid2">
         <div class="kit-panel">
@@ -151,10 +151,10 @@
           <InfiniteScroll :height="240" :load-more="loadPage" />
         </div>
       </div>
-    </section>
+    </el-card>
 
     <!-- 下拉刷新 + 拖拽排序 + 签名板 -->
-    <section class="kit-card">
+    <el-card class="kit-card" shadow="never">
       <h3>PullRefresh / DraggableList / SignaturePad</h3>
       <div class="kit-grid2">
         <div class="kit-panel">
@@ -179,24 +179,46 @@
         <div class="kit-panel__title">签名板（Canvas + 导出 PNG）</div>
         <SignaturePad file-name="vue-app-signature.png" />
       </div>
-    </section>
+    </el-card>
 
     <!-- 轻量 toast -->
-    <section class="kit-card">
+    <el-card class="kit-card" shadow="never">
       <h3>useToast 轻量提示</h3>
       <p class="kit-desc">不依赖 Element Plus 的队列式提示，子应用可整体搬走。</p>
       <div class="kit-row">
-        <button class="m-btn" type="button" @click="toast.info('这是一条普通提示')">info</button>
-        <button class="m-btn" type="button" @click="toast.success('操作成功')">success</button>
-        <button class="m-btn" type="button" @click="toast.warn('请注意检查输入')">warn</button>
-        <button class="m-btn" type="button" @click="toast.error('请求失败，请重试')">error</button>
+        <el-button size="small" @click="toast.info('这是一条普通提示')">info</el-button>
+        <el-button size="small" type="primary" @click="toast.success('操作成功')">success</el-button>
+        <el-button size="small" @click="toast.warn('请注意检查输入')">warn</el-button>
+        <el-button size="small" @click="toast.error('请求失败，请重试')">error</el-button>
       </div>
       <ul class="kit-toasts">
         <li v-for="t in toast.items.value" :key="t.id" class="m-chip" :class="`m-chip--${toastTone(t.type)}`">
           {{ t.text }}
         </li>
       </ul>
-    </section>
+    </el-card>
+
+    <!-- 存量项目里的好方法（独立模块 src/utils/legacy/methods.js） -->
+    <el-card class="kit-card" shadow="never">
+      <h3>存量项目里的好方法（{{ methodGroups.length }} 组 / {{ methodTotal }} 条）</h3>
+      <p class="kit-desc">
+        从存量项目代码里归纳出的通用工程做法，每条都标注出处与可执行要点；
+        清单本体是独立模块 <code>src/utils/legacy/methods.js</code>，任何页面都能 import。
+      </p>
+      <div v-for="g in methodGroups" :key="g.group" class="kit-method-group">
+        <div class="kit-panel__title">{{ g.group }}（{{ g.methods.length }}）</div>
+        <div v-for="m in g.methods" :key="m.id" class="kit-method">
+          <div class="kit-method__head">
+            <span class="kit-method__name">{{ m.name }}</span>
+            <span class="m-chip m-chip--info">{{ m.from }}</span>
+          </div>
+          <p class="kit-desc">{{ m.summary }}</p>
+          <ul class="kit-method__points">
+            <li v-for="(p, i) in m.points" :key="i">{{ p }}</li>
+          </ul>
+        </div>
+      </div>
+    </el-card>
   </div>
 </template>
 
@@ -209,6 +231,21 @@ import {
 } from '../components'
 import { useStream, useToast } from '../composables'
 import { formatDate, range } from '../utils'
+import { groupLegacyMethods } from '../utils/legacy/methods.js'
+
+/* MChart 用 SVG stroke/fill 属性，var() 在属性里不生效，
+   运行时从 Element 令牌读色值，读不到时用 EP 默认色兜底。 */
+const elColor = (name, fallback) => {
+  if (typeof window === 'undefined') return fallback
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
+}
+const C = {
+  primary: elColor('--el-color-primary', '#409eff'),
+  success: elColor('--el-color-success', '#67c23a'),
+  warning: elColor('--el-color-warning', '#e6a23c'),
+  danger: elColor('--el-color-danger', '#f56c6c'),
+  info: elColor('--el-color-info', '#909399'),
+}
 
 /* —— 指标卡迷你走势 —— */
 const sparkA = [12, 18, 15, 22, 26, 24, 31, 36]
@@ -237,6 +274,10 @@ onUnmounted(() => stopStream())
 /* —— toast —— */
 const toast = useToast(2600)
 const toastTone = (type) => ({ info: 'info', success: 'ok', warn: 'warn', error: 'danger' }[type] || '')
+
+/* —— 存量项目里的好方法（独立模块）—— */
+const methodGroups = groupLegacyMethods()
+const methodTotal = methodGroups.reduce((s, g) => s + g.methods.length, 0)
 
 /* —— 跑马灯 / 省略 / 时间轴 —— */
 const noticeList = [
@@ -312,26 +353,66 @@ const kitCount = computed(() => COMPONENT_REGISTRY.length)
 
 <style scoped>
 .kit-page { padding: 20px 24px 44px; }
-.kit-card {
-  border: 1px solid #e4e7ed; border-radius: 10px;
-  padding: 16px 18px; margin-bottom: 14px; background: #fff;
-}
-.kit-card h3 { margin: 0 0 4px; font-size: 15px; color: #303133; }
-.kit-desc { margin: 0 0 12px; font-size: 12.5px; color: #909399; line-height: 1.7; }
+.kit-card { margin-bottom: 14px; }
+.kit-card :deep(.el-card__body) { padding: 16px 18px; }
+.kit-card h3 { margin: 0 0 4px; font-size: 15px; color: var(--el-text-color-primary); }
+.kit-desc { margin: 0 0 12px; font-size: 12.5px; color: var(--el-text-color-secondary); line-height: 1.7; }
 .kit-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
 .kit-grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-.kit-panel { border: 1px solid #f0f2f5; border-radius: 8px; padding: 12px; background: #fcfdff; }
-.kit-panel__title { font-size: 12.5px; font-weight: 600; color: #606266; margin-bottom: 8px; }
-.kit-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.kit-grid2 > *, .kit-grid3 > * { min-width: 0; }
+.kit-panel {
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--el-fill-color-lighter);
+  min-width: 0;
+}
+.kit-method-group { margin-top: 10px; min-width: 0; }
+.kit-method {
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--el-fill-color-lighter);
+  margin-top: 8px;
+}
+.kit-method__head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 4px;
+}
+.kit-method__name { font-size: 13px; font-weight: 600; color: var(--el-text-color-primary); }
+.kit-method__points {
+  margin: 6px 0 0; padding-left: 18px;
+  font-size: 12.5px; color: var(--el-text-color-regular); line-height: 1.8;
+}
+.kit-panel__title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--el-text-color-regular);
+  margin-bottom: 8px;
+}
+.kit-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; min-width: 0; }
 
 .kit-registry { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; }
 .kit-registry__item {
   display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
-  border: 1px solid #f0f2f5; border-radius: 7px; padding: 7px 10px; background: #fcfdff;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 7px;
+  padding: 7px 10px;
+  background: var(--el-fill-color-lighter);
+  min-width: 0;
 }
-.kit-registry__name { font-size: 12px; color: #409eff; font-family: 'SF Mono', Monaco, monospace; }
-.kit-registry__label { font-size: 12.5px; color: #303133; font-weight: 600; }
-.kit-registry__desc { font-size: 11.5px; color: #909399; flex-basis: 100%; }
+.kit-registry__name {
+  font-size: 12px;
+  color: var(--el-color-primary);
+  font-family: 'SF Mono', Monaco, monospace;
+}
+.kit-registry__label { font-size: 12.5px; color: var(--el-text-color-primary); font-weight: 600; }
+.kit-registry__desc { font-size: 11.5px; color: var(--el-text-color-secondary); flex-basis: 100%; }
 
 .kit-toasts { list-style: none; margin: 10px 0 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+
+@media (max-width: 720px) {
+  .kit-page { padding: 12px 12px 32px; }
+  .kit-card :deep(.el-card__body) { padding: 12px; }
+}
 </style>

@@ -82,13 +82,13 @@ const nowText = computed(() => formatDate(now.value, 'HH:mm:ss'))
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f5f7fa;
+  background: var(--el-bg-color-page);
 }
 .clock {
   font-variant-numeric: tabular-nums;
   font-size: 30px;
   font-weight: 700;
-  color: #42b883;
+  color: var(--el-color-primary);
   letter-spacing: 2px;
 }
 </style>

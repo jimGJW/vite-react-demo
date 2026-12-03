@@ -30,7 +30,7 @@ import { createContext, useCallback, useContext, useMemo, useState } from 'react
  * 注：子应用容器随宿主页（SubAppPage / MicroFrontendDemo）挂载/卸载，离开页面即卸载并清空菜单 ——
  *     「已加载」与「菜单可见」语义一致。
  */
-const SubAppContext = createContext(null)
+export const SubAppContext = createContext(null)
 
 /**
  * 子应用注册表 Provider：向子树提供 subApps 状态及菜单注册、实例句柄、

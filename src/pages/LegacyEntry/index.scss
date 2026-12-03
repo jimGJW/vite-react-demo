@@ -1,0 +1,20 @@
+/**
+ * pages/LegacyEntry/index.scss
+ * ===============================================================
+ * 存量项目入口分发的样式。
+ */
+
+.legacy-entry {
+  .legacy-entry__back {
+    display: inline-block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .legacy-entry__loading {
+    display: flex;
+    justify-content: center;
+    padding: 60px 0;
+  }
+}

@@ -2,7 +2,9 @@
  * I18nProvider.jsx · 多语言 Provider
  * ===============================================================
  * 全 App 最外层的语言状态管理者（挂载于 main.jsx）：持有当前语种、持久化选择，
- * 并同步 <html lang>、document.title 与 meta description（这些不在 React 树内，只能手动刷）。
+ * 并同步 <html lang>（不在 React 树内，只能手动刷）。
+ * ⚠ document.title / meta description / keywords / OG 已移交 @lib/pageMeta 按路由写入，
+ *   本 Provider 不再碰 head 文案，避免切语言冲掉页面专属 meta。
  * 语言包装载策略：zh-CN eager 内置即用；其余 9 个语种经 ensureLang 动态 import 按需装载，
  * 未就绪期间 t() 自动回退简体中文（translate 的兜底链），装载完成后无闪烁切换。
  * ⚠ 新增/修改翻译键一律走 scripts/i18n-set.mjs，不要手改语言包文件。
@@ -10,7 +12,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import {
-  I18nContext, DEFAULT_LANG, isSupportedLang, translate, MESSAGES,
+  I18nContext, DEFAULT_LANG, isSupportedLang,
   ensureLang, isLangLoaded,
 } from './index.js'
 
@@ -37,8 +39,7 @@ function readInitialLang() {
 /**
  * 语言 Provider：全App 最外层挂载（main.jsx）。
  * 职责：① 持有当前语种并持久化 ② 同步 <html lang>（无障碍 / 浏览器翻译提示）
- * ③ 同步 document.title 与 meta description（这两处不在 React 树里，只能手动刷）
- * ④ 非默认语种的语言包按需装载：先 ensureLang 再提交状态，未就绪期间 t() 自动
+ * ③ 非默认语种的语言包按需装载：先 ensureLang 再提交状态，未就绪期间 t() 自动
  *   回退简体中文（translate 的兜底链），装载完成无闪烁切换。
  */
 export default function I18nProvider({ children }) {
@@ -64,9 +65,9 @@ export default function I18nProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.lang = lang
-    document.title = translate(MESSAGES, lang, 'shell.docTitle')
-    const meta = document.querySelector('meta[name="description"]')
-    if (meta) meta.setAttribute('content', translate(MESSAGES, lang, 'shell.metaDesc'))
+    /* title / description / keywords / OG 由 @lib/pageMeta 集中注册表经 usePageMeta 按路由写入。
+       此处不再写全局文案——否则切语言时会用 shell.docTitle/metaDesc 冲掉页面专属 meta。
+       shell.docTitle / shell.metaDesc 两个 i18n 键保留兼容（index.html 首屏与历史引用），不再逐路由生效。 */
   }, [lang])
 
   /**

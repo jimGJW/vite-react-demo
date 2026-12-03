@@ -148,7 +148,7 @@
         </div>
       </div>
       <div class="util-metrics">
-        <el-tag type="info">hexToRgb('#42b883') → {{ rgbText }}</el-tag>
+        <el-tag type="info">hexToRgb('#409eff') → {{ rgbText }}</el-tag>
       </div>
     </section>
 
@@ -297,7 +297,7 @@ const checks = computed(() => ({
 const strength = computed(() => passwordStrength(validInput.value))
 
 /* —— 颜色 —— */
-const BASE_HEX = '#42b883'
+const BASE_HEX = '#409eff'
 const colorScale = computed(() => [
   { label: 'darken 24%', hex: darken(BASE_HEX, 0.24), text: readableTextOn(darken(BASE_HEX, 0.24)) },
   { label: '主色', hex: BASE_HEX, text: readableTextOn(BASE_HEX) },
@@ -369,7 +369,7 @@ const countdownText = computed(() => {
   margin-left: 6px;
   font-size: 10px;
   font-weight: 600;
-  color: #42b883;
+  color: #409eff;
   background: #eefaf3;
   border-radius: 999px;
   padding: 1px 7px;

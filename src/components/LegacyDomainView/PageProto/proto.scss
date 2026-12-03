@@ -1,0 +1,495 @@
+/**
+ * components/LegacyDomainView/PageProto/proto.scss
+ * ===============================================================
+ * 页面原型的样式。
+ *
+ * 布局铁律（与全站一致）：
+ *   - 唯一滚动容器是 .app-main-scroll，本层一律不自己开纵向滚动；
+ *   - 横向滚动的 flex 子项必须显式 min-width: 0，否则内容会被裁掉且无滚动条；
+ *   - 滚动条不得 display: none。
+ */
+
+/* ---------------- 页面外壳 ---------------- */
+
+.lp-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--c-card);
+  border: 1px solid var(--c-border-soft);
+
+  .lp-head-main {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .lp-head-extra {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+/* ---------------- 横幅 ---------------- */
+
+.lp-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(120deg, #1f4fd8 0%, #2f7ef0 48%, #4aa8ff 100%);
+  min-width: 0;
+}
+
+.lp-banner-text {
+  min-width: 0;
+
+  .lp-banner-kicker {
+    font-size: 12px;
+    opacity: 0.85;
+    letter-spacing: 1px;
+  }
+
+  .lp-banner-title {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 6px 0;
+  }
+
+  .lp-banner-desc {
+    font-size: 13px;
+    opacity: 0.9;
+    margin-bottom: 14px;
+  }
+}
+
+.lp-banner-figure {
+  flex: 0 0 auto;
+
+  .lp-figure {
+    width: 96px;
+    height: 96px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+}
+
+/* ---------------- 板块宫格 ---------------- */
+
+.lp-grid4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.lp-tile {
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--c-card);
+  border: 1px solid var(--c-border-soft);
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+
+  cursor: pointer;
+  outline: none;
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: var(--sh-card-hover);
+  }
+
+  &.lp-tile--active {
+    border-color: var(--c-primary);
+    background: var(--c-primary-soft);
+  }
+
+  .lp-tile-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  .lp-tile-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--c-text-1);
+    margin-bottom: 2px;
+  }
+
+  .lp-tile-desc {
+    font-size: 12px;
+    color: var(--c-text-3);
+  }
+}
+
+/* 板块图标配色 */
+.lp-tile-icon--blue { background: #1677ff; }
+.lp-tile-icon--cyan { background: #13c2c2; }
+.lp-tile-icon--purple { background: #722ed1; }
+.lp-tile-icon--gold { background: #faad14; }
+.lp-tile-icon--green { background: #52c41a; }
+.lp-tile-icon--magenta { background: #eb2f96; }
+
+/* ---------------- 条目卡片 ---------------- */
+
+.lp-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--c-border-soft);
+  border-radius: 8px;
+  background: var(--c-card);
+  overflow: hidden;
+  transition: box-shadow 0.18s ease;
+
+  &:hover {
+    box-shadow: var(--sh-card-hover);
+  }
+
+  .lp-card-thumb {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--c-primary-softer);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lp-thumb-ph {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    background: var(--c-primary-soft);
+    color: var(--c-primary);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lp-thumb-ph--lg {
+    width: 120px;
+    height: 120px;
+    font-size: 30px;
+    margin: 0 auto;
+  }
+
+  .lp-thumb-ph--xl {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    height: auto;
+    font-size: 34px;
+  }
+
+  .lp-thumb-sm {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: var(--c-primary-soft);
+    color: var(--c-primary);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+
+  .lp-badge-real {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    background: var(--c-primary);
+    color: #fff;
+  }
+
+  .lp-card-body {
+    padding: 10px 12px 4px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .lp-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--c-text-1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lp-card-price {
+    margin-top: 4px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--c-danger);
+  }
+
+  .lp-card-meta {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .lp-card-ops {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 12px 12px;
+  }
+}
+
+/* 紧凑卡片（首页热销位） */
+.lp-card--compact .lp-card-thumb {
+  aspect-ratio: 16 / 9;
+}
+
+/* ---------------- 工具条 ---------------- */
+
+.lp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--c-card);
+  border: 1px solid var(--c-border-soft);
+  /* flex 子项要能收缩，否则输入框会把工具条撑破 */
+  min-width: 0;
+}
+
+.lp-pager {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0 4px;
+}
+
+/* ---------------- 卡片区块 ---------------- */
+
+.lp-card-block {
+  margin-top: 12px;
+  border-radius: 8px;
+}
+
+.lp-section-note {
+  margin: 12px 0;
+}
+
+/* ---------------- 评分 ---------------- */
+
+.lp-rate {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+}
+
+/* ---------------- 操作区 ---------------- */
+
+.lp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--c-border-soft);
+}
+
+/* ---------------- 画廊 ---------------- */
+
+.lp-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* ---------------- 趋势柱状图 ---------------- */
+
+.lp-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 160px;
+  padding-top: 8px;
+}
+
+.lp-bar-col {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.lp-bar-value {
+  font-size: 11px;
+  color: var(--c-text-3);
+}
+
+.lp-bar {
+  width: 100%;
+  max-width: 30px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #4aa8ff 0%, #1677ff 100%);
+  min-height: 4px;
+}
+
+.lp-bar-label {
+  font-size: 11px;
+  color: var(--c-text-3);
+}
+
+/* ---------------- 分布进度 ---------------- */
+
+.lp-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+
+  .lp-progress-label {
+    flex: 0 0 96px;
+    font-size: 12px;
+    color: var(--c-text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ---------------- 配置开关行 ---------------- */
+
+.lp-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--c-border-soft);
+
+  &:last-of-type {
+    border-bottom: none;
+  }
+}
+
+/* ---------------- 提交结果 ---------------- */
+
+.lp-pre {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--c-bg-soft);
+  font-size: 12px;
+  max-height: 200px;
+  overflow: auto;
+}
+
+/* ---------------- 响应式 ---------------- */
+
+@media (max-width: 900px) {
+  .lp-banner {
+    flex-wrap: wrap;
+    padding: 18px 20px;
+    gap: 12px;
+  }
+
+  .lp-banner-figure .lp-figure {
+    width: 72px;
+    height: 72px;
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .lp-shell {
+    gap: 10px;
+  }
+
+  .lp-head {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .lp-banner {
+    padding: 14px 16px;
+  }
+
+  .lp-banner-text .lp-banner-title {
+    font-size: 18px;
+  }
+
+  .lp-grid4 {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px;
+  }
+
+  .lp-tile {
+    padding: 10px;
+  }
+
+  .lp-progress-row .lp-progress-label {
+    flex-basis: 72px;
+  }
+
+  .lp-switch-row {
+    gap: 8px;
+    padding: 8px 0;
+  }
+}
+
+/* ---------------- 真实档案兜底（空白域） ---------------- */
+.lp-facts {
+  min-width: 0;
+
+  .lp-facts__modules,
+  .lp-facts__summary,
+  .lp-facts__detail {
+    min-width: 0;
+  }
+
+  .lp-facts__detail {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+}

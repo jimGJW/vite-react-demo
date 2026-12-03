@@ -1,0 +1,184 @@
+.sb-steps-wrap,
+.sb-layers-wrap {
+  margin: 14px 0 22px;
+}
+
+.sb-lead {
+  margin: 0 0 12px;
+  color: var(--c-text-2);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.sb-note {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-left: 3px solid var(--c-primary);
+  border-radius: 0 8px 8px 0;
+  background: var(--c-primary-soft);
+  color: var(--c-text-2);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+/* ---------- 步骤流 ---------- */
+.sb-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.sb-step {
+  position: relative;
+  padding: 12px 13px;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-card);
+
+  /* 步骤间衔接箭头（末尾与单列小屏时不显示） */
+  &::after {
+    content: '→';
+    position: absolute;
+    top: 50%;
+    right: -14px;
+    transform: translateY(-50%);
+    color: var(--c-text-3);
+    font-size: 14px;
+    z-index: 1;
+  }
+
+  &:last-child::after {
+    content: none;
+  }
+
+  &:hover {
+    border-color: var(--c-primary);
+  }
+}
+
+.sb-step-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--c-primary);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sb-step-title {
+  margin: 0 0 5px;
+  color: var(--c-text-1);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.sb-step-desc {
+  margin: 0;
+  color: var(--c-text-3);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+/* ---------- 架构分层（自下而上 = 数组顺序即渲染顺序） ---------- */
+.sb-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sb-layer {
+  padding: 11px 13px;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-card);
+
+  &:hover {
+    border-color: var(--c-primary);
+  }
+}
+
+.sb-layer-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 7px;
+}
+
+.sb-layer-tag {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--c-primary-soft);
+  color: var(--c-primary-700);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.sb-layer-name {
+  margin: 0;
+  color: var(--c-text-1);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.sb-layer-points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 5px 18px;
+
+  li {
+    position: relative;
+    padding-left: 13px;
+    color: var(--c-text-2);
+    font-size: 12.5px;
+    line-height: 1.7;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0.72em;
+      left: 0;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--c-primary);
+      opacity: 0.65;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .sb-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .sb-step::after {
+    content: '↓';
+    top: auto;
+    bottom: -16px;
+    right: 50%;
+    transform: translateX(50%);
+  }
+
+  .sb-step:last-child::after {
+    content: none;
+  }
+
+  .sb-layer-points {
+    grid-template-columns: 1fr;
+  }
+}

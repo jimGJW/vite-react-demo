@@ -1,0 +1,71 @@
+- generic [ref=f15e8]:
+  - generic [ref=f15e11]:
+    - generic [ref=f15e12]:
+      - generic "AI Agent 时代前端联调技术方案选型手册" [ref=f15e13] [cursor=pointer]
+      - button [ref=f15e17] [cursor=pointer]
+    - generic [ref=f15e24]:
+      - button [ref=f15e25] [cursor=pointer]
+      - generic [ref=f15e31] [cursor=pointer]
+      - generic [ref=f15e38] [cursor=pointer]
+      - button [ref=f15e43] [cursor=pointer]
+      - button "分享" [ref=f15e47] [cursor=pointer]
+      - button "编辑" [ref=f15e50] [cursor=pointer]
+      - generic [ref=f15e54]:
+        - generic [ref=f15e56] [cursor=pointer]
+        - generic [ref=f15e59] [cursor=pointer]
+  - generic [ref=f15e63]:
+    - generic [ref=f15e64]:
+      - generic [ref=f15e65]:
+        - generic [ref=f15e67]:
+          - link [ref=f15e68] [cursor=pointer]:
+            - /url: /dashboard
+          - link "个人知识库" [ref=f15e79] [cursor=pointer]:
+            - /url: /dashboard/books
+        - generic [ref=f15e80]:
+          - generic [ref=f15e88]:
+            - generic "智能 AI" [ref=f15e89]
+            - img [ref=f15e100] [cursor=pointer]
+          - generic [ref=f15e102] [cursor=pointer]
+      - navigation [ref=f15e105]:
+        - generic [ref=f15e106]:
+          - generic [ref=f15e107] [cursor=pointer]:
+            - generic [ref=f15e110]: 搜索
+            - generic [ref=f15e111]: ⌘ + J
+          - generic [ref=f15e113] [cursor=pointer]
+        - generic [ref=f15e116] [cursor=pointer]: 首页
+        - generic [ref=f15e120]:
+          - generic [ref=f15e121]:
+            - generic [ref=f15e122] [cursor=pointer]: 目录
+            - generic [ref=f15e126]:
+              - generic [ref=f15e127] [cursor=pointer]
+              - generic [ref=f15e130] [cursor=pointer]
+          - tabpanel [ref=f15e135]:
+            - generic [ref=f15e139]:
+              - button [ref=f15e140] [cursor=pointer]:
+                - link "前端AI面试题合集" [ref=f15e141]:
+                  - /url: /wufenpang/vkgo6q/fhi6wqy0mztp6ptr
+              - button [ref=f15e147] [cursor=pointer]:
+                - link "AI Agent 时代前端联调技术方案选型手册" [ref=f15e148]:
+                  - /url: /wufenpang/vkgo6q/dcsnmgdpg14omou0
+              - button [ref=f15e154] [cursor=pointer]:
+                - link "AG-UI / A2UI 工程落地手册" [ref=f15e155]:
+                  - /url: /wufenpang/vkgo6q/wn9dhcbivcl6vw4c
+              - button [ref=f15e161] [cursor=pointer]:
+                - link "AG‑UI / A2‑UI 完整落地规范（协议规则 + 接入方案 + 迭代流程）" [ref=f15e162]:
+                  - /url: /wufenpang/vkgo6q/dbtww12fpb1s27yn
+              - button [ref=f15e168] [cursor=pointer]:
+                - link "Agent 面试【问答背诵版】" [ref=f15e169]:
+                  - /url: /wufenpang/vkgo6q/ydmwu08tdtuqar2f
+              - button [ref=f15e175] [cursor=pointer]:
+                - link "Agent 面试速记版（精简背记，适合口述）" [ref=f15e176]:
+                  - /url: /wufenpang/vkgo6q/mdacieycxf8mu8em
+              - button [ref=f15e182] [cursor=pointer]:
+                - link "Agent 开发大厂面试精解" [ref=f15e183]:
+                  - /url: /wufenpang/vkgo6q/ok6kgx7k392bbwbw
+              - button [ref=f15e189] [cursor=pointer]:
+                - link "APM 助手（/wx/chatbot）组件复用指南" [ref=f15e190]:
+                  - /url: /wufenpang/vkgo6q/lcagzh4nyudcpyfc
+              - button [ref=f15e196] [cursor=pointer]:
+                - link "本地大模型命令行调用通用手册（Intel CPU 专用版）" [ref=f15e197]:
+                  - /url: /wufenpang/vkgo6q/ep4ve8rg5flkhoyu
+    - generic [ref=f15e205] [cursor=pointer]

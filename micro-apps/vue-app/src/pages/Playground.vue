@@ -316,7 +316,9 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* 颜色沿用子应用既有色板（见 OrbitLab.vue）；画布区是刻意的深色例外 */
+/* 颜色统一走 Element 令牌；画布 HUD 是刻意的深色例外。
+   左栏手风琴/条目保留原生 button 是为了跨三端一致的 data-pg 探针 DOM，
+   它们不是页面级操作按钮；工具栏与控件条已全部使用 el-button / el-slider。 */
 .pg {
   padding: 18px 22px 44px;
 }
@@ -324,20 +326,20 @@ onUnmounted(() => {
 .pg-head h1 {
   margin: 0 0 4px;
   font-size: 20px;
-  color: #1f2d3d;
+  color: var(--el-text-color-primary);
 }
 
 .pg-head p {
   margin: 0 0 16px;
   max-width: 900px;
   font-size: 12.5px;
-  color: #8a929f;
+  color: var(--el-text-color-secondary);
   line-height: 1.85;
 }
 
 .pg-head code {
   font-size: 11.5px;
-  background: #f2f4f7;
+  background: var(--el-fill-color);
   border-radius: 4px;
   padding: 1px 5px;
 }
@@ -351,12 +353,14 @@ onUnmounted(() => {
 
 /* —————————————— 左栏：demo 列表 —————————————— */
 .pg-list {
-  border: 1px solid #e4e7ed;
+  border: 1px solid var(--el-border-color);
   border-radius: 10px;
   padding: 8px;
-  background: #fff;
+  background: var(--el-bg-color);
   max-height: 660px;
+  min-width: 0;
   overflow: auto;
+  scrollbar-width: thin;
 }
 
 .pg-list__head {
@@ -366,30 +370,31 @@ onUnmounted(() => {
   padding: 4px 8px 8px;
   margin-bottom: 6px;
   font-size: 12px;
-  color: #8a929f;
-  border-bottom: 1px solid #f0f2f5;
+  color: var(--el-text-color-secondary);
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 .pg-list__head em {
   font-style: normal;
   font-weight: 600;
-  color: #42b883;
+  color: var(--el-color-primary);
 }
 
 /* 手风琴分组卡片：82 个条目平铺会滚到天边，折起来左栏高度才稳。
    同一时刻只展开一张（openGroup 保证），收起走 :hidden 而不是 v-if ——
    [data-pg="demo"] 必须始终是全集，探针拿它当结构断言。 */
 .pg-acc {
-  border: 1px solid #f0f2f5;
+  min-width: 0;
+  border: 1px solid var(--el-border-color-lighter);
   border-radius: 8px;
   margin-bottom: 4px;
-  background: #fff;
+  background: var(--el-bg-color);
   overflow: hidden;
 }
 
 .pg-acc.is-open {
-  border-color: #42b883;
-  box-shadow: 0 0 0 1px rgba(66, 184, 131, 0.14);
+  border-color: var(--el-color-primary);
+  box-shadow: 0 0 0 1px rgba(var(--el-color-primary-rgb), 0.14);
 }
 
 /* 卡片头就是折叠开关：整条可点，键盘/读屏靠 aria-expanded 传达状态 */
@@ -409,34 +414,34 @@ onUnmounted(() => {
 }
 
 .pg-acc__head:hover {
-  background: #f7f8fa;
+  background: var(--el-fill-color-lighter);
 }
 
 .pg-acc__chev {
   flex: 0 0 auto;
   font-size: 9px;
   line-height: 1;
-  color: #c0c4cc;
+  color: var(--el-text-color-placeholder);
   transition: transform 0.18s ease, color 0.18s ease;
 }
 
 .pg-acc.is-open .pg-acc__chev {
   transform: rotate(90deg);
-  color: #42b883;
+  color: var(--el-color-primary);
 }
 
 .pg-acc__label {
   font-size: 12px;
   font-weight: 700;
-  color: #1f2d3d;
+  color: var(--el-text-color-primary);
   padding-left: 7px;
-  border-left: 3px solid #e4e7ed;
+  border-left: 3px solid var(--el-border-color);
   line-height: 1.1;
   transition: border-color 0.18s ease;
 }
 
 .pg-acc.is-open .pg-acc__label {
-  border-left-color: #42b883;
+  border-left-color: var(--el-color-primary);
 }
 
 .pg-acc__count {
@@ -444,8 +449,8 @@ onUnmounted(() => {
   font-style: normal;
   font-size: 11px;
   font-weight: 700;
-  color: #8a929f;
-  background: #f2f4f7;
+  color: var(--el-text-color-secondary);
+  background: var(--el-fill-color);
   border-radius: 999px;
   padding: 0 6px;
   line-height: 16px;
@@ -453,15 +458,15 @@ onUnmounted(() => {
 }
 
 .pg-acc.is-open .pg-acc__count {
-  color: #2e8b5f;
-  background: #eefaf3;
+  color: var(--el-color-primary-dark-2);
+  background: var(--el-color-primary-light-9);
 }
 
 .pg-acc__hint {
   flex: 1 1 auto;
   font-style: normal;
   font-size: 11px;
-  color: #8a929f;
+  color: var(--el-text-color-secondary);
   text-align: right;
   overflow: hidden;
   white-space: nowrap;
@@ -491,6 +496,7 @@ onUnmounted(() => {
 }
 
 .pg-item {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -507,13 +513,13 @@ onUnmounted(() => {
 }
 
 .pg-item:hover {
-  background: #f7f8fa;
+  background: var(--el-fill-color-lighter);
 }
 
 /* 选中态：实色描边 + 主色序号，与全局导航条的「当前页」信号同一套语言 */
 .pg-item.is-active {
-  border-color: #42b883;
-  background: rgba(66, 184, 131, 0.08);
+  border-color: var(--el-color-primary);
+  background: rgba(var(--el-color-primary-rgb), 0.08);
 }
 
 .pg-item__no {
@@ -521,11 +527,11 @@ onUnmounted(() => {
   font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: #c0c4cc;
+  color: var(--el-text-color-placeholder);
 }
 
 .pg-item.is-active .pg-item__no {
-  color: #2e8b5f;
+  color: var(--el-color-primary-dark-2);
 }
 
 .pg-item__body {
@@ -538,13 +544,13 @@ onUnmounted(() => {
 .pg-item__body b {
   font-size: 13px;
   font-weight: 600;
-  color: #1f2d3d;
+  color: var(--el-text-color-primary);
 }
 
 .pg-item__body em {
   font-style: normal;
   font-size: 11px;
-  color: #8a929f;
+  color: var(--el-text-color-secondary);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -556,6 +562,7 @@ onUnmounted(() => {
 }
 
 .pg-toolbar {
+  min-width: 0;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -566,15 +573,15 @@ onUnmounted(() => {
 
 .pg-toolbar__title {
   font-size: 15px;
-  color: #1f2d3d;
+  color: var(--el-text-color-primary);
 }
 
 .pg-tag {
   padding: 1px 8px;
   border-radius: 999px;
   font-size: 11px;
-  color: #2e8b5f;
-  background: #eefaf3;
+  color: var(--el-color-primary-dark-2);
+  background: var(--el-color-primary-light-9);
 }
 
 .pg-spacer {
@@ -583,7 +590,7 @@ onUnmounted(() => {
 
 .pg-canvas-wrap {
   position: relative;
-  border: 1px solid #e4e7ed;
+  border: 1px solid var(--el-border-color);
   border-radius: 10px;
   overflow: hidden;
   aspect-ratio: 16 / 9;
@@ -643,20 +650,21 @@ onUnmounted(() => {
 
 /* —————————————— 控件条 —————————————— */
 .pg-controls {
+  min-width: 0;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px 16px;
   padding: 12px 14px;
   margin-top: 12px;
-  border: 1px solid #e4e7ed;
+  border: 1px solid var(--el-border-color);
   border-radius: 10px;
-  background: #fff;
+  background: var(--el-bg-color);
 }
 
 .pg-controls__empty {
   font-size: 12px;
-  color: #8a929f;
+  color: var(--el-text-color-secondary);
 }
 
 .pg-param {
@@ -664,7 +672,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #606266;
+  color: var(--el-text-color-regular);
 }
 
 .pg-param__label {
@@ -676,24 +684,31 @@ onUnmounted(() => {
   text-align: right;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  color: #2e8b5f;
+  color: var(--el-color-primary-dark-2);
 }
 
 .pg-sep {
   width: 1px;
   height: 20px;
-  background: #ebeef5;
+  background: var(--el-border-color-lighter);
 }
 
 .pg-desc {
+  min-width: 0;
   margin: 12px 0 0;
   padding: 12px 14px;
-  border-left: 3px solid #42b883;
+  border-left: 3px solid var(--el-color-primary);
   border-radius: 0 8px 8px 0;
   font-size: 12.5px;
   line-height: 1.9;
-  color: #8a929f;
-  background: #f7f8fa;
+  color: var(--el-text-color-secondary);
+  background: var(--el-fill-color-lighter);
+}
+
+@media (max-width: 720px) {
+  .pg { padding: 12px 12px 32px; }
+  .pg-controls { padding: 10px; }
+  .pg-param { min-width: 0; }
 }
 
 @media (max-width: 980px) {

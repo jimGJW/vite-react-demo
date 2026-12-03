@@ -1,0 +1,577 @@
+// MsiqDemo 页面样式（作用域 .miq-*，避免污染全局）
+// 主色：微软蓝 #0078d4
+// 注释正文中避免出现星号紧跟斜杠的组合，防止提前闭合
+
+$primary: #0078d4;
+$primary-hover: #2b88d8;
+$bg-page: #f0f2f5;
+$bg-sider: #ffffff;
+$bg-card: #ffffff;
+$text-main: #262626;
+$text-sub: #595959;
+$border: #e8e8e8;
+
+.miq-page {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background: $bg-page;
+}
+
+/* ---------- 左侧导航（浅色优雅边栏，右侧细分割线） ---------- */
+.miq-sider {
+  width: 220px;
+  flex-shrink: 0;
+  background: $bg-sider;
+  color: #333;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid $border;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.04);
+}
+
+.miq-sider-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 24px;
+  font-size: 17px;
+  font-weight: 600;
+  border-bottom: 1px solid $border;
+}
+
+.miq-brand-avatar {
+  background: $primary;
+  box-shadow: 0 2px 6px rgba(0, 120, 212, 0.3);
+}
+
+.miq-brand-name {
+  color: #111;
+}
+
+.miq-divider {
+  margin: 0;
+  border-color: $border;
+}
+
+.miq-sider-footer {
+  padding: 16px 24px;
+  border-top: 1px solid $border;
+}
+
+.miq-sider-version {
+  font-size: 11px;
+  opacity: 0.5;
+}
+
+/* ---------- 右侧内容 ---------- */
+.miq-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+  background: $bg-page;
+}
+
+/* ---------- 页面标题区 ---------- */
+.miq-header {
+  padding: 32px 40px 24px;
+  background: $bg-card;
+  border-bottom: 1px solid $border;
+}
+
+.miq-header-inner {
+  max-width: 100%;
+}
+
+.miq-header-badge {
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.miq-header-desc {
+  font-size: 14px;
+  margin-top: 8px;
+  max-width: 700px;
+  line-height: 1.6;
+}
+
+/* ---------- 内容卡片 ---------- */
+.miq-content-card {
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  margin: 0 40px 24px;
+}
+
+.miq-markdown {
+  padding: 24px 32px;
+  line-height: 1.8;
+  color: $text-main;
+}
+
+.miq-markdown h2 {
+  font-size: 19px;
+  margin-top: 28px;
+  margin-bottom: 14px;
+  color: $text-main;
+  border-bottom: 2px solid $border;
+  padding-bottom: 8px;
+  font-weight: 600;
+}
+
+.miq-markdown h2:first-child {
+  margin-top: 0;
+  border: none;
+}
+
+.miq-markdown h3 {
+  font-size: 15px;
+  margin-top: 22px;
+  margin-bottom: 8px;
+  color: $text-main;
+  font-weight: 500;
+}
+
+.miq-markdown p {
+  margin: 10px 0;
+}
+
+.miq-markdown ul {
+  margin: 8px 0 14px 26px;
+  padding-left: 4px;
+}
+
+.miq-markdown li {
+  margin: 7px 0;
+  color: $text-sub;
+}
+
+.miq-markdown pre {
+  background: #f6f8fa;
+  border: 1px solid $border;
+  border-radius: 8px;
+  padding: 16px 20px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+
+.miq-markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.miq-markdown table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 14px 0;
+  font-size: 13px;
+  display: block;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.miq-markdown th,
+.miq-markdown td {
+  border: 1px solid $border;
+  padding: 8px 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.miq-markdown th {
+  background: #fafafa;
+  font-weight: 600;
+  color: $text-main;
+}
+
+.miq-markdown tr:nth-child(even) td {
+  background: #fafafa;
+}
+
+.miq-markdown a {
+  color: $primary;
+  text-decoration: none;
+}
+
+.miq-markdown a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- 调试区 ---------- */
+.miq-debug-card {
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  margin: 0 40px 40px;
+}
+
+.miq-debug-tip {
+  font-size: 13px;
+  margin-bottom: 16px;
+  max-width: 700px;
+}
+
+/* 输入行：输入框 flex:1 + 发送按钮固定宽度，并排不重叠 */
+.miq-debug-input-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.miq-input {
+  border: 1px solid $border;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  flex: 1;
+  min-height: 44px;
+  resize: vertical;
+}
+
+.miq-input:focus {
+  border-color: $primary;
+  box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.1);
+  outline: none;
+}
+
+.miq-debug-actions {
+  flex-shrink: 0;
+  width: 110px;
+}
+
+.miq-debug-actions button {
+  width: 100%;
+  height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* 操作行：清空 / 展开收起 */
+.miq-debug-ops {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+
+.miq-debug-ops-label {
+  font-size: 12px;
+  color: $text-sub;
+  font-weight: 500;
+}
+
+.miq-debug-ops-right {
+  display: flex;
+  gap: 8px;
+}
+
+.miq-debug-ops-right button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 对话日志 */
+.miq-log {
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid $border;
+  border-radius: 8px;
+  background: #fafafa;
+  font-size: 13px;
+}
+
+.miq-log-collapsed {
+  max-height: 0;
+  overflow: hidden;
+  border: none;
+  padding: 0;
+}
+
+.miq-log-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: #aaa;
+  font-size: 13px;
+}
+
+.miq-log-item {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid $border;
+}
+
+.miq-log-item:last-child {
+  border-bottom: none;
+}
+
+.miq-log-avatar {
+  min-width: 64px;
+  font-weight: 600;
+  font-size: 12px;
+  flex-shrink: 0;
+  line-height: 1.4;
+}
+
+.miq-log-item.miq-log-user .miq-log-avatar {
+  color: $primary;
+}
+
+.miq-log-item.miq-log-agent .miq-log-avatar {
+  color: #52c41a;
+}
+
+.miq-log-bubble-wrap {
+  position: relative;
+  flex: 1;
+}
+
+.miq-log-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: $text-main;
+  line-height: 1.6;
+  word-break: break-word;
+
+  .chat-msg {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.miq-log-bubble .chat-iconbtn {
+  margin-left: 0;
+}
+
+.miq-empty {
+  padding: 60px 20px;
+  text-align: center;
+  color: #999;
+}
+
+/* ---------- 对话区：结果 / 过程 / 错误 ---------- */
+.miq-debug-extra {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.miq-log-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-left: 2px dashed $border;
+  color: $text-sub;
+  font-size: 12px;
+}
+
+.miq-log-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.miq-typing {
+  margin-left: 4px;
+  letter-spacing: 2px;
+  color: $primary;
+}
+
+.miq-log-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fff2f0;
+  border: 1px solid #ffccc7;
+  color: #a8071a;
+  font-size: 12px;
+}
+
+/* ---------- 历史会话（后端下发 id，本地只存记录） ---------- */
+.miq-sessions {
+  margin: 12px 12px 0;
+  padding-top: 12px;
+  border-top: 1px solid $border;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.miq-sessions-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 6px;
+  color: $text-sub;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.miq-sessions-empty {
+  padding: 8px 12px;
+  color: #aaa;
+  font-size: 12px;
+}
+
+.miq-session-item {
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+  margin: 2px 4px;
+
+  &:hover {
+    background: #f5f5f5;
+  }
+}
+
+.miq-session-item--active {
+  background: #e6f4ff;
+
+  .miq-session-open {
+    color: $primary;
+    font-weight: 600;
+  }
+}
+
+.miq-session-open {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 8px;
+  text-align: left;
+  color: $text-sub;
+  font-size: 12px;
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.miq-session-copy {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: #aaa;
+  padding: 6px 4px;
+  cursor: pointer;
+
+  &:hover {
+    color: $primary;
+  }
+}
+
+.miq-session-remove {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: #aaa;
+  padding: 6px 8px;
+  cursor: pointer;
+
+  &:hover {
+    color: #ff4d4f;
+  }
+}
+
+/* ---------- 空状态引导问题 ---------- */
+.miq-suggest-title {
+  text-align: left;
+  color: $text-main;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.miq-suggest-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.miq-suggest {
+  border: 1px solid $border;
+  border-radius: 8px;
+  background: #fff;
+  color: $text-sub;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+
+  &:hover {
+    border-color: $primary;
+    color: $primary;
+  }
+}
+
+.miq-suggest-note {
+  text-align: left;
+  color: #aaa;
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 768px) {
+  .miq-page {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .miq-sider {
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    border-right: none;
+    border-bottom: 1px solid $border;
+  }
+
+  .miq-content {
+    padding: 0;
+  }
+
+  .miq-header {
+    padding: 20px 20px 16px;
+  }
+
+  .miq-content-card {
+    margin: 0 20px 20px;
+  }
+
+  .miq-debug-card {
+    margin: 0 20px 20px;
+  }
+
+  .miq-markdown {
+    padding: 20px 24px;
+  }
+
+  .miq-debug-actions {
+    width: 90px;
+  }
+
+  .miq-debug-actions button {
+    height: 40px;
+    font-size: 13px;
+  }
+}

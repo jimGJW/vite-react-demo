@@ -24,7 +24,7 @@ const START_ROWS = [
   { key: '5', n: '5', act: '看右栏消息流', see: '每行一条消息 + 注解，可点击跳转', why: '界面 = 一串可回放的消息' },
   { key: '6', n: '6', act: '切「经营分析」', see: '图表与表格可切换、可导出 CSV', why: '一份数据两种视图，切换不回传后端' },
   { key: '7', n: '7', act: '切「运行看板」看末尾', see: '出现黄色占位块', why: '未登记组件被白名单拦下（降级而不是崩）' },
-  { key: '8', n: '8', act: '下方「对话式生成」输入自己的问题', see: '现场拼出一块新界面，历史可切回', why: '换真后端后的真实形态（每次一个新 surface）' },
+  { key: '8', n: '8', act: '到 /a2ui-cases 案例对话页输入自己的问题', see: '现场拼出一块新界面，历史可切回', why: '换真后端后的真实形态（每次一个新 surface）' },
   { key: '9', n: '9', act: '对话面板点「随便问」任意一句', see: '同样长出标题 / 提纲 / 标签 / 动作一整块界面', why: '基础应答也会产出完整 doc 界面，没有「暂无组件」' },
 ]
 
@@ -49,7 +49,7 @@ function StartTab() {
         showIcon
         style={{ marginTop: 12 }}
         message="零配置可跑"
-        description="不需要 API key、不需要起后端：下方「对话式生成」用本地规则路由现场拼界面，消息格式与真后端完全一致。换成真后端只需把 buildTurn 换成一次 POST，返回的 JSONL 逐行喂给 applyA2uiMessage。"
+        description="不需要 API key、不需要起后端：案例对话页 /a2ui-cases 用本地规则路由现场拼界面，消息格式与真后端完全一致。换成真后端只需把 buildTurn 换成一次 POST，返回的 JSONL 逐行喂给 applyA2uiMessage。"
       />
 
       <Title level={5}>接真后端：注意这三件事</Title>
@@ -504,7 +504,7 @@ function CasesTab({ catalog }) {
         上方内置演示讲协议能力；这一组是<b>业务现场的原样脚本</b>：报销单、采购审批、OKR 看板、候选人对比、
         库存看板、客服回复面板、活动图文、入职清单，以及新增的周末值班调整与风控预警处置台。
         点「载入播放」会多出一份脚本，右栏可逐帧看 JSON；
-        点「在对话中提问」则把它丢进下方对话框，按真实用法生成一遍 —— 按钮动作会真的收到增量消息
+        点「在对话中提问」则把它丢进案例对话页（/a2ui-cases）的对话框，按真实用法生成一遍 —— 按钮动作会真的收到增量消息
         （结构只发一次，之后只改数据）。源码在 <Text code>src/features/agent-ui/backend/data/workCases/a2uiWorkCases.js</Text>。
       </Paragraph>
 
@@ -568,6 +568,8 @@ function CasesTab({ catalog }) {
 
 /**
  * A2UI 文档页签组。
+ * 官网详解已提升为页面顶部独立模块（见 A2uiDemo/index.jsx 的「官网详解」Card），
+ * 与 AGUI 保持一致；此处只保留七份操作型文档。
  * @returns {JSX.Element} 七页签
  */
 export default function A2uiDocs() {

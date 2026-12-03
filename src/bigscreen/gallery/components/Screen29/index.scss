@@ -1,0 +1,857 @@
+/**
+ * Screen29 · 大数据可视化平台（源 29/src/assets/scss + 各 view 的 scoped 样式）
+ * 原页 rem 基准为 flexible.js 的 width/24，1920 稿件下 1rem = 80px；
+ * 画布固定 1920×1080，下列尺寸均已按 ×80 换算为 px，避免依赖宿主 html font-size。
+ * 全部规则收在 .screen-29 命名空间内，keyframes 用 @at-root 隔离命名。
+ */
+.screen-29 {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #d3d6dd;
+  background-color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.2;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  .s29-bg {
+    width: 100%;
+    height: 100%;
+    padding: 16px 16px 0;
+    font-size: 16px;
+    overflow: hidden;
+    background-image: url('/data-viz-gallery/29/src/assets/pageBg.png');
+    background-size: cover;
+    background-position: center center;
+  }
+
+  .s29-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-size: 24px;
+    color: #67e0e3;
+  }
+
+  .s29-host {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ---------------- 第一行：标题与左右装饰 ---------------- */
+  .s29-row1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 50px;
+
+    &__line {
+      width: 33.3%;
+      height: 5px;
+    }
+
+    &__center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    &__arrow {
+      width: 200px;
+      height: 50px;
+      flex-shrink: 0;
+    }
+  }
+
+  .s29-title {
+    position: relative;
+    width: 500px;
+    height: 50px;
+    flex-shrink: 0;
+    text-align: center;
+
+    &__text {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 24px;
+      color: #d3d6dd;
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    &__bottom {
+      position: absolute;
+      bottom: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 250px;
+      height: 8px;
+    }
+  }
+
+  /* ---------------- 第二行：斜角标签 ---------------- */
+  .s29-row2 {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 40px;
+    margin-top: 8px;
+
+    &__group {
+      display: flex;
+      width: 40%;
+    }
+  }
+
+  .s29-tag {
+    position: relative;
+    width: 300px;
+    height: 50px;
+    line-height: 50px;
+    font-size: 18px;
+    text-align: center;
+    background: #0f1325;
+    cursor: pointer;
+    flex-shrink: 0;
+
+    &--wide { width: 500px; }
+    &--blue { background: #1a5cd7; }
+    &--right { transform: skewX(45deg); }
+    &--left { transform: skewX(-45deg); }
+
+    &__text {
+      display: inline-block;
+    }
+
+    &--right &__text { transform: skewX(-45deg); }
+    &--left &__text { transform: skewX(45deg); }
+
+    &__before,
+    &__after {
+      position: absolute;
+      top: 0;
+      width: 50px;
+      height: 50px;
+      background: #0f1325;
+    }
+
+    &--right &__before {
+      left: -25px;
+      transform: skewX(-45deg);
+    }
+
+    &--left &__after {
+      right: -25px;
+      transform: skewX(45deg);
+    }
+  }
+
+  .s29-row2__group:first-child .s29-tag:first-child { margin-left: 24px; }
+  .s29-row2__group:first-child .s29-tag:last-child { margin-left: 16px; }
+  .s29-row2__group:last-child .s29-tag:first-child { margin-right: 16px; }
+  .s29-row2__group:last-child .s29-tag:last-child { margin-right: 24px; }
+
+  .s29-blue { color: #257dff; }
+  .s29-bold { font-weight: bold; }
+  .s29-yellow { color: yellowgreen; }
+
+  /* ---------------- 主体网格 ---------------- */
+  .s29-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    margin-top: 16px;
+  }
+
+  .s29-content {
+    display: grid;
+    grid-template-columns: 2fr 3fr 5fr 3fr 2fr;
+    height: 410px;
+
+    &__cell {
+      min-width: 0;
+
+      > .s29-border { height: 100%; }
+    }
+  }
+
+  .s29-bottom {
+    display: grid;
+    grid-template-columns: repeat(2, 50%);
+    height: 520px;
+    margin-top: 10px;
+
+    > .s29-border { height: 100%; }
+  }
+
+  /* ---------------- DataV 边框盒自实现 ---------------- */
+  .s29-border {
+    position: relative;
+    width: 100%;
+    background: linear-gradient(180deg, rgba(19, 25, 47, 0.55), rgba(19, 25, 47, 0.28));
+
+    &__body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    &__corner {
+      position: absolute;
+      z-index: 2;
+      width: 18px;
+      height: 18px;
+      border: 0 solid #3f7fd8;
+
+      &--tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
+      &--tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
+      &--bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
+      &--br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
+    }
+
+    &__dot {
+      position: absolute;
+      z-index: 3;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #67e0e3;
+
+      &--tl { top: 2px; left: 2px; }
+      &--br { right: 2px; bottom: 2px; }
+    }
+
+    &__edge {
+      position: absolute;
+      z-index: 2;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #2fa8d8, transparent);
+
+      &--top { top: 0; }
+      &--bottom { bottom: 0; }
+    }
+
+    &--13 &__corner {
+      width: 22px;
+      height: 22px;
+      border-color: #2fa8d8;
+    }
+  }
+
+  /* ---------------- 通用面板标题 ---------------- */
+  .s29-panel-title {
+    display: flex;
+    align-items: center;
+    height: 38px;
+    padding: 8px 0 0 16px;
+
+    span {
+      font-size: 16px;
+      color: #c3cbde;
+    }
+  }
+
+  .s29-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .s29-panel-title__group {
+    display: flex;
+    align-items: center;
+  }
+
+  .s29-panel-title__deco {
+    position: relative;
+    top: -3px;
+    width: 100px;
+    height: 20px;
+  }
+
+  /* ---------------- DataV 装饰自实现 ---------------- */
+  .s29-deco10 {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &__line {
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(86, 138, 234, 0), #568aea 50%, rgba(86, 138, 234, 0));
+    }
+
+    &__mid {
+      position: absolute;
+      width: 60px;
+      height: 12px;
+    }
+
+    &--reverse { transform: rotateY(180deg); }
+  }
+
+  .s29-deco8 {
+    width: 200px;
+    height: 50px;
+
+    svg { display: block; width: 100%; height: 100%; }
+    &--reverse { transform: rotateY(180deg); }
+  }
+
+  .s29-deco6 {
+    position: relative;
+    width: 250px;
+    height: 8px;
+    overflow: hidden;
+
+    &__line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background-size: 200% 100%;
+    }
+
+    &__line--a {
+      top: 1px;
+      background-image: linear-gradient(90deg, #50e3c2, #67a1e5, #50e3c2);
+      animation: screen29-deco6 3s linear infinite;
+    }
+
+    &__line--b {
+      bottom: 1px;
+      background-image: linear-gradient(90deg, #67a1e5, #50e3c2, #67a1e5);
+      animation: screen29-deco6 4s linear infinite reverse;
+    }
+
+    &__glow {
+      position: absolute;
+      top: 0;
+      left: -40px;
+      width: 40px;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.6);
+      filter: blur(4px);
+      animation: screen29-glow 3s linear infinite;
+    }
+  }
+
+  .s29-deco1,
+  .s29-deco3 {
+    display: block;
+    width: 100px;
+    height: 20px;
+  }
+
+  .s29-deco2 {
+    position: relative;
+    width: 5px;
+    height: 100%;
+    overflow: hidden;
+    background: rgba(86, 138, 234, 0.25);
+
+    &__core {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent, #4fc1ff, transparent);
+    }
+
+    &__flow {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 40%;
+      background: linear-gradient(180deg, transparent, #7ff0ff, transparent);
+      animation: screen29-deco2 3s linear infinite;
+    }
+  }
+
+  /* ---------------- 数字翻牌 / 水位 / 榜单 / 胶囊图 ---------------- */
+  .s29-flop {
+    display: inline-flex;
+    align-items: baseline;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+
+    &__digits {
+      font-size: 24px;
+      color: #3fc0fb;
+      letter-spacing: 1px;
+      text-shadow: 0 0 8px rgba(63, 192, 251, 0.8);
+    }
+
+    &__prefix {
+      margin-right: 4px;
+      font-size: 20px;
+      color: #ffc107;
+    }
+  }
+
+  .s29-water {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 120px;
+
+    &__ball {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      overflow: hidden;
+      border: 2px solid rgba(63, 192, 251, 0.7);
+      border-radius: 20%;
+      background: rgba(8, 20, 50, 0.9);
+      box-shadow: inset 0 0 20px rgba(63, 192, 251, 0.3);
+    }
+
+    &__wave {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: -9px;
+        left: 0;
+        width: 200%;
+        height: 18px;
+        background-image: radial-gradient(ellipse at 50% 100%, rgba(255, 255, 255, 0.5) 40%, transparent 42%);
+        background-size: 40px 18px;
+        animation: screen29-wave 3s linear infinite;
+      }
+
+      &--back {
+        background: rgba(63, 192, 251, 0.35);
+      }
+
+      &--front {
+        background: rgba(32, 152, 255, 0.55);
+
+        &::before { animation-duration: 2s; animation-direction: reverse; }
+      }
+    }
+
+    &__value {
+      position: absolute;
+      top: 32%;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 20px;
+      color: #fff;
+      text-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+    }
+
+    &__sub {
+      position: absolute;
+      top: 58%;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 12px;
+      color: #bfe8ff;
+    }
+  }
+
+  .s29-ranking {
+    height: 220px;
+    padding-top: 8px;
+    overflow: hidden;
+
+    &__row {
+      display: flex;
+      align-items: center;
+      height: 34px;
+      font-size: 13px;
+    }
+
+    &__no {
+      width: 20px;
+      height: 20px;
+      margin-right: 8px;
+      border-radius: 50%;
+      background: #2a4a80;
+      line-height: 20px;
+      font-size: 12px;
+      text-align: center;
+
+      &--1 { background: #e6b422; color: #000; }
+      &--2 { background: #9aa5b5; color: #000; }
+      &--3 { background: #b87333; color: #000; }
+    }
+
+    &__name { width: 64px; color: #d3d6dd; }
+
+    &__track {
+      flex: 1;
+      height: 8px;
+      overflow: hidden;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    &__bar {
+      display: block;
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #2a6fd8, #3fd0e8);
+      transition: width 0.6s ease;
+    }
+
+    &__value {
+      width: 50px;
+      color: #67e0e3;
+      text-align: right;
+    }
+  }
+
+  .s29-board {
+    width: 270px;
+    height: 342px;
+
+    &__header,
+    &__row {
+      display: grid;
+      grid-template-columns: 50px 1fr 1fr 1fr;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    &__header {
+      height: 35px;
+      background: #0f1325;
+      color: #5cd9e8;
+    }
+
+    &__row {
+      height: 43px;
+
+      &.is-even { background: #171c33; }
+    }
+
+    &__index { color: #9aa5b5; text-align: center; }
+    &__up { color: #33cea0; }
+    &__down { color: #ff5722; }
+  }
+
+  .s29-capsule {
+    height: 160px;
+
+    &__row {
+      display: flex;
+      align-items: center;
+      height: 30px;
+      font-size: 13px;
+    }
+
+    &__label {
+      width: 48px;
+      margin-right: 8px;
+      color: #c3cbde;
+      text-align: right;
+    }
+
+    &__track {
+      flex: 1;
+      height: 14px;
+      overflow: hidden;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    &__fill {
+      display: block;
+      height: 100%;
+      border-radius: 7px;
+      background: #37a2da;
+
+      &--1 { background: #37a2da; }
+      &--2 { background: #32c5e9; }
+      &--3 { background: #9fe6b8; }
+      &--4 { background: #ffdb5c; }
+      &--5 { background: #ff9f7f; }
+      &--6 { background: #8378ea; }
+    }
+
+    &__value {
+      width: 36px;
+      color: #67e0e3;
+      text-align: right;
+    }
+  }
+
+  /* ---------------- 7 个子视图 ---------------- */
+  .s29-center {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+
+    &__up {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      width: 100%;
+    }
+
+    &__num-item {
+      width: 32%;
+      height: 70px;
+      margin-top: 8px;
+      padding-top: 16px;
+      border-radius: 5px;
+      background: rgba(19, 25, 47, 0.6);
+    }
+
+    &__num-title {
+      margin-left: 24px;
+      color: #257dff;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    &__num-value { margin-top: 4px; }
+
+    &__down {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      height: 255px;
+      padding: 6px 4px 0;
+    }
+
+    &__ranking {
+      width: 59%;
+      padding: 10px;
+      border-radius: 5px;
+      background: rgba(19, 25, 47, 0.6);
+    }
+
+    &__percent {
+      display: flex;
+      flex-wrap: wrap;
+      width: 40%;
+    }
+
+    &__percent-item {
+      width: 50%;
+      height: 120px;
+      border-radius: 5px;
+      background: rgba(19, 25, 47, 0.6);
+      text-align: center;
+    }
+
+    &__percent-label {
+      display: block;
+      margin-top: 7px;
+      font-size: 13px;
+    }
+
+    &__water { width: 100%; }
+  }
+
+  .s29-rate-chart {
+    width: 120px;
+    height: 100px;
+  }
+
+  .s29-left1 {
+    height: 410px;
+    min-width: 300px;
+    padding: 16px;
+
+    &__inner {
+      height: 385px;
+      border-radius: 10px;
+      background: rgba(19, 25, 47, 0.6);
+    }
+
+    &__chart {
+      display: flex;
+      justify-content: center;
+    }
+
+    &__chart-dom {
+      width: 260px;
+      height: 220px;
+    }
+
+    &__bottom {
+      display: flex;
+      flex-wrap: wrap;
+      padding: 0 10px;
+    }
+
+    &__data-item {
+      position: relative;
+      width: 50%;
+      color: #d3d6dd;
+      text-align: center;
+    }
+
+    &__data-line {
+      margin-top: 6px;
+
+      .s29-flop__digits { font-size: 28px; }
+    }
+
+    &__data-text {
+      font-size: 13px;
+      color: #c3cbde;
+    }
+  }
+
+  .s29-left2 {
+    height: 410px;
+    min-width: 300px;
+    padding: 16px;
+
+    &__inner {
+      height: 385px;
+      overflow: hidden;
+      border-radius: 10px;
+      background: rgba(19, 25, 47, 0.6);
+    }
+
+    &__chart {
+      display: flex;
+      justify-content: center;
+    }
+
+    &__chart-dom {
+      width: 330px;
+      height: 330px;
+    }
+  }
+
+  .s29-right1 {
+    height: 410px;
+    min-width: 300px;
+    padding: 16px;
+
+    &__inner {
+      height: 385px;
+      border-radius: 10px;
+      background: rgba(19, 25, 47, 0.6);
+    }
+
+    &__body {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+    }
+  }
+
+  .s29-right2 {
+    height: 400px;
+    min-width: 300px;
+    padding: 5px;
+
+    &__inner {
+      height: 405px;
+      padding: 5px;
+      border-radius: 10px;
+      background: rgba(19, 25, 47, 0.6);
+    }
+
+    &__title {
+      color: #c3cbde;
+      font-size: 16px;
+    }
+
+    &__body { margin-top: 8px; }
+
+    &__radar {
+      width: 260px;
+      height: 208px;
+      margin: 0 auto;
+    }
+  }
+
+  .s29-bottom-left {
+    height: 520px;
+    min-width: 300px;
+    padding: 24px 16px;
+
+    &__inner {
+      height: 485px;
+      border-radius: 10px;
+      background: rgba(19, 25, 47, 0.6);
+    }
+
+    &__chart {
+      width: 900px;
+      height: 430px;
+      margin: 0 auto;
+    }
+  }
+
+  .s29-bottom-right {
+    position: relative;
+    height: 520px;
+    min-width: 300px;
+    padding: 16px 16px 0;
+
+    &__inner {
+      position: relative;
+      height: 495px;
+      border-radius: 10px;
+      background: rgba(19, 25, 47, 0.6);
+    }
+
+    &__chart {
+      width: 900px;
+      height: 440px;
+      margin: 0 auto;
+    }
+
+    &__deco {
+      position: absolute;
+      top: 20px;
+      right: 10px;
+      width: 5px;
+      height: 480px;
+    }
+  }
+
+  @at-root {
+    @keyframes screen29-deco6 {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    @keyframes screen29-glow {
+      0% { left: -40px; }
+      100% { left: 100%; }
+    }
+
+    @keyframes screen29-deco2 {
+      0% { top: -40%; }
+      100% { top: 100%; }
+    }
+
+    @keyframes screen29-wave {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(40px); }
+    }
+  }
+}

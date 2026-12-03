@@ -94,6 +94,25 @@
   50% { opacity: 0; }
 }
 
+/* 「处理过程」区块：默认收起，展开后是一组虚线卡片 */
+.agui-process {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--c-border, #d9d9d9);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.7rem;
+  }
+}
+
 .agui-step {
   align-self: flex-start;
   font-size: 0.72rem;
@@ -294,48 +313,30 @@
   }
 }
 
-/* ——— 对话式问答（输入 → 事件流） ——— */
+/* ——— 对话式问答（输入 → 事件流） ———
+   外壳由 chat-shell.scss 提供（头部 / 可滚动消息区 / 底部输入区），
+   这里只负责 AG-UI 专属的轮次排版与内嵌卡片。 */
 .agui-chat {
-  &__examples {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 8px;
+  &__shell {
+    /* 聊天窗口比协议页的内容区更高：对话是这一页的主角 */
+    --chat-shell-h: 620px;
   }
 
-  &__chip {
-    cursor: pointer;
-    margin-inline-end: 0;
-    transition: transform 0.15s ease;
-
-    &:hover {
-      transform: translateY(-1px);
-    }
-  }
-
-  /* 对话区：限高滚动，流式输出时才不会把整页顶下去 */
+  /* 消息流：包一层是为了拿到滚动容器（ChatShell 的 body 也可滚，
+     但这里需要自己控制「跟随到底部」的滚动行为） */
   &__stream {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    max-height: 460px;
-    padding: 6px 4px 6px 0;
-    overflow-y: auto;
-    scrollbar-width: thin;
+    gap: 18px;
+    flex: 1 1 auto;
+    min-height: 0;
   }
 
+  /* 一轮问答：用户气泡 + 助手气泡 + 可能的上下文提示条 */
   &__turn {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding-bottom: 10px;
-    border-bottom: 1px dashed var(--c-border-soft, #f0f0f0);
-
-    &:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
   }
 
   /* 产物卡：与自动播放区的产物渲染区同一套视觉 */
@@ -346,13 +347,47 @@
     padding: 8px 10px;
     border-radius: 10px;
     border: 1px solid var(--c-border-soft, #f0f0f0);
+    background: var(--c-bg-soft, #fafafa);
+  }
+
+  /* 助手头像里的字母 */
+  &__glyph {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* ——— 历史记录抽屉：一轮问答的上下对照 ——— */
+.agui-chat {
+  &__context {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-self: flex-start;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: var(--c-bg-soft, #fafafa);
+    border: 1px dashed var(--c-border-soft, #f0f0f0);
+  }
+
+  &__historyrow {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--c-border-soft, #f0f0f0);
     background: var(--c-card, #fff);
   }
 
-  &__meta {
+  &__historyq,
+  &__historya {
     display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 0.82rem;
+    line-height: 1.55;
   }
 }

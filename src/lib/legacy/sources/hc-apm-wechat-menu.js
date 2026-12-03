@@ -1,0 +1,39 @@
+/**
+ * lib/legacy/sources/ · hc-apm-wechat-menu 的脱敏原始源码索引（生成物，勿手改）
+ * ===============================================================
+ * 采集自存量项目 hc-apm-wechat-menu，正文已在扫描阶段完成脱敏。
+ * 共 3 个模块带源码片段。
+ *
+ * ⚠ 由 scripts/legacy-sources.mjs 生成；改数据请改扫描器后重跑。
+ */
+export const PROJECT_SOURCES = [
+  {
+    "name": "index.js",
+    "label": "首页 / 工作台",
+    "dir": "index.js",
+    "file": "index.js",
+    "lang": "js",
+    "lines": 149,
+    "code": "const request = require('superagent')\nconst fs = require('fs')\nconst { accounts } = require('./menu.config')\n\nconst [, , env, cmd] = process.argv\n\nif (cmd && env && accounts[env]) {\n  const { appid, secret, menu } = accounts[env]\n  let tags, conditionalmenu\n\n  const wx = {\n    token: `https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&appid=${appid}&secret=${secret}`,\n    createMenu: `https://api.weixin.qq.com/cgi-bin/menu/create?access_token=`,\n    createAdditional: `https://api.weixin.qq.com/cgi-bin/menu/addconditional?access_token=`,\n    delAdditional: `https://api.weixin.qq.com/cgi-bin/menu/delconditional?access_token=`,\n    getMenu: `https://api.weixin.qq.com/cgi-bin/menu/get?access_token=`,\n    getTags: `https://api.weixin.qq.com/cgi-bin/tags/get?access_token=`,\n  }\n\n  const hasMatchRule = async menu => {\n    const updateTagId = () => tags.forEach(tag => {\n      if (tag.name === menu.matchrule['group_id']) {\n        menu.matchrule['group_id'] = tag.id\n      }\n    })\n\n    if (menu.matchrule) {\n      if (Array.isArray(tags) && menu.matchrule['group_id']) {\n        updateTagId()\n      }\n      return true\n    } else {\n      return false\n    }\n  }\n\n  const createMenu = async () => {\n    const token = await getToken()\n\n    const create = async data => {\n      const url = await hasMatchRule(data) ? wx.createAdditional : wx.createMenu\n      console.log('menus: ' + JSON.stringify(data, null, 2))\n      const res = await request.post(url + token, data)\n      console.log('create menus done, result: ' + JSON.stringify(res.body))\n    }\n\n    const delMenu = async data => {\n      const { menuid } = data\n      console.log('deleting menuid: ', menuid)\n      const res = await request.post(wx.delAdditional + token, { menuid })\n      console.log('del additional menu, result: ' + JSON.stringify(res.body))\n    }\n\n    if (Array.isArray(menu)) {\n\n      if (Array.isArray(conditionalmenu)) {\n        conditionalmenu.forEach(async item => await delMenu(item))\n      }\n\n      menu.forEach(async data => {"
+  },
+  {
+    "name": "menu.config.js",
+    "label": "配置中心",
+    "dir": "menu.config.js",
+    "file": "menu.config.js",
+    "lang": "js",
+    "lines": 282,
+    "code": "\nconst apm_server = {\n  mdfy: \"https://geapm.nmgmzdxfsyy.com\",\n  app_demo: \"http://www.gehcmyasset.com\",\n  acct_sit: \"https://apm-acct-sit.internal-cloud.cn\",\n  hkb_prod: \"https://apm-hkb.internal-cloud.cn\",\n  acct_uat: \"https://apm-acct-uat.internal-cloud.cn\",\n  dev: \"http://apm-dev.hcdigital.com.cn\",\n  sit: \"http://apm.hcdigital.com.cn\",\n  uat: \"http://apm-uat.hcdigital.com.cn\",\n  stg: \"https://apm-acct-stg.internal-cloud.cn\",\n  stg_ib: \"https://apm-ib-stg.internal-cloud.cn\",\n  pre: \"https://apm-acct-preprd.gehcedison.cn\",\n  pre_ib: \"https://apm-ib-preprd.gehcedison.cn\",\n  prod: \"https://hcapm.internal-cloud.cn\",\n  prod_189: \"https://hcapm.indcloud189.com\",\n  prod_ib_interal: \"https://apm.internal-cloud.cn\",\n  prod_ib: \"https://apm.internal-cloud.cn\",\n  uni: \"https://am.unihealths.com\",\n  uni_test: \"https://amtest.universalmsm.com\",\n  india_sr: \"http://myassetindemo.apps.ge.com\",\n  yuannei_dev: \"https://apm-yuannei-dev.internal-cloud.cn\",\n}\n\nconst stg_buttons = [\n  { type: \"view\", name: \"扫一扫\", url: \"/wx/scanqrcode\" },\n  { type: \"view\", name: \"微工作台\", url: \"/wx\" },\n  {\n    name: \"学以致用\",\n    sub_button: [\n      { type: \"view\", name: \"智学堂\", url: apm_server.stg_ib + \"/wx/connectivity/study/studyIndex\" },\n      { type: \"view\", name: \"使用指南\", url: \"https://mp.weixin.qq.com/mp/appmsgalbum?__biz=MzUyNDAxMzM4Ng==&action=getalbum&album_id=2475873036978929666#wechat_redirect\" },\n      { type: \"view\", name: \"联系我们\", url: \"/wx/feedback\" },\n      { type: \"view\", name: \"微学园\", url: \"/wx/edu\" },\n      { type: \"view\", name: \"在线客服\", url: \"https://gehcsservice.gehealthcare.cn/#/pages/GEgzh/customernew\" },\n    ],\n  },\n]\n\nconst prod_buttons = [\n  { type: 'view', name: '扫一扫', url: '/wx/scanqrcode' },\n  { type: 'view', name: '微工作台', url: '/wx' },\n  {\n    name: '学以致用',\n    'sub_button': [\n      { type: \"view\", name: \"智学堂\", url: apm_server.prod_ib + \"/wx/connectivity/study/studyIndex\" },\n      { type: \"view\", name: \"使用指南\", url: \"https://mp.weixin.qq.com/mp/appmsgalbum?__biz=MzUyNDAxMzM4Ng==&action=getalbum&album_id=2475873036978929666#wechat_redirect\" },\n      { type: 'view', name: '联系我们', url: '/wx/feedback' },\n      { type: 'view', name: '微学园', url: '/wx/edu' },\n      { type: \"view\", name: \"在线客服\", url: \"https://gehcsservice.gehealthcare.cn/#/pages/GEgzh/customernew\" },\n    ]\n  }\n]\n\nconst pre_buttons = [\n  { type: 'view', name: '扫一扫', url: '/wx/scanqrcode' },\n  { type: 'view', name: '微工作台', url: '/wx' },\n  {\n    name: '学以致用',\n    'sub_button': ["
+  },
+  {
+    "name": "qy.js",
+    "label": "qy",
+    "dir": "qy.js",
+    "file": "qy.js",
+    "lang": "js",
+    "lines": 136,
+    "code": "const request = require('superagent')\nconst fs = require('fs')\nconst { accounts } = require('./menu.config')\n\nconst [, , env, cmd] = process.argv\n\nif (cmd && env && accounts[env]) {\n  const { appid, agentid, secret, menu } = accounts[env]\n  let tags, conditionalmenu\n\n  const wx = {\n    token: agentid\n      ? `https://qyapi.weixin.qq.com/cgi-bin/gettoken?corpid=${appid}&corpsecret=${secret}`\n      : `https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&appid=${appid}&secret=${secret}`,\n    createMenu: agentid\n      ? `https://qyapi.weixin.qq.com/cgi-bin/menu/create?agentid=${agentid}&access_token=`\n      : `https://api.weixin.qq.com/cgi-bin/menu/create?access_token=`,\n    getMenu: agentid\n      ? `https://qyapi.weixin.qq.com/cgi-bin/menu/get?agentid=${agentid}&access_token=`\n      : `https://api.weixin.qq.com/cgi-bin/menu/get?access_token=`,\n    delMenu: `https://qyapi.weixin.qq.com/cgi-bin/menu/delete?agentid=${agentid}&access_token=`,\n\n    createAdditional: `https://api.weixin.qq.com/cgi-bin/menu/addconditional?access_token=`,\n    delAdditional: `https://api.weixin.qq.com/cgi-bin/menu/delconditional?access_token=`,\n    getTags: `https://api.weixin.qq.com/cgi-bin/tags/get?access_token=`,\n  }\n\n  const hasMatchRule = async menu => {\n    const updateTagId = () => tags.forEach(tag => {\n      if (tag.name === menu.matchrule['group_id']) {\n        menu.matchrule['group_id'] = tag.id\n      }\n    })\n\n    if (menu.matchrule) {\n      if (Array.isArray(tags) && menu.matchrule['group_id']) {\n        updateTagId()\n      }\n      return true\n    } else {\n      return false\n    }\n  }\n\n  const createMenu = async () => {\n    const token = await getToken()\n\n    const create = async data => {\n      const url = await hasMatchRule(data) ? wx.createAdditional : wx.createMenu\n      console.log('menus: ' + JSON.stringify(data, null, 2))\n      const res = await request.post(url + token, data)\n      console.log('create menus done, result: ' + JSON.stringify(res.body))\n    }\n\n    const delMenu = async data => {\n      const { menuid } = data\n      console.log('deleting menuid: ', menuid)\n      const res = await request.post(wx.delAdditional + token, { menuid })\n      console.log('del additional menu, result: ' + JSON.stringify(res.body))\n    }"
+  }
+]
+
+export default PROJECT_SOURCES

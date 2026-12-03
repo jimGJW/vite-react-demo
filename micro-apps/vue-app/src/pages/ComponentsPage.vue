@@ -90,6 +90,12 @@
       <el-tabs v-model="activeTab" type="border-card">
         <!-- 表格 -->
         <el-tab-pane label="数据表格" name="table">
+          <div class="btn-row" style="margin-bottom: 10px">
+            <el-button type="primary" :icon="Edit" size="small" @click="openCreateRow">新增记录</el-button>
+            <span style="margin-left: 10px; font-size: 12px; color: var(--el-text-color-secondary)">
+              共 {{ tableData.length }} 条 · 编辑 / 删除会真实改动表格数据
+            </span>
+          </div>
           <el-table :data="tableData" stripe border style="width: 100%">
             <el-table-column prop="name" label="姓名" />
             <el-table-column prop="age" label="年龄" width="100" sortable />
@@ -101,10 +107,10 @@
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="140">
-              <template #default>
-                <el-button type="primary" link size="small">编辑</el-button>
-                <el-button type="danger" link size="small">删除</el-button>
+            <el-table-column label="操作" width="180">
+              <template #default="{ row }">
+                <el-button type="primary" link size="small" @click="openEditRow(row)">编辑</el-button>
+                <el-button type="danger" link size="small" @click="removeRow(row)">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -243,6 +249,33 @@
         </el-tab-pane>
       </el-tabs>
     </el-card>
+
+    <!-- ========== 表格行编辑 / 新增（真实写入 tableData） ========== -->
+    <el-dialog v-model="rowDialog" :title="rowEditing ? '编辑记录' : '新增记录'" width="440px">
+      <el-form :model="rowForm" label-width="80px">
+        <el-form-item label="姓名"><el-input v-model="rowForm.name" /></el-form-item>
+        <el-form-item label="年龄"><el-input-number v-model="rowForm.age" :min="1" :max="120" /></el-form-item>
+        <el-form-item label="部门">
+          <el-select v-model="rowForm.dept" style="width: 100%">
+            <el-option label="研发部" value="研发部" />
+            <el-option label="产品部" value="产品部" />
+            <el-option label="设计部" value="设计部" />
+            <el-option label="市场部" value="市场部" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="状态">
+          <el-select v-model="rowForm.status" style="width: 100%">
+            <el-option label="活跃" value="active" />
+            <el-option label="停用" value="inactive" />
+            <el-option label="待审" value="pending" />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="rowDialog = false">取消</el-button>
+        <el-button type="primary" @click="saveRow">保存</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -256,16 +289,57 @@ import {
   User, Goods, TrendCharts, Timer,
 } from '@element-plus/icons-vue'
 
-/* ========== 表格数据 ========== */
-const tableData = [
+/* ========== 表格数据（响应式：编辑 / 删除 / 新增都真实改这里） ========== */
+const tableData = ref([
   { key: '1', name: '胡彦祖', age: 32, dept: '研发部', status: 'active' },
   { key: '2', name: '李大嘴', age: 28, dept: '产品部', status: 'inactive' },
   { key: '3', name: '王建国', age: 45, dept: '设计部', status: 'active' },
   { key: '4', name: '赵小满', age: 22, dept: '市场部', status: 'pending' },
-]
+])
 
 const statusTagType = (s) => ({ active: 'success', inactive: 'danger', pending: 'warning' }[s] || 'info')
 const statusText = (s) => ({ active: '活跃', inactive: '停用', pending: '待审' }[s] || s)
+
+/* 行编辑 / 新增：真写入 tableData，不是只弹提示 */
+const rowDialog = ref(false)
+const rowEditing = ref(false)
+const rowForm = reactive({ key: '', name: '', age: 28, dept: '研发部', status: 'active' })
+let rowSeq = tableData.value.length + 1
+
+function openCreateRow() {
+  rowEditing.value = false
+  Object.assign(rowForm, { key: '', name: '', age: 28, dept: '研发部', status: 'active' })
+  rowDialog.value = true
+}
+function openEditRow(row) {
+  rowEditing.value = true
+  Object.assign(rowForm, row)
+  rowDialog.value = true
+}
+function saveRow() {
+  if (!rowForm.name.trim()) {
+    ElMessage.warning('姓名不能为空')
+    return
+  }
+  if (rowEditing.value) {
+    const idx = tableData.value.findIndex((r) => r.key === rowForm.key)
+    if (idx >= 0) tableData.value[idx] = { ...rowForm }
+    ElMessage.success('记录已更新')
+  } else {
+    tableData.value.unshift({ ...rowForm, key: String(rowSeq++) })
+    ElMessage.success('记录已新增')
+  }
+  rowDialog.value = false
+}
+async function removeRow(row) {
+  try {
+    await ElMessageBox.confirm(`确认删除「${row.name}」？`, '删除确认', { type: 'warning' })
+    tableData.value = tableData.value.filter((r) => r.key !== row.key)
+    ElMessage.success('记录已删除')
+  } catch {
+    ElMessage.info('已取消')
+  }
+}
 
 /* ========== 表单 ========== */
 const formRef = ref(null)
@@ -286,7 +360,16 @@ const dateVal = ref('')
 const submitForm = async () => {
   try {
     await formRef.value.validate()
-    ElMessage.success('提交成功')
+    /* 真写入表格：表单提交是「新增一条记录」，不是只弹提示 */
+    const deptText = { dev: '研发部', pd: '产品部', design: '设计部' }[form.dept] || '未分配'
+    tableData.value.unshift({
+      key: String(rowSeq++),
+      name: form.name,
+      age: 28,
+      dept: deptText,
+      status: 'active',
+    })
+    ElMessage.success(`已新增记录：${form.name}`)
   } catch {
     ElMessage.warning('表单校验失败')
   }
@@ -320,12 +403,18 @@ const notify = (type) => ElNotification[type]({
 
 const confirmBox = async () => {
   try {
-    await ElMessageBox.confirm('此操作将永久删除该文件，是否继续？', '温馨提示', {
+    await ElMessageBox.confirm('此操作将删除表格最后一条记录，是否继续？', '温馨提示', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning',
     })
-    ElMessage.success('删除成功')
+    /* 真删：从表格移除最后一条，而不是只弹「删除成功」 */
+    if (!tableData.value.length) {
+      ElMessage.info('表格已无记录可删除')
+      return
+    }
+    const removed = tableData.value.pop()
+    ElMessage.success(`已删除：${removed.name}`)
   } catch {
     ElMessage.info('已取消')
   }
@@ -339,7 +428,8 @@ const promptBox = async () => {
       inputPattern: /\S+/,
       inputErrorMessage: '项目名称不能为空',
     })
-    ElMessage.success(`已创建：${value}`)
+    tableData.value.unshift({ key: String(rowSeq++), name: value, age: 28, dept: '未分配', status: 'pending' })
+    ElMessage.success(`已创建记录：${value}`)
   } catch {
     ElMessage.info('已取消')
   }

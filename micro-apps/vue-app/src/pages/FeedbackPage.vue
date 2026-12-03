@@ -6,8 +6,8 @@
     </header>
 
     <!-- Message -->
-    <section class="fb-card">
-      <h3>ElMessage · 轻提示</h3>
+    <el-card class="fb-card" shadow="never">
+      <template #header><span class="fb-card__title">ElMessage · 轻提示</span></template>
       <p class="fb-desc">自动消失的顶部提示，适合「操作结果」这类一次性反馈。</p>
       <div class="fb-row">
         <el-button type="success" @click="msg('success')">成功</el-button>
@@ -17,11 +17,11 @@
         <el-button @click="batchMsgs">连发 3 条（验证分组）</el-button>
         <el-button :loading="hanging" @click="hang">长耗时提示（可关闭）</el-button>
       </div>
-    </section>
+    </el-card>
 
     <!-- Notification -->
-    <section class="fb-card">
-      <h3>ElNotification · 通知</h3>
+    <el-card class="fb-card" shadow="never">
+      <template #header><span class="fb-card__title">ElNotification · 通知</span></template>
       <p class="fb-desc">右上角卡片通知，支持标题 / 内容 / 时长 / 点击回调。</p>
       <div class="fb-row">
         <el-button @click="notify('info')">普通通知</el-button>
@@ -29,11 +29,11 @@
         <el-button @click="notify('warning')">警告通知</el-button>
         <el-button @click="notify('error')">错误通知（不自动关闭）</el-button>
       </div>
-    </section>
+    </el-card>
 
     <!-- MessageBox -->
-    <section class="fb-card">
-      <h3>ElMessageBox · 模态确认</h3>
+    <el-card class="fb-card" shadow="never">
+      <template #header><span class="fb-card__title">ElMessageBox · 模态确认</span></template>
       <p class="fb-desc">破坏性操作一律走「二次确认」，并区分 confirm / prompt / alert 三种形态。</p>
       <div class="fb-row">
         <el-button @click="confirmDelete">删除确认（返回结果）</el-button>
@@ -44,11 +44,11 @@
       <div class="fb-row">
         <span class="m-chip m-chip--info">最近操作：{{ confirmResult }}</span>
       </div>
-    </section>
+    </el-card>
 
     <!-- Loading / Progress -->
-    <section class="fb-card">
-      <h3>Loading · Progress · Skeleton</h3>
+    <el-card class="fb-card" shadow="never">
+      <template #header><span class="fb-card__title">Loading · Progress · Skeleton</span></template>
       <p class="fb-desc">加载态三种粒度：整区遮罩（Loading）、进度条（Progress）、骨架屏（Skeleton）。</p>
       <div class="fb-grid">
         <div v-loading="loadingArea" class="fb-box" element-loading-text="正在加载区块数据…">
@@ -74,11 +74,11 @@
           </template>
         </div>
       </div>
-    </section>
+    </el-card>
 
     <!-- Empty / Result / Alert -->
-    <section class="fb-card">
-      <h3>Empty · Result · Alert</h3>
+    <el-card class="fb-card" shadow="never">
+      <template #header><span class="fb-card__title">Empty · Result · Alert</span></template>
       <div class="fb-grid">
         <div class="fb-box">
           <div class="fb-box__title">Empty</div>
@@ -107,23 +107,23 @@
         <el-alert title="警告：该楼栋有 2 个房间处于告警态" type="warning" show-icon />
         <el-alert title="错误：网关超时，请检查网络" type="error" show-icon description="TraceId: vue-app-9f3c2a" />
       </div>
-    </section>
+    </el-card>
 
     <!-- 自研 toast 对照 -->
-    <section class="fb-card">
-      <h3>对照：自研 useToast（不依赖 UI 库）</h3>
+    <el-card class="fb-card" shadow="never">
+      <template #header><span class="fb-card__title">对照：自研 useToast（不依赖 UI 库）</span></template>
       <p class="fb-desc">同一个提示诉求，用组合式函数 + 20 行 CSS 也能做到，便于整体搬迁到别的工程。</p>
       <div class="fb-row">
-        <button class="m-btn" type="button" @click="toast.info('自研 toast：普通提示')">info</button>
-        <button class="m-btn m-btn--primary" type="button" @click="toast.success('自研 toast：操作成功')">success</button>
-        <button class="m-btn" type="button" @click="toast.error('自研 toast：请求失败')">error</button>
+        <el-button size="small" @click="toast.info('自研 toast：普通提示')">info</el-button>
+        <el-button size="small" type="primary" @click="toast.success('自研 toast：操作成功')">success</el-button>
+        <el-button size="small" @click="toast.error('自研 toast：请求失败')">error</el-button>
       </div>
       <ul class="fb-toasts">
         <li v-for="t in toast.items.value" :key="t.id" class="m-chip" :class="`m-chip--${toastTone(t.type)}`">
           {{ t.text }}
         </li>
       </ul>
-    </section>
+    </el-card>
   </div>
 </template>
 
@@ -198,9 +198,9 @@ const alertOnly = () => {
 const customHtml = async () => {
   try {
     await ElMessageBox.confirm(
-      '<div style="line-height:1.8;font-size:13px;color:#606266">'
+      '<div style="line-height:1.8;font-size:13px;color:var(--el-text-color-regular)">'
       + '本次将同步以下内容：<br/>· 房间基础信息（128 条）<br/>· 阈值配置（36 条）<br/>'
-      + '<span style="color:#f56c6c">· 告警规则（5 条，覆盖后将无法回滚）</span></div>',
+      + '<span style="color:var(--el-color-danger)">· 告警规则（5 条，覆盖后将无法回滚）</span></div>',
       '同步确认',
       { dangerouslyUseHTMLString: true, type: 'warning', confirmButtonText: '确认同步' },
     )
@@ -223,18 +223,48 @@ const toastTone = (type) => ({ info: 'info', success: 'ok', warn: 'warn', error:
 
 <style scoped>
 .fb-page { padding: 20px 24px 44px; }
-.fb-card {
-  border: 1px solid #e4e7ed; border-radius: 10px;
-  padding: 16px 18px; margin-bottom: 14px; background: #fff;
+.fb-card { margin-bottom: 14px; }
+.fb-card :deep(.el-card__header) {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
-.fb-card h3 { margin: 0 0 4px; font-size: 15px; color: #303133; }
-.fb-desc { margin: 0 0 12px; font-size: 12.5px; color: #909399; line-height: 1.7; }
-.fb-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.fb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.fb-card :deep(.el-card__body) { padding: 16px 18px; }
+.fb-card__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+.fb-desc {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: var(--el-text-color-secondary);
+  line-height: 1.7;
+}
+.fb-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.fb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.fb-grid > * { min-width: 0; }
 .fb-box {
-  border: 1px solid #f0f2f5; border-radius: 8px; padding: 12px 14px; background: #fcfdff;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: var(--el-fill-color-lighter);
   min-height: 120px;
+  min-width: 0;
 }
-.fb-box__title { font-size: 12.5px; font-weight: 600; color: #606266; margin-bottom: 8px; }
+.fb-box__title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--el-text-color-regular);
+  margin-bottom: 8px;
+}
 .fb-toasts { list-style: none; margin: 10px 0 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+
+@media (max-width: 720px) {
+  .fb-page { padding: 12px 12px 32px; }
+  .fb-card :deep(.el-card__body) { padding: 12px; }
+}
 </style>

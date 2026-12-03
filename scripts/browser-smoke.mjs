@@ -17,10 +17,12 @@ import { spawn, execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { requestBrowserLaunch, resolveBrowser } from './lib/browser-gate.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const BASE = (process.env.BASE_URL || 'http://localhost:5173').replace(/\/$/, '')
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const CHROME = resolveBrowser()
+requestBrowserLaunch('站点页面 冒烟')
 const DEBUG_PORT = Number(process.env.CDP_PORT || 9333)
 const SESSION_KEY = 'starfleet.session'
 /** 单页最长等待（ms）：lazy 页面要下载 chunk，太短会误判 */
@@ -44,6 +46,22 @@ function parseRoutes() {
   for (const p of rel) if (p !== '*') routes.push(`/${p}`)
   for (const p of abs) if (p !== '/*') routes.push(p)
   return [...new Set(routes)].sort()
+}
+
+/* 只跑指定路由：ROUTES=legacy,trilogy 用逗号分隔做前缀/精确匹配。
+   全量 88 路由每轮要 20+ 分钟，改完一个页面时用它做定向回归快得多。
+   不设该变量时行为与原来完全一致（跑全量）。 */
+function filterRoutes(routes) {
+  const raw = process.env.ROUTES
+  if (!raw) return routes
+  const wanted = raw.split(',').map((s) => s.trim()).filter(Boolean)
+  if (!wanted.length) return routes
+  const hit = routes.filter((r) => wanted.some((w) => r === w || r.startsWith(w)))
+  if (!hit.length) {
+    console.error(`ROUTES=${raw} 没有匹配到任何路由（可用：${routes.join(' ')}）`)
+    process.exit(1)
+  }
+  return hit
 }
 
 /* ---------- 2. 极简 CDP 客户端 ---------- */
@@ -152,7 +170,7 @@ function launchChrome() {
 }
 
 /* ---------- 4. 主流程 ---------- */
-const routes = parseRoutes()
+const routes = filterRoutes(parseRoutes())
 if (!routes.length) {
   console.error('未能从 src/App.jsx 解析出任何路由，脚本中止')
   process.exit(1)

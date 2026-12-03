@@ -7,9 +7,10 @@
  * 关键约定：经 createPortal 挂到 document.body；键盘交互全局监听（焦点无关）。
  * 依赖/插件：react、react-dom（createPortal）、@i18n；零第三方 UI 依赖。
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useI18n } from '@i18n/index.js'
+import { matchHotkey } from './hotkey.js'
 import './CommandPalette.scss'
 
 // 搜索框左侧的放大镜图标（内联 SVG，避免引入图标库）
@@ -100,19 +101,43 @@ function matchCommand(query, command) {
  *        `action(command)` 回调，回车或点击时触发。
  * @param {string} [props.placeholder='搜索命令…'] 搜索框占位符
  * @param {function} [props.onClose] 面板关闭后回调（不传则忽略）
+ * @param {boolean} [props.open] 受控开关：传了即由外部决定开合（不传则组件自管状态）
+ * @param {function} [props.onOpenChange] 开合状态变化回调（受控模式下由外部接管）
+ * @param {{key?:string,mod?:boolean,shift?:boolean}} [props.hotkey]
+ *        唤起快捷键。默认 `{key:'k', mod:true, shift:false}`（⌘/Ctrl+K）；
+ *        传 `{key:'k', mod:true, shift:true}` 即变成 ⌘⇧K，与默认键位互不干扰。
  */
 export default function CommandPalette({
   commands = [],
   placeholder,
   onClose,
+  open: openProp,
+  onOpenChange,
+  hotkey,
 }) {
   const { t } = useI18n()
-  const [open, setOpen] = useState(false)
+  const [innerOpen, setInnerOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const inputRef = useRef(null)
   const listRef = useRef(null)
   const searchPlaceholder = placeholder ?? t('palette.component.placeholder')
+
+  /* 受控 / 非受控两种模式：传了 open 就由外部决定开合，否则组件自管 */
+  const controlled = openProp !== undefined
+  const open = controlled ? openProp : innerOpen
+  const openRef = useRef(open)
+  useEffect(() => {
+    openRef.current = open
+  }, [open])
+
+  /* 开合收口：受控模式下只通知外部，不动内部状态。
+     注意：这里不能读 ref —— setOpen 会被渲染期创建的 onClick 闭包调用，
+     触发 react-hooks/refs 规则（渲染期不得间接读 ref）。 */
+  const setOpen = useCallback((v) => {
+    if (!controlled) setInnerOpen(v)
+    onOpenChange?.(v)
+  }, [controlled, onOpenChange])
 
   // 用 ref 保存最新的 onClose，避免键盘 effect 因回调引用变化频繁重建
   const onCloseRef = useRef(onClose)
@@ -120,26 +145,34 @@ export default function CommandPalette({
     onCloseRef.current = onClose
   }, [onClose])
 
-  // 全局 Cmd/Ctrl + K 唤起 / 切换
+  /* 快捷键配置走 ref：父组件传对象字面量也不会导致监听反复重建 */
+  const hotkeyRef = useRef(hotkey)
   useEffect(() => {
-    // 快捷键处理：命中 Cmd/Ctrl+K 时阻止默认行为并切换面板开合
+    hotkeyRef.current = hotkey
+  }, [hotkey])
+
+  // 全局快捷键唤起 / 切换（默认 ⌘/Ctrl+K；shift 严格匹配，⌘⇧K 归定位器专用）
+  useEffect(() => {
+    // 快捷键处理：命中配置的组合键时阻止默认行为并切换面板开合
     const handler = (e) => {
-      if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+      if (matchHotkey(e, hotkeyRef.current)) {
         e.preventDefault()
-        setOpen((v) => !v)
+        setOpen(!openRef.current)
       }
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [])
+  }, [setOpen])
+
+
 
   // 关闭面板的统一收口：重置查询与选中项，下次打开即全新状态
   // （避免在 effect 中同步 setState 触发级联渲染；onClose 调用留在事件/effect 中）
-  const closePalette = () => {
+  const closePalette = useCallback(() => {
     setOpen(false)
     setQuery('')
     setActiveIndex(0)
-  }
+  }, [setOpen])
 
   // 打开时聚焦输入框（状态已在关闭时重置）
   useEffect(() => {
@@ -206,7 +239,7 @@ export default function CommandPalette({
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [open, filtered, activeIdx])
+  }, [open, filtered, activeIdx, closePalette])
 
   // 滚动 active 项到可见区
   useEffect(() => {

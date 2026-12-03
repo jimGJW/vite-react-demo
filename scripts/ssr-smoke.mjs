@@ -6,13 +6,20 @@
 import { createServer } from 'vite'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Routes, Route } from 'react-router-dom'
 
 const server = await createServer({
   server: { middlewareMode: true },
   appType: 'custom',
   logLevel: 'error',
 })
+
+/* 读 Context 的页面必须在 Provider 内渲染，否则 useXxx() 直接抛错。
+   这里按需把页面裹进对应 Provider（与 App.jsx 的装配保持一致）。 */
+const { SubAppProvider } = await server.ssrLoadModule('/src/contexts/SubAppContext.jsx')
+const PROVIDERS = {
+  subapp: (child) => createElement(SubAppProvider, null, child),
+}
 
 /* 服务端渲染前先「查库并注水」：真实 SSR 里目录数据由模板引擎写进 HTML，
    这里用同一份装配函数复刻，页面首屏才能同步渲染出案例名等内容。 */
@@ -47,6 +54,18 @@ const targets = [
     'CreativeLab 创意实验室',
     '/src/pages/CreativeLab/index.jsx',
     ['创意实验室', '粒子星轨', '打字机', '聚光卡片', '3D 翻转卡片', '涟漪按钮', '磁性按钮'],
+    { router: true },
+  ],
+  [
+    'Galaxy 使用指南',
+    '/src/pages/GalaxyGuide/index.jsx',
+    ['Uiverse Galaxy', '3802', '上手四步', '真实踩坑清单', 'Shadow DOM'],
+    { router: true },
+  ],
+  [
+    'Galaxy 组件展厅',
+    '/src/pages/GalaxyDemo/index.jsx',
+    ['看得见、点得动', '果冻挤压按钮', '翻转金币加载', '查看源码'],
     { router: true },
   ],
   [
@@ -179,28 +198,69 @@ const targets = [
     ['遮天 · 完美三部曲文明谱', '体系标尺', '纪元谱', '境界战力', '器物文明', '铸器契谱', '母气铸鼎', '文明对读', '仙古纪元', '三世铜棺', '独断万古'],
     { router: true },
   ],
-  /* AG-UI / A2UI 两页：事件归约与声明式渲染都不该在 SSR 期访问浏览器 API。
-     断言默认页签（协议剖析 / 协议模型）的内容 —— 未激活的页签不会挂载，断言正文必红。 */
+  /* AG-UI / A2UI 现在是「流程页 + 案例对话页」两对页面：
+     流程页只断言知识与回放，案例对话页断言业务场景、案例卡片与对话提问；
+     两对页面都不该在 SSR 期访问浏览器 API，且都用了 useSearchParams / useNavigate，需要 MemoryRouter。 */
   [
-    'AguiDemo AG-UI 事件协议',
+    'AguiDemo AG-UI 知识与流程',
     '/src/pages/AguiDemo/index.jsx',
     ['AG-UI', '运行控制台', '事件检查器', '共享状态', '协议剖析', '它解决什么问题', 'RUN_STARTED', '工具调用',
-      /* 实战案例库：10 个案例卡片默认就要在 DOM 里（不是点开才加载） */
-      '实战案例库', '客服 · 签收未收到', '运维 · 支付成功率下跌', '供应链 · 补货决策',
-      /* 案例同时要能从对话栏触发：chips + 案例卡的第二个按钮 */
-      '实战案例（点一句直接问）', '在对话中提问',
-      /* 基础应答：任意输入都有回答，第三排 chips 默认就在 DOM 里 */
-      '随便问（基础应答）', '怎么规划一次跨部门团建', '/general 解释一下缓存穿透'],
+      /* 官网详解仍是置顶独立模块 */
+      '官网详解：官方定义', '官方定义', '官方出处',
+      /* 拆分后只留入口引导，案例与对话断言移到 AguiCasesDemo */
+      '案例与提问已独立成页', '进入 AG-UI 案例对话'],
+    { router: true },
   ],
   [
-    'A2uiDemo A2UI 声明式界面',
+    'AguiCasesDemo AG-UI 案例对话',
+    '/src/pages/AguiCasesDemo/index.jsx',
+    ['AG-UI 案例对话', '业务场景演示 · 知识库 / 问数', '知识库 Agent', '问数 Agent',
+      '实战案例库', '客服 · 签收未收到', '运维 · 支付成功率下跌', '回知识与流程页',
+      '对话式问答', '示例问题', '实战案例（点一句直接问）', '在对话中提问',
+      '随便问（基础应答）', '怎么规划一次跨部门团建',
+      /* 会话工作台：侧栏与新建按钮必须在首屏出现（11/25 新增） */
+      '新建对话', '还没有历史会话',
+      /* 聊天产品骨架：侧栏 / 窗口头 / 消息区 / 输入区四段结构（11/25 UI 改造） */
+      'agent-conv', 'chat-shell__head', 'chat-shell__body', 'chat-shell__foot',
+      'chat-composer', 'chat-suggest', '历史对话',
+      /* 引导卡收敛：每组只露前几条，其余收进「展开全部」（11/26 优化） */
+      '展开全部 7 条', '展开全部 10 条', '展开全部 6 条'],
+    { router: true, forbidden: ['STEP ·', '>TOOL<', 'agui-process__head'] },
+  ],
+  [
+    'A2uiDemo A2UI 知识与流程',
     '/src/pages/A2uiDemo/index.jsx',
     ['A2UI', '渲染结果', '消息流', '组件目录（白名单）', '协议模型', '四个概念', 'beginRendering',
-      '实战案例库', '报销 · 差旅费用填报', '审批 · 采购申请', '人事 · 新人入职清单',
-      /* 案例也要能从对话栏触发（点一句直接生成该界面） */
-      '实战案例（点一句直接生成）', '在对话中提问',
-      /* 基础应答：同一组「随便问」chips，A2UI 侧也要能长出界面 */
-      '随便问（基础应答）', '怎么规划一次跨部门团建', '/general 解释一下缓存穿透'],
+      '官网详解：官方定义', '官方定义', '官方出处',
+      '案例与提问已独立成页', '进入 A2UI 案例对话'],
+    { router: true },
+  ],
+  [
+    'A2uiCasesDemo A2UI 案例对话',
+    '/src/pages/A2uiCasesDemo/index.jsx',
+    ['A2UI 案例对话', '业务场景演示 · 知识库 / 问数', '知识库 Agent', '问数 Agent',
+      '实战案例库', '报销 · 差旅费用填报', '审批 · 采购申请', '回知识与流程页',
+      '原语图谱', '对话式生成', '示例输入', '实战案例（点一句直接生成）',
+      '随便问（基础应答）', '怎么规划一次跨部门团建',
+      /* 会话工作台：侧栏与新建按钮必须在首屏出现（11/25 新增） */
+      '新建对话', '还没有历史会话',
+      /* 聊天产品骨架：侧栏 / 窗口头 / 消息区 / 输入区四段结构（11/25 UI 改造） */
+      'agent-conv', 'chat-shell__head', 'chat-shell__body', 'chat-shell__foot',
+      'chat-composer', 'chat-suggest', '历史对话',
+      /* 引导卡收敛（11/26 优化） */
+      '展开全部 7 条', '展开全部 10 条', '展开全部 6 条'],
+    { router: true, forbidden: ['layer · intent', 'layer · case'] },
+  ],
+  /* MSIQ 接入页：后端 :8100 已注册 /api/msiq/*，但 SSR 首屏不能等 HTTP。
+     钉住「本地目录完整 7 模块 + 空对话区 + 过程开关」，反向钉死 SSE 原文泄漏。 */
+  [
+    'MsiqDemo Microsoft IQ 接入演示',
+    '/src/pages/MsiqDemo/index.jsx',
+    ['Microsoft IQ 接入演示', '企业上下文层 · 前后端分离', '目录来自本地兜底',
+      '引入', '官网详解', 'Ask Microsoft IQ', '试试这样问', '总结本周项目风险',
+      '历史会话', '暂无历史会话', 'miq-suggest-grid', 'miq-sessions',
+      'miq-content-card', 'miq-debug-card', 'miq-log'],
+    { router: true, forbidden: ['data: {"type"', 'miq-log-error', '正在回答'] },
   ],
   /* 知识库问答实验室：Qoder 新增页面，挂在 /kb-qa；SSR 要能挂起三个延迟页签的 fallback，
      并在首屏给出组件标题、聊天标题与三个页签名，防止路由注册后组件 import 错了却没人发现。 */
@@ -270,6 +330,140 @@ const targets = [
     ['工业 SDUI（服务端驱动 UI）', '可运行工作台', '六维拆解'],
     { router: true },
   ],
+  [
+    /* 大屏编辑器：SSR 下 localStorage 缺失由 loadInitial 兜底为空画布，
+       验证重构后三栏骨架（组件库/画布/属性面板）能正常 renderToString */
+    'DataVizEditor 大屏编辑器',
+    '/src/bigscreen/editor/index.jsx',
+    ['大屏编辑器', '大屏组件库', '未选中任何大屏项', '画布为空'],
+  ],
+  [
+    /* 大屏预览页：无配置时走空态 Empty，验证 ScreenView 统一渲染链路不炸 */
+    'DataVizPreview 大屏预览',
+    '/src/bigscreen/preview/index.jsx',
+    ['大屏预览', '仅供预览', '画布基准'],
+  ],
+  [
+    /* 存量项目介绍：验证家族 tabbar 与项目卡片介绍能进 SSR 产物 */
+    'LegacyIntro 存量项目介绍',
+    '/src/pages/LegacyIntro/index.jsx',
+    ['存量项目介绍', '技术栈家族', 'React 体系', '查看工作台'],
+    { router: true },
+  ],
+  [
+    /* 存量项目总览：验证扫描数据能进 SSR 产物（KPI / 功能索引入口 / 项目清单都在位）。
+       12/02 十八轮：旧的「跨项目通用功能」胶囊墙与反查页重复，收敛成一行入口。 */
+    'LegacyLab 存量项目总览',
+    '/src/pages/LegacyLab/index.jsx',
+    ['存量项目功能总览', '存量项目', '功能模块', '到功能索引查看', 'React 体系'],
+    { router: true },
+  ],
+  [
+    /* 功能反向索引：验证「每个功能一条 + 列出出现在哪些项目」的反向聚合能进 SSR 产物。
+       断言词涵盖页头、KPI、工具栏、表格表头，以及真实功能名与项目名。 */
+    'LegacyFeatures 功能反向索引',
+    '/src/pages/LegacyFeatures/index.jsx',
+    ['功能反向索引', '反向功能条目', '跨项目能力', '出现在哪些项目', '首页 / 工作台'],
+    { router: true },
+  ],
+  [
+    /* 单项目入口分发：验证 slug → React 项目的反查链路能在 SSR 下渲染。
+       React 项目走 lazy 工作台，SSR 下渲染 Suspense fallback；工作台本体
+       由下面「业务域工作台（React 主站）」那条单独覆盖。
+       ⚠ 12/01 用户要求：Vue 系项目不在 React 主站展示，目标改用 React 项目。 */
+    'LegacyEntry 存量项目入口分发',
+    '/src/pages/LegacyEntry/index.jsx',
+    ['正在载入功能工作台'],
+    { router: true, route: '/legacy/:slug', path: '/legacy/eds-react' },
+  ],
+  [
+    /* 业务域工作台：页头 + KPI + 顶部业务域 Tabbar。
+       这是存量移植的核心页型（对齐手工精修的 VehicleConfig）。
+       pg-navbar 断言钉死统一 tabbar，不再回退到 antd 左侧 Tabs。
+       ⚠ 12/01 去重后不再断言「代码档案 / 本域构成模块」——这两块是每个域
+       都重复的公共内容，已移出逐域页面，项目级总览仍可查看。 */
+    '业务域工作台（React 主站）',
+    '/src/pages/legacy/IwsWeb/index.jsx',
+    ['业务域', 'pg-navbar', '功能模块', '返回存量工作台'],
+    { router: true },
+  ],
+  [
+    /* 含空模块的项目（源文件本身是 0 字节空文件）：
+       工作台仍可渲染，不会因个别空模块报错。
+       ⚠ 原目标 AIAgentDay03 是「整个项目所有模块都空」的水货项目，
+       12/01 已按用户要求彻底删除（连同页面与数据文件），改用仍存在的
+       hc-apm-bi-davinci（部分模块空）验证容错。 */
+    '业务域工作台（部分模块为空仍可渲染）',
+    '/src/pages/legacy/HcApmBiDavinci/index.jsx',
+    ['业务域', 'pg-navbar', '功能模块'],
+    { router: true },
+  ],
+  [
+    /* 电商项目首页原型：验证「按页面语义仿造」这条链路真的通。
+       断言里的中文全是**源项目自己 messages.js 里的文案**
+       （定制爱车 / 数字展厅 / 当期特惠 / 快捷订车）——
+       界面上出现它们，才说明画的是这个项目的首页，不是通用壳子。
+
+       ⚠ 要带 ?domain= 定位到首页域：工作台默认落在第一个域上，
+       而 e-commerce-wap 的第一个域是 Refundlist（订单页），
+       不定位就断言不到首页的内容。 */
+    '电商项目首页原型（真实页面文案）',
+    '/src/pages/legacy/ECommerceWap/index.jsx',
+    ['定制爱车', '数字展厅', '当期特惠', '快捷订车', '欢迎来到', '热销推荐', '源项目文案'],
+    { router: true, path: '/legacy/e-commerce-wap?domain=app%2Fcontainers%2FHomePage' },
+  ],
+  [
+    /* 功能模块总览：全库 1880 个模块平铺可检索，三维筛选 + 定位按钮。
+       页面要用 useSubApps 跳转 Vue 子应用，SSR 下必须裹 SubAppProvider。 */
+    'LegacyModules 功能模块总览',
+    '/src/pages/LegacyModules/index.jsx',
+    ['功能模块总览', '当前筛选', '界面形态'],
+    { router: true, provider: 'subapp' },
+  ],
+  [
+    /* 工作台导航本体：Layout 统一渲染后，SSR 单页冒烟不含 Layout，
+       单独渲染这条导航验证五个模块项真实产出。
+       ⚠ 12/02 三轮：用户反馈「模块总览页导航条消失」——根因是页内节点
+       在超长页被 flex 压缩，故改为 Layout 直接子层渲染；这里钉死导航
+       五项齐全 + 吸顶类名，防止哪天又被挪回页内。 */
+    'LegacyHubNav 存量工作台统一导航',
+    '/src/components/LegacyHubNav/index.jsx',
+    ['项目介绍', '项目总览', '功能索引', '模块总览', '好方法与组件', 'legacy-hub-nav', 'is-sticky'],
+    { router: true, path: '/legacy/modules' },
+  ],
+  [
+    /* 好方法页：移植组件在本站真实渲染 + 工程方法清单 + 可复用函数速查 */
+    'LegacyMethods 好方法与可复用函数',
+    '/src/pages/LegacyMethods/index.jsx',
+    ['存量项目里的好方法', '工程方法', '可复用函数速查'],
+    { router: true },
+  ],
+  [
+    /* 真源码链路：断言里必须出现**函数本体**，
+       而不是只有函数名标签。
+       断言词取自 @components/Utils/collection.js 的真实实现，
+       出现它们才说明「function 只有注释」这个问题真的解决了。 */
+    'LegacyMethods 真源码展示（函数本体）',
+    '/src/pages/LegacyMethods/index.jsx',
+    ['真实实现', 'AST 抽取', '最小可运行实现', '在线试跑'],
+    { router: true },
+  ],
+  [
+    /* 白屏回归：eds-react 的示例行有业务字段 children（字符串），
+       antd Table 默认把它当树节点递归 .forEach → 整页 TypeError。
+       这里真实渲染该页，守住「表格不被业务字段 children 炸掉」。 */
+    'eds-react 存量工作台（children 字段不触发树递归）',
+    '/src/pages/legacy/EdsReact/index.jsx',
+    ['eds-react', '业务域', '功能模块'],
+    { router: true },
+  ],
+  [
+    /* 脱敏原始源码页（带参路由）：左栏模块清单 + 右栏带行号源码 */
+    'LegacySource 脱敏原始源码',
+    '/src/pages/LegacySource/index.jsx',
+    ['脱敏原始源码'],
+    { router: true, route: '/legacy/source/:slug', path: '/legacy/source/iws-web' },
+  ],
 ]
 
 let failed = 0
@@ -277,13 +471,41 @@ for (const [name, path, expects, opts] of targets) {
   try {
     const mod = await server.ssrLoadModule(path)
     const page = createElement(mod.default)
-    const html = renderToString(opts?.router ? createElement(MemoryRouter, null, page) : page)
+    let element = page
+    if (opts?.route) {
+      /* 带参路由：包一层 MemoryRouter + Routes，让 useParams 在 SSR 下拿到真实参数 */
+      element = createElement(
+        MemoryRouter,
+        { initialEntries: [opts.path || '/'] },
+        createElement(Routes, null, createElement(Route, { path: opts.route, element: page })),
+      )
+    } else if (opts?.router) {
+      /* path 可选：带查询串时用它当初始路由，
+         这样 useSearchParams 能拿到 ?domain= 之类的定位参数。 */
+      element = createElement(
+        MemoryRouter,
+        opts?.path ? { initialEntries: [opts.path] } : null,
+        page,
+      )
+    }
+    /* 需要 Context 的页面再裹一层 Provider */
+    if (opts?.provider && PROVIDERS[opts.provider]) {
+      element = PROVIDERS[opts.provider](element)
+    }
+    const html = renderToString(element)
     const missing = expects.filter((token) => !html.includes(token))
+    /* forbidden：这些内容**不该**出现（出现了就是回归）。
+       用来钉死「默认只给关键结果，处理过程收在开关后面」这类反向约束。 */
+    const present = (opts?.forbidden || []).filter((token) => html.includes(token))
     if (missing.length) {
       failed += 1
       console.log(`✗ ${name} — HTML ${html.length} 字符，缺失内容: ${missing.join(' / ')}`)
+    } else if (present.length) {
+      failed += 1
+      console.log(`✗ ${name} — HTML ${html.length} 字符，不该出现的内容: ${present.join(' / ')}`)
     } else {
-      console.log(`✓ ${name} — HTML ${html.length} 字符，${expects.length} 项内容断言通过`)
+      const extra = opts?.forbidden ? `，${opts.forbidden.length} 项反向断言通过` : ''
+      console.log(`✓ ${name} — HTML ${html.length} 字符，${expects.length} 项内容断言通过${extra}`)
     }
   } catch (err) {
     failed += 1

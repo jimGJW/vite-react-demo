@@ -1,0 +1,12 @@
+[     316ms] [ERROR] Executing inline script violates the following Content Security Policy directive 'script-src *.alicdn.com *.alipayobjects.com *.alipay.com *.cnzz.com res.wx.qq.com cf.aliyun.com ynuf.aliapp.org 'nonce-b9IvlOREpWds3qwYUrSt' 'unsafe-eval' 'self' 'report-sample' cf.aliyun.com ynuf.aliapp.org *.nlark.com *.taobao.com'. Either the 'unsafe-inline' keyword, a hash ('sha256-RPxVYBXPlLfnTzF6CoE0csHhGI4Ay9W7FBgvwId7Ma8='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked. @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:0
+[     349ms] [LOG] Wed Nov 18 2026 13:20:11 GMT+0800 (中国标准时间) @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:0
+[     386ms] [LOG] 🚀 app launch isH5: false @ https://gw.alipayobjects.com/os/chair-script/skylark/pc.6c68805e.js:65
+[     519ms] [ERROR] Failed to load resource: the server responded with a status of 405 (Not Allowed) @ https://www.yuque.com/r/csp/report:0
+[    6139ms] [COUNT] %c%d: 1 @ https://g.alicdn.com/captcha-frontend/FeiLin/1.5.4/feilin082.291e819d20bac41625ec056ff1a72c67d619625505898c6f8f3561a453b4ba2a.js:0
+[    6140ms] [DIR] %c%d font-size:0;color:transparent Error @ https://g.alicdn.com/captcha-frontend/FeiLin/1.5.4/feilin082.291e819d20bac41625ec056ff1a72c67d619625505898c6f8f3561a453b4ba2a.js:0
+[    6140ms] [DIRXML] %c%d font-size:0;color:transparent Error @ https://g.alicdn.com/captcha-frontend/FeiLin/1.5.4/feilin082.291e819d20bac41625ec056ff1a72c67d619625505898c6f8f3561a453b4ba2a.js:0
+[    6140ms] [INFO] %c%d font-size:0;color:transparent NaN @ https://g.alicdn.com/captcha-frontend/FeiLin/1.5.4/feilin082.291e819d20bac41625ec056ff1a72c67d619625505898c6f8f3561a453b4ba2a.js:0
+[    6140ms] [INFO] %c%d font-size:0;color:transparent NaN @ https://g.alicdn.com/captcha-frontend/FeiLin/1.5.4/feilin082.291e819d20bac41625ec056ff1a72c67d619625505898c6f8f3561a453b4ba2a.js:0
+[    6140ms] [LOG] %c%d font-size:0;color:transparent NaN @ https://g.alicdn.com/captcha-frontend/FeiLin/1.5.4/feilin082.291e819d20bac41625ec056ff1a72c67d619625505898c6f8f3561a453b4ba2a.js:0
+[    6140ms] [TABLE] %c%d font-size:0;color:transparent Error @ https://g.alicdn.com/captcha-frontend/FeiLin/1.5.4/feilin082.291e819d20bac41625ec056ff1a72c67d619625505898c6f8f3561a453b4ba2a.js:0
+[    6141ms] [INFO] %c%d font-size:0;color:transparent NaN @ https://g.alicdn.com/captcha-frontend/FeiLin/1.5.4/feilin082.291e819d20bac41625ec056ff1a72c67d619625505898c6f8f3561a453b4ba2a.js:0

@@ -1,0 +1,1020 @@
+- generic [ref=f75e8]:
+  - generic [ref=f75e9]:
+    - generic [ref=f75e11]:
+      - generic [ref=f75e12]:
+        - generic "08 · 选型对照与 6 种前后端分离实现模式" [ref=f75e13] [cursor=pointer]
+        - button [ref=f75e17] [cursor=pointer]
+      - generic [ref=f75e24]:
+        - button [ref=f75e25] [cursor=pointer]
+        - generic [ref=f75e31] [cursor=pointer]
+        - img [ref=f75e40] [cursor=pointer]:
+          - generic [ref=f75e43]: MD
+        - generic [ref=f75e45] [cursor=pointer]
+        - button [ref=f75e50] [cursor=pointer]
+        - button "分享" [ref=f75e54] [cursor=pointer]
+        - button "编辑" [ref=f75e57] [cursor=pointer]
+        - generic [ref=f75e61]:
+          - generic [ref=f75e63] [cursor=pointer]
+          - generic [ref=f75e66] [cursor=pointer]
+    - generic [ref=f75e72]:
+      - generic [ref=f75e73]:
+        - generic [ref=f75e74]:
+          - generic [ref=f75e77]:
+            - heading [level=1]
+            - heading "08 · 选型对照与 6 种前后端分离实现模式" [level=1] [ref=f75e80]
+          - article [ref=f75e82]:
+            - generic [ref=f75e87]:
+              - generic [ref=f75e88]:
+                - generic [ref=f75e89]:
+                  - generic [ref=f75e91] [cursor=pointer]
+                  - generic [ref=f75e95] [cursor=pointer]
+                - generic [ref=f75e101]: 选型对照：协议驱动 vs 老形式，以及 AI 时代的六种前后端分离范式
+              - generic [ref=f75e102]:
+                - generic [ref=f75e103]:
+                  - generic [ref=f75e105] [cursor=pointer]
+                  - generic [ref=f75e109] [cursor=pointer]
+                - generic [ref=f75e115]: 本文讲什么
+              - generic [ref=f75e116]:
+                - text: 上半篇用仓库真实行数把「协议驱动（AG-UI / A2UI）」和「老形式（后端给
+                - generic [ref=f75e117]: contentType
+                - text: + 前端
+                - generic [ref=f75e119]: switch
+                - text: 渲染）」做实测对照：代码量在哪种规模反超、交叉点落在第几种形态、五项隐形成本、优缺点清单、五类团队形态怎么选、三形态如何还原出逐格
+                - generic [ref=f75e121]: identical=true
+                - text: 的同一张表。下半篇放大到 AI 时代的六种前后端分离模式（类型契约 + Codegen、BFF、RSC 流、事件溯源 / CQRS、CRDT、工业 SDUI），逐类给定义、与现行方案的区别、六维分析、适用场景与取舍。判断标准只有一条：变化越频繁、越能用现有原语表达，把变化从前端挪到后端的收益越大。
+              - generic [ref=f75e123]:
+                - generic [ref=f75e124]:
+                  - generic [ref=f75e126] [cursor=pointer]
+                  - generic [ref=f75e130] [cursor=pointer]
+                - generic [ref=f75e136]: 适用读者
+              - generic [ref=f75e137]:
+                - generic [ref=f75e138]: ●
+                - generic [ref=f75e141]: 在「继续用老形式」与「切协议驱动」之间犹豫的团队负责人；
+              - generic [ref=f75e142]:
+                - generic [ref=f75e143]: ●
+                - generic [ref=f75e146]: 要评估 AI 项目该采用哪种前后端分离模式的前端 / 后端架构师；
+              - generic [ref=f75e147]:
+                - generic [ref=f75e148]: ●
+                - generic [ref=f75e151]: 想理解"协议驱动不是更先进，而是把变化挪到后端"这句话代价与收益的工程师。
+              - generic [ref=f75e152]:
+                - generic [ref=f75e153]:
+                  - generic [ref=f75e155] [cursor=pointer]
+                  - generic [ref=f75e159] [cursor=pointer]
+                - generic [ref=f75e165]: 来源说明
+              - generic [ref=f75e166]:
+                - text: 内容提炼自项目内
+                - generic [ref=f75e167]: docs/AGUI-A2UI-VS-LEGACY-COMPARE.md
+                - text: 、
+                - generic [ref=f75e169]: docs/A2UI-AGUI-PIPELINE.md
+                - text: 第三章、
+                - generic [ref=f75e171]: backend/data/aiContent/backendPatternsData.js
+                - text: 与工作记忆，是最近（11/13~11/17）新增的工程实践。文中数字（640/1635/119、第 5 种交叉点、21 帧 / 3 条消息、6 模式 × 6 维）均由后端
+                - generic [ref=f75e173]: stats
+                - text: 现场派生或实测，可反查守卫。
+              - generic [ref=f75e178]:
+                - generic [ref=f75e179]:
+                  - generic [ref=f75e181] [cursor=pointer]
+                  - generic [ref=f75e185] [cursor=pointer]
+                - generic [ref=f75e191]: 上半篇 · 协议驱动 vs 老形式
+              - generic [ref=f75e192]:
+                - generic [ref=f75e193]:
+                  - generic [ref=f75e195] [cursor=pointer]
+                  - generic [ref=f75e199] [cursor=pointer]
+                - generic [ref=f75e205]: 一、一句话区别与唯一判断标准
+              - generic [ref=f75e206]:
+                - text: 以前：后端给「答案内容」
+                - generic [ref=f75e207]: "{ contentType: 'table', payload }"
+                - text: ，前端
+                - generic [ref=f75e209]: switch(contentType)
+                - text: 决定画哪张卡片——前端懂业务。 现在：后端给「协议数据」（AG-UI 事件帧 / A2UI 界面消息），前端只做通用归约 + 白名单渲染——前端只认协议。
+              - generic [ref=f75e211]: 判断标准只有一条：新增一种业务形态时，要不要动前端、要不要发版。 协议驱动不是"更先进"，而是把"变化"从前端挪到后端；变化越频繁、越能用现有原语表达，收益越大。
+              - generic [ref=f75e212]:
+                - generic [ref=f75e213]:
+                  - generic [ref=f75e215] [cursor=pointer]
+                  - generic [ref=f75e219] [cursor=pointer]
+                - generic [ref=f75e225]: 二、三栏真实代码对照
+              - generic [ref=f75e226]:
+                - generic [ref=f75e227]: /agent-lab
+                - text: 的「协议对照」页签把同一份 6 款框架数据按三种形态下发，前端用三种方式还原出完全相同的表格：
+              - table [ref=f75e233]:
+                - rowgroup [ref=f75e239]:
+                  - row [ref=f75e240]:
+                    - cell [ref=f75e241]
+                    - cell "① 老形式" [ref=f75e244]
+                    - cell "② AG-UI 事件帧" [ref=f75e247]
+                    - cell "③ A2UI 界面消息" [ref=f75e250]
+                  - row [ref=f75e253]:
+                    - cell "后端下发物" [ref=f75e254]
+                    - 'cell "{ contentType:''table'', payload }" [ref=f75e257]'
+                    - cell "一份 answer 编成的事件帧表" [ref=f75e262]
+                    - cell "声明式组件消息（结构 + 数据分离）" [ref=f75e265]
+                  - row [ref=f75e268]:
+                    - cell "前端核心代码" [ref=f75e269]
+                    - cell "switch + 业务列定义 + 表格组件" [ref=f75e272]:
+                      - generic [ref=f75e274]:
+                        - generic [ref=f75e275]: switch
+                        - text: + 业务列定义 + 表格组件
+                    - cell "frames.reduce(applyAgUiEvent, …) + <ArtifactView>" [ref=f75e277]:
+                      - generic [ref=f75e279]:
+                        - generic [ref=f75e280]: frames.reduce(applyAgUiEvent, …)
+                        - text: +
+                        - generic [ref=f75e282]: <ArtifactView>
+                    - cell "msgs.reduce(applyA2uiMessage, …) + <A2uiSurface>" [ref=f75e284]:
+                      - generic [ref=f75e286]:
+                        - generic [ref=f75e287]: msgs.reduce(applyA2uiMessage, …)
+                        - text: +
+                        - generic [ref=f75e289]: <A2uiSurface>
+                  - row [ref=f75e291]:
+                    - cell "前端认识「框架」吗" [ref=f75e292]
+                    - cell "认识（列标题写死）" [ref=f75e295]
+                    - cell "不认识" [ref=f75e298]
+                    - cell "不认识" [ref=f75e301]
+                  - row [ref=f75e304]:
+                    - cell "本页实际前端代码" [ref=f75e305]
+                    - cell "LegacyTable 约 18 行 + 触发它的 switch" [ref=f75e308]:
+                      - generic [ref=f75e310]:
+                        - generic [ref=f75e311]: LegacyTable
+                        - text: 约 18 行 + 触发它的
+                        - generic [ref=f75e313]: switch
+                    - cell "通用归约 4 行（含 hook 包裹）" [ref=f75e315]
+                    - cell "通用归约 4 行（含 hook 包裹）" [ref=f75e318]
+                  - row [ref=f75e321]:
+                    - cell "新增一个字段" [ref=f75e322]
+                    - cell "前端改列定义 + 发版" [ref=f75e325]
+                    - cell "后端改 artifact，前端不动" [ref=f75e328]
+                    - cell "后端改列绑定，前端不动" [ref=f75e331]
+                  - row [ref=f75e334]:
+                    - cell "新增一种界面形态" [ref=f75e335]
+                    - cell "写组件 + 改 switch + 改枚举 + 发版" [ref=f75e338]:
+                      - generic [ref=f75e340]:
+                        - text: 写组件 + 改
+                        - generic [ref=f75e341]: switch
+                        - text: + 改枚举 + 发版
+                    - cell "能塞进 artifact.kind 就只改后端" [ref=f75e343]:
+                      - generic [ref=f75e345]:
+                        - text: 能塞进
+                        - generic [ref=f75e346]: artifact.kind
+                        - text: 就只改后端
+                    - cell "白名单原语能拼就只改后端 JSON" [ref=f75e348]
+              - generic [ref=f75e351]:
+                - text: 关键洞察：②③ 的
+                - generic [ref=f75e352]: applyAgUiEvent
+                - text: /
+                - generic [ref=f75e354]: applyA2uiMessage
+                - text: /
+                - generic [ref=f75e356]: ArtifactView
+                - text: /
+                - generic [ref=f75e358]: A2uiSurface
+                - text: 都是全项目只有一份的通用件，不是为框架对比写的；① 的
+                - generic [ref=f75e360]: LegacyTable
+                - text: 是这一次专属的。
+              - generic [ref=f75e362]:
+                - generic [ref=f75e363]:
+                  - generic [ref=f75e365] [cursor=pointer]
+                  - generic [ref=f75e369] [cursor=pointer]
+                - generic [ref=f75e375]: 三、行数实证：代码量是反的
+              - generic [ref=f75e379]: 行数不是重点——协议层单次投入更大，差别在边际成本：第 1 个业务两套都写代码；第 2~N 个业务，协议驱动只改后端 JSON，老形式每个都要动前端。
+              - generic [ref=f75e380]:
+                - generic [ref=f75e381]:
+                  - generic [ref=f75e383] [cursor=pointer]
+                  - generic [ref=f75e387] [cursor=pointer]
+                - generic [ref=f75e393]: 3.1 盈亏平衡点：交叉点落在第 5 种形态前后
+              - table [ref=f75e398]:
+                - rowgroup [ref=f75e404]:
+                  - row [ref=f75e405]:
+                    - cell [ref=f75e406]
+                    - cell "固定基建" [ref=f75e409]
+                    - cell "每新增一种形态" [ref=f75e412]
+                    - cell "业务数 = k 时总投入" [ref=f75e415]
+                  - row [ref=f75e418]:
+                    - cell "老形式" [ref=f75e419]
+                    - cell "640 行（4 卡片 + switch + 枚举）" [ref=f75e422]
+                    - cell "约 90~180 行/种（均值 119）" [ref=f75e425]
+                    - cell "640 + k × M" [ref=f75e428]
+                  - row [ref=f75e431]:
+                    - cell "协议驱动" [ref=f75e432]
+                    - cell "1635 行（2 归约器 + 3 渲染器 + 编码器）" [ref=f75e435]
+                    - cell "0 行（原语够用时）" [ref=f75e438]
+                    - cell "1635 + k × 0" [ref=f75e441]
+              - generic [ref=f75e444]:
+                - generic [ref=f75e445]: M
+                - text: = 老形式新增一张业务卡片的平均行数（四张卡片 91 / 51 / 181 / 152，均值约 119）。按 k 折算：
+              - generic [ref=f75e447]:
+                - generic [ref=f75e448]: ●
+                - generic [ref=f75e451]: k = 1：老形式 759 < 1635 → 老形式省约 2 倍；
+              - generic [ref=f75e452]:
+                - generic [ref=f75e453]: ●
+                - generic [ref=f75e456]: k = 3：老形式 997 < 1635 → 老形式仍省；
+              - generic [ref=f75e457]:
+                - generic [ref=f75e458]: ●
+                - generic [ref=f75e461]: k = 5：老形式 1235 ≈ 1635 → 交叉点落在第 5 种形态前后；
+              - generic [ref=f75e462]:
+                - generic [ref=f75e463]: ●
+                - generic [ref=f75e466]: k = 10：老形式 1830 > 1635 → 协议驱动反超。
+              - generic [ref=f75e467]: 结论：协议驱动先贵后省。形态少于四五种老形式更划算；形态一多，基建被摊薄，之后每加一种业务都是纯后端改动。代码量是反的——别被"协议更省代码"误导。
+              - generic [ref=f75e468]:
+                - generic [ref=f75e469]:
+                  - generic [ref=f75e471] [cursor=pointer]
+                  - generic [ref=f75e475] [cursor=pointer]
+                - generic [ref=f75e481]: 3.2 协议驱动的隐形成本（不能只看行数）
+              - table [ref=f75e486]:
+                - rowgroup [ref=f75e490]:
+                  - row [ref=f75e491]:
+                    - cell "成本项" [ref=f75e492]
+                    - cell "说明" [ref=f75e495]
+                  - row [ref=f75e498]:
+                    - cell "心智负担" [ref=f75e499]
+                    - cell "新人要先懂\"一份 answer → 两条协议分支\"才能改后端；老形式看一眼 switch 就懂" [ref=f75e502]:
+                      - generic [ref=f75e504]:
+                        - text: 新人要先懂"一份 answer → 两条协议分支"才能改后端；老形式看一眼
+                        - generic [ref=f75e505]: switch
+                        - text: 就懂
+                  - row [ref=f75e507]:
+                    - cell "调试链路" [ref=f75e508]
+                    - cell "出问题要判断是编码器、归约器还是渲染器的锅；老形式一层到底" [ref=f75e511]
+                  - row [ref=f75e514]:
+                    - cell "白名单天花板" [ref=f75e515]
+                    - cell "原语覆盖不到的形态（签名板 / 地图 / 甘特图）仍要动前端，协议层反成额外成本" [ref=f75e518]
+                  - row [ref=f75e521]:
+                    - cell "契约约束" [ref=f75e522]
+                    - cell "前端不能写业务词、 shared/ 不能出现业务事实——纪律本身有维护成本" [ref=f75e525]:
+                      - generic [ref=f75e527]:
+                        - text: 前端不能写业务词、
+                        - generic [ref=f75e528]: shared/
+                        - text: 不能出现业务事实——纪律本身有维护成本
+                  - row [ref=f75e530]:
+                    - cell "协作成本" [ref=f75e531]
+                    - cell "靠协议字段名对齐，字段改名是破坏性变更；老形式改列名只影响自己" [ref=f75e534]
+              - generic [ref=f75e537]: 所以协议驱动不适合"一个页面两种形态"的团队，适合"多业务线共用一套 AI 底座"的团队。
+              - generic [ref=f75e538]:
+                - generic [ref=f75e539]:
+                  - generic [ref=f75e541] [cursor=pointer]
+                  - generic [ref=f75e545] [cursor=pointer]
+                - generic [ref=f75e551]: 四、优缺点双向清单（每条带真实依据）
+              - generic [ref=f75e552]:
+                - generic [ref=f75e553]:
+                  - generic [ref=f75e555] [cursor=pointer]
+                  - generic [ref=f75e559] [cursor=pointer]
+                - generic [ref=f75e565]: ① 老形式
+              - table [ref=f75e570]:
+                - rowgroup [ref=f75e575]:
+                  - row [ref=f75e576]:
+                    - cell [ref=f75e577]
+                    - cell "优势" [ref=f75e580]
+                    - cell "代价" [ref=f75e583]
+                  - row [ref=f75e586]:
+                    - cell "链路" [ref=f75e587]
+                    - cell "提问 → 一个接口 → 一个 answer → switch 出卡片，调试一眼看到底，无中间协议层" [ref=f75e590]:
+                      - generic [ref=f75e592]:
+                        - text: 提问 → 一个接口 → 一个
+                        - generic [ref=f75e593]: answer
+                        - text: →
+                        - generic [ref=f75e595]: switch
+                        - text: 出卡片，调试一眼看到底，无中间协议层
+                    - cell "出错时无法借协议层定位编码器/归约器/渲染器" [ref=f75e597]
+                  - row [ref=f75e600]:
+                    - cell "开发效率" [ref=f75e601]
+                    - cell "形态固定时最省，两种形态时更划算（见交叉点）" [ref=f75e604]
+                    - cell "形态每增一种前端必改：加卡片 = 加文件 + 改枚举 + 改 switch + 发版" [ref=f75e607]
+                  - row [ref=f75e610]:
+                    - cell "代码归属" [ref=f75e611]
+                    - cell "前端直接渲染，无协议损耗" [ref=f75e614]
+                    - cell "业务词散落前端：关键词、模板、业务数字全在前端，越迭代越脏" [ref=f75e617]
+                  - row [ref=f75e620]:
+                    - cell "会话身份" [ref=f75e621]
+                    - cell "无需会话协议，单 sessionId 够用" [ref=f75e624]:
+                      - generic [ref=f75e626]:
+                        - text: 无需会话协议，单
+                        - generic [ref=f75e627]: sessionId
+                        - text: 够用
+                    - cell "会话 id 前端可自造： THREAD_ID 常量能被随便改，多端 / 多标签页串号" [ref=f75e629]:
+                      - generic [ref=f75e631]:
+                        - text: 会话 id 前端可自造：
+                        - generic [ref=f75e632]: THREAD_ID
+                        - text: 常量能被随便改，多端 / 多标签页串号
+                  - row [ref=f75e634]:
+                    - cell "协作" [ref=f75e635]
+                    - cell "前后端只对\"答案字段\"对齐，改列名只影响自己" [ref=f75e638]
+                    - cell "需团队共守\"前端不写业务词\"的纪律（纪律有维护成本）" [ref=f75e641]
+              - generic [ref=f75e644]:
+                - generic [ref=f75e645]:
+                  - generic [ref=f75e647] [cursor=pointer]
+                  - generic [ref=f75e651] [cursor=pointer]
+                - generic [ref=f75e657]: ② 协议驱动
+              - table [ref=f75e662]:
+                - rowgroup [ref=f75e667]:
+                  - row [ref=f75e668]:
+                    - cell [ref=f75e669]
+                    - cell "优势" [ref=f75e672]
+                    - cell "代价" [ref=f75e675]
+                  - row [ref=f75e678]:
+                    - cell "发版" [ref=f75e679]
+                    - cell "新增业务只改后端 JSON，前端不发版，运营改配置当天生效" [ref=f75e682]
+                    - cell "协议字段改名是破坏性变更，协作成本高" [ref=f75e685]
+                  - row [ref=f75e688]:
+                    - cell "可复用" [ref=f75e689]
+                    - cell "前端零业务可复用：2 归约器 + 3 渲染器与业务无关，能搬到下一个项目" [ref=f75e692]
+                    - cell "一次投入更大：1635 行 vs 640 行" [ref=f75e695]
+                  - row [ref=f75e698]:
+                    - cell "会话身份" [ref=f75e699]
+                    - cell "会话 id 后端权威：三个 id 全由服务端分配校验，scope 隔离" [ref=f75e702]
+                    - cell "多一层协议与归约心智" [ref=f75e705]
+                  - row [ref=f75e708]:
+                    - cell "扩展性" [ref=f75e709]
+                    - cell "白名单原语覆盖到的形态，只改后端" [ref=f75e712]
+                    - cell "白名单天花板：签名板 / 地图 / 甘特图仍要动前端" [ref=f75e715]
+                  - row [ref=f75e718]:
+                    - cell "边界" [ref=f75e719]
+                    - cell "shared/ 不含业务、 frontend/ 不 import backend/ ，靠守卫钉死" [ref=f75e722]:
+                      - generic [ref=f75e724]:
+                        - generic [ref=f75e725]: shared/
+                        - text: 不含业务、
+                        - generic [ref=f75e727]: frontend/
+                        - text: 不 import
+                        - generic [ref=f75e729]: backend/
+                        - text: ，靠守卫钉死
+                    - cell "契约约束有维护成本，违反不会立刻报错，靠 20 条守卫持续拦" [ref=f75e731]
+              - generic [ref=f75e734]:
+                - generic [ref=f75e735]:
+                  - generic [ref=f75e737] [cursor=pointer]
+                  - generic [ref=f75e741] [cursor=pointer]
+                - generic [ref=f75e747]: 五、五类团队形态速查
+              - table [ref=f75e752]:
+                - rowgroup [ref=f75e756]:
+                  - row [ref=f75e757]:
+                    - cell "你的团队 / 项目形态" [ref=f75e758]
+                    - cell "选哪个" [ref=f75e761]
+                  - row [ref=f75e764]:
+                    - cell "一个页面只有两三种固定卡片（如 KbQaLab：表格 / 正文）" [ref=f75e765]
+                    - cell "老形式" [ref=f75e768]
+                  - row [ref=f75e771]:
+                    - cell "业务形态会持续变多，且都能用现有原语拼" [ref=f75e772]
+                    - cell "协议驱动" [ref=f75e775]
+                  - row [ref=f75e778]:
+                    - cell "多个项目 / 多条业务线要共用同一套 AI 底座" [ref=f75e779]
+                    - cell "协议驱动" [ref=f75e782]
+                  - row [ref=f75e785]:
+                    - cell "需要全新界面形态（签名板 / 地图 / 甘特图）" [ref=f75e786]
+                    - cell "都要动前端，切不切收益差不大" [ref=f75e789]
+                  - row [ref=f75e792]:
+                    - cell "前后端协作弱、没人守\"前端不写业务词\"纪律" [ref=f75e793]
+                    - cell "老形式" [ref=f75e796]
+              - generic [ref=f75e799]: 发版判据：能用现有白名单原语拼出来（表单 / 表格 / 图表 / 列表 / 富文本）→ 切协议驱动、只改 JSON 不发版；形态固定就两三种卡片 → 保持老形式；需要全新形态 → 两种都要动前端，没有收益差。
+              - generic [ref=f75e800]:
+                - generic [ref=f75e801]:
+                  - generic [ref=f75e803] [cursor=pointer]
+                  - generic [ref=f75e807] [cursor=pointer]
+                - generic [ref=f75e813]:
+                  - text: 六、三形态还原同一张表：逐格
+                  - generic [ref=f75e814]: identical=true
+              - generic [ref=f75e816]:
+                - text: 守卫
+                - generic [ref=f75e817]: framework-protocol.test.mjs
+                - text: 真跑一遍归约，断言三张表逐字段相同：
+              - generic [ref=f75e822]:
+                - text: 浏览器实测（Chrome
+                - generic [ref=f75e823]: /agent-lab
+                - text: → 协议对照）：三组表头完全一致（框架 | 定位 | 语言 | 核心亮点 | 适用场景）、均 6 行、首行逐格相同、全表
+                - generic [ref=f75e825]: identical = true
+                - text: （6 行 × 5 列逐格
+                - generic [ref=f75e827]: JSON.stringify
+                - text: 相等）、Console 0 error / 0 warning。三栏走三条完全不同的代码路径（
+                - generic [ref=f75e829]: answer.payload
+                - text: 直出 / 21 帧归约 / 3 条消息归约），DOM 却一模一样。这证明：业务数据只有一份真源
+                - generic [ref=f75e831]: FRAMEWORKS
+                - text: ，三形态只是同一数据的三种"讲法"，前端用对应通用机器还原即可。
+              - generic [ref=f75e833]:
+                - generic [ref=f75e834]:
+                  - generic [ref=f75e836] [cursor=pointer]
+                  - generic [ref=f75e840] [cursor=pointer]
+                - generic [ref=f75e846]: 落地清单
+              - generic [ref=f75e847]:
+                - generic [ref=f75e848]: ●
+                - generic [ref=f75e851]:
+                  - text: 情况 A（只想让内容走接口，已完成）：把
+                  - generic [ref=f75e852]: agentData.js
+                  - text: /
+                  - generic [ref=f75e854]: kbData.js
+                  - text: 挪到后端经
+                  - generic [ref=f75e856]: GET /api/catalog
+                  - text: 下发、页面用
+                  - generic [ref=f75e858]: useCatalog(scope)
+                  - text: 读。不改变回答形式，ChatBot / KbQaLab 依然是
+                  - generic [ref=f75e860]: answer + contentType
+                  - text: 。
+              - generic [ref=f75e862]:
+                - generic [ref=f75e863]: ●
+                - generic [ref=f75e866]:
+                  - text: 情况 B（回答本身也协议驱动）：前端删意图判断 / 关键词 / 模板 / 业务数字、
+                  - generic [ref=f75e867]: switch(contentType)
+                  - text: 业务组件、自造的三个 id、页面自己
+                  - generic [ref=f75e869]: fetch
+                  - text: ；新建纯归约器、通用渲染器、统一出网口
+                  - generic [ref=f75e871]: client/
+                  - text: 、
+                  - generic [ref=f75e873]: useAgentThread
+                  - text: 收后端 id。后端把意图 / 案例 / 数据收进
+                  - generic [ref=f75e875]: backend/data
+                  - text: +
+                  - generic [ref=f75e877]: backend/agent
+                  - text: ，产出 answer 后经
+                  - generic [ref=f75e879]: shared/encoder
+                  - text: 编成帧 / 消息，
+                  - generic [ref=f75e881]: session.js
+                  - text: 分配会话 id 并校验 scope，实现
+                  - generic [ref=f75e883]: catalog / run / resume / session
+                  - text: 四个接口。
+              - generic [ref=f75e885]:
+                - text: 本仓库现状：
+                - generic [ref=f75e886]: /ag-ui
+                - text: 、
+                - generic [ref=f75e888]: /a2ui
+                - text: 是完整协议驱动；
+                - generic [ref=f75e890]: /agent-lab
+                - text: 的「协议对照」页签是可运行对照；其余页面做了内容分离但未切协议。
+              - generic [ref=f75e895]:
+                - generic [ref=f75e896]:
+                  - generic [ref=f75e898] [cursor=pointer]
+                  - generic [ref=f75e902] [cursor=pointer]
+                - generic [ref=f75e908]: 下半篇 · AI 时代的六种前后端分离实现范式
+              - generic [ref=f75e909]:
+                - generic [ref=f75e910]:
+                  - generic [ref=f75e912] [cursor=pointer]
+                  - generic [ref=f75e916] [cursor=pointer]
+                - generic [ref=f75e922]: 七、为什么要单列这一章
+              - generic [ref=f75e923]:
+                - text: 本项目把六种模式做成
+                - generic [ref=f75e924]: /backend-patterns
+                - text: 页面，逐类给「与现状区别 / 优缺点 / 实现关键 / 疑难点 / 问题风险 / demo」。先澄清误解：微前端与 AI 无关——micro-apps 零 AI 引用，已排除。六种按层次分：接口层（类型契约）、拓扑层（BFF）、渲染层（RSC 流）、状态层（事件溯源）、协同层（CRDT）、内容层（工业 SDUI），与 AG-UI/A2UI 不是替代关系，多数可叠加。
+              - generic [ref=f75e926]:
+                - text: 整套内容放后端是刻意的：对照结论属 CMS 内容，改优缺点不应发前端版本；前端只拿 JSON，用六种通用引擎（split / fanin / stream / replay / merge / tree）演 demo——和
+                - generic [ref=f75e927]: A2uiSurface
+                - text: 认
+                - generic [ref=f75e929]: node.type
+                - text: 同思路，引擎只认
+                - generic [ref=f75e931]: demo.kind
+                - text: 、不认业务内容，下发数据描述不是代码。守卫
+                - generic [ref=f75e933]: backend-patterns.test.mjs
+                - text: 一次性 144 条断言（后期扩到 457 条）覆盖内容结构、demo kind 与引擎一一对应、前端零业务词与零 backend import、路由导航同步。
+              - generic [ref=f75e935]:
+                - generic [ref=f75e936]:
+                  - generic [ref=f75e938] [cursor=pointer]
+                  - generic [ref=f75e942] [cursor=pointer]
+                - generic [ref=f75e948]: 八、六种范式逐类六维分析
+              - generic [ref=f75e949]: 每种给六维：与现行区别 / 优点 / 缺点 / 实现关键 / 疑难点 / 问题风险，另附定义、还原与适用场景。
+              - generic [ref=f75e950]:
+                - generic [ref=f75e951]:
+                  - generic [ref=f75e953] [cursor=pointer]
+                  - generic [ref=f75e957] [cursor=pointer]
+                - generic [ref=f75e963]: 8.1 类型契约 + Codegen（接口层，tRPC / OpenAPI / GraphQL）
+              - generic [ref=f75e964]:
+                - generic [ref=f75e965]: ●
+                - generic [ref=f75e968]:
+                  - text: 定义/还原：后端出 schema，前端编译期生成 client 类型；调用像本地函数，契约漂移在
+                  - generic [ref=f75e969]: tsc
+                  - text: 阶段就炸。
+              - generic [ref=f75e971]:
+                - generic [ref=f75e972]: ●
+                - generic [ref=f75e975]:
+                  - text: 与现状区别：现行 catalog 是"运行时下发 + 守卫扫字符串"，字段改名要等
+                  - generic [ref=f75e976]: npm test
+                  - text: 才发现；类型契约前移到编译期。它管"调用怎么不跑偏"，与 AG-UI/A2UI 管的"产出怎么变成界面"不在一层，可叠加。
+              - generic [ref=f75e978]:
+                - generic [ref=f75e979]: ●
+                - generic [ref=f75e982]: 优点：契约漂移编译期暴露、IDE 补全与重构安全、共用一份 schema 不再手写文档。
+              - generic [ref=f75e983]:
+                - generic [ref=f75e984]: ●
+                - generic [ref=f75e987]: 缺点：引入 codegen、构建链变长；schema 与生成物须同步发布；对流式与补丁表达力弱于事件协议。
+              - generic [ref=f75e988]:
+                - generic [ref=f75e989]: ●
+                - generic [ref=f75e992]:
+                  - text: 实现关键：catalog scope 抽成
+                  - generic [ref=f75e993]: .proto
+                  - text: / OpenAPI / zod schema 作唯一真源；mock 与真 transport 共用生成的 client；守卫从"扫字符串"升级为"类型检查 + 运行时 double check"。
+              - generic [ref=f75e995]:
+                - generic [ref=f75e996]: ●
+                - generic [ref=f75e999]:
+                  - text: 疑难点：
+                  - generic [ref=f75e1000]: AGUI_EVENT
+                  - text: 是字符串联合类型，要建成 enum 而非自由字符串；
+                  - generic [ref=f75e1002]: STATE_DELTA
+                  - text: 是 RFC 6902 数组，类型只能约束操作名、约束不了路径语义。
+              - generic [ref=f75e1004]:
+                - generic [ref=f75e1005]: ●
+                - generic [ref=f75e1008]:
+                  - text: 问题风险：生成物被手改会被下次 codegen 静默覆盖——目录设为只读并进
+                  - generic [ref=f75e1009]: .gitignore
+                  - text: 。
+              - generic [ref=f75e1011]:
+                - generic [ref=f75e1012]: ●
+                - generic [ref=f75e1015]: 适用：接口稳定、多人协作、重构频繁；不适合一次性 demo 或纯流式。demo 用 split 引擎对照"运行时才发现" vs "编译期拦截"。
+              - generic [ref=f75e1016]:
+                - generic [ref=f75e1017]:
+                  - generic [ref=f75e1019] [cursor=pointer]
+                  - generic [ref=f75e1023] [cursor=pointer]
+                - generic [ref=f75e1029]: 8.2 BFF 聚合层（拓扑层，Backend For Frontend）
+              - generic [ref=f75e1030]:
+                - generic [ref=f75e1031]: ●
+                - generic [ref=f75e1034]: 定义/还原：一个页面专用响应，后端替前端扇入多个上游；前端零拼装，拿到就是视图模型。
+              - generic [ref=f75e1035]:
+                - generic [ref=f75e1036]: ●
+                - generic [ref=f75e1039]:
+                  - text: 与现状区别：catalog 已是 BFF 雏形——六处页面统一从
+                  - generic [ref=f75e1040]: /api/catalog
+                  - text: 取各自 scope，只是跑在浏览器进程内的 mock runtime 里，无独立部署边界。AG-UI/A2UI 是消息形状，BFF 管"谁把数据拼成页面要的样子"，两者正交：BFF 可产出 AG-UI 帧，也可产出 A2UI 消息。
+              - generic [ref=f75e1042]:
+                - generic [ref=f75e1043]: ●
+                - generic [ref=f75e1046]: 优点：页面请求数从 N 降到 1、首屏注水更快；上游字段变动被挡在 BFF 内；权限 / 裁剪 / 聚合集中在后端。
+              - generic [ref=f75e1047]:
+                - generic [ref=f75e1048]: ●
+                - generic [ref=f75e1051]: 缺点：多一层要部署监控扩容；BFF 自身易变成大泥球；页面多时 scope 膨胀、治理成本高。
+              - generic [ref=f75e1052]:
+                - generic [ref=f75e1053]: ●
+                - generic [ref=f75e1056]:
+                  - text: 实现关键：把
+                  - generic [ref=f75e1057]: buildCatalogPayload
+                  - text: 原样搬到独立 Node 服务、前端只留 client；按 scope 拆
+                  - generic [ref=f75e1059]: /api/catalog/:scope
+                  - text: ；保留注水快照，真 BFF 数据序列化进 HTML 首屏零请求。
+              - generic [ref=f75e1061]:
+                - generic [ref=f75e1062]: ●
+                - generic [ref=f75e1065]: 疑难点：mock 与真 BFF 须共用同一契约，否则"删掉装配行"的承诺失效；scope 间公共数据（intents / endpoints / domains）要定复制还是共享。
+              - generic [ref=f75e1066]:
+                - generic [ref=f75e1067]: ●
+                - generic [ref=f75e1070]:
+                  - text: 问题风险：BFF 里写 UI 文案等于把业务塞回后端——文案应留 content 层；扇出必须
+                  - generic [ref=f75e1071]: Promise.all
+                  - text: + 超时兜底，否则延迟叠加。
+              - generic [ref=f75e1073]:
+                - generic [ref=f75e1074]: ●
+                - generic [ref=f75e1077]: 适用：多上游、多端、首屏敏感；单页 demo 直接用 catalog 更省事。demo 用 fanin 引擎演示三个上游并行取回合并成一个响应。
+              - generic [ref=f75e1078]:
+                - generic [ref=f75e1079]:
+                  - generic [ref=f75e1081] [cursor=pointer]
+                  - generic [ref=f75e1085] [cursor=pointer]
+                - generic [ref=f75e1091]: 8.3 RSC / Streaming UI（渲染层，Vercel AI SDK streamUI / React Server Components）
+              - generic [ref=f75e1092]:
+                - generic [ref=f75e1093]: ●
+                - generic [ref=f75e1096]: 定义/还原：服务端直接产出组件或组件流，前端接收已渲染片段；模型选组件、你写组件，组件代码不进浏览器包。
+              - generic [ref=f75e1097]:
+                - generic [ref=f75e1098]: ●
+                - generic [ref=f75e1101]:
+                  - text: 与现状区别：A2UI 下发 JSON、客户端按白名单映射；RSC 把"选组件"也放服务端，下发渲染结果或组件引用。AG-UI 推的是"字"（
+                  - generic [ref=f75e1102]: TEXT_MESSAGE_CONTENT
+                  - text: 逐 token），RSC 推的是"组件"——流的东西从字变成片段。
+              - generic [ref=f75e1104]:
+                - generic [ref=f75e1105]: ●
+                - generic [ref=f75e1108]: 优点：设计系统与 a11y 天然保住（组件是你写的）；前端包更小、首屏更快；取数贴近组件减少 waterfall。
+              - generic [ref=f75e1109]:
+                - generic [ref=f75e1110]: ●
+                - generic [ref=f75e1113]:
+                  - text: 缺点：需 RSC 运行环境、不能纯静态托管；调试链路长，服务端渲染错误在客户端只见占位；Vercel 2026 已把 AI SDK RSC 标为实验，推荐 AI SDK UI 的
+                  - generic [ref=f75e1114]: UIMessage
+                  - text: / tool parts。
+              - generic [ref=f75e1116]:
+                - generic [ref=f75e1117]: ●
+                - generic [ref=f75e1120]:
+                  - text: 实现关键：把
+                  - generic [ref=f75e1121]: ArtifactView
+                  - text: /
+                  - generic [ref=f75e1123]: DataTable
+                  - text: 做成 Server Component，客户端只留交互岛；流式 chunk 用
+                  - generic [ref=f75e1125]: UIMessage
+                  - text: tool parts 承载、前端按
+                  - generic [ref=f75e1127]: part.type
+                  - text: 分发；保留 SSR smoke，挂载前同样
+                  - generic [ref=f75e1129]: bootstrapRuntime()
+                  - text: 。
+              - generic [ref=f75e1131]:
+                - generic [ref=f75e1132]: ●
+                - generic [ref=f75e1135]: 疑难点：HITL 中断需客户端事件回写服务端，单向流要补反向通道；现有 mock runtime 在浏览器进程内，RSC 要求移到服务端——最大的改动。
+              - generic [ref=f75e1136]:
+                - generic [ref=f75e1137]: ●
+                - generic [ref=f75e1140]:
+                  - text: 问题风险：把业务判断写进 Server Component，等于换地方重复
+                  - generic [ref=f75e1141]: contentType switch
+                  - text: ；客户端交互状态与服务端渲染结果不同步会"刷新前后不一样"。
+              - generic [ref=f75e1143]:
+                - generic [ref=f75e1144]: ●
+                - generic [ref=f75e1147]: 适用：已有 Next.js / RSC 运行时且组件库成熟；纯 Vite SPA 不要硬上。demo 用 stream 引擎逐块推组件片段。
+              - generic [ref=f75e1148]:
+                - generic [ref=f75e1149]:
+                  - generic [ref=f75e1151] [cursor=pointer]
+                  - generic [ref=f75e1155] [cursor=pointer]
+                - generic [ref=f75e1161]: 8.4 事件溯源 / CQRS（状态层，DDD Event Sourcing）
+              - generic [ref=f75e1162]:
+                - generic [ref=f75e1163]: ●
+                - generic [ref=f75e1166]: 定义/还原：后端只追加事件，状态由日志重放出来；前端归约器即投影器，可任意时间点回放。
+              - generic [ref=f75e1167]:
+                - generic [ref=f75e1168]: ●
+                - generic [ref=f75e1171]:
+                  - text: 与现状区别：AG-UI 有事件流但归约后状态随 run 结束就丢；事件溯源把日志当真源、state 只是可重建投影。现有
+                  - generic [ref=f75e1172]: threadId/runId
+                  - text: 做会话登记，事件溯源再加全局序号支持断线续传。其实
+                  - generic [ref=f75e1174]: STATE_SNAPSHOT
+                  - text: 对应快照、
+                  - generic [ref=f75e1176]: STATE_DELTA
+                  - text: 对应增量事件——现有协议已是轻量事件溯源。
+              - generic [ref=f75e1178]:
+                - generic [ref=f75e1179]: ●
+                - generic [ref=f75e1182]: 优点：任意时间点回放，"当时界面为什么那样"有据可查；断线按序号续、不重不丢；一份事件可投影成列表 / 图表 / 审计多视图。
+              - generic [ref=f75e1183]:
+                - generic [ref=f75e1184]: ●
+                - generic [ref=f75e1187]: 缺点：事件结构上线后难改、要设计版本迁移；存储查询成本高于只存最新状态；读写分离带来最终一致性心智负担。
+              - generic [ref=f75e1188]:
+                - generic [ref=f75e1189]: ●
+                - generic [ref=f75e1192]:
+                  - text: 实现关键：给
+                  - generic [ref=f75e1193]: AGUI_EVENT
+                  - text: 加
+                  - generic [ref=f75e1195]: seq
+                  - text: 与
+                  - generic [ref=f75e1197]: threadId
+                  - text: 落库成 append-only log；
+                  - generic [ref=f75e1199]: applyAgUiEvent
+                  - text: 已是可重放投影器（相同序列逐字相同输出）；用
+                  - generic [ref=f75e1201]: STATE_SNAPSHOT
+                  - text: 做定期快照、重放从最近快照起步。
+              - generic [ref=f75e1203]:
+                - generic [ref=f75e1204]: ●
+                - generic [ref=f75e1207]: 疑难点：事件里不能放前端生成的时间戳——重放会随机器时间漂移；副作用（发邮件、扣款）不能重放时重复执行，要隔离到 projector 之外。
+              - generic [ref=f75e1208]:
+                - generic [ref=f75e1209]: ●
+                - generic [ref=f75e1212]:
+                  - text: 问题风险：
+                  - generic [ref=f75e1213]: CUSTOM
+                  - text: 携带富内容产物会撑大日志，要设大小上限；前后端用两套归约器必然分叉，须共用同一纯函数。
+              - generic [ref=f75e1215]:
+                - generic [ref=f75e1216]: ●
+                - generic [ref=f75e1219]: 适用：长任务、需审计与断线续传；一次性问答不值得。demo 用 replay 引擎拖进度条从事件 0 重算状态（每 3 条一快照）。
+              - generic [ref=f75e1220]:
+                - generic [ref=f75e1221]:
+                  - generic [ref=f75e1223] [cursor=pointer]
+                  - generic [ref=f75e1227] [cursor=pointer]
+                - generic [ref=f75e1233]: 8.5 CRDT 协同状态（协同层，Yjs / Automerge）
+              - generic [ref=f75e1234]:
+                - generic [ref=f75e1235]: ●
+                - generic [ref=f75e1238]: 定义/还原：下发带版本向量或时间戳的操作而非整份状态；各端按确定性规则合并，无需中心裁决。
+              - generic [ref=f75e1239]:
+                - generic [ref=f75e1240]: ●
+                - generic [ref=f75e1243]:
+                  - text: 与现状区别：AG-UI 的
+                  - generic [ref=f75e1244]: STATE_DELTA
+                  - text: 是单向补丁（后端改前端收），CRDT 允许两端都改、冲突自动收敛。现有
+                  - generic [ref=f75e1246]: threadId
+                  - text: 是后端权威，CRDT 进一步把"谁有权写"变成协商。A2UI 动作回传"名字 + 上下文"由服务端定后果，CRDT 里动作直接改共享结构、合并规则定后果。
+              - generic [ref=f75e1248]:
+                - generic [ref=f75e1249]: ●
+                - generic [ref=f75e1252]: 优点：离线可编辑、联网自动合并；无中心裁决、弱网体验好；天然支持多人同时看一个 Agent 产物。
+              - generic [ref=f75e1253]:
+                - generic [ref=f75e1254]: ●
+                - generic [ref=f75e1257]: 缺点：数据类型受限（计数器 / 寄存器 / 序列，复杂业务对象要拆字段）；元数据随协作者增长；调试困难——顺序不同中间态不同。
+              - generic [ref=f75e1258]:
+                - generic [ref=f75e1259]: ●
+                - generic [ref=f75e1262]:
+                  - text: 实现关键：共享状态换成
+                  - generic [ref=f75e1263]: Y.Map
+                  - text: ，字段级 LWW 是最小可行实现；时钟由服务端分配（沿用 threadId 权威策略），前端不许造版本；保留
+                  - generic [ref=f75e1265]: applyAgUiEvent
+                  - text: 作"最终一致后的一次投影"。
+              - generic [ref=f75e1267]:
+                - generic [ref=f75e1268]: ●
+                - generic [ref=f75e1271]:
+                  - text: 疑难点：HITL 审批是强一致语义，不能与 LWW 混用——审批必须中心裁决；与
+                  - generic [ref=f75e1272]: STATE_SNAPSHOT
+                  - text: 双轨并存时要定哪份是真相。
+              - generic [ref=f75e1274]:
+                - generic [ref=f75e1275]: ●
+                - generic [ref=f75e1278]: 问题风险：把金额、库存这类强一致数据塞进 CRDT 会"看起来对、算起来错"；前端自行生成时间戳让合并不可复现、回放守卫失效。
+              - generic [ref=f75e1279]:
+                - generic [ref=f75e1280]: ●
+                - generic [ref=f75e1283]: 适用：多人协作编辑、离线优先产物；审批、计费等强一致流程不要碰。demo 用 merge 引擎演示两副本并发改同字段（LWW：ts 大者胜、ts 同则 site 字典序大者胜），换顺序结果一致。
+              - generic [ref=f75e1284]:
+                - generic [ref=f75e1285]:
+                  - generic [ref=f75e1287] [cursor=pointer]
+                  - generic [ref=f75e1291] [cursor=pointer]
+                - generic [ref=f75e1297]: 8.6 工业 SDUI（内容层，Airbnb Ghost Server / Shopify）
+              - generic [ref=f75e1298]:
+                - generic [ref=f75e1299]: ●
+                - generic [ref=f75e1302]: 定义/还原：服务端下发组件树描述 + 数据绑定；客户端白名单映射原生控件，零代码执行。
+              - generic [ref=f75e1303]:
+                - generic [ref=f75e1304]: ●
+                - generic [ref=f75e1307]:
+                  - text: 与现状区别：A2UI 就是 SDUI 的 AI 版——把驱动源从服务端规则引擎换成 LLM，20 种原语白名单与
+                  - generic [ref=f75e1308]: A2uiSurface
+                  - text: switch 完全沿用工业思路。差别：工业版 catalog 由人维护、版本受控，A2UI 要额外防模型幻觉字段，多了
+                  - generic [ref=f75e1310]: filterProps
+                  - text: 第二道防线。与 AG-UI 组合时，AG-UI 管事件管道、SDUI/A2UI 管界面描述——本项目已是这个组合。
+              - generic [ref=f75e1312]:
+                - generic [ref=f75e1313]: ●
+                - generic [ref=f75e1316]: 优点：一次改服务端，Web / App / Desktop 同步生效；零代码过界、注入面极小；原生渲染、体验与设计系统一致。
+              - generic [ref=f75e1317]:
+                - generic [ref=f75e1318]: ●
+                - generic [ref=f75e1321]: 缺点：白名单 catalog 要先设计好、新增组件前后端同步；复杂交互要定义 action 协议、比本地组件繁琐；渲染器多端实现、成本按端数增长。
+              - generic [ref=f75e1322]:
+                - generic [ref=f75e1323]: ●
+                - generic [ref=f75e1326]:
+                  - text: 实现关键：
+                  - generic [ref=f75e1327]: a2uiCatalog.js
+                  - text: 是白名单唯一真源、
+                  - generic [ref=f75e1329]: a2uiMessages.js
+                  - text: 归约、
+                  - generic [ref=f75e1331]: A2uiSurface.jsx
+                  - text: 渲染，三层不能合并；类型与 props 一一对应，catalog 加一条 switch 就要有分支、单测双向钉死；动作只回传名字与上下文、业务后果留后端。
+              - generic [ref=f75e1333]:
+                - generic [ref=f75e1334]: ●
+                - generic [ref=f75e1337]:
+                  - text: 疑难点：递归自引用炸弹（A 引 B、B 引 A）靠
+                  - generic [ref=f75e1338]: MAX_DEPTH
+                  - text: 截断；图片 URL 必须过
+                  - generic [ref=f75e1340]: isSafeUrl
+                  - text: ，否则
+                  - generic [ref=f75e1342]: "javascript:"
+                  - text: 进
+                  - generic [ref=f75e1344]: img
+                  - text: 。
+              - generic [ref=f75e1346]:
+                - generic [ref=f75e1347]: ●
+                - generic [ref=f75e1350]:
+                  - text: 问题风险：catalog 与 switch 不同步时界面静默少一块——要降级成可见提示、不能
+                  - generic [ref=f75e1351]: return null
+                  - text: ；把业务数值写进组件描述等于把规则下发浏览器——描述里只放展示数据。
+              - generic [ref=f75e1353]:
+                - generic [ref=f75e1354]: ●
+                - generic [ref=f75e1357]:
+                  - text: 适用：多端一致、强安全、需模型动态生成界面；简单页面用本地组件更省事。demo 用 tree 引擎渲染白名单树，并注入
+                  - generic [ref=f75e1358]: <script>
+                  - text: 节点与深递归炸弹演示三道拦截。
+              - generic [ref=f75e1360]:
+                - generic [ref=f75e1361]:
+                  - generic [ref=f75e1363] [cursor=pointer]
+                  - generic [ref=f75e1367] [cursor=pointer]
+                - generic [ref=f75e1373]: 九、六种范式横向速查
+              - table [ref=f75e1378]:
+                - rowgroup [ref=f75e1385]:
+                  - row [ref=f75e1386]:
+                    - cell "范式" [ref=f75e1387]
+                    - cell "层次" [ref=f75e1390]
+                    - cell "后端下发什么" [ref=f75e1393]
+                    - cell "前端怎么还原" [ref=f75e1396]
+                    - cell "什么时候用" [ref=f75e1399]
+                  - row [ref=f75e1402]:
+                    - cell "类型契约 + Codegen" [ref=f75e1403]
+                    - cell "接口层" [ref=f75e1406]
+                    - cell "schema + 生成 client" [ref=f75e1409]
+                    - cell "编译期类型检查" [ref=f75e1412]
+                    - cell "接口稳定、多人协作、重构频繁" [ref=f75e1415]
+                  - row [ref=f75e1418]:
+                    - cell "BFF" [ref=f75e1419]
+                    - cell "拓扑层" [ref=f75e1422]
+                    - cell "页面专用聚合响应" [ref=f75e1425]
+                    - cell "零拼装读视图模型" [ref=f75e1428]
+                    - cell "多上游、多端、首屏敏感" [ref=f75e1431]
+                  - row [ref=f75e1434]:
+                    - cell "RSC / Streaming UI" [ref=f75e1435]
+                    - cell "渲染层" [ref=f75e1438]
+                    - cell "组件流 / 渲染片段" [ref=f75e1441]
+                    - cell "交互岛水合" [ref=f75e1444]
+                    - cell "已有 Next.js/RSC、组件库成熟" [ref=f75e1447]
+                  - row [ref=f75e1450]:
+                    - cell "事件溯源 / CQRS" [ref=f75e1451]
+                    - cell "状态层" [ref=f75e1454]
+                    - cell "追加事件 + 快照" [ref=f75e1457]
+                    - cell "归约器当投影器回放" [ref=f75e1460]
+                    - cell "长任务、审计、断线续传" [ref=f75e1463]
+                  - row [ref=f75e1466]:
+                    - cell "CRDT" [ref=f75e1467]
+                    - cell "协同层" [ref=f75e1470]
+                    - cell "带版本的操作" [ref=f75e1473]
+                    - cell "确定性合并" [ref=f75e1476]
+                    - cell "多人协作、离线优先" [ref=f75e1479]
+                  - row [ref=f75e1482]:
+                    - cell "工业 SDUI" [ref=f75e1483]
+                    - cell "内容层" [ref=f75e1486]
+                    - cell "组件树 + 数据绑定" [ref=f75e1489]
+                    - cell "白名单映射原生控件" [ref=f75e1492]
+                    - cell "多端一致、强安全、动态界面" [ref=f75e1495]
+              - generic [ref=f75e1498]: 共同规律：六种范式都在回答"哪些计算留在服务端、哪些留在客户端"，只是切的层次不同。本项目已落地的是工业 SDUI（A2UI）+ 事件管道（AG-UI）这一组合，其余可作局部替换或叠加——给 catalog 加类型契约做编译期守卫、把内容装配抽成独立 BFF、给长任务加事件溯源做审计，都不需推翻现有归约器与渲染器。
+              - generic [ref=f75e1502]:
+                - generic [ref=f75e1503]:
+                  - generic [ref=f75e1505] [cursor=pointer]
+                  - generic [ref=f75e1509] [cursor=pointer]
+                - generic [ref=f75e1515]: 小结
+              - generic [ref=f75e1516]: 上半篇把口号变成可算的账：协议驱动先贵后省，固定基建 1635 行 vs 640 行，交叉点在第 5 种形态前后，之后每加一种业务都是纯后端改动；但白名单天花板与契约维护成本是真实代价。下半篇说明：AG-UI/A2UI 只是"AI 生成式界面"这一格的解法，纵向还有接口、拓扑、渲染、状态、协同各层的分离模式可选。选型先问三件事——变化有多频繁、能不能用现有原语表达、团队守不守得住"前端零业务"的纪律——答案自然浮现。
+            - generic [ref=f75e1519]:
+              - generic [ref=f75e1520] [cursor=pointer]
+              - paragraph [ref=f75e1522]: 若有收获，就点个赞吧
+              - generic [ref=f75e1523] [cursor=pointer]
+        - generic [ref=f75e1529]:
+          - generic [ref=f75e1530]:
+            - generic [ref=f75e1531]: 
+            - link "～五分胖@" [ref=f75e1535] [cursor=pointer]:
+              - /url: /wufenpang
+          - generic [ref=f75e1537]:
+            - generic [ref=f75e1538]: 
+            - generic [ref=f75e1539]: 今天 13:35
+          - generic [ref=f75e1540]:
+            - generic [ref=f75e1541]: 
+            - text: "0"
+          - generic [ref=f75e1543]:
+            - generic [ref=f75e1544]: 
+            - text: "0"
+        - generic [ref=f75e1546]:
+          - generic [ref=f75e1553]:
+            - img "～五分胖@" [ref=f75e1555]
+            - generic [ref=f75e1556]:
+              - generic [ref=f75e1560]:
+                - generic [ref=f75e1564]:
+                  - button [ref=f75e1566] [cursor=pointer]
+                  - button "正文" [ref=f75e1570] [cursor=pointer]
+                  - button [ref=f75e1573] [cursor=pointer]
+                  - generic [ref=f75e1577]:
+                    - button [ref=f75e1578] [cursor=pointer]
+                    - button [ref=f75e1582] [cursor=pointer]
+                  - button [ref=f75e1584] [cursor=pointer]
+                  - button [ref=f75e1588] [cursor=pointer]
+                  - button [ref=f75e1592] [cursor=pointer]
+                  - generic: ⌘ + ⇧ + 8无序列表
+                - generic [ref=f75e1605] [cursor=pointer]
+              - button "回复" [disabled] [ref=f75e1610]
+          - generic [ref=f75e1611] [cursor=pointer]
+      - generic [ref=f75e1614]: 6836字
+      - generic [ref=f75e1618]:
+        - img "语雀" [ref=f75e1620]
+        - generic [ref=f75e1622]:
+          - link "关于语雀" [ref=f75e1623] [cursor=pointer]:
+            - /url: /help/about
+          - link "使用帮助" [ref=f75e1624] [cursor=pointer]:
+            - /url: /help
+          - link "数据安全" [ref=f75e1625] [cursor=pointer]:
+            - /url: /about/security
+          - link "服务协议" [ref=f75e1626] [cursor=pointer]:
+            - /url: /terms
+          - link "English" [ref=f75e1628] [cursor=pointer]:
+            - /url: "?language=en-us"
+  - generic [ref=f75e1629]:
+    - generic [ref=f75e1630]:
+      - generic [ref=f75e1631]:
+        - generic [ref=f75e1633]:
+          - link [ref=f75e1634] [cursor=pointer]:
+            - /url: /dashboard
+          - link "个人知识库" [ref=f75e1645] [cursor=pointer]:
+            - /url: /dashboard/books
+        - generic [ref=f75e1646]:
+          - generic [ref=f75e1654]:
+            - generic "智能 AI" [ref=f75e1655]
+            - img [ref=f75e1666] [cursor=pointer]
+          - generic [ref=f75e1668] [cursor=pointer]
+      - navigation [ref=f75e1671]:
+        - generic [ref=f75e1672]:
+          - generic [ref=f75e1673] [cursor=pointer]:
+            - generic [ref=f75e1676]: 搜索
+            - generic [ref=f75e1677]: ⌘ + J
+          - generic [ref=f75e1679] [cursor=pointer]
+        - generic [ref=f75e1682] [cursor=pointer]: 首页
+        - generic [ref=f75e1686]:
+          - generic [ref=f75e1687]:
+            - generic [ref=f75e1688] [cursor=pointer]: 目录
+            - generic [ref=f75e1692]:
+              - generic [ref=f75e1693] [cursor=pointer]
+              - generic [ref=f75e1696] [cursor=pointer]
+          - tabpanel [ref=f75e1701]:
+            - generic [ref=f75e1705]:
+              - button [ref=f75e1706] [cursor=pointer]:
+                - link "06 · 前后端分离：22 条编号化学习注意点" [ref=f75e1707]:
+                  - /url: /wufenpang/vkgo6q/nvv7n3xlhgaiygrf
+              - button [ref=f75e1713] [cursor=pointer]:
+                - link "07 · 知识库问答：从旧仓库梳理的 32 条经验" [ref=f75e1714]:
+                  - /url: /wufenpang/vkgo6q/le7728tm8f5549o0
+              - button [ref=f75e1720] [cursor=pointer]:
+                - link "08 · 选型对照与 6 种前后端分离实现模式" [ref=f75e1721]:
+                  - /url: /wufenpang/vkgo6q/xxguwp5z2diq07fq
+              - button [ref=f75e1727] [cursor=pointer]:
+                - link "09 · AI 内容真源与 /ai-guide 文档中心" [ref=f75e1728]:
+                  - /url: /wufenpang/vkgo6q/bxkcm2uw3l1dae0c
+              - button [ref=f75e1734] [cursor=pointer]:
+                - link "01 · 分层架构与工程边界（前后端物理分家）" [ref=f75e1735]:
+                  - /url: /wufenpang/vkgo6q/oipsnii1xoiz670c
+              - button [ref=f75e1741] [cursor=pointer]:
+                - link "05 · 20 个真实工作场景案例手册" [ref=f75e1742]:
+                  - /url: /wufenpang/vkgo6q/aspvea31ktyylcs0
+              - button [ref=f75e1748] [cursor=pointer]:
+                - link "04 · 流程硬规则与「要不要发版」判据" [ref=f75e1749]:
+                  - /url: /wufenpang/vkgo6q/hayhdkmrg1lsdgzm
+              - button [ref=f75e1755] [cursor=pointer]:
+                - link "03 · 会话标识 threadId/runId/surfaceId 的归属与全链路" [ref=f75e1756]:
+                  - /url: /wufenpang/vkgo6q/abiaeter63xfoer5
+              - button [ref=f75e1762] [cursor=pointer]:
+                - link "02 · 两份协议：AG-UI 事件流 与 A2UI 界面消息" [ref=f75e1763]:
+                  - /url: /wufenpang/vkgo6q/lbld1gvziepoynap
+              - button [ref=f75e1769] [cursor=pointer]:
+                - link "总纲 · AG-UI / A2UI AI 工程实践知识地图" [ref=f75e1770]:
+                  - /url: /wufenpang/vkgo6q/asmpydq1932l5kz9
+              - button [ref=f75e1776] [cursor=pointer]:
+                - link "前端AI面试题合集" [ref=f75e1777]:
+                  - /url: /wufenpang/vkgo6q/fhi6wqy0mztp6ptr
+              - button [ref=f75e1783] [cursor=pointer]:
+                - link "AI Agent 时代前端联调技术方案选型手册" [ref=f75e1784]:
+                  - /url: /wufenpang/vkgo6q/dcsnmgdpg14omou0
+    - generic [ref=f75e1792] [cursor=pointer]
+  - generic [ref=f75e1795]:
+    - generic [ref=f75e1796]:
+      - generic [ref=f75e1797]: 大纲
+      - generic [ref=f75e1799] [cursor=pointer]
+      - generic [ref=f75e1803] [cursor=pointer]
+    - generic [ref=f75e1807]:
+      - generic [ref=f75e1809]:
+        - generic [ref=f75e1810] [cursor=pointer]: 
+        - generic "选型对照：协议驱动 vs 老形式，以及 AI 时代的六种前后端分离范式" [ref=f75e1813]:
+          - link "选型对照：协议驱动 vs 老形式，以及 AI 时代的六种前后端分离范式" [ref=f75e1814] [cursor=pointer]:
+            - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-0"
+      - generic "本文讲什么" [ref=f75e1817]:
+        - link "本文讲什么" [ref=f75e1818] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-1"
+      - generic "适用读者" [ref=f75e1821]:
+        - link "适用读者" [ref=f75e1822] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-3"
+      - generic "来源说明" [ref=f75e1825]:
+        - link "来源说明" [ref=f75e1826] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-7"
+      - generic [ref=f75e1828]:
+        - generic [ref=f75e1829] [cursor=pointer]: 
+        - generic "上半篇 · 协议驱动 vs 老形式" [ref=f75e1832]:
+          - link "上半篇 · 协议驱动 vs 老形式" [ref=f75e1833] [cursor=pointer]:
+            - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-10"
+      - generic "一、一句话区别与唯一判断标准" [ref=f75e1836]:
+        - link "一、一句话区别与唯一判断标准" [ref=f75e1837] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-11"
+      - generic "二、三栏真实代码对照" [ref=f75e1840]:
+        - link "二、三栏真实代码对照" [ref=f75e1841] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-14"
+      - generic [ref=f75e1843]:
+        - generic [ref=f75e1844] [cursor=pointer]: 
+        - generic "三、行数实证：代码量是反的" [ref=f75e1847]:
+          - link "三、行数实证：代码量是反的" [ref=f75e1848] [cursor=pointer]:
+            - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-18"
+      - generic "3.1 盈亏平衡点：交叉点落在第 5 种形态前后" [ref=f75e1851]:
+        - link "3.1 盈亏平衡点：交叉点落在第 5 种形态前后" [ref=f75e1852] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-21"
+      - generic "3.2 协议驱动的隐形成本（不能只看行数）" [ref=f75e1855]:
+        - link "3.2 协议驱动的隐形成本（不能只看行数）" [ref=f75e1856] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-29"
+      - generic [ref=f75e1858]:
+        - generic [ref=f75e1859] [cursor=pointer]: 
+        - generic "四、优缺点双向清单（每条带真实依据）" [ref=f75e1862]:
+          - link "四、优缺点双向清单（每条带真实依据）" [ref=f75e1863] [cursor=pointer]:
+            - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-32"
+      - generic "① 老形式" [ref=f75e1866]:
+        - link "① 老形式" [ref=f75e1867] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-33"
+      - generic "② 协议驱动" [ref=f75e1870]:
+        - link "② 协议驱动" [ref=f75e1871] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-35"
+      - generic "五、五类团队形态速查" [ref=f75e1874]:
+        - link "五、五类团队形态速查" [ref=f75e1875] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-37"
+      - generic [ref=f75e1877]:
+        - generic [ref=f75e1878] [cursor=pointer]: 
+        - generic "六、三形态还原同一张表：逐格 identical=true" [ref=f75e1881]:
+          - link "六、三形态还原同一张表：逐格 identical=true" [ref=f75e1882] [cursor=pointer]:
+            - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-40"
+      - generic "落地清单" [ref=f75e1885]:
+        - link "落地清单" [ref=f75e1886] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-44"
+      - generic [ref=f75e1888]:
+        - generic [ref=f75e1889] [cursor=pointer]: 
+        - generic "下半篇 · AI 时代的六种前后端分离实现范式" [ref=f75e1892]:
+          - link "下半篇 · AI 时代的六种前后端分离实现范式" [ref=f75e1893] [cursor=pointer]:
+            - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-49"
+      - generic "七、为什么要单列这一章" [ref=f75e1896]:
+        - link "七、为什么要单列这一章" [ref=f75e1897] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-50"
+      - generic [ref=f75e1899]:
+        - generic [ref=f75e1900] [cursor=pointer]: 
+        - generic "八、六种范式逐类六维分析" [ref=f75e1903]:
+          - link "八、六种范式逐类六维分析" [ref=f75e1904] [cursor=pointer]:
+            - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-53"
+      - generic "8.1 类型契约 + Codegen（接口层，tRPC / OpenAPI / GraphQL）" [ref=f75e1907]:
+        - link "8.1 类型契约 + Codegen（接口层，tRPC / OpenAPI / GraphQL）" [ref=f75e1908] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-55"
+      - generic "8.2 BFF 聚合层（拓扑层，Backend For Frontend）" [ref=f75e1911]:
+        - link "8.2 BFF 聚合层（拓扑层，Backend For Frontend）" [ref=f75e1912] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-64"
+      - generic "8.3 RSC / Streaming UI（渲染层，Vercel AI SDK streamUI / React Server Components）" [ref=f75e1915]:
+        - link "8.3 RSC / Streaming UI（渲染层，Vercel AI SDK streamUI / React Server Components）" [ref=f75e1916] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-73"
+      - generic "8.4 事件溯源 / CQRS（状态层，DDD Event Sourcing）" [ref=f75e1919]:
+        - link "8.4 事件溯源 / CQRS（状态层，DDD Event Sourcing）" [ref=f75e1920] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-82"
+      - generic "8.5 CRDT 协同状态（协同层，Yjs / Automerge）" [ref=f75e1923]:
+        - link "8.5 CRDT 协同状态（协同层，Yjs / Automerge）" [ref=f75e1924] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-91"
+      - generic "8.6 工业 SDUI（内容层，Airbnb Ghost Server / Shopify）" [ref=f75e1927]:
+        - link "8.6 工业 SDUI（内容层，Airbnb Ghost Server / Shopify）" [ref=f75e1928] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-100"
+      - generic "九、六种范式横向速查" [ref=f75e1931]:
+        - link "九、六种范式横向速查" [ref=f75e1932] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-109"
+      - generic "小结" [ref=f75e1935]:
+        - link "小结" [ref=f75e1936] [cursor=pointer]:
+          - /url: "#md-6d1e1286a0fb8cc6c50666317c3c76c3-0-113"

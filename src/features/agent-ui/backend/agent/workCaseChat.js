@@ -17,7 +17,7 @@
  * 为什么需要这一层：
  *   案例库原本只有「载入播放」一条入口 —— 点卡就把预录帧表塞进运行台，
  *   讲的是「这条流长什么样」。但真实用法是**用户说一句话**，Agent 顺着答。
- *   所以这里把 20 个案例接进了对话链路：输入框里说同一句话（或命中触发词），
+ *   所以这里把 24 个案例（20 个实战 + 4 个公司业务场景）接进了对话链路：输入框里说同一句话（或命中触发词），
  *   回答就是那个案例的完整过程 —— 工具、状态、产物、人工确认一个都不少。
  *
  * 与服务端其它两层的分工（别混）：
@@ -37,7 +37,15 @@
  */
 import { AGUI_WORK_CASES, getAguiWorkCase } from '../data/workCases/aguiWorkCases.js'
 import { A2UI_WORK_CASES, getA2uiWorkCase } from '../data/workCases/a2uiWorkCases.js'
+import {
+  AGUI_BUSINESS_CASES, A2UI_BUSINESS_CASES, getAguiBusinessCase, getA2uiBusinessCase,
+} from '../data/businessCases.js'
 import { isGeneralRequest } from './generalAnswer.js'
+
+/* 路由集合 = 原实战案例 + 公司业务场景（知识库 / 问数）；
+   拆成两份数组是为了让目录接口能单独下发「业务演示区」，但对话路由必须都能找到。 */
+const AGUI_ROUTE_CASES = [...AGUI_WORK_CASES, ...AGUI_BUSINESS_CASES]
+const A2UI_ROUTE_CASES = [...A2UI_WORK_CASES, ...A2UI_BUSINESS_CASES]
 
 /** 标点与空白：匹配前统一剔掉，「报销单。」和「报销单」算同一句 */
 const PUNCT = /[\s，。！？、；：,.!?;:'"“”‘’（）()【】[\]<>《》…—－-]/g
@@ -98,7 +106,7 @@ function pickCase(cases, input) {
  * @returns {object|null} 案例
  */
 export function matchAguiCase(input) {
-  return pickCase(AGUI_WORK_CASES, input)
+  return pickCase(AGUI_ROUTE_CASES, input)
 }
 
 /**
@@ -107,7 +115,7 @@ export function matchAguiCase(input) {
  * @returns {object|null} 案例
  */
 export function matchA2uiCase(input) {
-  return pickCase(A2UI_WORK_CASES, input)
+  return pickCase(A2UI_ROUTE_CASES, input)
 }
 
 /**
@@ -139,6 +147,38 @@ export function hasInterrupt(frames) {
 }
 
 /**
+ * 从案例的帧表里聚合出「答复正文」。
+ *
+ * 【为什么必须有这一步】
+ * 案例的正文原本只存在于事件流里（TEXT_MESSAGE_CONTENT 的 delta 片段），
+ * `answer.text` 是空的。于是三处会拿到空答复：
+ *   ① 远程轮次（真后端直接回 answer，没有事件流可归约）；
+ *   ② 历史回填（服务端 history 存的 answerText 来自 answer.text）；
+ *   ③ 任何按 answer.text 取正文的消费方。
+ * 表现就是「案例点了没反应 / 历史里是一条空记录」。
+ *
+ * 所以这里把 delta 按 messageId 拼起来，让 answer 与帧表**说的是同一件事**。
+ *
+ * @param {Array<{at: number, event: object}>} frames 帧表
+ * @returns {Array<string>} 答复正文分段（按到达顺序）
+ */
+export function extractCaseText(frames) {
+  const chunks = new Map()
+  for (const f of frames || []) {
+    const e = f?.event
+    if (!e) continue
+    if (e.type === 'TEXT_MESSAGE_CONTENT' && e.delta) {
+      const key = e.messageId || '__default__'
+      chunks.set(key, (chunks.get(key) || '') + e.delta)
+    } else if (e.type === 'TEXT_MESSAGE_CHUNK' && e.content) {
+      const key = e.messageId || '__default__'
+      chunks.set(key, (chunks.get(key) || '') + e.content)
+    }
+  }
+  return [...chunks.values()].map((s) => s.trim()).filter(Boolean)
+}
+
+/**
  * 案例 → 一轮对话（AG-UI 事件流）。
  * @param {object} c 案例
  * @param {object} [options] { threadId, runId }
@@ -148,8 +188,15 @@ export function buildAguiCaseTurn(c, options = {}) {
   const threadId = options.threadId || 'thr_unknown'
   const runId = options.runId || `run_${c.id}`
   return {
-    /* answer 只填「对话界面要显示的那几个字段」，案例内容本身仍在帧表里 */
-    answer: { intent: { id: c.id, zh: c.zh }, caseId: c.id, caseGroup: c.group, endpoint: c.endpoint },
+    /* answer 填「对话界面要显示的那几个字段」。
+       text 必须在这里补齐（从帧表聚合）—— 它是远程轮次与历史回填唯一的正文来源。 */
+    answer: {
+      intent: { id: c.id, zh: c.zh },
+      caseId: c.id,
+      caseGroup: c.group,
+      endpoint: c.endpoint,
+      text: extractCaseText(c.frames),
+    },
     frames: rebindFrames(c.frames, threadId, runId),
     hitl: hasInterrupt(c.frames),
   }
@@ -203,10 +250,52 @@ function remapKey(node, key, map) {
 export function buildA2uiCaseTurn(c, options = {}) {
   const surfaceId = options.surfaceId || `chat_${c.id}`
   return {
-    answer: { intent: { id: c.id, zh: c.zh }, caseId: c.id, caseGroup: c.group },
+    answer: {
+      intent: { id: c.id, zh: c.zh },
+      caseId: c.id,
+      caseGroup: c.group,
+      /* 与 AG-UI 同理：answer.text 必须有 —— 远程轮次与历史回填靠它拿正文 */
+      text: extractCaseTextFromMessages(c.messages),
+    },
     /* 每个案例原本写死一个 surfaceId，换成本轮自己的，历史轮次才不会互相覆盖 */
     messages: remapKey(c.messages, 'surfaceId', () => surfaceId),
   }
+}
+
+/**
+ * 从 A2UI 界面消息里聚合出「答复正文」。
+ *
+ * A2UI 的正文有两种落法，都要认：
+ *   ① 文本类消息的 payload.text；
+ *   ② dataModelUpdate.contents[].valueMap[].valueString（表单/摘要类组件的正文在这儿）。
+ *
+ * @param {Array<object>} messages 界面消息数组 [{ msg }]
+ * @returns {Array<string>} 答复正文分段
+ */
+export function extractCaseTextFromMessages(messages) {
+  const out = []
+  for (const item of messages || []) {
+    const msg = item?.msg || item || {}
+    /* ① 文本类消息 */
+    const payload = msg.payload || msg.data || {}
+    if (typeof payload.text === 'string' && payload.text.trim()) {
+      out.push(payload.text.trim())
+      continue
+    }
+    /* ② dataModelUpdate 里的正文（表单摘要 / 说明） */
+    const contents = msg.dataModelUpdate?.contents
+    if (Array.isArray(contents)) {
+      for (const entry of contents) {
+        const values = Array.isArray(entry?.valueMap) ? entry.valueMap : []
+        const text = values
+          .map((v) => v?.valueString)
+          .filter((s) => typeof s === 'string' && s.trim())
+          .join('\n')
+        if (text.trim()) out.push(text.trim())
+      }
+    }
+  }
+  return out
 }
 
 /**
@@ -222,7 +311,7 @@ export function buildA2uiCaseTurn(c, options = {}) {
  * @returns {Array} 增量消息（没有则空数组）
  */
 export function continueA2uiCase(caseId, actionName, surfaceId) {
-  const c = getA2uiWorkCase(caseId)
+  const c = getA2uiBusinessCase(caseId) || getA2uiWorkCase(caseId)
   if (!c || !c.replies) return []
   const list = c.replies[actionName]
   if (!Array.isArray(list) || list.length === 0) return []
@@ -236,5 +325,5 @@ export function continueA2uiCase(caseId, actionName, surfaceId) {
  * @returns {object|undefined} 案例
  */
 export function findAguiCase(id) {
-  return getAguiWorkCase(id)
+  return getAguiBusinessCase(id) || getAguiWorkCase(id)
 }

@@ -52,8 +52,11 @@ import { useAgentThread } from './useAgentThread.js'
  */
 export function useAgUiChat() {
   /* 会话线程 id：由后端下发（见 useAgentThread），前端只保管不自己造。
-     多轮对话靠它把上下文串起来，所以每轮请求都必须带上同一个值。 */
-  const { ensureThread, adoptThread, resetThread } = useAgentThread('agui')
+     多轮对话靠它把上下文串起来，所以每轮请求都必须带上同一个值。
+     threadId 也暴露出去：侧栏要标出「当前是哪一段会话」。 */
+  const {
+    ensureThread, adoptThread, resetThread, threadId, switchThread: switchToThread,
+  } = useAgentThread('agui')
   const [turns, setTurns] = useState([])
   const [activeId, setActiveId] = useState(null)
   const [playing, setPlaying] = useState(false)
@@ -75,6 +78,8 @@ export function useAgUiChat() {
    * @param {string} [options.remote] 后端端点（传了就走真请求，本地规则不再参与）
    * @param {object} [options.datasets] 业务数据（本地规则用它算数字；不传则「没有数据就不编数字」）
    * @param {string} [options.output] 远程请求期望的形态（agui / a2ui / answer / auto）
+   * @param {Function} [options.onSettled] 本轮落定回调（成功或失败都会调一次）——
+   *   服务端此时已把这一轮记进会话历史，页面据此刷新侧栏列表
    * @returns {string|null} 轮次 id（空输入返回 null）
    */
   const ask = useCallback((text, options = {}) => {
@@ -136,10 +141,13 @@ export function useAgUiChat() {
           messages: res.messages,
           unknown: res.unknown,
         })))
+        /* 本轮落定：服务端已记进会话历史，页面据此刷新侧栏 */
+        options.onSettled?.(id, res.ok ? 'done' : 'error')
       }).catch((err) => {
         setTurns((prev) => prev.map((t) => (t.id !== id ? t : {
           ...t, status: 'error', error: err?.message || String(err),
         })))
+        options.onSettled?.(id, 'error')
       })
       return id
     }
@@ -175,15 +183,20 @@ export function useAgUiChat() {
           run: createRunState(turn.threadId || t.run?.threadId),
           caseId: turn.caseId || null,
           layer: turn.layer,
+          surfaceId: turn.surfaceId || '',
+          followups: turn.followups || [],
           status: 'done',
           error: null,
         }
       }))
       if (res.ok) setPlaying(true)
+      /* 本轮落定：服务端已记进会话历史，页面据此刷新侧栏 */
+      options.onSettled?.(id, res.ok ? 'done' : 'error')
     }).catch((err) => {
       setTurns((prev) => prev.map((t) => (t.id !== id ? t : {
         ...t, status: 'error', error: err?.message || String(err),
       })))
+      options.onSettled?.(id, 'error')
     })
     return id
   }, [ensureThread, adoptThread])
@@ -195,25 +208,33 @@ export function useAgUiChat() {
    * @param {'approve'|'reject'} decision 决策
    * @returns {void}
    */
-  const resolve = useCallback((turnId, decision) => {
+  const resolve = useCallback((turnId, decision, context = {}) => {
     const target = turnsRef.current.find((t) => t.id === turnId)
-    if (!target || !target.caseId || target.decision) return
-    setTurns((prev) => prev.map((t) => (t.id === turnId ? { ...t, decision } : t)))
-    /* 决策送回服务端，由它决定 approve / reject 各补哪一段事件 */
+    /* 不再要求 caseId：意图 / 基础应答层也能点「后续动作」拿到闭环回执。
+       只挡「同一动作重复点」—— 一轮可以做多种动作，但不能把一个动作点两次。 */
+    if (!target || (target.decisions || []).includes(decision)) return
+    setTurns((prev) => prev.map((t) => (t.id === turnId ? {
+      ...t, decision, decisions: [...(t.decisions || []), decision],
+    } : t)))
+    /* 决策送回服务端：案例预录优先，没配就走通用闭环；offset 保证只补尾部增量 */
     const lastAt = target.frames.length > 0 ? target.frames[target.frames.length - 1].at : 0
     ensureThread().then((threadId) => createDefaultTurnClient().resume({
-      caseId: target.caseId,
+      caseId: target.caseId || undefined,
       decision,
       scope: 'agui',
       threadId,
       /* 续跑是新的一轮运行 → runId 由服务端重新分配 */
       runId: '',
+      surfaceId: target.surfaceId || '',
       offset: lastAt,
+      context,
     })).then((res) => {
       if (!res.ok) return
       if (res.data?.threadId) adoptThread(res.data.threadId)
+      const extra = res.data?.frames || []
+      if (extra.length === 0) return
       setTurns((prev) => prev.map((t) => (t.id !== turnId ? t : {
-        ...t, frames: [...t.frames, ...(res.data.frames || [])],
+        ...t, frames: [...t.frames, ...extra],
       })))
       setActiveId(turnId)
       setPlaying(true)
@@ -248,14 +269,38 @@ export function useAgUiChat() {
     setPlaying(true)
   }, [])
 
-  /** 清空整个会话（线程 id 也重置：向后端新开一段对话，服务端会发新的 threadId） */
+  /**
+   * 清空整个会话（线程 id 也重置：向后端新开一段对话，服务端会发新的 threadId）。
+   *
+   * 返回后端发下新 id 的 Promise —— 调用方要等它落地才能刷新会话列表
+   * （新会话在服务端登记好之前，列表里当然还看不到）。
+   *
+   * @returns {Promise<string>} 新的 threadId
+   */
   const reset = useCallback(() => {
     seqRef.current = 0
     setTurns([])
     setActiveId(null)
     setPlaying(false)
-    resetThread()
+    return resetThread()
   }, [resetThread])
+
+  /**
+   * 切换到另一段会话：清掉当前界面上的轮次，并把会话 id 换成服务端列表里那个。
+   *
+   * 「界面上的旧对话」不属于新会话 —— 真产品切会话也是这样：
+   * 旧对话要么关掉，要么去「历史记录」里看，不留在当前输入框上方。
+   *
+   * @param {string} threadId 服务端下发的会话 id
+   * @returns {void}
+   */
+  const switchThread = useCallback((threadId) => {
+    seqRef.current = 0
+    setTurns([])
+    setActiveId(null)
+    setPlaying(false)
+    switchToThread(threadId)
+  }, [switchToThread])
 
   const active = turns.find((t) => t.id === activeId) || null
   /* 忙 = 有轮次在等后端，或本地回放还有没播完的帧。两种情况都不该让用户再发一句 */
@@ -263,6 +308,7 @@ export function useAgUiChat() {
     || Boolean(playing && active && active.cursor < active.frames.length)
 
   return {
-    turns, activeId, active, playing, busy, speed, setSpeed, ask, resolve, pause, play, reset,
+    turns, activeId, active, playing, busy, speed, setSpeed, ask, resolve, pause, play, reset, switchThread,
+    threadId,
   }
 }

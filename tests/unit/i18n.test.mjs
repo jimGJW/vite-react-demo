@@ -47,13 +47,36 @@ function namespacesOf(lang) {
 }
 
 /** 递归收集 src 下的 js/jsx 文件 */
+/**
+ * 生成物文件：内含**旧项目**的源码片段，里面的 t('xxx.yyy') 是旧项目自己的
+ * i18n 键，与本站的 locales 无关。这类文件不参与 t() 键存在性扫描。
+ * 生成物由脚本产出，改的是脚本不是手写代码。
+ *
+ * ⚠ 前缀匹配：src/lib/legacy/sources/ 下是 74 个按项目拆分的源码索引文件，
+ *   全部是旧项目源码正文，逐个列进白名单不现实。
+ */
+const GENERATED_FILES = new Set([
+  'src/lib/legacy/projects.js',
+  'src/lib/legacy/projectsExtra.js',
+  'src/lib/legacy/manifest.js',
+])
+const GENERATED_DIRS = ['src/lib/legacy/sources/']
+
+function isGenerated(relPath) {
+  if (GENERATED_FILES.has(relPath)) return true
+  return GENERATED_DIRS.some((d) => relPath.startsWith(d))
+}
+
 function walk(dir) {
   const out = []
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.name === 'node_modules' || e.name === 'dist') continue
     const p = path.join(dir, e.name)
     if (e.isDirectory()) out.push(...walk(p))
-    else if (/\.(jsx?|mjs)$/.test(e.name)) out.push(p)
+    else if (/\.(jsx?|mjs)$/.test(e.name)) {
+      if (isGenerated(path.relative(ROOT, p))) continue
+      out.push(p)
+    }
   }
   return out
 }

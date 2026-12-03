@@ -155,6 +155,16 @@ export const MOCK_ENDPOINTS = Object.freeze([
     /* 它不是「回答来源」，只是会话接口，所以不进页面的回答来源下拉 */
     menu: false,
   },
+  {
+    id: 'agent-sessions',
+    url: 'mock://agent/sessions',
+    zh: '会话列表 · 历史记录',
+    desc: 'GET 列出本作用域下的历史会话；POST 取某段会话的完整对话记录',
+    kind: 'sessions',
+    profile: 'json',
+    /* 同样不是「回答来源」：它是会话管理接口 */
+    menu: false,
+  },
 
   /* ---------- 后端自己挑形态 ---------- */
   {

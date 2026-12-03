@@ -11,12 +11,16 @@
 
     <div class="m-countdown__body">
       <div class="m-row">
-        <button class="m-btn m-btn--primary" type="button" @click="running ? stop() : start()">
+        <el-button
+          size="small"
+          :type="running ? 'default' : 'primary'"
+          @click="running ? stop() : start()"
+        >
           {{ running ? '暂停' : (remain === 0 ? '已完成' : '开始') }}
-        </button>
-        <button class="m-btn" type="button" @click="reset(total)">重置</button>
-        <button class="m-btn" type="button" :disabled="total <= 10" @click="bump(-10)">-10s</button>
-        <button class="m-btn" type="button" @click="bump(10)">+10s</button>
+        </el-button>
+        <el-button size="small" @click="reset(total)">重置</el-button>
+        <el-button size="small" :disabled="total <= 10" @click="bump(-10)">-10s</el-button>
+        <el-button size="small" @click="bump(10)">+10s</el-button>
       </div>
       <ul class="m-row m-countdown__chips">
         <li class="m-chip" :class="{ 'm-chip--ok': running }">{{ running ? '运行中' : '已暂停' }}</li>
@@ -54,9 +58,9 @@ const bump = (delta) => reset(Math.max(10, remain.value + delta))
 </script>
 
 <style scoped>
-.m-countdown { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.m-countdown { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; min-width: 0; }
 .m-countdown__body { flex: 1; min-width: 220px; }
-.m-countdown__text { font-size: 20px; font-weight: 700; fill: #303133; }
-.m-countdown__sep { font-size: 16px; fill: #c0c4cc; }
+.m-countdown__text { font-size: 20px; font-weight: 700; fill: var(--el-text-color-primary); }
+.m-countdown__sep { font-size: 16px; fill: var(--el-text-color-placeholder); }
 .m-countdown__chips { list-style: none; padding: 0; margin: 10px 0 0; }
 </style>

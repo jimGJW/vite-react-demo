@@ -6,27 +6,33 @@
     </header>
 
     <!-- ① 命令面板：⌘/Ctrl + K 唤起 -->
-    <section class="lab-card">
-      <h3>① 命令面板 <span class="hint">⌘ / Ctrl + K</span></h3>
+    <el-card class="lab-card" shadow="never">
+      <template #header>
+        <span class="lab-card__title">① 命令面板 <span class="hint">⌘ / Ctrl + K</span></span>
+      </template>
       <p class="desc">
         键盘优先的跳转入口：模糊过滤 + ↑↓ 选择 + Enter 执行。大应用里比"点侧边栏三层菜单"快得多。
       </p>
       <el-button type="primary" @click="paletteOpen = true">打开命令面板</el-button>
       <span class="metrics">上次执行：{{ lastCommand || '（还没执行过）' }}</span>
-    </section>
+    </el-card>
 
     <!-- ② 粒子星轨 -->
-    <section class="lab-card">
-      <h3>② 粒子星轨 <span class="hint">canvas + rAF</span></h3>
+    <el-card class="lab-card" shadow="never">
+      <template #header>
+        <span class="lab-card__title">② 粒子星轨 <span class="hint">canvas + rAF</span></span>
+      </template>
       <p class="desc">
         鼠标移动即产生引力，粒子被拽向光标又互相弹开。纯 2D canvas，60fps 下 ~120 个粒子。
       </p>
       <canvas ref="particleCanvas" class="lab-canvas" height="220" @pointermove="onParticleMove" />
-    </section>
+    </el-card>
 
     <!-- ③ 打字机 -->
-    <section class="lab-card">
-      <h3>③ 打字机 <span class="hint">定时器 + 光标闪烁</span></h3>
+    <el-card class="lab-card" shadow="never">
+      <template #header>
+        <span class="lab-card__title">③ 打字机 <span class="hint">定时器 + 光标闪烁</span></span>
+      </template>
       <p class="desc">逐字上屏、到末尾停顿再回删重来。常用于落地页主标题。</p>
       <p class="typewriter">
         <span class="typewriter__text">{{ typed }}</span><span class="typewriter__caret" />
@@ -34,11 +40,13 @@
       <el-button size="small" @click="typewriterPaused = !typewriterPaused">
         {{ typewriterPaused ? '继续' : '暂停' }}
       </el-button>
-    </section>
+    </el-card>
 
     <!-- ④ 聚光卡片 -->
-    <section class="lab-card">
-      <h3>④ 聚光卡片 <span class="hint">CSS 变量 + pointermove</span></h3>
+    <el-card class="lab-card" shadow="never">
+      <template #header>
+        <span class="lab-card__title">④ 聚光卡片 <span class="hint">CSS 变量 + pointermove</span></span>
+      </template>
       <p class="desc">
         光斑位置交给 CSS 变量，JS 只负责写两个数 —— 这样动画留在合成层，不触发重排。
       </p>
@@ -55,11 +63,13 @@
           <em>{{ c.desc }}</em>
         </div>
       </div>
-    </section>
+    </el-card>
 
     <!-- ⑤ 3D 翻转卡片 -->
-    <section class="lab-card">
-      <h3>⑤ 3D 翻转卡片 <span class="hint">transform-style: preserve-3d</span></h3>
+    <el-card class="lab-card" shadow="never">
+      <template #header>
+        <span class="lab-card__title">⑤ 3D 翻转卡片 <span class="hint">transform-style: preserve-3d</span></span>
+      </template>
       <p class="desc">hover 或点击翻面。用 backface-visibility 让背面不参与绘制，比切 DOM 更省。</p>
       <div class="flip-row">
         <div
@@ -67,7 +77,12 @@
           :key="f.front"
           class="flip"
           :class="{ 'is-flipped': f.flipped }"
+          tabindex="0"
+          role="button"
+          :aria-pressed="f.flipped"
           @click="f.flipped = !f.flipped"
+          @keydown.enter.prevent="f.flipped = !f.flipped"
+          @keydown.space.prevent="f.flipped = !f.flipped"
         >
           <div class="flip__inner">
             <div class="flip__face flip__face--front">{{ f.front }}</div>
@@ -75,14 +90,16 @@
           </div>
         </div>
       </div>
-    </section>
+    </el-card>
 
     <!-- ⑥ 涟漪按钮 -->
-    <section class="lab-card">
-      <h3>⑥ 涟漪按钮 <span class="hint">点击点扩散</span></h3>
+    <el-card class="lab-card" shadow="never">
+      <template #header>
+        <span class="lab-card__title">⑥ 涟漪按钮 <span class="hint">点击点扩散</span></span>
+      </template>
       <p class="desc">按点击坐标生成一个扩散圆，动画结束自动移除节点 —— 不会堆积 DOM。</p>
       <div class="ripple-row">
-        <button
+        <el-button
           v-for="r in 3"
           :key="r"
           class="ripple-btn"
@@ -90,52 +107,65 @@
           @click="spawnRipple"
         >
           点我看涟漪 {{ r }}
-        </button>
+        </el-button>
       </div>
-    </section>
+    </el-card>
 
-    <!-- —— 命令面板浮层 —— -->
-    <Teleport to="body">
-      <div v-if="paletteOpen" class="palette-mask" @click.self="closePalette">
-        <div class="palette" role="dialog" aria-label="命令面板">
-          <div class="palette__head">
-            <span class="palette__icon">⌘</span>
-            <input
-              ref="paletteInput"
-              v-model="paletteQuery"
-              class="palette__input"
-              placeholder="输入命令：跳转页面 / 复制 / 切换…"
-              @keydown.down.prevent="moveCursor(1)"
-              @keydown.up.prevent="moveCursor(-1)"
-              @keydown.enter.prevent="runCommand(paletteHits[cursor])"
-              @keydown.esc="closePalette"
-            />
-            <span class="palette__count">{{ paletteHits.length }} 项</span>
-          </div>
-          <ul class="palette__list">
-            <li
-              v-for="(cmd, i) in paletteHits"
-              :key="cmd.id"
-              class="palette__item"
-              :class="{ 'is-cursor': i === cursor }"
-              @mouseenter="cursor = i"
-              @click="runCommand(cmd)"
-            >
-              <span class="palette__kind">{{ cmd.kind }}</span>
-              <span class="palette__label">{{ cmd.label }}</span>
-              <span class="palette__path">{{ cmd.hint }}</span>
-            </li>
-            <li v-if="!paletteHits.length" class="palette__empty">没有匹配的命令</li>
-          </ul>
+    <!-- —— 命令面板：Element 对话框 + 输入框，保留 ⌘/Ctrl+K / ESC / ↑↓ / Enter —— -->
+    <el-dialog
+      v-model="paletteOpen"
+      class="palette-dialog"
+      width="620px"
+      align-center
+      append-to-body
+      :show-close="false"
+      @opened="focusPaletteInput"
+      @closed="paletteQuery = ''"
+    >
+      <template #header>
+        <div class="palette__head">
+          <span class="palette__icon">⌘</span>
+          <el-input
+            ref="paletteInput"
+            v-model="paletteQuery"
+            class="palette__input"
+            size="large"
+            clearable
+            :prefix-icon="Search"
+            placeholder="输入命令：跳转页面 / 复制 / 切换…"
+            @keydown.down.prevent="moveCursor(1)"
+            @keydown.up.prevent="moveCursor(-1)"
+            @keydown.enter.prevent="runCommand(paletteHits[cursor])"
+          />
+          <span class="palette__count">{{ paletteHits.length }} 项</span>
         </div>
-      </div>
-    </Teleport>
+      </template>
+
+      <ul class="palette__list" role="listbox" aria-label="命令列表">
+        <li
+          v-for="(cmd, i) in paletteHits"
+          :key="cmd.id"
+          role="option"
+          :aria-selected="i === cursor"
+          class="palette__item"
+          :class="{ 'is-cursor': i === cursor }"
+          @mouseenter="cursor = i"
+          @click="runCommand(cmd)"
+        >
+          <span class="palette__kind">{{ cmd.kind }}</span>
+          <span class="palette__label">{{ cmd.label }}</span>
+          <span class="palette__path">{{ cmd.hint }}</span>
+        </li>
+        <li v-if="!paletteHits.length" class="palette__empty">没有匹配的命令</li>
+      </ul>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { Search } from '@element-plus/icons-vue'
 import { copyText, randomInt } from '../utils'
 import { MENU_ITEMS } from '../router.js'
 
@@ -177,7 +207,7 @@ const commands = [
   },
 ]
 
-/** 极简模糊匹配：先整体包含，再退化为「子序列」匹配（输入 lbr 能命中"实验室"拼音不了，但能命中英文） */
+/** 极简模糊匹配：先整体包含，再退化为「子序列」匹配 */
 const fuzzyHit = (text, q) => {
   const t = text.toLowerCase()
   if (t.includes(q)) return true
@@ -215,14 +245,17 @@ const closePalette = () => {
   paletteQuery.value = ''
 }
 
-/** ⌘K / Ctrl+K 全局唤起；打开后自动聚焦输入框 */
+/** el-input 实例暴露 focus()，在对话框过渡结束 / 快捷键唤起后聚焦 */
+const focusPaletteInput = () => nextTick(() => paletteInput.value?.focus?.())
+
+/** ⌘K / Ctrl+K 全局唤起；ESC 由 el-dialog 的 close-on-press-escape 处理，这里留兜底 */
 const onGlobalKey = (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
     paletteOpen.value = !paletteOpen.value
     if (paletteOpen.value) {
       paletteQuery.value = ''
-      nextTick(() => paletteInput.value?.focus())
+      focusPaletteInput()
     }
   } else if (e.key === 'Escape' && paletteOpen.value) {
     closePalette()
@@ -237,6 +270,14 @@ const particleCanvas = ref(null)
 let particles = []
 let rafId = 0
 const pointer = { x: -999, y: -999 }
+
+/** canvas 的 fillStyle 不认 var()，从 Element 令牌读真实色值 */
+const elVar = (name, fallback) => {
+  if (typeof window === 'undefined') return fallback
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
+}
+const particleColor = elVar('--el-color-primary', '#409eff')
+const particleRgb = elVar('--el-color-primary-rgb', '64, 158, 255')
 
 const resizeCanvas = () => {
   const el = particleCanvas.value
@@ -272,7 +313,7 @@ const tickParticles = () => {
   const w = el.clientWidth
   const h = el.clientHeight
   ctx.clearRect(0, 0, w, h)
-  ctx.fillStyle = '#0f172a'
+  ctx.fillStyle = '#0f172a' // 画布专用深色底，与正文主题无关
   ctx.fillRect(0, 0, w, h)
 
   for (const p of particles) {
@@ -293,13 +334,13 @@ const tickParticles = () => {
     if (p.y > h) p.y -= h
     ctx.beginPath()
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
-    ctx.fillStyle = 'rgba(66, 184, 131, 0.9)'
+    ctx.fillStyle = particleColor
     ctx.fill()
   }
   // 光标位置画一个柔光点
   const g = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 60)
-  g.addColorStop(0, 'rgba(66, 184, 131, 0.30)')
-  g.addColorStop(1, 'rgba(66, 184, 131, 0)')
+  g.addColorStop(0, `rgba(${particleRgb}, 0.30)`)
+  g.addColorStop(1, `rgba(${particleRgb}, 0)`)
   ctx.fillStyle = g
   ctx.fillRect(pointer.x - 60, pointer.y - 60, 120, 120)
   rafId = requestAnimationFrame(tickParticles)
@@ -368,13 +409,17 @@ const flipCards = reactive([
 const spawnRipple = (e) => {
   const btn = e.currentTarget
   const rect = btn.getBoundingClientRect()
+  // 键盘触发（Enter/Space）时没有指针坐标，从按钮中心扩散
+  const fromKeyboard = e.detail === 0
+  const x = fromKeyboard ? rect.width / 2 : e.clientX - rect.left
+  const y = fromKeyboard ? rect.height / 2 : e.clientY - rect.top
   const span = document.createElement('span')
   const size = Math.max(rect.width, rect.height) * 2
   span.className = 'ripple-wave'
   span.style.width = `${size}px`
   span.style.height = `${size}px`
-  span.style.left = `${e.clientX - rect.left - size / 2}px`
-  span.style.top = `${e.clientY - rect.top - size / 2}px`
+  span.style.left = `${x - size / 2}px`
+  span.style.top = `${y - size / 2}px`
   btn.appendChild(span)
   // 动画结束即移除节点，避免 DOM 越点越多
   span.addEventListener('animationend', () => span.remove())
@@ -405,36 +450,41 @@ onUnmounted(() => {
 
 <style scoped>
 .lab { padding: 18px 22px 44px; }
-.lab-head h1 { margin: 0 0 4px; font-size: 20px; color: #303133; }
-.lab-head p { margin: 0 0 16px; font-size: 12.5px; color: #909399; }
+.lab-head h1 { margin: 0 0 4px; font-size: 20px; color: var(--el-text-color-primary); }
+.lab-head p { margin: 0 0 16px; font-size: 12.5px; color: var(--el-text-color-secondary); }
 
-.lab-card {
-  border: 1px solid #e4e7ed;
-  border-radius: 10px;
-  padding: 16px 18px;
-  margin-bottom: 14px;
-  background: #fff;
+.lab-card { margin-bottom: 14px; }
+.lab-card :deep(.el-card__header) {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
-.lab-card h3 { margin: 0 0 6px; font-size: 15px; color: #303133; }
+.lab-card :deep(.el-card__body) { padding: 16px 18px; }
+.lab-card__title { font-size: 15px; color: var(--el-text-color-primary); }
 .lab-card .hint {
   margin-left: 6px;
   font-size: 11px;
   font-weight: 500;
-  color: #42b883;
-  background: #eefaf3;
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
   border-radius: 999px;
   padding: 1px 8px;
 }
-.desc { margin: 0 0 12px; font-size: 12.5px; color: #909399; line-height: 1.7; }
-.metrics { margin-left: 10px; font-size: 12.5px; color: #606266; }
+.desc {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: var(--el-text-color-secondary);
+  line-height: 1.7;
+}
+.metrics { margin-left: 10px; font-size: 12.5px; color: var(--el-text-color-regular); }
 
 /* ② 粒子画布 */
 .lab-canvas {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: 220px;
   border-radius: 10px;
-  background: #0f172a;
+  background: #0f172a; /* 画布专用深色底 */
   cursor: crosshair;
   touch-action: none;
 }
@@ -444,7 +494,7 @@ onUnmounted(() => {
   margin: 0 0 12px;
   font-size: 18px;
   font-weight: 700;
-  color: #2e8b5f;
+  color: var(--el-color-primary);
   min-height: 28px;
   font-family: 'SF Mono', Monaco, ui-monospace, monospace;
 }
@@ -453,7 +503,7 @@ onUnmounted(() => {
   width: 2px;
   height: 18px;
   margin-left: 2px;
-  background: #42b883;
+  background: var(--el-color-primary);
   vertical-align: -3px;
   animation: caretBlink 0.9s steps(1) infinite;
 }
@@ -465,10 +515,11 @@ onUnmounted(() => {
   position: relative;
   overflow: hidden;
   flex: 1 1 180px;
+  min-width: 0;
   min-height: 92px;
   border-radius: 12px;
-  border: 1px solid #e4e7ed;
-  background: #fafcfb;
+  border: 1px solid var(--el-border-color);
+  background: var(--el-fill-color-blank);
   padding: 14px 16px;
   cursor: crosshair;
 }
@@ -478,23 +529,39 @@ onUnmounted(() => {
   height: 260px;
   margin: -130px 0 0 -130px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(66, 184, 131, 0.32), rgba(66, 184, 131, 0) 68%);
+  background: radial-gradient(
+    circle,
+    rgba(var(--el-color-primary-rgb), 0.32),
+    rgba(var(--el-color-primary-rgb), 0) 68%
+  );
   pointer-events: none;
   transition: left 0.08s linear, top 0.08s linear;
 }
-.spotlight b { position: relative; display: block; font-size: 13.5px; color: #303133; }
+.spotlight b {
+  position: relative;
+  display: block;
+  font-size: 13.5px;
+  color: var(--el-text-color-primary);
+}
 .spotlight em {
   position: relative;
   display: block;
   margin-top: 4px;
   font-style: normal;
   font-size: 12px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
 }
 
 /* ⑤ 3D 翻转 */
 .flip-row { display: flex; gap: 12px; flex-wrap: wrap; perspective: 900px; }
-.flip { flex: 1 1 170px; height: 92px; cursor: pointer; }
+.flip {
+  flex: 1 1 170px;
+  min-width: 0;
+  height: 92px;
+  cursor: pointer;
+  border-radius: 12px;
+}
+.flip:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 2px; }
 .flip__inner {
   position: relative;
   width: 100%;
@@ -514,17 +581,20 @@ onUnmounted(() => {
   font-weight: 600;
   backface-visibility: hidden;
 }
-.flip__face--front { background: linear-gradient(135deg, #42b883, #2e9e6d); color: #fff; }
+.flip__face--front {
+  background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-light-3));
+  color: #fff;
+}
 .flip__face--back {
   transform: rotateY(180deg);
-  background: #f3f7f5;
-  color: #2e8b5f;
-  border: 1px solid #b7e6cd;
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+  border: 1px solid var(--el-color-primary-light-7);
 }
 
-/* ⑥ 涟漪 */
+/* ⑥ 涟漪：el-button 上叠加自绘圆，键盘触发时从中心扩散 */
 .ripple-row { display: flex; gap: 12px; flex-wrap: wrap; }
-.ripple-btn {
+.ripple-row :deep(.el-button.ripple-btn) {
   position: relative;
   overflow: hidden;
   border: 0;
@@ -533,16 +603,15 @@ onUnmounted(() => {
   font-size: 13px;
   font-weight: 600;
   color: #fff;
-  cursor: pointer;
-  background: #42b883;
-  transition: transform 0.14s;
 }
-.ripple-btn--2 { background: #409eff; }
-.ripple-btn--3 { background: #e6a23c; }
-.ripple-btn:active { transform: scale(0.97); }
+.ripple-row :deep(.ripple-btn--1) { background: var(--el-color-primary); }
+.ripple-row :deep(.ripple-btn--2) { background: var(--el-color-success); }
+.ripple-row :deep(.ripple-btn--3) { background: var(--el-color-warning); }
+.ripple-row :deep(.ripple-btn:hover) { color: #fff; opacity: 0.9; }
+.ripple-row :deep(.ripple-btn:active) { transform: scale(0.97); }
 /* 涟漪节点是 JS 生成后 append 的，不带 scoped 的 data-v 属性，
    因此必须用 :deep() 才能命中 */
-.ripple-btn :deep(.ripple-wave) {
+.ripple-row :deep(.ripple-wave) {
   position: absolute;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.45);
@@ -554,58 +623,44 @@ onUnmounted(() => {
   to { transform: scale(1); opacity: 0; }
 }
 
-/* —— 命令面板 —— */
-.palette-mask {
-  position: fixed;
-  inset: 0;
-  z-index: 3000;
-  background: rgba(15, 23, 42, 0.42);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 12vh;
-  backdrop-filter: blur(2px);
-}
-.palette {
-  width: min(620px, 92vw);
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.32);
-  overflow: hidden;
-  animation: paletteIn 0.18s ease-out;
-}
-@keyframes paletteIn {
-  from { opacity: 0; transform: translateY(-10px) scale(0.98); }
-  to { opacity: 1; transform: none; }
-}
+/* —— 命令面板（el-dialog）—— */
+.palette-dialog { max-width: 92vw; }
+.palette-dialog :deep(.el-dialog__header) { padding: 0; margin: 0; }
+.palette-dialog :deep(.el-dialog__body) { padding: 0; }
 .palette__head {
   display: flex;
   align-items: center;
   gap: 9px;
   padding: 12px 14px;
-  border-bottom: 1px solid #eef0f3;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 .palette__icon {
+  flex: 0 0 auto;
   width: 22px;
   height: 22px;
   border-radius: 6px;
-  background: #eefaf3;
-  color: #2e8b5f;
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
   font-size: 13px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-.palette__input {
-  flex: 1;
-  border: 0;
-  outline: 0;
-  font-size: 14px;
-  background: transparent;
-  color: #303133;
+.palette__input { flex: 1; min-width: 0; }
+.palette__count {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--el-text-color-placeholder);
+  white-space: nowrap;
 }
-.palette__count { font-size: 11px; color: #b7c2bc; white-space: nowrap; }
-.palette__list { list-style: none; margin: 0; padding: 6px; max-height: 46vh; overflow-y: auto; }
+.palette__list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 46vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
 .palette__item {
   display: flex;
   align-items: center;
@@ -614,22 +669,45 @@ onUnmounted(() => {
   border-radius: 8px;
   cursor: pointer;
   font-size: 13px;
+  color: var(--el-text-color-primary);
 }
-.palette__item.is-cursor { background: #eefaf3; }
+.palette__item:hover { background: var(--el-fill-color-light); }
+.palette__item.is-cursor {
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+}
 .palette__kind {
   flex: 0 0 auto;
   font-size: 10px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: #f0f2f5;
-  color: #909399;
+  background: var(--el-fill-color);
+  color: var(--el-text-color-secondary);
 }
-.palette__item.is-cursor .palette__kind { background: #42b883; color: #fff; }
-.palette__label { flex: 1; color: #303133; }
+.palette__item.is-cursor .palette__kind {
+  background: var(--el-color-primary);
+  color: #fff;
+}
+.palette__label { flex: 1; min-width: 0; }
 .palette__path {
   font-size: 11px;
-  color: #b7c2bc;
+  color: var(--el-text-color-placeholder);
   font-family: 'SF Mono', Monaco, ui-monospace, monospace;
 }
-.palette__empty { padding: 18px; text-align: center; font-size: 12.5px; color: #b7c2bc; }
+.palette__empty {
+  padding: 18px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--el-text-color-placeholder);
+}
+
+@media (max-width: 720px) {
+  .lab { padding: 12px 12px 32px; }
+  .lab-card :deep(.el-card__body) { padding: 12px; }
+  .palette__head { padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .typewriter__caret { animation: none; }
+  .spotlight__glow { transition: none; }
+}
 </style>

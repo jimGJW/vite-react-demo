@@ -1,0 +1,448 @@
+- generic [ref=f2e3]:
+  - navigation [ref=f2e4]:
+    - generic [ref=f2e5]:
+      - generic [ref=f2e6]:
+        - generic [ref=f2e7]: V
+        - text: Vue 3 子应用
+      - generic [ref=f2e8]:
+        - emphasis [ref=f2e9]: 当前页
+        - generic [ref=f2e10]: AG-UI 事件协议
+      - generic [ref=f2e11]:
+        - generic [aria-hidden] [ref=f2e12]: ⌕
+        - textbox [ref=f2e13]:
+          - /placeholder: 过滤菜单（按 / 聚焦）
+      - generic [ref=f2e14]: 独立运行
+      - link "404 演示" [ref=f2e15] [cursor=pointer]:
+        - /url: "#"
+    - generic [ref=f2e16]:
+      - generic [ref=f2e17]:
+        - generic [ref=f2e18]: 基础
+        - generic [ref=f2e19]:
+          - link "组件库展示" [ref=f2e20] [cursor=pointer]:
+            - /url: /
+          - link "样式对比" [ref=f2e21] [cursor=pointer]:
+            - /url: /style
+          - link "嵌套路由" [ref=f2e22] [cursor=pointer]:
+            - /url: /nested
+      - generic [ref=f2e23]:
+        - generic [ref=f2e24]: 能力
+        - generic [ref=f2e25]:
+          - link "工具函数" [ref=f2e26] [cursor=pointer]:
+            - /url: /utils
+          - link "组合式函数" [ref=f2e27] [cursor=pointer]:
+            - /url: /composables
+          - link "组件工具箱 Kit · 自有组件" [ref=f2e28] [cursor=pointer]:
+            - /url: /kit
+          - link "图表中心" [ref=f2e29] [cursor=pointer]:
+            - /url: /charts
+          - link "数据表格" [ref=f2e30] [cursor=pointer]:
+            - /url: /table
+          - link "表单与校验" [ref=f2e31] [cursor=pointer]:
+            - /url: /form
+          - link "反馈与加载" [ref=f2e32] [cursor=pointer]:
+            - /url: /feedback
+          - link "自定义指令" [ref=f2e33] [cursor=pointer]:
+            - /url: /directives
+          - link "状态管理" [ref=f2e34] [cursor=pointer]:
+            - /url: /store
+      - generic [ref=f2e35]:
+        - generic [ref=f2e36]: 通信
+        - generic [ref=f2e37]:
+          - link "通信模式索引" [ref=f2e38] [cursor=pointer]:
+            - /url: /patterns
+          - link "父子传值" [ref=f2e39] [cursor=pointer]:
+            - /url: /pattern/parent-child
+          - link "双向绑定" [ref=f2e40] [cursor=pointer]:
+            - /url: /pattern/two-way
+          - link "跨层传值" [ref=f2e41] [cursor=pointer]:
+            - /url: /pattern/provide
+          - link "全局状态" [ref=f2e42] [cursor=pointer]:
+            - /url: /pattern/state
+          - link "插槽" [ref=f2e43] [cursor=pointer]:
+            - /url: /pattern/slot
+          - link "模板引用" [ref=f2e44] [cursor=pointer]:
+            - /url: /pattern/ref
+      - generic [ref=f2e45]:
+        - generic [ref=f2e46]: 鉴权
+        - generic [ref=f2e47]:
+          - link "受保护页面" [ref=f2e48] [cursor=pointer]:
+            - /url: /admin
+          - link "登录" [ref=f2e49] [cursor=pointer]:
+            - /url: /login
+      - generic [ref=f2e50]:
+        - generic [ref=f2e51]: 创意
+        - generic [ref=f2e52]:
+          - link "创意实验室" [ref=f2e53] [cursor=pointer]:
+            - /url: /creative
+          - link "可视化实验室" [ref=f2e54] [cursor=pointer]:
+            - /url: /data-viz
+          - link "星际轨道" [ref=f2e55] [cursor=pointer]:
+            - /url: /orbit
+          - link "创意 Playground" [ref=f2e56] [cursor=pointer]:
+            - /url: /playground
+      - generic [ref=f2e57]:
+        - generic [ref=f2e58]: AI
+        - generic [ref=f2e59]:
+          - link "A2UI 声明式界面协议" [ref=f2e60] [cursor=pointer]:
+            - /url: /ai/a2ui
+          - link "AG-UI 事件协议" [ref=f2e61] [cursor=pointer]:
+            - /url: /ai/ag-ui
+          - link "请求取消演示" [ref=f2e62] [cursor=pointer]:
+            - /url: /ai/abort
+          - link "乐观更新演示" [ref=f2e63] [cursor=pointer]:
+            - /url: /ai/optimistic
+          - link "AG-UI 聊天演示" [ref=f2e64] [cursor=pointer]:
+            - /url: /ai/chat
+      - generic [ref=f2e65]:
+        - generic [ref=f2e66]: 存量移植
+        - generic [ref=f2e67]:
+          - link "车型配置中心" [ref=f2e68] [cursor=pointer]:
+            - /url: /legacy/vehicle-config
+          - link "经销商订单工作台" [ref=f2e69] [cursor=pointer]:
+            - /url: /legacy/dealer-workbench
+          - link "P-52AF · 内容聚合应用" [ref=f2e70] [cursor=pointer]:
+            - /url: /legacy/asunrabbit
+          - link "P-F2EA · 企业资源监管台" [ref=f2e71] [cursor=pointer]:
+            - /url: /legacy/erp-supervise
+          - link "P-6CC4 · 微信服务应用" [ref=f2e72] [cursor=pointer]:
+            - /url: /legacy/fyhwechat
+          - link "P-D86F · 移动端开发工具" [ref=f2e73] [cursor=pointer]:
+            - /url: /legacy/hbulider
+          - link "P-D73A · 设备巡检系统" [ref=f2e74] [cursor=pointer]:
+            - /url: /legacy/hc-apm-getc-system
+          - link "P-4BDF · 移动组件示例" [ref=f2e75] [cursor=pointer]:
+            - /url: /legacy/mobvue-git
+          - link "saic-backend（volks-saic-backend）" [ref=f2e76] [cursor=pointer]:
+            - /url: /legacy/volks-saic-backend
+          - link "P-F662 · 星链管理平台" [ref=f2e77] [cursor=pointer]:
+            - /url: /legacy/starzs-web-v2的副本
+          - link "P-8B78 · Vue 3 应用示例" [ref=f2e78] [cursor=pointer]:
+            - /url: /legacy/vue-3-0
+          - link "P-1409 · 后台管理模板" [ref=f2e79] [cursor=pointer]:
+            - /url: /legacy/vue-cli-pc
+          - link "P-3377 · Element 管理台" [ref=f2e80] [cursor=pointer]:
+            - /url: /legacy/vue-element
+          - link "P-B39E · TypeScript 管理模板" [ref=f2e81] [cursor=pointer]:
+            - /url: /legacy/vue-typescript-admin-template
+          - link "P-9257 · 出行拼车应用" [ref=f2e82] [cursor=pointer]:
+            - /url: /legacy/web-carpool
+          - link "P-7251 · 人才管理平台" [ref=f2e83] [cursor=pointer]:
+            - /url: /legacy/webpool
+  - main [ref=f2e84]:
+    - generic [ref=f2e85]:
+      - generic [ref=f2e86]:
+        - generic [ref=f2e88]:
+          - generic [ref=f2e89]: 对话体验 · 输入一句话试试
+          - generic [ref=f2e90]: 真实交互 · 可输入
+        - generic [ref=f2e94]:
+          - generic [ref=f2e96]:
+            - generic [ref=f2e97]:
+              - generic [ref=f2e103]:
+                - strong [ref=f2e104]: 对话式问答
+                - generic [ref=f2e105]: 输入一句话，看事件流如何长成回答
+              - button "清空" [disabled] [ref=f2e106]
+            - generic [ref=f2e111]:
+              - generic [ref=f2e112]:
+                - generic [ref=f2e118]: 开始一个新对话
+                - generic [ref=f2e119]: 在下面输入一句话，Agent 会现场生成一串 AG-UI 事件。
+              - generic [ref=f2e120]:
+                - generic [ref=f2e121]: 试试这样问
+                - generic [ref=f2e122]:
+                  - button "这笔订单为什么还没发货？" [ref=f2e123] [cursor=pointer]
+                  - button "帮我总结一下这个月的报销情况" [ref=f2e124] [cursor=pointer]
+                  - button "这张图里有哪些数据异常？" [ref=f2e125] [cursor=pointer]
+                  - button "创建一个审批流程" [ref=f2e126] [cursor=pointer]
+            - generic [ref=f2e127]:
+              - generic [ref=f2e128]:
+                - textbox "输入消息" [ref=f2e130]:
+                  - /placeholder: 输入你的问题…（Enter 发送 · Shift+Enter 换行）
+                - button "发送" [disabled] [ref=f2e131]
+              - generic [ref=f2e135]:
+                - generic [ref=f2e136]: Enter 发送 · Shift+Enter 换行
+                - generic [ref=f2e137]: 本地模拟数据 · 可替换为真实端点
+          - generic [ref=f2e138]:
+            - generic [ref=f2e139]:
+              - generic [ref=f2e141]:
+                - generic [ref=f2e142]: 事件流
+                - button "复制" [ref=f2e143] [cursor=pointer]
+              - generic [ref=f2e148]:
+                - generic [ref=f2e149]:
+                  - generic [ref=f2e150]:
+                    - generic [ref=f2e151]: 生命周期
+                    - generic [ref=f2e153]: "0"
+                  - generic [ref=f2e154]:
+                    - generic [ref=f2e155]: 文本消息
+                    - generic [ref=f2e157]: "0"
+                  - generic [ref=f2e158]:
+                    - generic [ref=f2e159]: 工具调用
+                    - generic [ref=f2e161]: "0"
+                  - generic [ref=f2e162]:
+                    - generic [ref=f2e163]: 共享状态
+                    - generic [ref=f2e165]: "0"
+                  - generic [ref=f2e166]:
+                    - generic [ref=f2e167]: 活动 / 进度
+                    - generic [ref=f2e169]: "0"
+                  - generic [ref=f2e170]:
+                    - generic [ref=f2e171]: 思考过程
+                    - generic [ref=f2e173]: "0"
+                  - generic [ref=f2e174]:
+                    - generic [ref=f2e175]: 特殊事件
+                    - generic [ref=f2e177]: "0"
+                - generic [ref=f2e179]:
+                  - table [ref=f2e181]:
+                    - rowgroup [ref=f2e185]:
+                      - row [ref=f2e186]:
+                        - columnheader "类型" [ref=f2e187]
+                        - columnheader "数据" [ref=f2e189]
+                  - generic [ref=f2e194]:
+                    - table:
+                      - rowgroup
+                    - generic [ref=f2e195]: 发送消息后出现事件
+            - generic [ref=f2e198]:
+              - generic [ref=f2e199]: Vue 端实现注意点
+              - list [ref=f2e201]:
+                - listitem [ref=f2e202]:
+                  - code [ref=f2e203]: v-model
+                  - text: 绑定输入框，
+                  - code [ref=f2e204]: textarea
+                  - text: 用
+                  - code [ref=f2e205]: autosize
+                  - text: 自动增高。
+                - listitem [ref=f2e206]:
+                  - text: Enter 发送、Shift+Enter 换行：在
+                  - code [ref=f2e207]: "@keydown"
+                  - text: 里判断
+                  - code [ref=f2e208]: event.shiftKey
+                  - text: 。
+                - listitem [ref=f2e209]:
+                  - text: 归约器
+                  - code [ref=f2e210]: applyAgUiEvent
+                  - text: 是纯函数，
+                  - strong [ref=f2e211]: 不能
+                  - text: 传
+                  - code [ref=f2e212]: reactive
+                  - text: 对象给
+                  - code [ref=f2e213]: structuredClone
+                  - text: 。
+                - listitem [ref=f2e214]:
+                  - text: AG-UI 事件字段在
+                  - strong [ref=f2e215]: 顶层
+                  - text: （
+                  - code [ref=f2e216]: messageId
+                  - text: /
+                  - code [ref=f2e217]: delta
+                  - text: ），不是
+                  - code [ref=f2e218]: event.data
+                  - text: 里。
+                - listitem [ref=f2e219]:
+                  - text: 模板能访问的函数必须定义在
+                  - code [ref=f2e220]: <script setup>
+                  - text: 内，class 用
+                  - code [ref=f2e221]: :class
+                  - text: 绑定。
+      - generic [ref=f2e222]:
+        - generic [ref=f2e224]:
+          - generic [ref=f2e225]: 文档页签
+          - generic [ref=f2e226]: 8 个 AG-UI 文档 + 1 个 Vue 注意点
+        - generic [ref=f2e229]:
+          - tablist [ref=f2e233]:
+            - tab [ref=f2e234]
+            - tab [active] [selected] [ref=f2e235] [cursor=pointer]
+            - tab [ref=f2e236]
+            - tab [ref=f2e237]
+            - tab [ref=f2e238]
+            - tab [ref=f2e239]
+            - tab [ref=f2e240]
+            - tab [ref=f2e241]
+            - tab [ref=f2e242]
+          - tabpanel "上手顺序" [ref=f2e776]:
+            - generic [ref=f2e777]:
+              - heading "第一次进来：按这个顺序点" [level=5] [ref=f2e778]
+              - generic [ref=f2e780]:
+                - table [ref=f2e782]:
+                  - rowgroup [ref=f2e788]:
+                    - row [ref=f2e789]:
+                      - columnheader "#" [ref=f2e790]
+                      - columnheader "操作" [ref=f2e792]
+                      - columnheader "应该看到" [ref=f2e794]
+                      - columnheader "对应概念" [ref=f2e796]
+                - table [ref=f2e802]:
+                  - rowgroup [ref=f2e808]:
+                    - row [ref=f2e809]:
+                      - cell "1" [ref=f2e810]
+                      - cell "选「订单诊断」→ 点播放" [ref=f2e812]
+                      - cell "文字逐块出现，中间夹一张工具卡" [ref=f2e814]
+                      - cell "文本按 messageId 归并、工具参数分片拼接" [ref=f2e816]
+                    - row [ref=f2e818]:
+                      - cell "2" [ref=f2e819]
+                      - cell "点「单步」慢慢推" [ref=f2e821]
+                      - cell "一次只前进一个事件" [ref=f2e823]
+                      - cell "事件是最小单位，不是一次性响应" [ref=f2e825]
+                    - row [ref=f2e827]:
+                      - cell [ref=f2e828]
+                      - cell "看右栏「事件检查器」" [ref=f2e829]
+                      - cell "类型着色 + +Nms 时刻 + 七组占比" [ref=f2e831]
+                      - cell "七个事件分组各自负责什么" [ref=f2e833]
+                    - row [ref=f2e835]:
+                      - cell [ref=f2e836]
+                      - cell "看下方「共享状态」" [ref=f2e837]
+                      - cell "JSON 从空到有，补丁标签高亮" [ref=f2e839]
+                      - cell "STATE_SNAPSHOT 全量 + STATE_DELTA 补丁" [ref=f2e841]
+                    - row [ref=f2e843]:
+                      - cell [ref=f2e844]
+                      - cell "切「人工确认」→ 播放 → 点批准" [ref=f2e845]
+                      - cell "跑到一半挂起，批准后继续" [ref=f2e847]
+                      - cell "HITL：真挂起，不是假确认" [ref=f2e849]
+                    - row [ref=f2e851]:
+                      - cell [ref=f2e852]
+                      - cell "切「错误重试」" [ref=f2e853]
+                      - cell "RUN_ERROR 后已收到的内容仍在" [ref=f2e855]
+                      - cell "失败要保留现场，不能白屏" [ref=f2e857]
+                    - row [ref=f2e859]:
+                      - cell [ref=f2e860]
+                      - cell "切「富内容周报」→ 播放" [ref=f2e861]
+                      - cell "文字后依次出现图表 / 封面 / 结论" [ref=f2e863]
+                      - cell "产物只下发描述，渲染器由宿主决定" [ref=f2e865]
+                    - row [ref=f2e867]:
+                      - cell [ref=f2e868]
+                      - cell "到 /ag-ui-cases 案例对话页点示例或输入" [ref=f2e869]
+                      - cell "现场生成一轮回答，可连续追问" [ref=f2e871]
+                      - cell "换真后端后的真实形态（threadId 复用）" [ref=f2e873]
+                    - row [ref=f2e875]:
+                      - cell [ref=f2e876]
+                      - cell "案例对话页点「随便问」或输入任意一句" [ref=f2e877]
+                      - cell "工具卡 + 4 条贴题要点 + 产物提纲，随输入变化" [ref=f2e879]
+                      - cell "基础应答：没命中案例 / 意图也不会冷场" [ref=f2e881]
+              - alert [ref=f2e884]:
+                - generic [ref=f2e888]:
+                  - paragraph [ref=f2e889]: 不需要 API key、不需要起后端：不填端点就走本地预录 + 本地规则路由，全部功能都能演示。想看细节就 0.5× 倍速 + 单步 ——「工具调用夹在两条消息中间」只有慢放才看得清。
+                  - generic [ref=f2e890] [cursor=pointer]
+              - heading "要接真后端：只配三处" [level=5] [ref=f2e893]
+              - list [ref=f2e894]:
+                - listitem [ref=f2e895]:
+                  - strong [ref=f2e896]: ① 端点
+                  - text: ：页面上「真实端点」输入框直接填（或改 useAgUiRun 的 endpoint 默认值）；
+                - listitem [ref=f2e897]:
+                  - strong [ref=f2e898]: ② 代理
+                  - text: ：开发期同源避免 CORS；
+                  - strong [ref=f2e899]: ③ 响应头
+                  - text: ：缺一条 SSE 就可能变成「一次性刷出」。
+      - generic [ref=f2e583]:
+        - heading "AG-UI 事件协议" [level=1] [ref=f2e584]
+        - paragraph [ref=f2e585]: AG-UI 传输的不是「一次响应」，而是「一串事件」。 本页把每一条事件摊开给你看：谁在说话、调了哪个工具、共享状态怎么变、中间卡在哪等人拍板。
+      - generic [ref=f2e586]:
+        - generic [ref=f2e587]: 事件流
+        - generic [ref=f2e589]: SSE 传输
+        - generic [ref=f2e591]: 共享状态
+        - generic [ref=f2e593]: 工具调用
+        - generic [ref=f2e595]: 人工确认
+      - generic [ref=f2e597]:
+        - generic [ref=f2e598]:
+          - generic [ref=f2e599]:
+            - generic [ref=f2e601]:
+              - generic [ref=f2e602]: 运行控制台
+              - generic [ref=f2e603]: 事件 0 条
+            - generic [ref=f2e605]:
+              - radiogroup "radio-group" [ref=f2e606]:
+                - generic [ref=f2e607]:
+                  - radio "订单诊断" [checked] [ref=f2e608]
+                  - generic [ref=f2e609] [cursor=pointer]: 订单诊断
+                - generic [ref=f2e610]:
+                  - radio "多步计划" [ref=f2e611]
+                  - generic [ref=f2e612] [cursor=pointer]: 多步计划
+                - generic [ref=f2e613]:
+                  - radio "人工确认" [ref=f2e614]
+                  - generic [ref=f2e615] [cursor=pointer]: 人工确认
+                - generic [ref=f2e616]:
+                  - radio "错误重试" [ref=f2e617]
+                  - generic [ref=f2e618] [cursor=pointer]: 错误重试
+                - generic [ref=f2e619]:
+                  - radio "富周报" [ref=f2e620]
+                  - generic [ref=f2e621] [cursor=pointer]: 富周报
+              - generic [ref=f2e622]:
+                - generic [ref=f2e623]:
+                  - button "播放" [ref=f2e624] [cursor=pointer]
+                  - button "单步" [ref=f2e629] [cursor=pointer]
+                  - button "重置" [ref=f2e634] [cursor=pointer]
+                  - button "复制事件" [ref=f2e639] [cursor=pointer]
+                - radiogroup "radio-group" [ref=f2e645]:
+                  - generic [ref=f2e646]:
+                    - radio "0.5×" [ref=f2e647]
+                    - generic [ref=f2e648] [cursor=pointer]: 0.5×
+                  - generic [ref=f2e649]:
+                    - radio "1×" [checked] [ref=f2e650]
+                    - generic [ref=f2e651] [cursor=pointer]: 1×
+                  - generic [ref=f2e652]:
+                    - radio "2×" [ref=f2e653]
+                    - generic [ref=f2e654] [cursor=pointer]: 2×
+              - generic [ref=f2e656]:
+                - paragraph [ref=f2e675]: 点击「播放」按时间轴逐条回放事件流
+                - button "播放" [ref=f2e677] [cursor=pointer]
+          - generic [ref=f2e679]:
+            - generic [ref=f2e680]: 真实端点（SSE）
+            - generic [ref=f2e681]:
+              - generic [ref=f2e682]:
+                - textbox "/api/agent/run" [ref=f2e685]
+                - button "连接" [ref=f2e687] [cursor=pointer]
+              - paragraph [ref=f2e689]:
+                - text: 填好后点「连接」，页面会 POST 到该地址并逐条消费 SSE 事件 —— 与本地回放走的是同一个归约器。 当前场景预置端点：
+                - code [ref=f2e690]: /api/agent/order-diagnose
+              - generic [ref=f2e691]: "HTTP/1.1 200 OK Content-Type: text/event-stream; charset=utf-8 Cache-Control: no-cache, no-transform Connection: keep-alive X-Accel-Buffering: no : heartbeat data: {\"type\":\"RUN_STARTED\",\"threadId\":\"thr_1\",\"runId\":\"run_42\"} data: {\"type\":\"TEXT_MESSAGE_START\",\"messageId\":\"msg_1\",\"role\":\"assistant\"} data: {\"type\":\"TEXT_MESSAGE_CONTENT\",\"messageId\":\"msg_1\",\"delta\":\"你好\"} data: {\"type\":\"TEXT_MESSAGE_END\",\"messageId\":\"msg_1\"} data: {\"type\":\"RUN_FINISHED\",\"threadId\":\"thr_1\",\"runId\":\"run_42\"}"
+        - generic [ref=f2e692]:
+          - generic [ref=f2e693]:
+            - generic [ref=f2e694]: 运行指标
+            - generic [ref=f2e695]:
+              - generic [ref=f2e696]:
+                - generic [ref=f2e697]:
+                  - generic [ref=f2e698]: 状态
+                  - generic [ref=f2e699]: 空闲
+                - generic [ref=f2e701]:
+                  - generic [ref=f2e702]: 事件数
+                  - strong [ref=f2e703]: "0"
+                - generic [ref=f2e704]:
+                  - generic [ref=f2e705]: 工具数
+                  - strong [ref=f2e706]: "0"
+                - generic [ref=f2e707]:
+                  - generic [ref=f2e708]: 步骤数
+                  - strong [ref=f2e709]: "0"
+              - generic [ref=f2e710]:
+                - generic [ref=f2e711]:
+                  - generic [ref=f2e712]: 生命周期
+                  - generic [ref=f2e714]: "0"
+                - generic [ref=f2e715]:
+                  - generic [ref=f2e716]: 文本消息
+                  - generic [ref=f2e718]: "0"
+                - generic [ref=f2e719]:
+                  - generic [ref=f2e720]: 工具调用
+                  - generic [ref=f2e722]: "0"
+                - generic [ref=f2e723]:
+                  - generic [ref=f2e724]: 共享状态
+                  - generic [ref=f2e726]: "0"
+                - generic [ref=f2e727]:
+                  - generic [ref=f2e728]: 活动 / 进度
+                  - generic [ref=f2e730]: "0"
+                - generic [ref=f2e731]:
+                  - generic [ref=f2e732]: 思考过程
+                  - generic [ref=f2e734]: "0"
+                - generic [ref=f2e735]:
+                  - generic [ref=f2e736]: 特殊事件
+                  - generic [ref=f2e738]: "0"
+          - generic [ref=f2e739]:
+            - generic [ref=f2e741]:
+              - generic [ref=f2e742]: 事件流
+              - generic [ref=f2e743]: "0"
+            - generic [ref=f2e747]:
+              - table [ref=f2e749]:
+                - rowgroup [ref=f2e755]:
+                  - row [ref=f2e756]:
+                    - columnheader "#" [ref=f2e757]
+                    - columnheader "类型" [ref=f2e759]
+                    - columnheader "细节" [ref=f2e761]
+                    - columnheader "时刻" [ref=f2e763]
+              - generic [ref=f2e768]:
+                - table:
+                  - rowgroup
+                - generic [ref=f2e769]: 尚未收到任何事件
+          - generic [ref=f2e772]:
+            - generic [ref=f2e773]: 共享状态
+            - generic [ref=f2e774]: （尚无共享状态：STATE_SNAPSHOT / STATE_DELTA 到达后会出现在这里）

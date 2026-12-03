@@ -10,14 +10,14 @@
       <li v-for="item in items" :key="item.id" class="nc-item">
         <span class="nc-item__id">#{{ item.id }}</span>
         <span class="nc-item__name">{{ item.name }}</span>
-        <span class="nc-item__tone" :class="`is-${item.tone}`">{{ item.status }}</span>
-        <router-link class="nc-item__go" :to="`/nested/detail/${item.id}`">查详情 →</router-link>
+        <el-tag size="small" :type="toneType(item.tone)">{{ item.status }}</el-tag>
+        <el-link type="primary" underline="never" :to="`/nested/detail/${item.id}`">查详情 →</el-link>
       </li>
     </ul>
 
     <div class="nc-row">
       <span class="m-chip m-chip--info">父组件挂载次数：{{ mountedCount }}</span>
-      <button class="m-btn" type="button" @click="refresh">刷新父级数据（观察子路由不重挂）</button>
+      <el-button size="small" @click="refresh">刷新父级数据（观察子路由不重挂）</el-button>
     </div>
   </div>
 </template>
@@ -35,25 +35,36 @@ function makeItems() {
     { id: 103, name: 'C 座 1F 弱电井', status: '离线', tone: 'muted' },
   ]
 }
+const toneType = (tone) => ({ ok: 'success', warn: 'warning', muted: 'info' }[tone] || 'info')
 const refresh = () => { items.value = makeItems() }
 
 onMounted(() => { mountedCount.value += 1 })
 </script>
 
 <style scoped>
-.nc h3 { margin: 0 0 6px; font-size: 14px; color: #303133; }
-.nc-desc { margin: 0 0 12px; font-size: 12.5px; color: #909399; line-height: 1.8; }
+.nc h3 { margin: 0 0 6px; font-size: 14px; color: var(--el-text-color-primary); }
+.nc-desc {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: var(--el-text-color-secondary);
+  line-height: 1.8;
+}
 .nc-list { list-style: none; margin: 0 0 12px; padding: 0; }
 .nc-item {
-  display: flex; align-items: center; gap: 12px;
-  padding: 8px 10px; border: 1px solid #f0f2f5; border-radius: 8px; margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  min-width: 0;
 }
-.nc-item__id { font-family: 'SF Mono', Monaco, monospace; font-size: 12px; color: #909399; }
-.nc-item__name { flex: 1; font-size: 13px; color: #303133; }
-.nc-item__tone { font-size: 12px; padding: 1px 8px; border-radius: 999px; }
-.nc-item__tone.is-ok { background: #f0f9eb; color: #529b2e; }
-.nc-item__tone.is-warn { background: #fdf6ec; color: #b88230; }
-.nc-item__tone.is-muted { background: #f4f4f5; color: #909399; }
-.nc-item__go { font-size: 12.5px; color: #409eff; text-decoration: none; }
-.nc-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nc-item__id {
+  font-family: 'SF Mono', Monaco, monospace;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+.nc-item__name { flex: 1; min-width: 0; font-size: 13px; color: var(--el-text-color-primary); }
+.nc-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
 </style>

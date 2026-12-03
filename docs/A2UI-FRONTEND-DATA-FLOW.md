@@ -1,6 +1,8 @@
 # A2UI 前端数据处理与渲染逻辑（对照接口返回）
+> **页面分工（11/24）**：`/ag-ui`、`/a2ui` 只讲知识与协议流程；全部具体案例与「输入一句话」对话已独立到 `/ag-ui-cases`、`/a2ui-cases`。本文中出现「下方对话 / 底部案例库」的历史描述，均按此分工理解。
 
-> 适用页面：`/a2ui`（`src/pages/A2uiDemo/ChatPanel.jsx`）。
+
+> 适用页面：`/a2ui-cases`（`src/pages/A2uiCasesDemo/ChatPanel.jsx`）；流程回放页 `/a2ui` 不含对话面板。
 > 目标：让你看到「接口返回的数据 → 前端怎么存 → 怎么变成界面」的完整链路。
 > 后端代码（`backend/`）跑在浏览器进程内（经 mock fetch 接管），所以调试时在浏览器控制台能看到后端日志，但来源栏会标 `backend/...`。
 
@@ -88,11 +90,11 @@ general 层 `answer`（3943 B）甚至比 `messages`（3019 B）还大。
 
 | 渲染目标 | 必须读 | 原因 |
 |---|---|---|
-| `/a2ui` 的 `A2uiSurface` | **`messages`** | 它是「白名单组件树」渲染器，需要一棵带 `Text/Card/DataTable/Button`、用 `p('/req/x')` 路径绑定的递归组件树；`answer.ui` 只是扁平的 `kind+标题+结论`，形状对不上 |
-| `/ag-ui` 的 `TurnView` | **`frames`**（经 `applyAgUiEvent` 折成 `run`） | 它是逐帧回放器，渲染源是事件流；`answer` 只贡献一个 `intent.zh` 标签（`AguiDemo/ChatPanel.jsx:149`） |
+| `/a2ui-cases` 的 `A2uiSurface` | **`messages`** | 它是「白名单组件树」渲染器，需要一棵带 `Text/Card/DataTable/Button`、用 `p('/req/x')` 路径绑定的递归组件树；`answer.ui` 只是扁平的 `kind+标题+结论`，形状对不上 |
+| `/ag-ui-cases` 的 `TurnView` | **`frames`**（经 `applyAgUiEvent` 折成 `run`） | 它是逐帧回放器，渲染源是事件流；`answer` 只贡献一个 `intent.zh` 标签（`AguiCasesDemo/ChatPanel.jsx`） |
 | 聊天气泡标题 / 历史列表 / 调试 dump | **`answer`** | 只要一句标题或一个结论，不值得为它跑归约器（`A2uiDemo/ChatPanel.jsx:383` 的同款用法） |
 
-一句话：`answer` 永远是唯一真源，日志里看到的漂亮字段都是它；`messages`/`frames` 是同一份决策按前端渲染器需要的协议重新编码的产物（`encoder.js` 就是那座桥）。哪怕最简单的「咖啡」，`/a2ui` 也只读 `messages` —— 而两个页面的 `answer` 都只用来显示一个标签，不参与渲染。
+一句话：`answer` 永远是唯一真源，日志里看到的漂亮字段都是它；`messages`/`frames` 是同一份决策按前端渲染器需要的协议重新编码的产物（`encoder.js` 就是那座桥）。哪怕最简单的「咖啡」，`/a2ui` 也只读 `messages` —— 而两个案例对话页的 `answer` 都只用来显示一个标签，不参与渲染。
 
 ---
 

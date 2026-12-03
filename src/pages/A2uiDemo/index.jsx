@@ -6,23 +6,26 @@
  *   2. 前端用白名单 catalog 渲染成真实组件（这里用 antd）；
  *   3. 用户操作（输入 / 点按钮）只回传「动作名 + 上下文」，Agent 再回增量消息。
  *
- * 页面结构：左「渲染结果 + 客户端→Agent 日志」、右「消息流（逐帧可跳转）+ 当前 JSON + 组件目录」，
- * 再往下是「对话式问答」「实战案例库（数量由目录接口下发）」与七页签文档
- * （协议模型 / 上手顺序 / 渲染器配置 / 图表与图文 / 实战案例 / 组件复用 / 安全边界）。
- * 数据来源：场景脚本与案例库由目录接口返回，逐帧喂给 applyA2uiMessage。
+ * 页面职责（11/24 拆分后）：只讲知识体系与消息流回放 —— 标题下方置顶「官网详解」独立卡片，
+ * 接着是左「渲染结果 + 客户端→Agent 日志」、右「消息流（逐帧可跳转）+ 当前 JSON + 组件目录」，
+ * 最后是七页签文档（协议模型 / 上手顺序 / 渲染器配置 / 图表与图文 / 实战案例 / 组件复用 / 安全边界）。
+ * 具体案例与「输入一句话」对话已独立到 /a2ui-cases；案例卡点「回放协议过程」会带
+ * ?case=<id> 跳回本页载入对应脚本。
+ * 数据来源：场景脚本由目录接口返回，逐帧喂给 applyA2uiMessage；页面不内置内容数据。
  */
 import { useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   Button, Card, Col, Empty, Row, Segmented, Space, Table, Tag, Typography, message,
 } from 'antd'
 import {
-  CaretRightOutlined, PauseOutlined, RedoOutlined, StepForwardOutlined, StepBackwardOutlined,
+  ArrowRightOutlined, CaretRightOutlined, PauseOutlined, RedoOutlined, StepForwardOutlined, StepBackwardOutlined,
 } from '@ant-design/icons'
 import { NewMark } from '@components/Changelog/NewMark.jsx'
+import OfficialGuide from '@components/OfficialGuide/index.jsx'
 import { A2uiSurface } from '@/features/agent-ui/frontend/views/A2uiSurface.jsx'
 import { CodeBlock } from '@/features/agent-ui/frontend/views/CodeBlock.jsx'
 import { useCatalog } from '@/features/agent-ui/frontend/hooks/useCatalog.js'
-import { WorkCaseGallery } from '@/features/agent-ui/frontend/views/WorkCaseGallery.jsx'
 import { applyA2uiMessage, createSurfaceStore, describeA2uiMessage } from '@/features/agent-ui/frontend/protocol/a2uiMessages.js'
 import { catalogList } from '@/features/agent-ui/frontend/protocol/a2uiCatalog.js'
 import { useFramePlayback } from '@/features/agent-ui/frontend/hooks/useFramePlayback.js'
@@ -30,7 +33,6 @@ import { copyText } from '@components/Utils/download.js'
 import { useI18n } from '@i18n/index.js'
 import { Reveal } from '@/motion/index.jsx'
 import A2uiDocs from './DocsTabs.jsx'
-import ChatPanel from './ChatPanel.jsx'
 import './index.scss'
 
 const { Title, Paragraph, Text } = Typography
@@ -43,18 +45,22 @@ const CATALOG_ROWS = catalogList()
  */
 export default function A2uiDemo() {
   const { t } = useI18n()
-  /* 场景脚本与案例库来自目录接口，页面不内置内容数据 */
+  /* 场景脚本来自目录接口，页面不内置内容数据 */
   const { catalog } = useCatalog('a2ui')
   const scenarios = catalog.scenarios
-  const workCases = catalog.workCases
-  /* 原语图谱：每种原语一份聚焦案例 + 混合拼装，同样来自目录接口，页面零内置数据 */
-  const primitiveCases = catalog.primitiveCases || []
-  const [scenarioId, setScenarioId] = useState(() => scenarios[0]?.id || '')
-  /* 从案例库载入的实战案例：同时只保留一个，作为额外一处脚本塞进同一个播放器 */
-  const [workCase, setWorkCase] = useState(null)
-  /* 案例库「在对话中提问」的投递口：id 递增保证同一条请求只被消费一次 */
-  const [chatRequest, setChatRequest] = useState(null)
-  /* 单调递增序号：日志 key 与请求 id 都从它取，避免同一毫秒连点时 Date.now() 撞值 */
+  const [searchParams] = useSearchParams()
+  /* 案例对话页「回放协议过程」带 ?case=<id> 过来：首帧前就决定播哪条脚本 */
+  const linkedCaseId = searchParams.get('case')
+  const workCase = useMemo(
+    () => [
+      ...(catalog.businessCases || []),
+      ...(catalog.workCases || []),
+      ...(catalog.primitiveCases || []),
+    ].find((c) => c.id === linkedCaseId) || null,
+    [catalog, linkedCaseId],
+  )
+  const [scenarioId, setScenarioId] = useState(() => workCase?.id || scenarios[0]?.id || '')
+  /* 单调递增序号：本地字段变更与动作日志的 key 都从它取，避免同一毫秒连点撞值 */
   const seqRef = useRef(0)
   const nextSeq = () => {
     seqRef.current += 1
@@ -111,25 +117,6 @@ export default function A2uiDemo() {
 
   const resetSession = () => clearSession()
 
-  /** 从案例库载入：切到该脚本、清掉上一轮编辑与动作日志，并直接开播 */
-  const handleWorkCase = (item) => {
-    setWorkCase(item)
-    setScenarioId(item.id)
-    clearSession()
-    play()
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  /**
-   * 案例库「在对话中提问」：不逐帧播脚本，而是把这句话交给对话面板 ——
-   * 由对话链路（workCaseChat → ChatPanel）现场拼同一块界面，
-   * 差别在于它会进入多轮历史，且按钮动作会真的收到 Agent 的增量回复。
-   * @param {object} item 案例
-   */
-  const handleAskCase = (item) => {
-    setChatRequest({ id: nextSeq(), text: item.userText })
-  }
-
   /** 字段变更：本地 dataModel 更新 + 记一条 client 日志（真机上按 sendDataModel 决定是否上报） */
   const handleFieldChange = (path, value) => {
     if (!path) return
@@ -182,6 +169,31 @@ export default function A2uiDemo() {
           <Tag color="green">{t('agentUi.a2ui.tagSafe')}</Tag>
         </Space>
       </div>
+
+      {/* 官网详解：置顶独立模块，页面第一屏就能看到（与 AGUI 保持一致） */}
+      <Reveal type="fade-up">
+        <Card
+          size="small"
+          className="a2ui-demo__card a2ui-demo__official"
+          title={<span>官网详解：官方定义 / 消息与流水线 / 使用规则 / 避坑 <NewMark route="/a2ui" /></span>}
+          styles={{ body: { paddingTop: 4 } }}
+        >
+          <OfficialGuide tech="a2ui" />
+        </Card>
+      </Reveal>
+
+      {/* 案例与提问已独立成页：本页只留消息流回放，给一个明确入口 */}
+      <Reveal type="fade-up" delay={0.02}>
+        <Card size="small" className="a2ui-demo__card">
+          <Space wrap size={10} align="center">
+            <Text strong>案例与提问已独立成页</Text>
+            <Text type="secondary" className="a2ui-demo__hint">
+              知识库 / 问数业务场景、实战案例与原语图谱、对话式生成集中在案例对话页；本页只看协议消息流。
+            </Text>
+            <Link to="/a2ui-cases">进入 A2UI 案例对话 <ArrowRightOutlined /></Link>
+          </Space>
+        </Card>
+      </Reveal>
 
       <Row gutter={[16, 16]}>
         {/* —— 左：渲染结果 —— */}
@@ -240,11 +252,6 @@ export default function A2uiDemo() {
                 {t('agentUi.a2ui.actionHint')}
               </Paragraph>
             </Card>
-          </Reveal>
-
-          {/* 输入式演示：用户说一句话，Agent 现场拼出一块界面 */}
-          <Reveal type="fade-up" delay={0.05}>
-            <ChatPanel chatRequest={chatRequest} />
           </Reveal>
 
           <Reveal type="fade-up" delay={0.06}>
@@ -339,35 +346,6 @@ export default function A2uiDemo() {
           </Reveal>
         </Col>
       </Row>
-
-      {/* 实战案例库：协议能力看上面，实际工作怎么拼界面看这里 */}
-      <Reveal type="fade-up" delay={0.13}>
-        <Card size="small" className="a2ui-demo__card">
-          <WorkCaseGallery
-            cases={workCases}
-            activeId={workCase?.id}
-            onPick={handleWorkCase}
-            onAsk={handleAskCase}
-          />
-        </Card>
-      </Reveal>
-
-      {/* 原语图谱：20 种原语逐个演示 + 3 份混合拼装。
-          同样载入上方运行台逐帧看，但不给「在对话中提问」——
-          这些是零件教学脚本，不是业务问句，进对话会被精准意图误接。 */}
-      {primitiveCases.length > 0 ? (
-        <Reveal type="fade-up" delay={0.14}>
-          <Card size="small" className="a2ui-demo__card">
-            <WorkCaseGallery
-              cases={primitiveCases}
-              activeId={workCase?.id}
-              onPick={handleWorkCase}
-              titleKey="agentUi.primitive.title"
-              descKey="agentUi.primitive.desc"
-            />
-          </Card>
-        </Reveal>
-      ) : null}
 
       <Reveal type="fade-up" delay={0.14}>
         <Card size="small" className="a2ui-demo__card a2ui-demo__docs" styles={{ body: { paddingTop: 4 } }}>

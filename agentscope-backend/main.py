@@ -127,10 +127,13 @@ def register_agent_routes(prefix: str, name: str):
         return StreamingResponse(event_stream(), media_type="text/event-stream")
 
 
-# 为三个 Agent 框架注册 mock 路由（前后端物理分离，前端只走 HTTP/SSE）
+# 为各 Agent 框架 / 平台注册 mock 路由（前后端物理分离，前端只走 HTTP/SSE）
+# Microsoft IQ 是企业上下文层（非推理框架），此处复用同一套 catalog/session/run(SSE) mock，
+# 前端 /msiq 页面零业务数据，接真后端时只需换端点与安装真 fetch。
 register_agent_routes("/api/agent-scope", "AgentScope")
 register_agent_routes("/api/haeness-agent", "HaenessAgent")
 register_agent_routes("/api/react-agent", "ReActAgent")
+register_agent_routes("/api/msiq", "MSIQ")
 
 
 if __name__ == "__main__":

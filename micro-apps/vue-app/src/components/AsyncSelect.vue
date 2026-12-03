@@ -12,10 +12,11 @@
 
     <div v-if="open" class="m-async__panel">
       <div class="m-async__search">
-        <input
+        <el-input
           ref="inputEl"
           v-model="keyword"
           class="m-async__input"
+          size="small"
           placeholder="输入关键字远程搜索（400ms 防抖）"
           @keydown.down.prevent="move(1)"
           @keydown.up.prevent="move(-1)"
@@ -104,7 +105,7 @@ const toggle = () => {
   open.value = !open.value
   if (open.value) {
     search(keyword.value)
-    requestAnimationFrame(() => inputEl.value?.focus())
+    requestAnimationFrame(() => inputEl.value?.focus?.())
   }
 }
 
@@ -136,42 +137,86 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.m-async { position: relative; min-width: 240px; }
+.m-async { position: relative; min-width: 0; width: 100%; max-width: 260px; }
 .m-async__control {
-  display: flex; align-items: center; gap: 6px;
-  min-height: 34px; padding: 5px 10px;
-  border: 1px solid #dcdfe6; border-radius: 6px; background: #fff; cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--el-border-color);
+  border-radius: var(--el-border-radius-base);
+  background: var(--el-bg-color);
+  cursor: pointer;
+  min-width: 0;
 }
-.m-async__control.is-open { border-color: #409eff; }
-.m-async__value { font-size: 13px; color: #303133; display: flex; align-items: center; gap: 6px; }
-.m-async__desc { font-weight: 400; font-size: 11px; color: #909399; }
-.m-async__placeholder { font-size: 13px; color: #c0c4cc; }
-.m-async__caret { margin-left: auto; color: #c0c4cc; font-size: 11px; }
+.m-async__control:hover,
+.m-async__control.is-open { border-color: var(--el-color-primary); }
+.m-async__value {
+  font-size: 13px;
+  color: var(--el-text-color-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.m-async__desc { font-weight: 400; font-size: 11px; color: var(--el-text-color-secondary); }
+.m-async__placeholder { font-size: 13px; color: var(--el-text-color-placeholder); }
+.m-async__caret { margin-left: auto; color: var(--el-text-color-placeholder); font-size: 11px; }
 .m-async__panel {
-  position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px);
-  border: 1px solid #e4e7ed; border-radius: 8px; background: #fff;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); overflow: hidden;
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  border: 1px solid var(--el-border-color-light);
+  border-radius: var(--el-border-radius-base);
+  background: var(--el-bg-color);
+  box-shadow: var(--el-box-shadow-light);
+  overflow: hidden;
+  min-width: 0;
 }
-.m-async__search { position: relative; padding: 8px; border-bottom: 1px solid #f0f2f5; }
-.m-async__input {
-  width: 100%; border: 1px solid #e4e7ed; border-radius: 5px;
-  padding: 5px 8px; font-size: 12.5px; outline: none;
-}
-.m-async__input:focus { border-color: #409eff; }
+.m-async__search { position: relative; padding: 8px; border-bottom: 1px solid var(--el-border-color-lighter); }
+.m-async__input { width: 100%; }
 .m-async__spinner {
-  position: absolute; right: 14px; top: 15px;
-  width: 12px; height: 12px; border-radius: 50%;
-  border: 2px solid #d9ecff; border-top-color: #409eff;
+  position: absolute;
+  right: 14px;
+  top: 15px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--el-color-primary-light-8);
+  border-top-color: var(--el-color-primary);
   animation: m-spin 0.7s linear infinite;
 }
 @keyframes m-spin { to { transform: rotate(360deg); } }
-.m-async__list { list-style: none; margin: 0; padding: 4px; max-height: 210px; overflow-y: auto; }
-.m-async__opt {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 6px 8px; border-radius: 5px; font-size: 13px; color: #606266; cursor: pointer;
+.m-async__list {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  max-height: 210px;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
-.m-async__opt.is-active { background: #f5f7fa; }
-.m-async__opt.is-picked { color: #409eff; font-weight: 600; }
-.m-async__opt-desc { font-size: 11px; color: #a8abb2; }
-.m-async__empty { padding: 12px 8px; text-align: center; font-size: 12.5px; color: #c0c4cc; }
+.m-async__opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  font-size: 13px;
+  color: var(--el-text-color-regular);
+  cursor: pointer;
+}
+.m-async__opt:hover,
+.m-async__opt.is-active { background: var(--el-fill-color-light); }
+.m-async__opt.is-picked { color: var(--el-color-primary); font-weight: 600; }
+.m-async__opt-desc { font-size: 11px; color: var(--el-text-color-placeholder); }
+.m-async__empty {
+  padding: 12px 8px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--el-text-color-placeholder);
+}
 </style>

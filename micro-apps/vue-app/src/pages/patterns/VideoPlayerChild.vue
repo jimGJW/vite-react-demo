@@ -86,7 +86,7 @@ onBeforeUnmount(() => stopTimer())
   border: 1px solid #ebeef5;
   border-radius: 8px;
   overflow: hidden;
-  background: linear-gradient(180deg, #f5f7fa 0%, #fff 60%);
+  background: linear-gradient(180deg, var(--el-bg-color-page) 0%, var(--el-bg-color) 60%);
 }
 .vp__screen {
   display: flex;

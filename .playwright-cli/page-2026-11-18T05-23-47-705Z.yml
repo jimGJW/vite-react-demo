@@ -1,0 +1,117 @@
+- generic [ref=f11e8]:
+  - generic [ref=f11e11]:
+    - generic [ref=f11e12]:
+      - generic [ref=f11e13]: 智能 AI
+      - generic [ref=f11e22]:
+        - generic [ref=f11e23]: 收藏
+        - button "分享" [ref=f11e31] [cursor=pointer]
+        - generic [ref=f11e33] [cursor=pointer]
+    - generic [ref=f11e36]:
+      - generic [ref=f11e37]: 9 文档
+      - generic [ref=f11e38]: 152422字
+    - link [ref=f11e43] [cursor=pointer]:
+      - /url: /wufenpang
+      - img "～五分胖@" [ref=f11e45]
+    - generic [ref=f11e51]:
+      - generic [ref=f11e52]: 👋 欢迎来到知识库
+      - generic [ref=f11e53]: 知识库就像书一样，让多篇文档结构化，方便知识的创作与沉淀
+    - generic [ref=f11e57]:
+      - link "前端AI面试题合集 今天 10:15" [ref=f11e59] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/fhi6wqy0mztp6ptr
+        - generic [ref=f11e62]:
+          - generic [ref=f11e63]: 前端AI面试题合集
+          - generic [ref=f11e65]: 今天 10:15
+      - link "AI Agent 时代前端联调技术方案选型手册 今天 10:07" [ref=f11e69] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/dcsnmgdpg14omou0
+        - generic [ref=f11e72]:
+          - generic [ref=f11e73]: AI Agent 时代前端联调技术方案选型手册
+          - generic [ref=f11e75]: 今天 10:07
+      - link "AG-UI / A2UI 工程落地手册 今天 10:06" [ref=f11e79] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/wn9dhcbivcl6vw4c
+        - generic [ref=f11e82]:
+          - generic [ref=f11e83]: AG-UI / A2UI 工程落地手册
+          - generic [ref=f11e85]: 今天 10:06
+      - link "AG‑UI / A2‑UI 完整落地规范（协议规则 + 接入方案 + 迭代流程） 11-16 10:16" [ref=f11e89] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/dbtww12fpb1s27yn
+        - generic [ref=f11e92]:
+          - generic [ref=f11e93]: AG‑UI / A2‑UI 完整落地规范（协议规则 + 接入方案 + 迭代流程）
+          - generic [ref=f11e95]: 11-16 10:16
+      - link "Agent 面试【问答背诵版】 10-26 16:51" [ref=f11e99] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/ydmwu08tdtuqar2f
+        - generic [ref=f11e102]:
+          - generic [ref=f11e103]: Agent 面试【问答背诵版】
+          - generic [ref=f11e105]: 10-26 16:51
+      - link "Agent 面试速记版（精简背记，适合口述） 10-26 16:49" [ref=f11e109] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/mdacieycxf8mu8em
+        - generic [ref=f11e112]:
+          - generic [ref=f11e113]: Agent 面试速记版（精简背记，适合口述）
+          - generic [ref=f11e115]: 10-26 16:49
+      - link "Agent 开发大厂面试精解 10-26 16:47" [ref=f11e119] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/ok6kgx7k392bbwbw
+        - generic [ref=f11e122]:
+          - generic [ref=f11e123]: Agent 开发大厂面试精解
+          - generic [ref=f11e125]: 10-26 16:47
+      - link "APM 助手（/wx/chatbot）组件复用指南 09-11 13:31" [ref=f11e129] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/lcagzh4nyudcpyfc
+        - generic [ref=f11e132]:
+          - generic [ref=f11e133]: APM 助手（/wx/chatbot）组件复用指南
+          - generic [ref=f11e135]: 09-11 13:31
+      - link "本地大模型命令行调用通用手册（Intel CPU 专用版） 09-11 10:06" [ref=f11e139] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/ep4ve8rg5flkhoyu
+        - generic [ref=f11e142]:
+          - generic [ref=f11e143]: 本地大模型命令行调用通用手册（Intel CPU 专用版）
+          - generic [ref=f11e145]: 09-11 10:06
+  - generic [ref=f11e148]:
+    - generic [ref=f11e149]:
+      - generic [ref=f11e150]:
+        - generic [ref=f11e152]:
+          - link [ref=f11e153] [cursor=pointer]:
+            - /url: /dashboard
+          - link "个人知识库" [ref=f11e164] [cursor=pointer]:
+            - /url: /dashboard/books
+        - generic [ref=f11e165]:
+          - generic [ref=f11e173]:
+            - generic "智能 AI" [ref=f11e174]
+            - img [ref=f11e185] [cursor=pointer]
+          - generic [ref=f11e187] [cursor=pointer]
+      - navigation [ref=f11e190]:
+        - generic [ref=f11e191]:
+          - generic [ref=f11e192] [cursor=pointer]:
+            - generic [ref=f11e195]: 搜索
+            - generic [ref=f11e196]: ⌘ + J
+          - generic [ref=f11e198] [cursor=pointer]
+        - generic [ref=f11e201] [cursor=pointer]: 首页
+        - generic [ref=f11e205]:
+          - generic [ref=f11e206]:
+            - generic [ref=f11e207] [cursor=pointer]: 目录
+            - generic [ref=f11e212] [cursor=pointer]
+          - tabpanel [ref=f11e217]:
+            - generic [ref=f11e221]:
+              - button [ref=f11e222] [cursor=pointer]:
+                - link "前端AI面试题合集" [ref=f11e223]:
+                  - /url: /wufenpang/vkgo6q/fhi6wqy0mztp6ptr
+              - button [ref=f11e229] [cursor=pointer]:
+                - link "AI Agent 时代前端联调技术方案选型手册" [ref=f11e230]:
+                  - /url: /wufenpang/vkgo6q/dcsnmgdpg14omou0
+              - button [ref=f11e236] [cursor=pointer]:
+                - link "AG-UI / A2UI 工程落地手册" [ref=f11e237]:
+                  - /url: /wufenpang/vkgo6q/wn9dhcbivcl6vw4c
+              - button [ref=f11e243] [cursor=pointer]:
+                - link "AG‑UI / A2‑UI 完整落地规范（协议规则 + 接入方案 + 迭代流程）" [ref=f11e244]:
+                  - /url: /wufenpang/vkgo6q/dbtww12fpb1s27yn
+              - button [ref=f11e250] [cursor=pointer]:
+                - link "Agent 面试【问答背诵版】" [ref=f11e251]:
+                  - /url: /wufenpang/vkgo6q/ydmwu08tdtuqar2f
+              - button [ref=f11e257] [cursor=pointer]:
+                - link "Agent 面试速记版（精简背记，适合口述）" [ref=f11e258]:
+                  - /url: /wufenpang/vkgo6q/mdacieycxf8mu8em
+              - button [ref=f11e264] [cursor=pointer]:
+                - link "Agent 开发大厂面试精解" [ref=f11e265]:
+                  - /url: /wufenpang/vkgo6q/ok6kgx7k392bbwbw
+              - button [ref=f11e271] [cursor=pointer]:
+                - link "APM 助手（/wx/chatbot）组件复用指南" [ref=f11e272]:
+                  - /url: /wufenpang/vkgo6q/lcagzh4nyudcpyfc
+              - button [ref=f11e278] [cursor=pointer]:
+                - link "本地大模型命令行调用通用手册（Intel CPU 专用版）" [ref=f11e279]:
+                  - /url: /wufenpang/vkgo6q/ep4ve8rg5flkhoyu
+    - generic [ref=f11e287] [cursor=pointer]

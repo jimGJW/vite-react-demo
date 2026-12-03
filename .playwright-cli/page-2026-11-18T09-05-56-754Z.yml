@@ -1,0 +1,99 @@
+- generic [ref=f14e8]:
+  - generic [ref=f14e11]:
+    - generic [ref=f14e15]:
+      - heading [level=3] [ref=f14e16]
+      - list [ref=f14e17]:
+        - listitem [ref=f14e18]
+        - listitem [ref=f14e19]
+    - list [ref=f14e23]:
+      - listitem [ref=f14e24]
+      - listitem [ref=f14e25]
+      - listitem [ref=f14e26]
+    - list [ref=f14e31]:
+      - listitem [ref=f14e32]
+      - listitem [ref=f14e33]
+      - listitem [ref=f14e34]
+      - listitem [ref=f14e35]
+      - listitem [ref=f14e36]
+      - listitem [ref=f14e37]
+  - generic [ref=f14e38]:
+    - generic [ref=f14e39]:
+      - generic [ref=f14e40]:
+        - generic [ref=f14e42]:
+          - link [ref=f14e43] [cursor=pointer]:
+            - /url: /dashboard
+          - link "个人知识库" [ref=f14e54] [cursor=pointer]:
+            - /url: /dashboard/books
+        - generic [ref=f14e55]:
+          - generic [ref=f14e63]:
+            - generic "智能 AI" [ref=f14e64]
+            - img [ref=f14e75] [cursor=pointer]
+          - generic [ref=f14e77] [cursor=pointer]
+      - navigation [ref=f14e80]:
+        - generic [ref=f14e81]:
+          - generic [ref=f14e82] [cursor=pointer]:
+            - generic [ref=f14e85]: 搜索
+            - generic [ref=f14e86]: ⌘ + J
+          - generic [ref=f14e88] [cursor=pointer]
+        - generic [ref=f14e91] [cursor=pointer]: 首页
+        - generic [ref=f14e95]:
+          - generic [ref=f14e96]:
+            - generic [ref=f14e97] [cursor=pointer]: 目录
+            - generic [ref=f14e102] [cursor=pointer]
+          - tabpanel [ref=f14e107]:
+            - generic [ref=f14e111]:
+              - button [ref=f14e112] [cursor=pointer]:
+                - link "T12 · 测试体系、Changelog 与工程纪律" [ref=f14e113]:
+                  - /url: /wufenpang/vkgo6q/ull4xbg06w7w9t8l
+              - button [ref=f14e119] [cursor=pointer]:
+                - link "T11 · 遮天·完美·圣墟三部曲文明谱" [ref=f14e120]:
+                  - /url: /wufenpang/vkgo6q/rnv37777qpkuzrim
+              - button [ref=f14e126] [cursor=pointer]:
+                - link "T09 · 天·地·海·时间：四大数据看板" [ref=f14e127]:
+                  - /url: /wufenpang/vkgo6q/lku7cim9lf717eby
+              - button [ref=f14e133] [cursor=pointer]:
+                - link "T08 · qiankun 微前端三端架构" [ref=f14e134]:
+                  - /url: /wufenpang/vkgo6q/ni2via17903lh3g6
+              - button [ref=f14e140] [cursor=pointer]:
+                - link "T07 · ESLint 红线与性能工程" [ref=f14e141]:
+                  - /url: /wufenpang/vkgo6q/cgisu962u4789wmi
+              - button [ref=f14e147] [cursor=pointer]:
+                - link "T06 · 可复用组件资产与 AI 助手基座" [ref=f14e148]:
+                  - /url: /wufenpang/vkgo6q/bh6f9085c072e56a
+              - button [ref=f14e154] [cursor=pointer]:
+                - link "T05 · 路径别名体系：单一真源与三条消费链" [ref=f14e155]:
+                  - /url: /wufenpang/vkgo6q/kz5nfe4tz9rb3skg
+              - button [ref=f14e161] [cursor=pointer]:
+                - link "T04 · 设计令牌、主题与动效中枢" [ref=f14e162]:
+                  - /url: /wufenpang/vkgo6q/dyvvp1511cgkwauu
+              - button [ref=f14e168] [cursor=pointer]:
+                - link "T03 · i18n 十语种体系与治理守卫" [ref=f14e169]:
+                  - /url: /wufenpang/vkgo6q/qqfi0sl86vepd121
+              - button [ref=f14e175] [cursor=pointer]:
+                - link "T02 · 路由、页面架构与全站外壳" [ref=f14e176]:
+                  - /url: /wufenpang/vkgo6q/gfrgbomqglsp2l0c
+              - button [ref=f14e182] [cursor=pointer]:
+                - link "T01 · 技术栈、构建与 monorepo 工程体系" [ref=f14e183]:
+                  - /url: /wufenpang/vkgo6q/lqoh2y1kzzkqk9x6
+              - button [ref=f14e189] [cursor=pointer]:
+                - link "T10 · 洪荒战场：阵法、法宝与修仙数值体系" [ref=f14e190]:
+                  - /url: /wufenpang/vkgo6q/gtqam3goeg9le21v
+              - button [ref=f14e196] [cursor=pointer]:
+                - link "技术总纲 · vite-react-demo 工程技术全景地图" [ref=f14e197]:
+                  - /url: /wufenpang/vkgo6q/rqwur4wd2d9glhoe
+              - button [ref=f14e203] [cursor=pointer]:
+                - link "06 · 前后端分离：22 条编号化学习注意点" [ref=f14e204]:
+                  - /url: /wufenpang/vkgo6q/nvv7n3xlhgaiygrf
+              - button [ref=f14e210] [cursor=pointer]:
+                - link "07 · 知识库问答：从旧仓库梳理的 32 条经验" [ref=f14e211]:
+                  - /url: /wufenpang/vkgo6q/le7728tm8f5549o0
+              - button [ref=f14e217] [cursor=pointer]:
+                - link "08 · 选型对照与 6 种前后端分离实现模式" [ref=f14e218]:
+                  - /url: /wufenpang/vkgo6q/xxguwp5z2diq07fq
+              - button [ref=f14e224] [cursor=pointer]:
+                - link "09 · AI 内容真源与 /ai-guide 文档中心" [ref=f14e225]:
+                  - /url: /wufenpang/vkgo6q/bxkcm2uw3l1dae0c
+              - button [ref=f14e231] [cursor=pointer]:
+                - link "01 · 分层架构与工程边界（前后端物理分家）" [ref=f14e232]:
+                  - /url: /wufenpang/vkgo6q/oipsnii1xoiz670c
+    - generic [ref=f14e240] [cursor=pointer]

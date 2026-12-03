@@ -118,6 +118,18 @@ body {
   min-height: 100vh;
 }
 
+/* —— 全局图标提亮 ——
+   侧栏 / 页头已换本地彩色 ColorIcon；其余 antd 操作图标统一加轻微提亮与
+   主色微光，避免灰暗。danger 按钮内部的图标保留语义红，不强制改色。 */
+.anticon {
+  filter: brightness(1.12) saturate(1.15) drop-shadow(0 0 1px rgba(var(--c-primary-rgb, 22, 119, 255), 0.12));
+  transition: filter 0.2s ease;
+}
+
+.ant-btn-dangerous .anticon {
+  filter: brightness(1.1) saturate(1.1);
+}
+
 /* —— 标题（antd Typography 风格） —— */
 h1, h2, h3 {
   color: var(--c-text-1);

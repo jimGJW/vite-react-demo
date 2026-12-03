@@ -166,68 +166,216 @@
 }
 
 /* ============ 时间轴抽屉 ============ */
+.changelog-drawer .ant-drawer-body {
+  padding: 20px 24px 32px;
+}
+
+/* 批次切换：药丸横向滚动，避免 14 项 Segmented 挤在一行无法点选 */
+.cl-period-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 14px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--c-border, rgba(0, 0, 0, 0.08));
+  scrollbar-width: thin;
+}
+
+.cl-period-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 5px 11px;
+  border: 1px solid var(--c-border, rgba(0, 0, 0, 0.14));
+  border-radius: 999px;
+  background: var(--c-bg-2, #fff);
+  color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+  font-size: 0.8rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    border-color: var(--cl-color, #1677ff);
+    color: var(--cl-color, #1677ff);
+  }
+
+  &__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--dot-color, var(--cl-color, #1677ff));
+  }
+  &__dot--all {
+    background: conic-gradient(#1677ff, #52c41a, #fa8c16, #1677ff);
+  }
+
+  &--active {
+    background: var(--cl-color, #1677ff);
+    border-color: var(--cl-color, #1677ff);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--cl-color, #1677ff) 35%, transparent);
+
+    .cl-period-chip__dot,
+    .cl-period-chip__dot--all {
+      background: #fff;
+    }
+  }
+
+  &--fresh:not(.cl-period-chip--active) {
+    color: var(--c-danger, #ff4d4f);
+    border-color: color-mix(in srgb, var(--c-danger, #ff4d4f) 40%, transparent);
+  }
+}
+
 .changelog-body {
-  margin-top: 18px;
+  margin-top: 4px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 30px;
 }
 
 .changelog-release__head {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-bottom: 8px;
+  flex-wrap: wrap;
 }
 
 .changelog-release__dot {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--cl-color, #1677ff);
 }
 
 .changelog-release__date {
   font-weight: 700;
+  font-size: 1.02rem;
   font-variant-numeric: tabular-nums;
+  color: var(--c-text-1, rgba(0, 0, 0, 0.88));
 }
 
-.changelog-release__title {
-  color: var(--c-text-2, rgba(0, 0, 0, 0.65));
-  font-size: 0.85rem;
+/* 批次标题独占一行，不再与日期/徽标/计数抢宽度 */
+.changelog-release__subtitle {
+  margin: 6px 0 16px 19px;
+  color: var(--cl-color, #1677ff);
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.changelog-release__count.ant-tag {
+  margin: 0 0 0 auto;
+  border-radius: 999px;
+  color: var(--cl-color, #1677ff);
+  background: color-mix(in srgb, var(--cl-color, #1677ff) 12%, transparent);
+  font-size: 0.75rem;
+}
+
+/* 自绘时间轴：左侧细轨道 + 卡片式改动，比 antd Timeline 更省横向空间 */
+.cl-changes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cl-change-row {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.cl-change-rail {
+  position: relative;
+  flex: 0 0 13px;
+  display: flex;
+  justify-content: center;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    bottom: -14px;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    background: color-mix(in srgb, var(--cl-color, #1677ff) 25%, transparent);
+  }
+}
+
+.cl-change-row:last-child .cl-change-rail::before {
+  display: none;
+}
+
+.cl-change-dot {
+  position: relative;
+  z-index: 1;
+  width: 11px;
+  height: 11px;
+  margin-top: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--cl-color, #1677ff);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cl-color, #1677ff) 18%, transparent);
+}
+
+.changelog-change {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--c-border, rgba(0, 0, 0, 0.08));
+  border-radius: 10px;
+  background: var(--c-bg-2, #fafafa);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--cl-color, #1677ff) 45%, transparent);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
 }
 
 .changelog-change__title {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
   font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.5;
   color: var(--c-text-1, rgba(0, 0, 0, 0.88));
 }
 
+.changelog-change__name {
+  min-width: 0;
+}
+
 .changelog-change__desc {
-  margin-top: 2px;
-  color: var(--c-text-2, rgba(0, 0, 0, 0.65));
-  font-size: 0.85rem;
-  line-height: 1.5;
+  margin-top: 8px;
+  color: var(--c-text-2, rgba(0, 0, 0, 0.7));
+  font-size: 0.88rem;
+  line-height: 1.75;
+  word-break: break-word;
+  white-space: normal;
 }
 
 .changelog-change__time {
-  margin-top: 4px;
-  color: var(--c-text-3, rgba(0, 0, 0, 0.45));
-  font-size: 0.74rem;
+  margin-top: 10px;
+  color: var(--c-text-3, rgba(0, 0, 0, 0.42));
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
 
 /* ============ 抽屉「新」批次整组标红 ============ */
-.changelog-release--fresh .changelog-release__date {
-  color: var(--c-danger, #ff4d4f);
-}
-
-.changelog-release--fresh .changelog-release__title {
-  color: var(--c-danger, #ff4d4f);
-  font-weight: 600;
-}
-
-.changelog-release--fresh .changelog-change__title {
+.changelog-release--fresh .changelog-release__date,
+.changelog-release--fresh .changelog-release__subtitle,
+.changelog-release--fresh .changelog-change__title,
+.changelog-release--fresh .changelog-change__name {
   color: var(--c-danger, #ff4d4f);
 }
 
@@ -265,4 +413,20 @@
 
 .cl-menu-item--fresh .cl-menu-item__sub {
   color: color-mix(in srgb, var(--c-danger, #ff4d4f) 70%, var(--c-text-3, rgba(0, 0, 0, 0.45)));
+}
+
+/* ============ 小屏适配 ============ */
+@media (max-width: 760px) {
+  .changelog-drawer.ant-drawer .ant-drawer-body {
+    padding: 16px 14px 24px;
+  }
+  .changelog-change {
+    padding: 10px 12px;
+  }
+  .changelog-release__subtitle {
+    margin-left: 0;
+  }
+  .cl-period-nav {
+    gap: 4px;
+  }
 }

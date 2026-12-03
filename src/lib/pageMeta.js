@@ -95,13 +95,23 @@ export const PAGE_META = {
   },
   '/ag-ui': {
     title: 'AG-UI 协议',
-    description: 'AG-UI 事件协议演示：把一次 Agent 运行拆成可观测事件流，逐帧回放与事件检视。',
-    keywords: 'AG-UI,事件协议,SSE,流式渲染',
+    description: 'AG-UI 知识与流程页：官方详解、协议文档与可观测事件流逐帧回放；知识库 / 问数案例与对话提问在案例对话页。',
+    keywords: 'AG-UI,事件协议,SSE,流式渲染,官网详解',
+  },
+  '/ag-ui-cases': {
+    title: 'AG-UI 案例对话',
+    description: 'AG-UI 案例对话页：知识库与问数业务场景、实战案例库，以及输入一句话生成完整事件流的对话演示。',
+    keywords: 'AG-UI,案例对话,知识库Agent,问数Agent,事件流',
   },
   '/a2ui': {
     title: 'A2UI 界面描述',
-    description: 'A2UI 界面描述协议演示：后端下发组件 JSON，前端按白名单渲染并回传动作。',
-    keywords: 'A2UI,界面描述,组件白名单,SDUI',
+    description: 'A2UI 知识与流程页：官方详解、协议文档与声明式界面消息流逐帧回放；知识库 / 问数案例与对话生成在案例对话页。',
+    keywords: 'A2UI,界面描述,组件白名单,SDUI,官网详解',
+  },
+  '/a2ui-cases': {
+    title: 'A2UI 案例对话',
+    description: 'A2UI 案例对话页：知识库与问数业务场景、实战案例与原语图谱，以及输入一句话现场生成白名单界面的对话演示。',
+    keywords: 'A2UI,案例对话,知识库Agent,问数Agent,生成式UI',
   },
   '/ai-guide': {
     title: 'AI 开发指南',
@@ -202,6 +212,16 @@ export const PAGE_META = {
     title: '开源模板库',
     description: '开源模板库：19 款纯开源前端模板的独立展示与快速预览。',
     keywords: '开源模板,UI模板,前端模板,预览',
+  },
+  '/galaxy': {
+    title: 'Galaxy 使用指南',
+    description: 'Uiverse Galaxy 使用手册：3802 份开源 UI 元素的目录统计、取用流程、样式隔离方案与真实踩坑清单。',
+    keywords: 'Galaxy,Uiverse,开源UI,CSS组件,使用指南',
+  },
+  '/galaxy-demo': {
+    title: 'Galaxy 组件展厅',
+    description: 'Uiverse Galaxy 组件展厅：12 个覆盖 11 分类的真实开源组件，iframe 隔离预览、源码查看与一键复制。',
+    keywords: 'Galaxy,Uiverse,组件展厅,CSS动画,iframe预览',
   },
   '/utils': {
     title: 'Utils 工具箱',
@@ -438,6 +458,41 @@ export const PAGE_META = {
     description: '大屏预览页：按编辑器配置渲染最终只读可视化页面，支持全屏查看。',
     keywords: '大屏预览,可视化渲染,只读页面',
   },
+  '/legacy/intro': {
+    title: '存量项目介绍',
+    description: '存量项目介绍：按技术栈家族在一个页面里用 tabbar 切换浏览项目卡片，点卡片进入完整功能工作台。',
+    keywords: '存量项目,项目介绍,技术栈家族,项目卡片',
+  },
+  '/legacy': {
+    title: '存量项目总览',
+    description: '存量项目功能总览：旧项目素材库全部项目的技术栈、功能模块、路由与代码规模整理统计，可按项目名与关键词检索。',
+    keywords: '存量项目,旧项目,功能统计,技术栈,项目清单',
+  },
+  '/legacy/features': {
+    title: '功能反向索引',
+    description: '以功能为主体的反向索引：每个能力只出现一次，列出它被哪些存量项目实现、位于哪些源码目录，避免同一功能在多个项目里重复展示。',
+    keywords: '功能反向索引,跨项目能力,去重,存量项目,功能聚合',
+  },
+  '/legacy/:slug': {
+    title: '存量项目详情',
+    description: '单个存量项目的功能详情：按真实业务域分区，每个域是一张可筛选、可增删改的表（脱敏重实现）。',
+    keywords: '存量项目详情,业务域,脱敏重实现,功能工作台',
+  },
+  '/legacy/source/:slug': {
+    title: '存量项目源码',
+    description: '存量项目的脱敏原始源码：按模块列出旧项目里的真实代码文件路径与正文，可搜索定位。',
+    keywords: '原始源码,源码索引,脱敏代码,模块检索',
+  },
+  '/legacy/methods': {
+    title: '好方法与组件',
+    description: '旧项目里值得复用的工程做法与自研组件：组件已移植成 React 并在本页真实渲染，方法条目给出出处与落地要点，函数速查指向两侧真实可 import 的实现。',
+    keywords: '工程方法,自研组件,移植渲染,复用范式,函数速查',
+  },
+  '/legacy/modules': {
+    title: '功能模块总览',
+    description: '全库存量功能模块平铺总览：每条给出归属项目、业务域、源码目录、界面形态与抽取置信度，可按项目与形态逐层筛选。',
+    keywords: '功能模块,模块总览,业务域,界面形态,平铺清单',
+  },
   '/not-videos': {
     title: '隐藏演示页',
     description: '不进侧边栏的隐藏演示页，用于特定场景的手动验证。',
@@ -451,14 +506,39 @@ export const PAGE_META = {
 }
 
 /**
- * 按当前路径取页面元数据：兼容 query / hash / 尾斜杠，未登记则回退 DEFAULT_META。
+ * 动态路由模式表：path 含 ':param' 段的登记项。
+ * PAGE_META 里已登记 '/legacy/:slug'、'/data-viz-gallery/:id' 这类模式，
+ * 运行时按段数 + 静态段比对匹配真实路径（如 /legacy/hc-apm-room-front-monitor）。
+ */
+function matchPattern(normalized) {
+  const segs = normalized.split('/').filter(Boolean)
+  if (!segs.length) return null
+  for (const [pattern, meta] of Object.entries(PAGE_META)) {
+    if (!pattern.includes(':')) continue
+    const psegs = pattern.split('/').filter(Boolean)
+    if (psegs.length !== segs.length) continue
+    let hit = true
+    for (let i = 0; i < psegs.length; i += 1) {
+      if (psegs[i].startsWith(':')) continue
+      if (psegs[i] !== segs[i]) { hit = false; break }
+    }
+    if (hit) return meta
+  }
+  return null
+}
+
+/**
+ * 按当前路径取页面元数据：兼容 query / hash / 尾斜杠与 ':param' 动态路由，
+ * 未登记则回退 DEFAULT_META。
  * @param {string} pathname - window.location.pathname 或 useLocation().pathname
  * @returns {{title: string, description: string, keywords: string}}
  */
 export function getPageMeta(pathname) {
   if (typeof pathname !== 'string') return DEFAULT_META
   const normalized = `/${pathname.split(/[?#]/)[0].replace(/^\/+|\/+$/g, '')}`
-  return PAGE_META[normalized] || PAGE_META[pathname] || DEFAULT_META
+  const exact = PAGE_META[normalized] || PAGE_META[pathname]
+  if (exact) return exact
+  return matchPattern(normalized) || DEFAULT_META
 }
 
 /**

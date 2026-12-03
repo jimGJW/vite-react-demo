@@ -1,0 +1,64 @@
+- generic [ref=e1]:
+  - generic [ref=e5]:
+    - generic [ref=e9]:
+      - generic:
+        - link "语雀":
+          - /url: /about
+          - img "语雀"
+      - generic [ref=e11]:
+        - generic [ref=e12]:
+          - generic [ref=e18]:
+            - generic [ref=e20] [cursor=pointer]:
+              - combobox [ref=e22]
+              - generic "+86" [ref=e23]
+            - textbox "请输入手机号" [ref=e24]
+          - generic [ref=e26]:
+            - generic [ref=e31]:
+              - generic [ref=e32]: 
+              - generic [ref=e33] [cursor=pointer]: 请按住滑块，拖动到最右边
+            - generic [ref=e39]:
+              - textbox "6 位短信验证码" [ref=e41]
+              - button "获取验证码" [ref=e44] [cursor=pointer]
+          - button "登录 / 注册" [disabled] [ref=e50]
+        - generic [ref=e52] [cursor=pointer]:
+          - checkbox "我已阅读并同意语雀 服务协议 和 隐私权政策" [ref=e54]
+          - generic [ref=e56]:
+            - text: 我已阅读并同意语雀
+            - link "服务协议" [ref=e57]:
+              - /url: https://www.yuque.com/terms
+            - text: 和
+            - link "隐私权政策" [ref=e58]:
+              - /url: https://app.nlark.com/mobile-app/pages/privacy-policy.html
+        - generic [ref=e59]: 其他登录方式
+        - generic [ref=e63]:
+          - generic [ref=e64]: 密码登录
+          - generic [ref=e73]:
+            - generic [ref=e74] [cursor=pointer]
+            - generic [ref=e76] [cursor=pointer]
+            - link [ref=e78] [cursor=pointer]:
+              - /url: /login?platform=alipay
+          - generic [ref=e80] [cursor=pointer]
+    - generic [ref=e87] [cursor=pointer]:
+      - generic [ref=e88]: 中文 / English
+      - separator [ref=e89]
+      - generic [ref=e90]: 遇到问题
+  - generic:
+    - generic:
+      - generic:
+        - generic:
+          - tooltip "微信登录"
+  - dialog [ref=e92]:
+    - document:
+      - generic [ref=e95]:
+        - generic [ref=e96]:
+          - generic [ref=e97]: 服务协议及隐私保护
+          - generic [ref=e98]:
+            - text: 为更好地保护你的合法权益，请阅读并同意语雀
+            - link "服务协议" [ref=e99] [cursor=pointer]:
+              - /url: https://www.yuque.com/terms
+            - text: 和
+            - link "隐私权政策" [ref=e100] [cursor=pointer]:
+              - /url: https://app.nlark.com/mobile-app/pages/privacy-policy.html
+        - generic [ref=e101]:
+          - button "不同意" [ref=e102] [cursor=pointer]
+          - button "同 意" [active] [ref=e104] [cursor=pointer]

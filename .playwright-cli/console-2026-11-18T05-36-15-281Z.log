@@ -1,0 +1,51 @@
+[    1546ms] [ERROR] Executing inline script violates the following Content Security Policy directive 'script-src *.alicdn.com *.alipayobjects.com *.alipay.com *.cnzz.com res.wx.qq.com cf.aliyun.com ynuf.aliapp.org 'nonce-TBwy5SQQABrC01dSKX7j' 'unsafe-eval' 'self' 'report-sample' cf.aliyun.com ynuf.aliapp.org *.nlark.com *.taobao.com'. Either the 'unsafe-inline' keyword, a hash ('sha256-RPxVYBXPlLfnTzF6CoE0csHhGI4Ay9W7FBgvwId7Ma8='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked. @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:0
+[    1754ms] [LOG] Wed Nov 18 2026 13:36:17 GMT+0800 (中国标准时间) @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:0
+[    1780ms] [ERROR] Failed to load resource: the server responded with a status of 405 (Not Allowed) @ https://www.yuque.com/r/csp/report:0
+[    2256ms] [LOG] 🚀 app launch isH5: false @ https://gw.alipayobjects.com/os/chair-script/skylark/pc.6c68805e.js:65
+[    6961ms] [ERROR] Failed to load resource: the server responded with a status of 400 (Bad Request) @ https://www.yuque.com/api/services/graph/preview/latex:0
+[    7042ms] [WARNING] LaTeX-incompatible input and strict mode is set to 'warn': LaTeX's accent \` works only in text mode [mathVsTextAccents] @ https://gw.alipayobjects.com/os/chair-script/skylark/69192.9b751719.async.js:0
+[    7043ms] [WARNING] LaTeX-incompatible input and strict mode is set to 'warn': LaTeX's accent \` works only in text mode [mathVsTextAccents] @ https://gw.alipayobjects.com/os/chair-script/skylark/69192.9b751719.async.js:0
+[    7127ms] Error: Bad Request
+    at Reqwest.triggerError (https://gw.alipayobjects.com/os/chair-script/skylark/doc_editor.fba302ba.async.js:1:2960438)
+    at https://gw.alipayobjects.com/os/chair-script/skylark/doc_editor.fba302ba.async.js:1:2959796
+    at XMLHttpRequest.<anonymous> (https://gw.alipayobjects.com/os/chair-script/skylark/doc_editor.fba302ba.async.js:1:2957393)
+    at r.onreadystatechange (https://gw.alipayobjects.com/render/p/yuyan_npm/@alipay_yuyan-monitor-web/4.1.14/dist/index.umd.min.js:1:50850)
+    at XMLHttpRequest.ex (https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1:153984)
+    at eu (https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1:155831)
+    at XMLHttpRequest.ek (https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1:156576)
+[    7360ms] TypeError: Cannot set properties of null (setting 'innerHTML')
+    at n.<anonymous> (https://gw.alipayobjects.com/os/chair-script/skylark/doc_editor.fba302ba.async.js:1:7030303)
+    at n.<anonymous> (https://gw.alipayobjects.com/os/chair-script/skylark/deps.844c1712.js:1:1129379)
+    at Generator.<anonymous> (https://gw.alipayobjects.com/os/chair-script/skylark/deps.844c1712.js:1:1126113)
+    at Generator.throw (https://gw.alipayobjects.com/os/chair-script/skylark/deps.844c1712.js:1:1128073)
+    at r (https://gw.alipayobjects.com/os/chair-script/skylark/deps.844c1712.js:1:1133413)
+    at c (https://gw.alipayobjects.com/os/chair-script/skylark/deps.844c1712.js:1:1133651)
+[    7500ms] [TIMEEND] LakexTextViewer-292395909: 1424.037109375 ms @ https://gw.alipayobjects.com/os/chair-script/skylark/71187.f0b95002.async.js:0
+[   17538ms] [WARNING] viewer loaded timeout @ https://gw.alipayobjects.com/os/chair-script/skylark/doc_editor.fba302ba.async.js:0
+[  364745ms] [ERROR] Executing inline script violates the following Content Security Policy directive 'script-src *.alicdn.com *.alipayobjects.com *.alipay.com *.cnzz.com res.wx.qq.com cf.aliyun.com ynuf.aliapp.org 'nonce-SiWu70Mf3bD47IW3L4sM' 'unsafe-eval' 'self' 'report-sample' cf.aliyun.com ynuf.aliapp.org *.nlark.com *.taobao.com'. Either the 'unsafe-inline' keyword, a hash ('sha256-RPxVYBXPlLfnTzF6CoE0csHhGI4Ay9W7FBgvwId7Ma8='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked. @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:0
+[  364786ms] [LOG] Wed Nov 18 2026 13:42:20 GMT+0800 (中国标准时间) @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:0
+[  364814ms] [ERROR] Failed to load resource: the server responded with a status of 405 (Not Allowed) @ https://www.yuque.com/r/csp/report:0
+[  364973ms] [LOG] 🚀 app launch isH5: false @ https://gw.alipayobjects.com/os/chair-script/skylark/pc.6c68805e.js:65
+[  367046ms] [WARNING] LaTeX-incompatible input and strict mode is set to 'warn': LaTeX's accent \` works only in text mode [mathVsTextAccents] @ https://gw.alipayobjects.com/os/chair-script/skylark/69192.9b751719.async.js:0
+[  367047ms] [WARNING] LaTeX-incompatible input and strict mode is set to 'warn': LaTeX's accent \` works only in text mode [mathVsTextAccents] @ https://gw.alipayobjects.com/os/chair-script/skylark/69192.9b751719.async.js:0
+[  367166ms] TypeError: Cannot set properties of null (setting 'innerHTML')
+    at n.<anonymous> (https://gw.alipayobjects.com/os/chair-script/skylark/doc_editor.fba302ba.async.js:1:7030303)
+    at n.<anonymous> (https://gw.alipayobjects.com/os/chair-script/skylark/deps.844c1712.js:1:1129379)
+    at Generator.<anonymous> (https://gw.alipayobjects.com/os/chair-script/skylark/deps.844c1712.js:1:1126113)
+    at Generator.throw (https://gw.alipayobjects.com/os/chair-script/skylark/deps.844c1712.js:1:1128073)
+    at r (https://gw.alipayobjects.com/os/chair-script/skylark/deps.844c1712.js:1:1133413)
+    at c (https://gw.alipayobjects.com/os/chair-script/skylark/deps.844c1712.js:1:1133651)
+[  367373ms] [ERROR] Failed to load resource: the server responded with a status of 400 (Bad Request) @ https://www.yuque.com/api/services/graph/preview/latex:0
+[  367435ms] [TIMEEND] LakexTextViewer-292395909: 862.161865234375 ms @ https://gw.alipayobjects.com/os/chair-script/skylark/71187.f0b95002.async.js:0
+[  367548ms] Error: Bad Request
+    at Reqwest.triggerError (https://gw.alipayobjects.com/os/chair-script/skylark/doc_editor.fba302ba.async.js:1:2960438)
+    at https://gw.alipayobjects.com/os/chair-script/skylark/doc_editor.fba302ba.async.js:1:2959796
+    at XMLHttpRequest.<anonymous> (https://gw.alipayobjects.com/os/chair-script/skylark/doc_editor.fba302ba.async.js:1:2957393)
+    at r.onreadystatechange (https://gw.alipayobjects.com/render/p/yuyan_npm/@alipay_yuyan-monitor-web/4.1.14/dist/index.umd.min.js:1:50850)
+    at XMLHttpRequest.ex (https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1:153984)
+    at eu (https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1:155831)
+    at XMLHttpRequest.ek (https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1:156576)
+[  377482ms] [WARNING] viewer loaded timeout @ https://gw.alipayobjects.com/os/chair-script/skylark/doc_editor.fba302ba.async.js:0
+[  488965ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ https://www.yuque.com/api/catalog?book_id=83396860:0
+[  489069ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ https://www.yuque.com/api/books/83396860/catalog:0
+[  489203ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ https://www.yuque.com/api/docs/catalog?book_id=83396860:0

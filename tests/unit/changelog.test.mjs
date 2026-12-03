@@ -15,7 +15,7 @@ const HAS_CJK = /[一-鿿]/
 
 export default [
   ['批次数量与顺序正确', () => {
-    length(RELEASES, 14)
+    length(RELEASES, 16)
     eq(RELEASES[0].id, 'r1')
     eq(RELEASES[7].id, 'r8')
     eq(RELEASES[8].id, 'r9')
@@ -24,6 +24,14 @@ export default [
     eq(RELEASES[11].id, 'r12')
     eq(RELEASES[12].id, 'r13')
     eq(RELEASES[13].id, 'r14')
+    eq(RELEASES[14].id, 'r15')
+    eq(RELEASES[15].id, 'r16')
+    /* AGUI/A2UI + 三框架 + 文档更新都是 11/19 同日提交，合并为单一 r13（无虚构的 11-12）。
+       r14 是 11/20 新增的 Microsoft IQ 案例，真实存在，与早先移除的虚构 r14/11-12 无关；
+       r15 是 11/23 结合培训幻灯片的知识点丰满批次 */
+    eq(getRelease('r14').date, '2026-11-20')
+    eq(getRelease('r15').date, '2026-11-23')
+    eq(getRelease('r16').date, '2026-11-24')
   }],
   ['getRelease 按 id 查找 / 缺失返回 null', () => {
     eq(pickText(getRelease('r2').title, 'zh-CN'), '核心 API 演示 + 验证体系')
@@ -103,11 +111,29 @@ export default [
     }
     /* r8（10/27 合并批）ChatBot 思考态体验 + 全项目性能优化 + AI Agent 实验室 */
     eq(ROUTE_LATEST['/chatbot'], 'r8')
-    /* r10（10/30 批）AI 开发文档中心 + 三份归档文档，/ai-guide 最新批次升级为 r10 */
+    /* r10（10/30 批）AI 开发文档中心 + 三份归档文档；11/19 又有三张清单速查等文档接入，
+       /ai-guide 最新批次按实际提交日升级为 r13（不再是 10/30 的 r10） */
     eq(ROUTE_LATEST['/agent-lab'], 'r9')
-    eq(ROUTE_LATEST['/ai-guide'], 'r10')
+    eq(ROUTE_LATEST['/ai-guide'], 'r13')
     /* r10（10/30 批）函数图谱页 /functions 与文档中心同日，合并进 r10；r11（10/31）又改了它 */
     eq(ROUTE_LATEST['/functions'], 'r11')
+    /* r13（11/19 真实提交批，原误标 11/12 的虚构 r13 与 r14 已合并）：
+       AI 文档中心归这一批；AGUI/A2UI 11/24、三框架页 11/23 又改，见 r15/r16 */
+    eq(getRelease('r13').date, '2026-11-19')
+    eq(getRelease('r13').short, '11/19')
+    eq(ROUTE_LATEST['/ai-guide'], 'r13', '/ai-guide 应归属 11/19 的 r13 批次')
+    /* r14（11/20 真实新增）：Microsoft IQ 案例按实际日期单列 */
+    eq(getRelease('r14').short, '11/20')
+    /* r15（11/23）：知识点丰满批次 */
+    eq(getRelease('r15').short, '11/23')
+    /* r16（11/24）：六页官网详解，六个路由的最新归属都升级到这里 */
+    eq(getRelease('r16').short, '11/24')
+    for (const route of [
+      '/msiq', '/agent-scope', '/haeness-agent', '/react-agent',
+      '/ag-ui', '/ag-ui-cases', '/a2ui', '/a2ui-cases',
+    ]) {
+      eq(ROUTE_LATEST[route], 'r16', `${route} 应归属 11/24 的 r16 批次`)
+    }
     eq(ROUTE_LATEST['/home-missing'] === undefined, true)
   }],
   ['ROUTE_RELEASES 路由归属全部批次（/utils 在 r1、r3）', () => {
@@ -117,10 +143,10 @@ export default [
     deepEq(ROUTE_RELEASES['/orbit'], ['r4'])
     eq(ROUTE_RELEASES['/home-missing'] === undefined, true)
   }],
-  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11+3+4+5+13+3+4=79）', () => {
+  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11+3+4+5+13+8+3+5+14=102）', () => {
     const sum = RELEASES.reduce((n, r) => n + r.changes.length, 0)
     eq(sum, TOTAL_CHANGES)
-    eq(TOTAL_CHANGES, 79)
+    eq(TOTAL_CHANGES, 102)
   }],
   ['每条改动都有必填字段', () => {
     for (const r of RELEASES) {

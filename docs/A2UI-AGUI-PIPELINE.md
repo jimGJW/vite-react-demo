@@ -1,6 +1,8 @@
 # A2UI / AG-UI 处理逻辑与流程规则
+> **页面分工（11/24）**：`/ag-ui`、`/a2ui` 只讲知识与协议流程；全部具体案例与「输入一句话」对话已独立到 `/ag-ui-cases`、`/a2ui-cases`。本文中出现「下方对话 / 底部案例库」的历史描述，均按此分工理解。
 
-> 适用页面：`/a2ui`（`src/pages/A2uiDemo/`）、`/ag-ui`（`src/pages/AguiDemo/`）。
+
+> 适用页面：流程回放 `/a2ui`（`src/pages/A2uiDemo/`）、`/ag-ui`（`src/pages/AguiDemo/`）；对话提问与具体案例 `/a2ui-cases`（`src/pages/A2uiCasesDemo/`）、`/ag-ui-cases`（`src/pages/AguiCasesDemo/`）。
 > 本文只回答一件事：**数据从一个输入框走到一块界面，中间每一步谁负责、按什么顺序、什么绝对不能做。**
 > 配套：`AG-UI-A2UI-LAYERS.md`（物理分层）、`AG-UI-A2UI-LEARNING.md`（前后端注意点）、`A2UI-FRONTEND-DATA-FLOW.md`（A2UI 接口字段逐个对照）。
 > 文档中心第 10 份；守卫：`tests/unit/agent-boundary.test.mjs`、`tests/unit/agent-learning.test.mjs`、`tests/unit/agent-ui.test.mjs`。
@@ -15,8 +17,8 @@
 | 表示 | 生产者 | 消费者（页面） | 归约器 | 渲染器 | 承载什么 |
 |---|---|---|---|---|---|
 | `answer` | `backend/agent/answer.js` | 两页都只取 `intent.zh` 做标签 | 无（直接属性访问） | — | 分发容器：`ui` 给 A2UI、`steps/tool/text/artifacts` 给 AG-UI、`intent` 两边共用 |
-| `messages` | `toA2uiMessages(answer)`（`encoder.js:131`） | `/a2ui` | `applyA2uiMessage` → surface store | `A2uiSurface` | 「结构 + 数据」两段式界面描述 |
-| `frames` | `toAguiFrames(answer)`（`encoder.js:56`） | `/ag-ui` | `applyAgUiEvent` → run state | `TurnView`（`buildBlocks(turn.log)`） | 带相对时间的**事件流** |
+| `messages` | `toA2uiMessages(answer)`（`encoder.js:131`） | `/a2ui-cases` | `applyA2uiMessage` → surface store | `A2uiSurface` | 「结构 + 数据」两段式界面描述 |
+| `frames` | `toAguiFrames(answer)`（`encoder.js:56`） | `/ag-ui-cases` | `applyAgUiEvent` → run state | `TurnView`（`buildBlocks(turn.log)`） | 带相对时间的**事件流** |
 
 **规则 R1｜两条分支平行，永不交叉。**
 `messages` 不是从 `frames` 里拆出来的，`frames` 也不含 A2UI 消息。`toAguiFrames` 只读 `steps/tool/state/text/artifacts`，`toA2uiMessages` 只读 `ui` —— 后端 `turn.js:18-24` 是并排调这两个函数。
@@ -57,12 +59,41 @@
    │  A2UI：reduce(applyA2uiMessage) → store → A2uiSurface
    │  AG-UI：逐帧 applyAgUiEvent → run / log → TurnView
    ▼
-⑥ 交互回传（只送「名字」）
+⑥ 交互回传（名字 + 用户填的值 + 后端下发的后续动作）
    A2UI：onAction({ name, context, surfaceId })  → POST /resume
-   AG-UI：resolve(turnId, 'approve')            → POST /resume（offset = lastAt）
+   AG-UI：resolve(turnId, action)                → POST /resume（offset = lastAt）
    ▼
-   后端 resumeAgent 决定补发哪一段 messages / frames → 前端 append → 界面增量更新
+   后端 resumeAgent：案例预录优先 → 通用闭环兜底 → 前端 append → 界面增量更新
 ```
+
+**规则 R7｜「点了必有回响」是硬约束，不靠逐个案例手写。**
+一个动作落定后，后端按顺序做三件事，任何一步都不允许「静默什么都不回」：
+1. **案例预录优先**：命中案例且配了 `replies`（A2UI）/ `resume`·`reject`（AG-UI）→ 用预录剧本，既有案例零回归；
+2. **通用闭环兜底**：没配预录（意图层的点单表单、基础应答、任意新按钮）→ `backend/agent/closure.js` 把动作归一到 7 类，生成贴题回执；
+3. **未知动作归 `ack`**：不认识的动作也给「已收到 + 用户填的值」的回执，绝不吞动作。
+
+前端在此规则里只做两件事：把「动作名 + 界面上用户填的值」回传，把返回的增量 append 到本轮；
+动作分类、回执文案、状态机全在后端 —— 新增一种业务动作不需要改前端。细则见第 2.2 节。
+
+### 2.2 交互闭环状态机（R7 的展开）
+
+`closure.js` 把任意动作名归一到 **7 个有限类别**，每类对应确定的阶段与回执：
+
+| 类别 | 触发词（正则，后端唯一） | 阶段 | A2UI 回执 | AG-UI 回执 |
+|---|---|---|---|---|
+| `submit` | submit / confirm / approve / 下单 / 提交 / 确认 | 已受理 | dataModel + 回执卡 | RUN_STARTED→TEXT→RUN_FINISHED |
+| `save` | save / draft / 存草稿 / 暂存 | 草稿已保存 | 同上 | 同上 |
+| `cancel` | cancel / reject / 取消 / 驳回 | 已取消 | 同上 | 同上 |
+| `revise` | regenerate / retry / 换一版 / 修改 | 已换一版 | 同上 | 同上 |
+| `detail` | detail / expand / 查看详情 / 展开 | 详情已展开 | 同上 | 同上 |
+| `copy` | copy / 复制 | 已复制 | 端侧剪贴板 | 端侧剪贴板 |
+| `ack`（兜底） | 其余一切 | 已收到 | 同上 | 同上 |
+
+三条实现要点（改闭环前必看）：
+
+- **回执数据有来源**：杯型 / 甜度来自用户回传的 `context`（前端只传界面上填的值，不做判断）；商品 / 价格来自首轮登记的 `answer.ui`（`session.js` 的 `recordTurnContext`）。任一层缺失，通用文案仍能拼出，不会因缺数据卡死。
+- **A2UI 增量不重建界面**：首次追加 `flowCard` 并重挂 `root.children`，之后同一轮再点其它动作只发 `dataModelUpdate`（幂等）。surfaceId 沿用本轮那个，重绑不对就会被归约器静默丢弃 —— 这正是历史上「点了没反应」的头号原因。
+- **后续动作由后端随每轮下发**：`followups`（确认 / 暂存 / 换一版 / 查看详情 / 取消）让表单、看板、图文任何界面都有统一入口。前端只画 label、回传 name，标签在表单场景读 `answer.ui.labels.submit`。
 
 **规则 R4｜前端不许有业务判断。**
 `frontend/` 里没有意图表、关键词、文案模板、案例脚本（`useAgUiChat.js:29-30` 明文写着）。把 `backend/` 整个删掉换成真服务，页面一行都不该改。
@@ -174,7 +205,7 @@ useAgentThread（frontend/hooks/useAgentThread.js）
 > 业务案例只用 17 种是**刻意**的——一份业务界面不该为了炫技把白名单用满。
 > 但前端同事需要「每种原件怎么写」的现成例子，于是另建 `a2uiPrimitiveCases.js`：
 > 20 种原件逐个写一份聚焦案例，再加 3 份混合（合计覆盖全部 20 种），
-> 经 `catalogs.a2ui.primitiveCases` 下发，在 `/a2ui` 底部独立展示。
+> 经 `catalogs.a2ui.primitiveCases` 下发，在 `/a2ui-cases` 独立展示。
 > 两份数据职责不同：业务案例教**怎么拼业务**，原语图谱教**每块积木本身**。
 > 守卫 `agent-primitives.test.mjs` 直接读渲染器 switch 比对，20 种一件不能少。
 
@@ -472,7 +503,9 @@ POST /resume { caseId, decision, offset: frames[last].at, runId: `${turnId}_${de
 | A2UI 某个 prop 不生效（如 `align` 失效） | 该 prop 没登记进 props 白名单，被 `filterProps` 裁掉 | `a2uiCatalog.js` 对应条目的 props（B3） |
 | A2UI 文字空白 / 显示 `{path}` 原文 | `dataModelUpdate` 没下发，或 path 与 dataModel key 不一致 | 控制台 `④` 的 `messages[2].msg` |
 | A2UI 表单输不进去 | `onFieldChange` 没写回 dataModel | `ChatPanel.jsx` 的覆盖表合并段（A7） |
-| A2UI 点按钮没反应 | `name` 后端不认识，或没带 `caseId` | `/resume` 请求体 + `resumeAgent` 分支 |
+| A2UI 点按钮没反应 | 没带 `surfaceId`（增量被静默丢弃），或没发 `/resume` | `/resume` 请求体 + `resumeAgent` 的预录/兜底两条分支（R7） |
+| 意图层 / 基础应答界面点按钮只弹提示 | 旧版「没 caseId 就短路」还没拆 | `closure.js` 兜底 + 前端 `handleAction` 总是发 resume（R7） |
+| 回执里丢了用户填的杯型 / 金额 | `context` 没从按钮一路透传到 resumeAgent | `a2uiBindings.resolveActionContext` → `/resume` body → `resumeAgent` options.context |
 | A2UI 切回历史界面看到新数据 | 历史轮次被当轮消息污染 | 是否误把新消息 append 到旧轮（A4） |
 | 新增业务后前端也要改 | 业务要用一种**全新形态**，得加新原语 | 第三章 3.3 发版判据（B2） |
 | AG-UI 提问一次渲染几十次 | 逐帧回放，不是重复请求 | `useAgUiChat.js:219-230` 的 cursor tick（G1） |

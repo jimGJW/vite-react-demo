@@ -1,4 +1,6 @@
 # AG-UI / A2UI 的三张清单：13 能力 · 26 事件 · 20 原语
+> **页面分工（11/24）**：`/ag-ui`、`/a2ui` 只讲知识与协议流程；全部具体案例与「输入一句话」对话已独立到 `/ag-ui-cases`、`/a2ui-cases`。本文中出现「下方对话 / 底部案例库」的历史描述，均按此分工理解。
+
 
 > 这三组数字经常被混着说，其实**根本不是一个维度**：
 >
@@ -53,7 +55,7 @@
 | 1 | **Streaming chat** | 流式对话 | token 与事件实时流，多轮会话支持取消与恢复 | `useAgUiRun` / `useAgUiChat`，`TEXT_MESSAGE_CONTENT` + `CHUNK` |
 | 2 | **Multimodality** | 多模态 | 类型化附件与实时媒体（文件/图片/音频/转录），支持语音、预览、标注、来源 | 部分：`artifact.kind:'image'`（周报封面）；完整多模态未做 |
 | 3 | **Generative UI, static** | 静态生成式 UI | 把模型输出渲染为应用控制下的稳定类型化组件 | `ArtifactView`（chart / table / markdown / image 四分支） |
-| 4 | **Generative UI, declarative** | 声明式生成式 UI | 小型声明语言；Agent 提议组件树与约束，应用校验后再挂载 | ⭐ `/a2ui`：20 原语白名单 + `A2uiSurface` |
+| 4 | **Generative UI, declarative** | 声明式生成式 UI | 小型声明语言；Agent 提议组件树与约束，应用校验后再挂载 | ⭐ `/a2ui-cases`：20 原语白名单 + `A2uiSurface` |
 | 5 | **Shared state**（read-only & read-write） | 共享状态 | 类型化共享 store，事件溯源增量同步 + 冲突解决，支持只读/读写 | `STATE_SNAPSHOT` / `STATE_DELTA`；`/pattern-crdt` 演示读写冲突收敛 |
 | 6 | **Thinking steps** | 思考步骤 | 用 trace 与工具事件展示中间推理，不暴露原始思维链 | `REASONING_*` 五类事件 → 推理块 |
 | 7 | **Frontend tool calls** | 前端工具调用 | 类型化交接：Agent 把动作交给前端执行并回收结果 | `TOOL_CALL_*` + A2UI `action` 回传 |
@@ -197,7 +199,7 @@
 
 ## 5. 三张表如何串成一次真实运行
 
-以 `/a2ui` 问「来杯燕麦拿铁」为例：
+以 `/a2ui-cases` 问「来杯燕麦拿铁」为例：
 
 1. **能力层（13）**：用到 ④ 声明式生成式 UI + ① 流式对话 + ⑦ 前端工具调用。
 2. **管道层（26）**：后端把回答编成消息，经 `CUSTOM` 事件承载 A2UI 消息帧，配合 `TEXT_MESSAGE_*` 输出说明文字，`TOOL_CALL_*` 回传确认动作。
@@ -211,8 +213,8 @@
 
 | 想看什么 | 打开哪里 | 能看到 |
 |---|---|---|
-| 26 类事件全表 + 7 分组 | `/ag-ui` | 事件流播放、事件检查器表格、推理块、工具调用 |
-| 20 种原语逐个 + 混合 | `/a2ui` | 「原语图谱」区：20 份聚焦案例 + 3 份混合拼装，可点注入看拦截 |
+| 26 类事件全表 + 7 分组 | `/ag-ui` 流程页 / `/ag-ui-cases` 对话页 | 事件流播放、事件检查器表格、推理块、工具调用 |
+| 20 种原语逐个 + 混合 | `/a2ui-cases` | 「原语图谱」区：20 份聚焦案例 + 3 份混合拼装，可点注入看拦截 |
 | 13 能力里未落地的两项 | — | Sub-agents / Agent steering 尚未实现，文档如实标注 |
 | 三形态同源对照 | `/agent-lab` → 协议对照 | 同一份数据用 legacy / AG-UI 帧 / A2UI 消息三种方式还原 |
 | 能力选型全景 | `/backend-patterns` | 九种前后端模式与 AG-UI/A2UI 的关系与决策表 |

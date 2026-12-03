@@ -15,9 +15,9 @@
     </div>
 
     <!-- 兜底：IntersectionObserver 不可用时的哨兵节点仍可手动点击 -->
-    <button v-if="!finished && !loading" class="m-btn m-infinite__more" type="button" @click="trigger">
+    <el-button v-if="!finished && !loading" size="small" class="m-infinite__more" @click="trigger">
       手动加载更多
-    </button>
+    </el-button>
   </div>
 </template>
 
@@ -67,23 +67,44 @@ defineExpose({ trigger, reset: () => { items.value = []; page = 0; finished.valu
 
 <style scoped>
 .m-infinite {
-  overflow-y: auto; border: 1px solid #e4e7ed; border-radius: 8px; background: #fff;
+  overflow-y: auto;
+  border: 1px solid var(--el-border-color);
+  border-radius: var(--el-border-radius-base);
+  background: var(--el-bg-color);
+  min-width: 0;
+  scrollbar-width: thin;
 }
 .m-infinite__row {
-  display: flex; align-items: center; gap: 10px;
-  padding: 8px 12px; font-size: 12.5px; color: #606266;
-  border-bottom: 1px solid #f7f8fa;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  color: var(--el-text-color-regular);
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
-.m-infinite__idx { color: #c0c4cc; min-width: 44px; font-variant-numeric: tabular-nums; }
+.m-infinite__idx {
+  color: var(--el-text-color-placeholder);
+  min-width: 44px;
+  font-variant-numeric: tabular-nums;
+}
 .m-infinite__footer {
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 10px; font-size: 12px; color: #a8abb2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
 }
 .m-infinite__spinner {
-  width: 12px; height: 12px; border-radius: 50%;
-  border: 2px solid #d9ecff; border-top-color: #409eff;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--el-color-primary-light-8);
+  border-top-color: var(--el-color-primary);
   animation: m-inf-spin 0.7s linear infinite;
 }
 @keyframes m-inf-spin { to { transform: rotate(360deg); } }
-.m-infinite__more { display: block; margin: 0 auto 10px; }
+.m-infinite__more { display: flex; margin: 0 auto 10px; }
 </style>

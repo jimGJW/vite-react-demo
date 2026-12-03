@@ -181,7 +181,7 @@ const graphDraw = () => {
   for (const n of sim) {
     ctx.beginPath()
     ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2)
-    ctx.fillStyle = n.id === 'host' ? '#2e9e6d' : n.id === 'vue' ? '#42b883' : '#7fd6ae'
+    ctx.fillStyle = n.id === 'host' ? '#337ecc' : n.id === 'vue' ? '#409eff' : '#79bbff'
     ctx.fill()
     ctx.strokeStyle = '#fff'
     ctx.lineWidth = 2
@@ -246,7 +246,7 @@ const drawWordCloud = () => {
   const placed = []
   const cx = w / 2
   const cy = h / 2
-  const palette = ['#2e9e6d', '#42b883', '#5fc79c', '#8ad9b6', '#409eff', '#e6a23c']
+  const palette = ['#337ecc', '#409eff', '#79bbff', '#a0cfff', '#67c23a', '#e6a23c']
 
   WORDS.forEach((word, index) => {
     const size = Math.round(lerp(13, 42, mapRange(word.weight, [min, max], [0, 1])))
@@ -435,32 +435,32 @@ onUnmounted(() => {
 .viz-head p { margin: 0 0 16px; font-size: 12.5px; color: #909399; }
 
 .viz-card {
-  border: 1px solid #e4e7ed;
-  border-radius: 10px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--el-border-radius-base);
   padding: 16px 18px;
   margin-bottom: 14px;
-  background: #fff;
+  background: var(--el-bg-color);
 }
-.viz-card h3 { margin: 0 0 6px; font-size: 15px; color: #303133; }
+.viz-card h3 { margin: 0 0 6px; font-size: 15px; color: var(--el-text-color-primary); }
 .viz-card .hint {
-  margin-left: 6px; font-size: 11px; font-weight: 500; color: #42b883;
-  background: #eefaf3; border-radius: 999px; padding: 1px 8px;
+  margin-left: 6px; font-size: 11px; font-weight: 500; color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9); border-radius: 999px; padding: 1px 8px;
 }
-.desc { margin: 0 0 12px; font-size: 12.5px; color: #909399; line-height: 1.7; }
+.desc { margin: 0 0 12px; font-size: 12.5px; color: var(--el-text-color-secondary); line-height: 1.7; }
 
 .viz-canvas {
-  display: block; width: 100%; border-radius: 10px;
-  background: #fff; border: 1px solid #eef2f0;
+  display: block; width: 100%; border-radius: var(--el-border-radius-base);
+  background: var(--el-bg-color); border: 1px solid var(--el-border-color-lighter);
 }
 .viz-canvas--heat { cursor: crosshair; }
 
 .viz-metrics { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .viz-tag {
-  padding: 3px 9px; border-radius: 999px; background: #f0f2f5;
-  color: #606266; font-size: 12px; font-variant-numeric: tabular-nums;
+  padding: 3px 9px; border-radius: 999px; background: var(--el-fill-color-light);
+  color: var(--el-text-color-regular); font-size: 12px; font-variant-numeric: tabular-nums;
 }
-.viz-tag.ok { background: #eefaf3; color: #2e8b5f; }
-.viz-tag.info { background: #ecf5ff; color: #2f7fd1; }
+.viz-tag.ok { background: var(--el-color-success-light-9); color: var(--el-color-success); }
+.viz-tag.info { background: var(--el-color-primary-light-9); color: var(--el-color-primary); }
 
 .heat-wrap { position: relative; }
 .heat-readout {

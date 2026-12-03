@@ -26,9 +26,11 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEMOS, DEMO_GROUPS } from '../src/creative/index.js'
+import { requestBrowserLaunch, resolveBrowser } from './lib/browser-gate.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const CHROME = resolveBrowser()
+requestBrowserLaunch('创意 Playground 冒烟')
 const DEBUG_PORT = 9353
 const SHOT_DIR = '/tmp/shots-playground'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))

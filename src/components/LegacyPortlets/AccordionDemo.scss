@@ -1,0 +1,81 @@
+// LegacyDemo/portlets/AccordionDemo.scss · 手风琴样式
+// 展开动画用 grid-template-rows: 0fr → 1fr，内容高度自适应且无需测高。
+
+.legacy-accordion {
+  border: 1px solid var(--c-border-soft);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--c-card);
+
+  &__item + &__item {
+    border-top: 1px solid var(--c-border-soft);
+  }
+
+  &__header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    font-size: 14px;
+    color: var(--c-text-1);
+    // 源实现里收起态头部透明度降到 0.4
+    opacity: 1;
+    transition: opacity 0.3s ease, background 0.2s ease;
+
+    &:hover {
+      background: var(--c-primary-softer);
+    }
+  }
+
+  &__item.is-open &__header {
+    opacity: 1;
+  }
+
+  &__item:not(.is-open) &__header {
+    opacity: 0.4;
+  }
+
+  &__title {
+    font-weight: 600;
+  }
+
+  &__arrow {
+    font-size: 18px;
+    line-height: 1;
+    color: var(--c-text-3);
+    transition: transform 0.3s ease;
+  }
+
+  &__item.is-open &__arrow {
+    transform: rotate(90deg);
+    color: var(--c-primary);
+  }
+
+  &__body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.3s ease;
+  }
+
+  &__item.is-open &__body {
+    grid-template-rows: 1fr;
+  }
+
+  &__body-inner {
+    overflow: hidden;
+    padding: 0 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--c-text-2);
+  }
+
+  &__item.is-open &__body-inner {
+    padding-bottom: 14px;
+  }
+}

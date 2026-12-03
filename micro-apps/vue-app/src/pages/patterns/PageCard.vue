@@ -47,7 +47,7 @@ defineProps({
   justify-content: space-between;
   align-items: center;
   padding: 12px 16px;
-  background: linear-gradient(90deg, #f5f7fa, #fff);
+  background: linear-gradient(90deg, var(--el-bg-color-page), var(--el-bg-color));
   border-bottom: 1px solid #ebeef5;
 }
 .spc__body { padding: 14px 16px; }

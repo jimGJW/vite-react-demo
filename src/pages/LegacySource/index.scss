@@ -1,0 +1,155 @@
+/**
+ * pages/LegacySource/index.scss · 存量项目脱敏原始源码页样式
+ * ===============================================================
+ * 布局：上方页头 + 工具条，下方左右分栏（左模块清单 / 右源码正文）。
+ *
+ * 滚动约定（重要）：
+ *   - 主站是「唯一滚动容器 = .app-main-scroll」，且 overflow-x: hidden，
+ *     所以页面内任何横向溢出都表现为「内容被裁掉且没有滚动条」——
+ *     grid 子项必须显式 min-width: 0，否则长路径 / 长代码会把列撑破。
+ *   - 左栏与代码区各自独立滚动；刻意不锁滚动链，
+ *     滚到底后要能把滚动自然交给外层页面继续滚，否则鼠标会被困住。
+ *
+ * 源码区用等宽字体 + 行号槽，不引第三方高亮库（保持零新依赖）。
+ */
+
+.legacy-source {
+  .ls-back {
+    display: inline-block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .ls-card {
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .ls-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .ls-loading {
+    padding: 48px 0;
+    text-align: center;
+  }
+
+  .ls-body {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+
+    @media (max-width: 900px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* 左侧模块清单 */
+  .ls-list {
+    max-height: min(66vh, 680px);
+    overflow-y: auto;
+    border: 1px solid var(--c-border-soft);
+    border-radius: 6px;
+    padding: 6px;
+    /* 清单项是按钮，宽度要跟容器一致，否则会撑出横向滚动 */
+    min-width: 0;
+  }
+
+  .ls-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    text-align: left;
+    padding: 7px 9px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+
+    &:hover {
+      background: var(--c-bg-soft);
+    }
+
+    &.is-active {
+      background: var(--c-primary-soft);
+      color: var(--c-primary);
+    }
+  }
+
+  .ls-item__name {
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ls-item__path {
+    font-size: 11px;
+    color: var(--c-text-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 右侧源码 */
+  .ls-detail {
+    border: 1px solid var(--c-border-soft);
+    border-radius: 6px;
+    overflow: hidden;
+    min-height: 320px;
+    min-width: 0;
+  }
+
+  .ls-detail__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--c-bg-soft);
+    border-bottom: 1px solid var(--c-border-soft);
+    flex-wrap: wrap;
+  }
+
+  .ls-code {
+    margin: 0;
+    padding: 10px 0;
+    max-height: min(62vh, 640px);
+    overflow: auto;
+    background: var(--c-card);
+    font-family: 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .ls-code__line {
+    display: flex;
+  }
+
+  .ls-code__no {
+    flex: 0 0 48px;
+    text-align: right;
+    padding-right: 12px;
+    color: var(--c-text-3);
+    user-select: none;
+    position: sticky;
+    left: 0;
+    background: var(--c-card);
+  }
+
+  .ls-code__text {
+    flex: 1;
+    white-space: pre;
+    padding-right: 14px;
+  }
+}

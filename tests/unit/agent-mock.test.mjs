@@ -42,7 +42,7 @@ async function run(url, options = {}) {
 
 export default [
   ['端点清单：字段齐全、地址唯一、引用的样本与档位都真实存在', () => {
-    eq(MOCK_ENDPOINTS.length, 23, '端点数量变了就要同步本文档与用例')
+    eq(MOCK_ENDPOINTS.length, 24, '端点数量变了就要同步本文档与用例')
     const seen = new Set()
     for (const ep of MOCK_ENDPOINTS) {
       ok(ep.url.startsWith('mock://'), `${ep.url} 应以 mock:// 开头`)

@@ -1,25 +1,26 @@
-/* vue-app 自有组件库公共样式（m- 前缀，避免与 Element Plus 的 el- 冲突） */
+/* vue-app 自有组件库公共样式（m- 前缀，避免与 Element Plus 的 el- 冲突）
+   ★ 颜色统一取 Element Plus 令牌，保证与后台布局/业务页同色系。 */
 
 .m-grid { display: grid; gap: 12px; }
 .m-grid--2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .m-grid--3 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 
 .m-panel {
-  border: 1px solid #e4e7ed;
-  border-radius: 10px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--el-border-radius-base);
   padding: 14px 16px;
-  background: #fff;
+  background: var(--el-bg-color);
 }
 .m-panel__title {
   margin: 0 0 4px;
   font-size: 14px;
   font-weight: 600;
-  color: #303133;
+  color: var(--el-text-color-primary);
 }
 .m-panel__desc {
   margin: 0 0 12px;
   font-size: 12.5px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   line-height: 1.6;
 }
 
@@ -27,18 +28,26 @@
 .m-row + .m-row { margin-top: 10px; }
 
 .m-btn {
-  border: 1px solid #dcdfe6;
-  background: #fff;
-  border-radius: 6px;
+  border: 1px solid var(--el-border-color);
+  background: var(--el-bg-color);
+  border-radius: var(--el-border-radius-base);
   padding: 6px 12px;
   font-size: 12.5px;
-  color: #606266;
+  color: var(--el-text-color-regular);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
-.m-btn:hover { border-color: #409eff; color: #409eff; }
-.m-btn--primary { background: #409eff; border-color: #409eff; color: #fff; }
-.m-btn--primary:hover { background: #66b1ff; border-color: #66b1ff; color: #fff; }
+.m-btn:hover { color: var(--el-color-primary); border-color: var(--el-color-primary); }
+.m-btn--primary {
+  background: var(--el-color-primary);
+  border-color: var(--el-color-primary);
+  color: #fff;
+}
+.m-btn--primary:hover {
+  background: var(--el-color-primary-light-3);
+  border-color: var(--el-color-primary-light-3);
+  color: #fff;
+}
 .m-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .m-chip {
@@ -47,22 +56,22 @@
   gap: 4px;
   padding: 2px 8px;
   border-radius: 4px;
-  background: #f4f4f5;
-  color: #606266;
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-regular);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-.m-chip--ok { background: #f0f9eb; color: #529b2e; }
-.m-chip--info { background: #ecf5ff; color: #2b6cb0; }
-.m-chip--warn { background: #fdf6ec; color: #b88230; }
-.m-chip--danger { background: #fef0f0; color: #c45656; }
+.m-chip--ok { background: var(--el-color-success-light-9); color: var(--el-color-success); }
+.m-chip--info { background: var(--el-color-primary-light-9); color: var(--el-color-primary); }
+.m-chip--warn { background: var(--el-color-warning-light-9); color: var(--el-color-warning); }
+.m-chip--danger { background: var(--el-color-danger-light-9); color: var(--el-color-danger); }
 
 .m-metric {
   font-variant-numeric: tabular-nums;
   font-family: 'SF Mono', Monaco, ui-monospace, monospace;
   font-size: 12px;
-  color: #606266;
+  color: var(--el-text-color-regular);
 }
 
 .m-field { display: flex; align-items: center; gap: 8px; }
-.m-field > label { font-size: 13px; color: #606266; width: 64px; flex-shrink: 0; }
+.m-field > label { font-size: 13px; color: var(--el-text-color-regular); width: 64px; flex-shrink: 0; }

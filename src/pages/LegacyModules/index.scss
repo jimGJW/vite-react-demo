@@ -1,0 +1,244 @@
+/**
+ * pages/LegacyModules/index.scss · 功能模块总览页样式
+ * ===============================================================
+ * 布局：页头 + 计数条 + 工具条 + 分组表格。
+ *
+ * 滚动约定：主站是唯一滚动容器（.app-main-scroll，overflow-x: hidden），
+ * 表格列多时靠 antd Table 自带的横向滚动，容器本身不能被撑破。
+ */
+
+.legacy-modules {
+  /* 与其余四个存量模块共用同一套差值留白（父容器已有 padding） */
+  padding: 0 8px 12px;
+  max-width: 100%;
+  min-width: 0;
+
+  .lm-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .lm-card {
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .lm-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .lm-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .lm-group {
+    min-width: 0;
+  }
+
+  /* 项目分组标题：可点开/收起，一次只展开一个项目 */
+  .lm-group__head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 7px 8px;
+    border-radius: 6px;
+    border-bottom: 1px solid var(--c-border-soft);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: var(--c-primary-soft, #e6f4ff);
+    }
+
+    &--on {
+      background: var(--c-primary-soft, #e6f4ff);
+    }
+
+    a {
+      font-weight: 600;
+      color: var(--c-primary);
+      cursor: pointer;
+    }
+  }
+
+  /* 展开/收起指示符：固定宽度，避免标题左右跳动 */
+  .lm-group__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    border-radius: 4px;
+    background: var(--c-primary-soft, #e6f4ff);
+    color: var(--c-primary, #1677ff);
+    font-size: 12px;
+    line-height: 1;
+    user-select: none;
+  }
+
+  /* ---- 表格里的模块单元格 ---- */
+  .lm-mod {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1.3;
+
+    .lm-mod__label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .lm-mod__name {
+      font-size: 11px;
+      color: var(--c-text-3);
+    }
+
+    .ant-tag {
+      align-self: flex-start;
+      margin-top: 2px;
+      font-size: 11px;
+      line-height: 16px;
+    }
+  }
+
+  .lm-mod__dir {
+    font-size: 12px;
+    font-family: var(--c-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  }
+
+  /* ---- 模块详情面板（展开行）---- */
+  .lm-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 4px 2px 8px;
+    min-width: 0;
+
+    /* 结构化规格：自适应网格，每格独立不外溢 */
+    &__specs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    &__spec {
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid var(--c-border-soft, #f0f0f0);
+      border-radius: 6px;
+      background: var(--c-bg-soft, rgba(0, 0, 0, 0.015));
+    }
+
+    &__spec-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+
+      em {
+        font-style: normal;
+        padding: 0 6px;
+        border-radius: 8px;
+        background: var(--c-primary-soft, #e6f4ff);
+        color: var(--c-primary, #1677ff);
+        font-size: 11px;
+      }
+    }
+
+    &__files {
+      padding: 8px 10px;
+      border: 1px solid var(--c-border-soft, #f0f0f0);
+      border-radius: 6px;
+    }
+
+    &__files-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+    }
+
+    &__files-body {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      word-break: break-all;
+    }
+
+    /* ---- 代码档案（第 4 轮）---- */
+    &__profile {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    &__spec--wide {
+      grid-column: 1 / -1;
+    }
+
+    &__dirfiles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    &__dirfile {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      max-width: 100%;
+      font-size: 12px;
+      font-family: var(--c-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+      color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+
+      em {
+        font-style: normal;
+        font-size: 11px;
+        color: var(--c-text-3, rgba(0, 0, 0, 0.45));
+      }
+    }
+
+    &__dirfname {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 360px;
+    }
+
+    &__ops {
+      padding-top: 2px;
+    }
+  }
+}
+
+@media (max-width: 1100px) {
+  .legacy-modules {
+    padding: 12px 20px 24px;
+  }
+}
+
+@media (max-width: 720px) {
+  .legacy-modules {
+    padding: 14px 22px 26px;
+  }
+}

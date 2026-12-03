@@ -12,10 +12,12 @@ import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { requestBrowserLaunch, resolveBrowser } from './lib/browser-gate.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const BASE = (process.env.BASE_URL || 'http://localhost:5173').replace(/\/$/, '')
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const CHROME = resolveBrowser()
+requestBrowserLaunch('qiankun 冒烟')
 const DEBUG_PORT = Number(process.env.CDP_PORT || 9334)
 const SESSION_KEY = 'starfleet.session'
 /** 子应用加载 + 挂载的最长等待：angular 冷启动 chunk 很大，给足 */

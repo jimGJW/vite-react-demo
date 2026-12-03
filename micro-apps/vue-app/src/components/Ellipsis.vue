@@ -6,12 +6,14 @@
       class="m-ellipsis__text"
       :style="textStyle"
     >{{ text }}</p>
-    <button
+    <el-button
       v-if="overflow"
+      link
+      type="primary"
+      size="small"
       class="m-ellipsis__toggle"
-      type="button"
       @click="expanded = !expanded"
-    >{{ expanded ? '收起' : '展开' }}</button>
+    >{{ expanded ? '收起' : '展开' }}</el-button>
   </div>
 </template>
 
@@ -52,18 +54,12 @@ watch(() => [props.text, props.lines], measure)
 </script>
 
 <style scoped>
+.m-ellipsis { min-width: 0; }
 .m-ellipsis__text {
   margin: 0;
   font-size: 13px;
   line-height: 1.7;
-  color: #606266;
+  color: var(--el-text-color-regular);
 }
-.m-ellipsis__toggle {
-  border: 0;
-  background: none;
-  color: #409eff;
-  font-size: 12.5px;
-  cursor: pointer;
-  padding: 2px 0;
-}
+.m-ellipsis__toggle { padding: 2px 0; height: auto; }
 </style>

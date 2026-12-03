@@ -1,0 +1,53 @@
+- generic [ref=f87e2]:
+  - generic [ref=f87e3]:
+    - banner [ref=f87e4]:
+      - generic [ref=f87e6] [cursor=pointer]:
+        - img "语雀" [ref=f87e9]
+        - link [ref=f87e10]:
+          - /url: /
+          - img "语雀" [ref=f87e11]
+      - menu [ref=f87e18]:
+        - menuitem [ref=f87e19] [cursor=pointer]:
+          - link "工作台" [ref=f87e20]:
+            - /url: https://www.yuque.com/dashboard
+        - menuitem [ref=f87e21] [cursor=pointer]:
+          - link "逛逛" [ref=f87e22]:
+            - /url: /explore
+        - menuitem [ref=f87e24] [cursor=pointer]:
+          - link "空间" [ref=f87e25]:
+            - /url: /about/groups
+        - menuitem [ref=f87e26] [cursor=pointer]:
+          - link "帮助" [ref=f87e27]:
+            - /url: /about/help
+        - menuitem [ref=f87e28] [cursor=pointer]:
+          - link "反馈" [ref=f87e29]:
+            - /url: https://www.yuque.com/r/links
+        - menuitem [ref=f87e30] [cursor=pointer]:
+          - link "下载" [ref=f87e31]:
+            - /url: /download
+        - listitem [aria-hidden]:
+          - menuitem [disabled]: ...
+      - generic [ref=f87e33]:
+        - paragraph [ref=f87e35]:
+          - generic [ref=f87e36] [cursor=pointer]
+        - generic "你有未读消息" [ref=f87e40] [cursor=pointer]:
+          - superscript [ref=f87e44]
+        - img "～五分胖@" [ref=f87e49] [cursor=pointer]
+    - generic [ref=f87e51]:
+      - generic [ref=f87e56]:
+        - heading "糟糕，页面迷路了" [level=3] [ref=f87e57]
+        - paragraph [ref=f87e59]: 你访问的页面可能已失效或被删除
+      - generic [ref=f87e63]:
+        - img "语雀" [ref=f87e65]
+        - generic [ref=f87e67]:
+          - link "关于语雀" [ref=f87e68] [cursor=pointer]:
+            - /url: /help/about
+          - link "使用帮助" [ref=f87e69] [cursor=pointer]:
+            - /url: /help
+          - link "数据安全" [ref=f87e70] [cursor=pointer]:
+            - /url: /about/security
+          - link "服务协议" [ref=f87e71] [cursor=pointer]:
+            - /url: /terms
+          - link "English" [ref=f87e73] [cursor=pointer]:
+            - /url: "?language=en-us"
+  - superscript [ref=f87e82] [cursor=pointer]

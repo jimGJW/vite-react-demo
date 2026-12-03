@@ -1,0 +1,365 @@
+// pages/legacy/VehicleConfig/index.scss · 车型配置中心样式
+// 体例对齐主 React 工程：页面样式独立成文件（React 侧 pages/<Name>/index.scss），
+// 组件内用 <style lang="scss" src="./index.scss" scoped> 引入。
+
+.vc-page {
+  padding: 28px 36px 40px;
+
+  @media (max-width: 720px) {
+    padding: 18px 16px 28px;
+  }
+}
+
+/* ---------- 页头 ---------- */
+.vc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1f2d3d;
+  }
+
+  &__sub {
+    margin: 0;
+    max-width: 760px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #6b7c93;
+
+    b {
+      color: #2f6f4f;
+      font-weight: 600;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+}
+
+/* ---------- KPI ---------- */
+.vc-kpi {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border: 1px solid #e6ebf2;
+    border-left: 3px solid var(--el-color-primary);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(31, 45, 61, 0.05);
+  }
+
+  &__num {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #1f2d3d;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__label {
+    font-size: 12px;
+    color: #8a99ad;
+  }
+}
+
+/* ---------- 主体两栏 ---------- */
+.vc-body {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+/* ---------- 左侧树 ---------- */
+.vc-side {
+  border: 1px solid #e6ebf2;
+  border-radius: 8px;
+  background: #fff;
+  padding: 10px;
+  box-shadow: 0 1px 3px rgba(31, 45, 61, 0.05);
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f2d3d;
+  }
+
+  &__empty {
+    margin: 12px 4px 4px;
+    font-size: 12px;
+    color: #a3b0c2;
+  }
+}
+
+.vc-tree-node {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+
+  &__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__badge {
+    flex: 0 0 auto;
+    min-width: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #eef4ff;
+    color: #3f6fbf;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 17px;
+  }
+}
+
+/* ---------- 右侧工作区 ---------- */
+.vc-main {
+  min-width: 0;
+  border: 1px solid #e6ebf2;
+  border-radius: 8px;
+  background: #fff;
+  padding: 4px 14px 16px;
+  box-shadow: 0 1px 3px rgba(31, 45, 61, 0.05);
+}
+
+.vc-tabnum {
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #f0f2f5;
+  color: #7a8aa0;
+  font-size: 11px;
+  font-style: normal;
+}
+
+/* ---------- 筛选区 ---------- */
+.vc-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 12px;
+
+  &__kw {
+    width: 210px;
+  }
+
+  &__sel {
+    width: 140px;
+  }
+
+  &__count {
+    margin-left: auto;
+    font-size: 12px;
+    color: #8a99ad;
+
+    b {
+      color: #2f6f4f;
+      font-size: 13px;
+    }
+  }
+}
+
+/* ---------- 表格与分页 ---------- */
+.vc-table {
+  width: 100%;
+}
+
+.vc-pager {
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+
+.vc-tag {
+  margin-right: 4px;
+}
+
+.vc-muted {
+  color: #a3b0c2;
+  font-size: 12px;
+
+  &--block {
+    display: block;
+    padding: 22px 0;
+    text-align: center;
+  }
+}
+
+.vc-tip {
+  margin: 10px 0 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #f4faf7;
+  border-left: 3px solid var(--el-color-primary);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #5d7a6c;
+
+  b {
+    color: #2f6f4f;
+  }
+}
+
+/* ---------- 颜色色板 ---------- */
+.vc-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.vc-swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px;
+  border: 1px solid #e6ebf2;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--el-color-primary);
+    box-shadow: 0 6px 16px rgba(66, 184, 131, 0.18);
+  }
+
+  &.is-off {
+    opacity: 0.45;
+    filter: grayscale(0.7);
+  }
+
+  &__chip {
+    width: 100%;
+    height: 34px;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  &__cn {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f2d3d;
+  }
+
+  &__en,
+  &__paint,
+  &__code {
+    font-size: 11px;
+    color: #93a1b4;
+  }
+
+  &__code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+/* ---------- 选装分组 ---------- */
+.vc-opgroup {
+  margin-bottom: 14px;
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 7px;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed #e6ebf2;
+  }
+
+  &__name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1f2d3d;
+  }
+
+  &__count {
+    font-size: 11.5px;
+    color: #9aa8ba;
+  }
+
+  &__items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+    gap: 8px;
+  }
+}
+
+.vc-opitem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #edf1f6;
+  border-radius: 6px;
+  background: #fafcff;
+
+  &__name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1f2d3d;
+  }
+
+  &__code {
+    font-size: 11px;
+    color: #a3b0c2;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  &__price {
+    margin-left: auto;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #d4761c;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ---------- 表单与弹窗 ---------- */
+.vc-full {
+  width: 100%;
+}
+
+.vc-channel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 1080px) {
+  .vc-kpi {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .vc-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

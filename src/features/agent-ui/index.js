@@ -49,11 +49,15 @@ export { DataTable } from './frontend/views/DataTable.jsx'
 export { MarkdownText } from './frontend/views/MarkdownText.jsx'
 export { CodeBlock } from './frontend/views/CodeBlock.jsx'
 export { WorkCaseGallery } from './frontend/views/WorkCaseGallery.jsx'
+export { BusinessDemos } from './frontend/views/BusinessDemos.jsx'
+export { ConversationSidebar } from './frontend/views/ConversationSidebar.jsx'
 export { useAgUiRun } from './frontend/hooks/useAgUiRun.js'
 export { useAgUiChat } from './frontend/hooks/useAgUiChat.js'
 export { useFramePlayback } from './frontend/hooks/useFramePlayback.js'
 export { useCatalog } from './frontend/hooks/useCatalog.js'
 export { useAgentData } from './frontend/hooks/useAgentData.js'
+export { useConversations } from './frontend/hooks/useConversations.js'
+export { useAgentThread } from './frontend/hooks/useAgentThread.js'
 export {
   AGUI_EVENT, AGUI_EVENT_TYPES, AGUI_EVENT_GROUPS,
   createRunState, applyAgUiEvent, applyJsonPatch, summarizeEvent,
@@ -78,6 +82,9 @@ export {
 } from './frontend/client/agentClient.js'
 export { CATALOG_ENDPOINT, createCatalogClient, createDefaultCatalogClient } from './frontend/client/catalogClient.js'
 export { TURN_ENDPOINT, createTurnClient, createDefaultTurnClient } from './frontend/client/turnClient.js'
+export {
+  SESSION_ENDPOINT, SESSIONS_ENDPOINT, createSessionClient, createDefaultSessionClient,
+} from './frontend/client/sessionClient.js'
 /* 数据接口演示：两个演示页默认不用它，答案里的数值由后端 Agent 查库 */
 export { DATA_ENDPOINT, createDataClient, datasetUrl, isMockUrl } from './frontend/client/dataClient.js'
 
@@ -103,6 +110,9 @@ export { AGUI_SCENARIOS, getAguiScenario } from './backend/data/scenarios/aguiSc
 export { A2UI_SCENARIOS, getA2uiScenario } from './backend/data/scenarios/a2uiScenarios.js'
 export { AGUI_WORK_CASES, getAguiWorkCase } from './backend/data/workCases/aguiWorkCases.js'
 export { A2UI_WORK_CASES, getA2uiWorkCase } from './backend/data/workCases/a2uiWorkCases.js'
+export {
+  AGUI_BUSINESS_CASES, A2UI_BUSINESS_CASES, getAguiBusinessCase, getA2uiBusinessCase,
+} from './backend/data/businessCases.js'
 export {
   MOCK_ENDPOINTS, MOCK_INPUT, DATASETS, createMockFetch, createGatewayMockFetch,
   resolveMockSpec, previewMockBody, parseMockUrl, pickMode,

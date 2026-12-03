@@ -1,0 +1,22 @@
+/* ============ 存量项目工作台统一导航 ============ */
+/* flex 子项横向滚动必须显式 min-width:0，否则被父容器裁掉且看不到滚动条。 */
+.legacy-hub-nav {
+  min-width: 0;
+  /* 作为 .app-main-scroll（flex column）的直接子元素，禁止被压缩：
+     否则在超长页（模块总览上千行）上 flex 会把导航条挤成 0 高而「消失」。 */
+  flex: 0 0 auto;
+
+  /* 与页内筛选 tabbar 做视觉分层：工作台导航用「描边 + 浅底 + 强调色文字」，
+     页内业务域 / 家族 / 技术栈筛选保留 PageNav 默认的实色填充高亮。
+     窄屏下两条导航的 label 都在，语义不会混淆。 */
+  .pg-navbar__item.is-active {
+    color: var(--c-primary, #1677ff);
+    background: color-mix(in srgb, var(--c-primary, #1677ff) 12%, transparent);
+    border-color: var(--c-primary, #1677ff);
+    box-shadow: none;
+  }
+
+  .pg-navbar__label {
+    display: inline-flex;
+  }
+}

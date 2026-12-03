@@ -169,6 +169,7 @@ function AiGuide() {
           options={groupOptions}
           value={group}
           onChange={onGroupChange}
+          wheelScroll
         />
       </Reveal>
 
@@ -180,6 +181,7 @@ function AiGuide() {
           value={docKey}
           onChange={onDocChange}
           sticky
+          wheelScroll
         />
       </Reveal>
 

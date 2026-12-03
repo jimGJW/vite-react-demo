@@ -1,0 +1,90 @@
+/**
+ * components/LegacyMethods/code-panel.scss
+ * ===============================================================
+ * 真源码展示 + 在线试跑的面板样式。
+ *
+ * 布局铁律：
+ *   - 唯一滚动容器是 .app-main-scroll，本层不开纵向滚动；
+ *   - 源码块横向可滚动（代码不折行），但滚动条不得隐藏。
+ */
+
+.lm-code {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lm-code__meta {
+  margin-bottom: 0;
+
+  code {
+    font-size: 12px;
+    word-break: break-all;
+  }
+}
+
+.lm-code__src {
+  border: 1px solid var(--c-border-soft);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--c-bg-soft);
+  min-width: 0;
+}
+
+.lm-code__src-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--c-card);
+  border-bottom: 1px solid var(--c-border-soft);
+  flex-wrap: wrap;
+}
+
+.lm-code__pre {
+  margin: 0;
+  padding: 12px;
+  font-family: var(--font-mono, 'SFMono-Regular', Consolas, monospace);
+  font-size: 12px;
+  line-height: 1.65;
+  /* 代码不折行，横向滚动；滚动条保留可见 */
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 2;
+}
+
+.lm-code__run {
+  border: 1px solid var(--c-border-soft);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--c-card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lm-code__run-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lm-code__out {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--c-primary-softer);
+  border: 1px solid var(--c-primary-ring);
+  font-family: var(--font-mono, 'SFMono-Regular', Consolas, monospace);
+  font-size: 12px;
+  line-height: 1.6;
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}

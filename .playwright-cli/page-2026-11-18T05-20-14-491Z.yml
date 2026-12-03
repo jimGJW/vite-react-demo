@@ -1,0 +1,39 @@
+- generic [ref=f4e5]:
+  - generic [ref=f4e9]:
+    - generic:
+      - link "语雀":
+        - /url: /about
+        - img "语雀"
+    - generic [ref=f4e11]:
+      - generic [ref=f4e12]:
+        - generic [ref=f4e18]:
+          - generic [ref=f4e20] [cursor=pointer]:
+            - combobox [ref=f4e22]
+            - generic "+86" [ref=f4e23]
+          - textbox "请输入手机号" [ref=f4e24]
+        - generic [ref=f4e33]:
+          - textbox "6 位短信验证码" [ref=f4e35]
+          - button "获取验证码" [ref=f4e38] [cursor=pointer]
+        - button "登录 / 注册" [disabled] [ref=f4e44]
+      - generic [ref=f4e46] [cursor=pointer]:
+        - checkbox "我已阅读并同意语雀 服务协议 和 隐私权政策" [ref=f4e48]
+        - generic [ref=f4e50]:
+          - text: 我已阅读并同意语雀
+          - link "服务协议" [ref=f4e51]:
+            - /url: https://www.yuque.com/terms
+          - text: 和
+          - link "隐私权政策" [ref=f4e52]:
+            - /url: https://app.nlark.com/mobile-app/pages/privacy-policy.html
+      - generic [ref=f4e53]: 其他登录方式
+      - generic [ref=f4e57]:
+        - generic [ref=f4e58]: 密码登录
+        - generic [ref=f4e67]:
+          - generic [ref=f4e68] [cursor=pointer]
+          - generic [ref=f4e70] [cursor=pointer]
+          - link [ref=f4e72] [cursor=pointer]:
+            - /url: /login?platform=alipay
+        - generic [ref=f4e74] [cursor=pointer]
+  - generic [ref=f4e81] [cursor=pointer]:
+    - generic [ref=f4e82]: 中文 / English
+    - separator [ref=f4e83]
+    - generic [ref=f4e84]: 遇到问题

@@ -1,0 +1,125 @@
+- generic [ref=e3]:
+  - navigation [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - generic [ref=e7]: V
+        - text: Vue 3 子应用
+      - generic [ref=e8]:
+        - emphasis [ref=e9]: 当前页
+        - generic [ref=e10]: 页面
+      - generic [ref=e11]:
+        - generic [aria-hidden] [ref=e12]: ⌕
+        - textbox [ref=e13]:
+          - /placeholder: 过滤菜单（按 / 聚焦）
+      - generic [ref=e14]: 独立运行
+      - link "404 演示" [ref=e15] [cursor=pointer]:
+        - /url: "#"
+    - generic [ref=e16]:
+      - generic [ref=e17]:
+        - generic [ref=e18]: 基础
+        - generic [ref=e19]:
+          - link "组件库展示" [ref=e20] [cursor=pointer]:
+            - /url: /
+          - link "样式对比" [ref=e21] [cursor=pointer]:
+            - /url: /style
+          - link "嵌套路由" [ref=e22] [cursor=pointer]:
+            - /url: /nested
+      - generic [ref=e23]:
+        - generic [ref=e24]: 能力
+        - generic [ref=e25]:
+          - link "工具函数" [ref=e26] [cursor=pointer]:
+            - /url: /utils
+          - link "组合式函数" [ref=e27] [cursor=pointer]:
+            - /url: /composables
+          - link "组件工具箱 Kit · 自有组件" [ref=e28] [cursor=pointer]:
+            - /url: /kit
+          - link "图表中心" [ref=e29] [cursor=pointer]:
+            - /url: /charts
+          - link "数据表格" [ref=e30] [cursor=pointer]:
+            - /url: /table
+          - link "表单与校验" [ref=e31] [cursor=pointer]:
+            - /url: /form
+          - link "反馈与加载" [ref=e32] [cursor=pointer]:
+            - /url: /feedback
+          - link "自定义指令" [ref=e33] [cursor=pointer]:
+            - /url: /directives
+          - link "状态管理" [ref=e34] [cursor=pointer]:
+            - /url: /store
+      - generic [ref=e35]:
+        - generic [ref=e36]: 通信
+        - generic [ref=e37]:
+          - link "通信模式索引" [ref=e38] [cursor=pointer]:
+            - /url: /patterns
+          - link "父子传值" [ref=e39] [cursor=pointer]:
+            - /url: /pattern/parent-child
+          - link "双向绑定" [ref=e40] [cursor=pointer]:
+            - /url: /pattern/two-way
+          - link "跨层传值" [ref=e41] [cursor=pointer]:
+            - /url: /pattern/provide
+          - link "全局状态" [ref=e42] [cursor=pointer]:
+            - /url: /pattern/state
+          - link "插槽" [ref=e43] [cursor=pointer]:
+            - /url: /pattern/slot
+          - link "模板引用" [ref=e44] [cursor=pointer]:
+            - /url: /pattern/ref
+      - generic [ref=e45]:
+        - generic [ref=e46]: 鉴权
+        - generic [ref=e47]:
+          - link "受保护页面" [ref=e48] [cursor=pointer]:
+            - /url: /admin
+          - link "登录" [ref=e49] [cursor=pointer]:
+            - /url: /login
+      - generic [ref=e50]:
+        - generic [ref=e51]: 创意
+        - generic [ref=e52]:
+          - link "创意实验室" [ref=e53] [cursor=pointer]:
+            - /url: /creative
+          - link "可视化实验室" [ref=e54] [cursor=pointer]:
+            - /url: /data-viz
+          - link "星际轨道" [ref=e55] [cursor=pointer]:
+            - /url: /orbit
+          - link "创意 Playground" [ref=e56] [cursor=pointer]:
+            - /url: /playground
+      - generic [ref=e57]:
+        - generic [ref=e58]: AI
+        - generic [ref=e59]:
+          - link "A2UI 声明式界面协议" [ref=e60] [cursor=pointer]:
+            - /url: /ai/a2ui
+          - link "AG-UI 事件协议" [ref=e61] [cursor=pointer]:
+            - /url: /ai/ag-ui
+      - generic [ref=e62]:
+        - generic [ref=e63]: 存量移植
+        - generic [ref=e64]:
+          - link "车型配置中心" [ref=e65] [cursor=pointer]:
+            - /url: /legacy/vehicle-config
+          - link "经销商订单工作台" [ref=e66] [cursor=pointer]:
+            - /url: /legacy/dealer-workbench
+          - link "P-52AF · 内容聚合应用" [ref=e67] [cursor=pointer]:
+            - /url: /legacy/asunrabbit
+          - link "P-F2EA · 企业资源监管台" [ref=e68] [cursor=pointer]:
+            - /url: /legacy/erp-supervise
+          - link "P-6CC4 · 微信服务应用" [ref=e69] [cursor=pointer]:
+            - /url: /legacy/fyhwechat
+          - link "P-D86F · 移动端开发工具" [ref=e70] [cursor=pointer]:
+            - /url: /legacy/hbulider
+          - link "P-D73A · 设备巡检系统" [ref=e71] [cursor=pointer]:
+            - /url: /legacy/hc-apm-getc-system
+          - link "P-4BDF · 移动组件示例" [ref=e72] [cursor=pointer]:
+            - /url: /legacy/mobvue-git
+          - link "saic-backend（volks-saic-backend）" [ref=e73] [cursor=pointer]:
+            - /url: /legacy/volks-saic-backend
+          - link "P-F662 · 星链管理平台" [ref=e74] [cursor=pointer]:
+            - /url: /legacy/starzs-web-v2的副本
+          - link "P-8B78 · Vue 3 应用示例" [ref=e75] [cursor=pointer]:
+            - /url: /legacy/vue-3-0
+          - link "P-1409 · 后台管理模板" [ref=e76] [cursor=pointer]:
+            - /url: /legacy/vue-cli-pc
+          - link "P-3377 · Element 管理台" [ref=e77] [cursor=pointer]:
+            - /url: /legacy/vue-element
+          - link "P-B39E · TypeScript 管理模板" [ref=e78] [cursor=pointer]:
+            - /url: /legacy/vue-typescript-admin-template
+          - link "P-9257 · 出行拼车应用" [ref=e79] [cursor=pointer]:
+            - /url: /legacy/web-carpool
+          - link "P-7251 · 人才管理平台" [ref=e80] [cursor=pointer]:
+            - /url: /legacy/webpool
+  - main

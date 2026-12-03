@@ -1,0 +1,120 @@
+- generic [ref=f33e2]:
+  - generic [ref=f33e3]:
+    - generic [ref=f33e5]:
+      - generic [ref=f33e7]:
+        - generic [ref=f33e8]:
+          - generic [ref=f33e9]:
+            - link [ref=f33e12] [cursor=pointer]:
+              - /url: /dashboard
+              - img "语雀" [ref=f33e13]
+            - generic [ref=f33e18]:
+              - generic [ref=f33e19] [cursor=pointer]
+              - img "～五分胖@" [ref=f33e26] [cursor=pointer]
+          - generic [ref=f33e28]:
+            - generic [ref=f33e31] [cursor=pointer]:
+              - textbox "搜索" [disabled]
+              - generic [ref=f33e35]: ⌘ J
+            - paragraph [ref=f33e36]:
+              - generic [ref=f33e37] [cursor=pointer]
+        - menu [ref=f33e40]:
+          - menuitem [ref=f33e41] [cursor=pointer]:
+            - link "开始" [ref=f33e46]:
+              - /url: /dashboard
+          - menuitem "Board" [ref=f33e47] [cursor=pointer]
+          - menuitem [ref=f33e53] [cursor=pointer]:
+            - link "小记" [ref=f33e57]:
+              - /url: /dashboard/notes
+          - menuitem [ref=f33e58] [cursor=pointer]:
+            - link "收藏" [ref=f33e62]:
+              - /url: /dashboard/collections
+          - menuitem [ref=f33e63] [cursor=pointer]:
+            - link "逛逛" [ref=f33e68]:
+              - /url: /dashboard/explore
+        - menu [ref=f33e71]:
+          - menuitem [expanded] [ref=f33e72] [cursor=pointer]:
+            - link "知识库" [ref=f33e79]:
+              - /url: /dashboard/books
+          - list [ref=f33e82]:
+            - generic [ref=f33e84]:
+              - heading [level=3] [ref=f33e87]
+              - heading [level=3] [ref=f33e90]
+              - heading [level=3] [ref=f33e93]
+        - menu [ref=f33e94]:
+          - menuitem "更多" [ref=f33e95] [cursor=pointer]
+      - generic [ref=f33e102] [cursor=pointer]
+    - generic [ref=f33e111]:
+      - generic [ref=f33e112]: 开始
+      - generic [ref=f33e113]:
+        - generic [ref=f33e120] [cursor=pointer]:
+          - paragraph [ref=f33e121]: 新建文档
+          - paragraph [ref=f33e122]: 文档、表格、画板、数据表
+        - generic [ref=f33e135] [cursor=pointer]:
+          - paragraph [ref=f33e136]: 新建知识库
+          - paragraph [ref=f33e137]: 使用知识库整理知识
+        - generic [ref=f33e148] [cursor=pointer]:
+          - paragraph [ref=f33e149]: 模板中心
+          - paragraph [ref=f33e150]: 从模板中获取灵感
+        - link [ref=f33e152] [cursor=pointer]:
+          - /url: /dashboard/tbox
+          - generic [ref=f33e154]:
+            - paragraph [ref=f33e155]: 百宝箱TboxClaw
+            - paragraph [ref=f33e156]: PPT、生图、可视化页面
+        - link [ref=f33e158] [cursor=pointer]:
+          - /url: /dashboard/ai
+          - generic [ref=f33e164]:
+            - paragraph [ref=f33e165]: AI对话写文档
+            - paragraph [ref=f33e166]: 使用Deepseek优质新模型
+        - button "语雀Board 即将上线 知识库收集整理与智能分析" [disabled] [ref=f33e167]:
+          - generic [ref=f33e169]:
+            - paragraph [ref=f33e170]:
+              - text: 语雀Board
+              - generic [ref=f33e171]: 即将上线
+            - paragraph [ref=f33e172]: 知识库收集整理与智能分析
+      - generic [ref=f33e174]:
+        - tablist [ref=f33e175]:
+          - tab "文档" [selected] [ref=f33e179] [cursor=pointer]
+        - tabpanel "文档" [ref=f33e183]:
+          - generic [ref=f33e184]:
+            - radiogroup "segmented control" [ref=f33e185]:
+              - generic [ref=f33e186]:
+                - generic [ref=f33e187] [cursor=pointer]:
+                  - radio "编辑过" [checked]
+                  - generic "编辑过" [ref=f33e188]
+                - generic [ref=f33e189] [cursor=pointer]:
+                  - radio "浏览过"
+                  - generic "浏览过" [ref=f33e190]
+                - generic [ref=f33e191] [cursor=pointer]:
+                  - radio "我点赞的"
+                  - generic "我点赞的" [ref=f33e192]
+                - generic [ref=f33e193] [cursor=pointer]:
+                  - radio "我评论过"
+                  - generic "我评论过" [ref=f33e194]
+            - generic [ref=f33e195]:
+              - generic [ref=f33e196]: 类型
+              - generic [ref=f33e200]: 归属
+              - generic [ref=f33e202]: 创建者
+          - generic [ref=f33e206]:
+            - heading [level=3] [ref=f33e212]
+            - heading [level=3] [ref=f33e216]
+            - heading [level=3] [ref=f33e220]
+          - generic [ref=f33e221]:
+            - heading [level=3] [ref=f33e227]
+            - heading [level=3] [ref=f33e231]
+            - heading [level=3] [ref=f33e235]
+          - generic [ref=f33e236]:
+            - heading [level=3] [ref=f33e242]
+            - heading [level=3] [ref=f33e246]
+            - heading [level=3] [ref=f33e250]
+          - generic [ref=f33e251]:
+            - heading [level=3] [ref=f33e257]
+            - heading [level=3] [ref=f33e261]
+            - heading [level=3] [ref=f33e265]
+          - generic [ref=f33e266]:
+            - heading [level=3] [ref=f33e272]
+            - heading [level=3] [ref=f33e276]
+            - heading [level=3] [ref=f33e280]
+          - generic [ref=f33e281]:
+            - heading [level=3] [ref=f33e287]
+            - heading [level=3] [ref=f33e291]
+            - heading [level=3] [ref=f33e295]
+  - superscript [ref=f33e304] [cursor=pointer]

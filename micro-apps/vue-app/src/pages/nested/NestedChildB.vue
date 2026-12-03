@@ -14,9 +14,9 @@
     </dl>
 
     <div class="nd-row">
-      <button class="m-btn" type="button" @click="next">下一条 (#{{ Number(id) + 1 }})</button>
-      <button class="m-btn" type="button" @click="withQuery">带 query 打开</button>
-      <router-link class="m-btn m-btn--primary" to="/nested">← 回概览</router-link>
+      <el-button size="small" @click="next">下一条 (#{{ Number(id) + 1 }})</el-button>
+      <el-button size="small" @click="withQuery">带 query 打开</el-button>
+      <el-button size="small" type="primary" plain @click="router.push('/nested')">← 回概览</el-button>
     </div>
 
     <p class="nd-hook">本条 watch(route.params) 触发次数：<b>{{ watchCount }}</b></p>
@@ -39,12 +39,30 @@ watch(() => route.params.id, () => { watchCount.value += 1 })
 </script>
 
 <style scoped>
-.nd h3 { margin: 0 0 6px; font-size: 14px; color: #303133; }
-.nd-desc { margin: 0 0 12px; font-size: 12.5px; color: #909399; line-height: 1.8; }
+.nd h3 { margin: 0 0 6px; font-size: 14px; color: var(--el-text-color-primary); }
+.nd-desc {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: var(--el-text-color-secondary);
+  line-height: 1.8;
+}
 .nd-kv { margin: 0 0 12px; padding: 0; }
-.nd-kv > div { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px dashed #f3f4f6; }
-.nd-kv dt { width: 96px; font-size: 12.5px; color: #909399; }
-.nd-kv dd { margin: 0; font-size: 12.5px; color: #303133; font-family: 'SF Mono', Monaco, monospace; word-break: break-all; }
-.nd-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.nd-hook { margin: 12px 0 0; font-size: 12.5px; color: #606266; }
+.nd-kv > div {
+  display: flex;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--el-border-color-lighter);
+  min-width: 0;
+}
+.nd-kv dt { width: 96px; flex: 0 0 96px; font-size: 12.5px; color: var(--el-text-color-secondary); }
+.nd-kv dd {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--el-text-color-primary);
+  font-family: 'SF Mono', Monaco, monospace;
+  word-break: break-all;
+  min-width: 0;
+}
+.nd-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.nd-hook { margin: 12px 0 0; font-size: 12.5px; color: var(--el-text-color-regular); }
 </style>

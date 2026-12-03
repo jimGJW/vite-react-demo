@@ -1,0 +1,49 @@
+/* =====================================================================
+   菜单定位器 · 顶栏触发按钮
+   与顶栏其它按钮（汉堡 / 语言 / 用户芯片）保持同一套微交互语言
+   ===================================================================== */
+
+.app-shell .nav-locate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 32px;
+  padding: 0 0.6rem;
+  color: var(--c-text-2, #000000a6);
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 999px;
+  transition: color var(--t-fast, 0.15s), background var(--t-fast, 0.15s),
+              transform var(--t-fast, 0.15s), box-shadow var(--t-fast, 0.15s);
+
+  .anticon { font-size: 0.95rem; }
+
+  &:hover {
+    color: var(--c-primary, #1677ff) !important;
+    background: var(--c-primary-soft, rgba(22, 119, 255, 0.08));
+    box-shadow: 0 4px 14px var(--c-primary-ring, rgba(22, 119, 255, 0.18));
+    transform: translateY(-1px);
+  }
+
+  /* 定位器常驻可见，给一点呼吸感（呼吸动画弱化，不抢注意力） */
+  .anticon {
+    animation: nav-locate-breathe calc(4.5s * var(--m-speed, 1)) ease-in-out infinite;
+  }
+}
+
+@keyframes nav-locate-breathe {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(-14deg); }
+}
+
+/* —— 窄屏只留图标，省掉「定位」二字避免挤压顶栏 —— */
+@media (max-width: 820px) {
+  .app-shell .nav-locate-btn {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+
+    /* 文字用字号 0 折叠而不是 display:none，保留图标居中 */
+    font-size: 0;
+  }
+}

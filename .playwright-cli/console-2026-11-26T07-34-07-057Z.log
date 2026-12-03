@@ -1,0 +1,4 @@
+[    8459ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/client-DZvFHJCV.js?v=797fd951:14333
+[    9342ms] [LOG] %c[1] S %cshared/bootstrap.js:56%c ① 运行时装配 bootstrapRuntime()：把"假后端"接进浏览器进程 + 首屏注水 color:#7a3ad6;font-weight:bold color:#1565c0 color:#222 @ http://127.0.0.1:5173/src/features/agent-ui/shared/bootstrap.js:56
+[    9343ms] [LOG] %c[2] S %cshared/bootstrap.js:62%c    安装 mockFetch 到 shared/runtime 槽位（前端 client 此后只认槽位，不认 backend/） color:#7a3ad6;font-weight:bold color:#1565c0 color:#222 @ http://127.0.0.1:5173/src/features/agent-ui/shared/bootstrap.js:62
+[    9343ms] [LOG] %c[3] S %cshared/bootstrap.js:67%c    首屏注水完成：catalog 已可经 useCatalog 初始 state 直接读 color:#7a3ad6;font-weight:bold color:#1565c0 color:#222 {scopes: Array(8), endpoints: 24, domains: 4} @ http://127.0.0.1:5173/src/features/agent-ui/shared/bootstrap.js:71

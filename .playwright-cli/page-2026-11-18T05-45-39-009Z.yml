@@ -1,0 +1,904 @@
+- generic [active] [ref=f57e1]:
+  - generic [ref=f57e8]:
+    - generic [ref=f57e9]:
+      - generic [ref=f57e11]:
+        - generic [ref=f57e12]:
+          - generic "09 · AI 内容真源与 /ai-guide 文档中心" [ref=f57e13] [cursor=pointer]
+          - button [ref=f57e17] [cursor=pointer]
+        - generic [ref=f57e24]:
+          - button [ref=f57e25] [cursor=pointer]
+          - generic [ref=f57e31] [cursor=pointer]
+          - img [ref=f57e40] [cursor=pointer]:
+            - generic [ref=f57e43]: MD
+          - generic [ref=f57e45] [cursor=pointer]
+          - button [ref=f57e50] [cursor=pointer]
+          - button "分享" [ref=f57e54] [cursor=pointer]
+          - button "编辑" [ref=f57e57] [cursor=pointer]
+          - generic [ref=f57e61]:
+            - generic [ref=f57e63] [cursor=pointer]
+            - generic [ref=f57e66] [cursor=pointer]
+      - generic [ref=f57e72]:
+        - generic [ref=f57e73]:
+          - generic [ref=f57e74]:
+            - generic [ref=f57e77]:
+              - heading [level=1]
+              - heading "09 · AI 内容真源与 /ai-guide 文档中心" [level=1] [ref=f57e80]
+            - article [ref=f57e82]:
+              - generic [ref=f57e87]:
+                - generic [ref=f57e88]:
+                  - generic [ref=f57e89]:
+                    - generic [ref=f57e91] [cursor=pointer]
+                    - generic [ref=f57e95] [cursor=pointer]
+                  - generic [ref=f57e101]: 内容真源与文档中心：六处 AI 页面统一走 GET /api/catalog
+                - generic [ref=f57e102]:
+                  - generic [ref=f57e103]:
+                    - generic [ref=f57e105] [cursor=pointer]
+                    - generic [ref=f57e109] [cursor=pointer]
+                  - generic [ref=f57e115]: 本文讲什么
+                - generic [ref=f57e116]:
+                  - text: 这是一份「内容放哪、页面怎么取」的工程约定说明。最近（11/13 ~ 11/17）项目做了一次彻底的内容收敛：过去散落在六个 AI 页面里的知识点、回答规则、文档清单、展示文本，全部搬进后端
+                  - generic [ref=f57e117]: backend/data/aiContent/
+                  - text: ，作为唯一 AI 内容真源
+                  - generic [ref=f57e119]: aiContent
+                  - text: ，再经
+                  - generic [ref=f57e121]: GET /api/catalog
+                  - text: 按
+                  - generic [ref=f57e123]: scope
+                  - text: 下发。本文讲清四件事：为什么要把内容搬到后端、
+                  - generic [ref=f57e125]: aiContent
+                  - text: 如何装配成 6 个 scope、已沉淀的条目清单（22 知识点 / 32 条 / 18 条规则 / 9 类案例 / 6 范式等）、以及
+                  - generic [ref=f57e127]: /ai-guide
+                  - text: 三组分栏与乐享 5 份文档的下发方式。最后给出「前端零业务数据」的边界纪律与守卫。
+                - generic [ref=f57e129]:
+                  - generic [ref=f57e130]:
+                    - generic [ref=f57e132] [cursor=pointer]
+                    - generic [ref=f57e136] [cursor=pointer]
+                  - generic [ref=f57e142]: 适用读者
+                - generic [ref=f57e143]:
+                  - generic [ref=f57e144]: ●
+                  - generic [ref=f57e147]:
+                    - text: 维护 AI 相关页面（
+                    - generic [ref=f57e148]: /ag-ui
+                    - text: 、
+                    - generic [ref=f57e150]: /a2ui
+                    - text: 、
+                    - generic [ref=f57e152]: /agent-lab
+                    - text: 、
+                    - generic [ref=f57e154]: /kb-qa
+                    - text: 、
+                    - generic [ref=f57e156]: /chatbot
+                    - text: 、
+                    - generic [ref=f57e158]: /ai-guide
+                    - text: ）的前端同学；
+                - generic [ref=f57e160]:
+                  - generic [ref=f57e161]: ●
+                  - generic [ref=f57e164]: 想给文档中心新增一份归档文档、或接一个内部知识库（乐享 / Confluence / Notion）的人；
+                - generic [ref=f57e165]:
+                  - generic [ref=f57e166]: ●
+                  - generic [ref=f57e169]: 关心「改一句话术要不要发前端版本」的技术负责人。
+                - generic [ref=f57e170]:
+                  - generic [ref=f57e171]:
+                    - generic [ref=f57e173] [cursor=pointer]
+                    - generic [ref=f57e177] [cursor=pointer]
+                  - generic [ref=f57e183]: 来源说明
+                - generic [ref=f57e184]:
+                  - text: 核心装配点是
+                  - generic [ref=f57e185]: src/features/agent-ui/backend/data/aiContent/index.js
+                  - text: （六处 AI 页面统一装配），分模块数据在
+                  - generic [ref=f57e187]: aiContent/
+                  - text: 同目录：
+                  - generic [ref=f57e189]: agentLabData.js
+                  - text: 、
+                  - generic [ref=f57e191]: agentAnswerRules.js
+                  - text: 、
+                  - generic [ref=f57e193]: labCaseRules.js
+                  - text: 、
+                  - generic [ref=f57e195]: agentRules18.js
+                  - text: 、
+                  - generic [ref=f57e197]: kbQaData.js
+                  - text: 、
+                  - generic [ref=f57e199]: kbMockContent.js
+                  - text: 、
+                  - generic [ref=f57e201]: chatBotContent.js
+                  - text: 、
+                  - generic [ref=f57e203]: aiGuide.js
+                  - text: 、
+                  - generic [ref=f57e205]: lexiang.js
+                  - text: 、
+                  - generic [ref=f57e207]: backendPatternsData.js
+                  - text: 。前端唯一取数入口是
+                  - generic [ref=f57e209]: frontend/hooks/useCatalog.js
+                  - text: ，规则执行器
+                  - generic [ref=f57e211]: frontend/client/catalogAnswer.js
+                  - text: 。守卫是
+                  - generic [ref=f57e213]: tests/unit/agent-boundary.test.mjs
+                  - text: （边界 20 条）与
+                  - generic [ref=f57e215]: ai-guide.test.mjs
+                  - text: （文档中心清单）。
+                - generic [ref=f57e220]:
+                  - generic [ref=f57e221]:
+                    - generic [ref=f57e223] [cursor=pointer]
+                    - generic [ref=f57e227] [cursor=pointer]
+                  - generic [ref=f57e233]: 一、为什么要收敛到后端
+                - generic [ref=f57e234]:
+                  - text: 早期版本把
+                  - generic [ref=f57e235]: INTENTS
+                  - text: （关键词表 + 回复模板）、
+                  - generic [ref=f57e237]: REVENUE
+                  - text: （业务数字）、20 份案例脚本、基础应答引擎都写在
+                  - generic [ref=f57e239]: src/features/agent-ui/
+                  - text: 根目录下，页面直接
+                  - generic [ref=f57e241]: import
+                  - text: 。看起来只是文件多，实际上把 CMS 内容和 Agent 服务编译进了浏览器 bundle：
+                - table [ref=f57e247]:
+                  - rowgroup [ref=f57e251]:
+                    - row [ref=f57e252]:
+                      - cell "问题" [ref=f57e253]
+                      - cell "真实产品里的后果" [ref=f57e256]
+                    - row [ref=f57e259]:
+                      - cell "前端持有关键词表和回复模板" [ref=f57e260]
+                      - cell "后端改一条话术要重新发前端版本；规则可被客户端绕过" [ref=f57e263]
+                    - row [ref=f57e266]:
+                      - cell "前端内置业务数字" [ref=f57e267]
+                      - cell "数字只有一个来源时才可信；演示里抄第二份必然对不上" [ref=f57e270]
+                    - row [ref=f57e273]:
+                      - cell "页面直接 import 案例脚本" [ref=f57e274]
+                      - cell "案例库变成前端代码，不能由运营后台动态增删" [ref=f57e277]
+                    - row [ref=f57e280]:
+                      - cell "答案在浏览器现场生成" [ref=f57e281]
+                      - cell "换真 LLM / 检索 / 权限校验时，整条链路要重写" [ref=f57e284]
+                    - row [ref=f57e287]:
+                      - cell "前端 client 直接 import 后端传输层" [ref=f57e288]
+                      - cell "目录上前后端缠在一起，静态检查拦不住回退" [ref=f57e291]
+                - generic [ref=f57e294]:
+                  - text: 所以按进程边界切目录：
+                  - generic [ref=f57e295]: frontend/
+                  - text: （浏览器）、
+                  - generic [ref=f57e297]: backend/
+                  - text: （服务器）、
+                  - generic [ref=f57e299]: shared/
+                  - text: （两侧共同链接的契约）。判断标准只有一句：把
+                  - generic [ref=f57e301]: backend/
+                  - text: 整个删掉、换成一台真的 Go/Node 服务，前端页面一行都不该改。 真项目里
+                  - generic [ref=f57e303]: aiContent/
+                  - text: 这一层就是 CMS / 配置中心的查询层。
+                - generic [ref=f57e308]:
+                  - generic [ref=f57e309]:
+                    - generic [ref=f57e311] [cursor=pointer]
+                    - generic [ref=f57e315] [cursor=pointer]
+                  - generic [ref=f57e321]: 二、aiContent：唯一真源经 GET /api/catalog 下发
+                - generic [ref=f57e322]:
+                  - generic [ref=f57e323]:
+                    - generic [ref=f57e325] [cursor=pointer]
+                    - generic [ref=f57e329] [cursor=pointer]
+                  - generic [ref=f57e335]: 2.1 装配链
+                - generic [ref=f57e339]:
+                  - text: 首屏同步读
+                  - generic [ref=f57e340]: readHydration()
+                  - text: （
+                  - generic [ref=f57e342]: window.__AGENT_CATALOG__
+                  - text: ，模拟 SSR 注水）→ 首屏就有 chips / 案例名，不白一帧；
+                  - generic [ref=f57e344]: useEffect
+                  - text: 再发
+                  - generic [ref=f57e346]: GET /api/catalog
+                  - text: 用真数据刷新。端点下拉也是后端下发，前端不硬编码。
+                - generic [ref=f57e348]:
+                  - generic [ref=f57e349]:
+                    - generic [ref=f57e351] [cursor=pointer]
+                    - generic [ref=f57e355] [cursor=pointer]
+                  - generic [ref=f57e361]: 2.2 六个 scope 清单
+                - generic [ref=f57e362]:
+                  - generic [ref=f57e363]: AI_CONTENT_CATALOGS
+                  - text: 把内容按 scope 挂接到
+                  - generic [ref=f57e365]: GET /api/catalog
+                  - text: 的
+                  - generic [ref=f57e367]: catalogs
+                  - text: 字段：
+                - table [ref=f57e373]:
+                  - rowgroup [ref=f57e378]:
+                    - row [ref=f57e379]:
+                      - cell "scope" [ref=f57e380]
+                      - cell "内容" [ref=f57e383]
+                      - cell "对应页面" [ref=f57e386]
+                    - row [ref=f57e389]:
+                      - cell "agent-lab" [ref=f57e390]
+                      - cell "22 知识点 / 6 框架 / 5 提示词 / 流式矩阵 / 回答规则 / 18 条硬规则 / 9 类案例 / 三形态对照" [ref=f57e395]
+                      - cell "/agent-lab" [ref=f57e398]
+                    - row [ref=f57e403]:
+                      - cell "kb-qa" [ref=f57e404]
+                      - cell "32 知识点 / 帧协议 / 3 份设备手册 / 4 条回答脚本" [ref=f57e409]
+                      - cell "/kb-qa" [ref=f57e412]
+                    - row [ref=f57e417]:
+                      - cell "chatbot" [ref=f57e418]
+                      - cell "接入示例与帧协议说明" [ref=f57e423]
+                      - cell "/chatbot" [ref=f57e426]
+                    - row [ref=f57e431]:
+                      - cell "ai-guide" [ref=f57e432]
+                      - cell "三组分栏文档目录（通用 5 + Agent 8 + 乐享 5）" [ref=f57e437]
+                      - cell "/ai-guide" [ref=f57e440]
+                    - row [ref=f57e445]:
+                      - cell "lexiang" [ref=f57e446]
+                      - cell "5 份乐享知识库条目（原文链接 + 正文）" [ref=f57e451]
+                      - cell "/ai-guide 乐享栏" [ref=f57e454]:
+                        - generic [ref=f57e456]:
+                          - generic [ref=f57e457]: /ai-guide
+                          - text: 乐享栏
+                    - row [ref=f57e459]:
+                      - cell "backend-patterns" [ref=f57e460]
+                      - cell "6 类前后端分离实现范式对照" [ref=f57e465]
+                      - cell "范式对照页" [ref=f57e468]
+                - generic [ref=f57e471]:
+                  - text: 加上
+                  - generic [ref=f57e472]: agui
+                  - text: /
+                  - generic [ref=f57e474]: a2ui
+                  - text: 两个原有目录（chips / 案例 / 场景脚本由
+                  - generic [ref=f57e476]: data/catalog.js
+                  - text: 装配），六处 AI 页面统一走
+                  - generic [ref=f57e478]: useCatalog(scope)
+                  - text: ，页面侧旧文件
+                  - generic [ref=f57e480]: agentData.js
+                  - text: /
+                  - generic [ref=f57e482]: agentAnswers.js
+                  - text: /
+                  - generic [ref=f57e484]: kbData.js
+                  - text: /
+                  - generic [ref=f57e486]: chatbotConsts.js
+                  - text: 已删除。注意
+                  - generic [ref=f57e488]: AGENT_LAB_CATALOG
+                  - text: 等都用
+                  - generic [ref=f57e490]: Object.freeze
+                  - text: 冻结，防止页面拿到后篡改。
+                - generic [ref=f57e495]:
+                  - generic [ref=f57e496]:
+                    - generic [ref=f57e498] [cursor=pointer]
+                    - generic [ref=f57e502] [cursor=pointer]
+                  - generic [ref=f57e508]: 三、已沉淀条目清单
+                - table [ref=f57e513]:
+                  - rowgroup [ref=f57e518]:
+                    - row [ref=f57e519]:
+                      - cell "数据模块" [ref=f57e520]
+                      - cell "已沉淀条目" [ref=f57e523]
+                      - cell "说明" [ref=f57e526]
+                    - row [ref=f57e529]:
+                      - cell "agentLabData.js" [ref=f57e530]
+                      - cell "22 知识点 / 6 框架 / 5 提示词 + 流式矩阵与通道" [ref=f57e535]
+                      - 'cell "双语 { ''zh-CN'', en } ，经 AGENT_LAB_CATALOG 下发" [ref=f57e538]':
+                        - generic [ref=f57e540]:
+                          - text: 双语
+                          - generic [ref=f57e541]: "{ 'zh-CN', en }"
+                          - text: ，经
+                          - generic [ref=f57e543]: AGENT_LAB_CATALOG
+                          - text: 下发
+                    - row [ref=f57e545]:
+                      - cell "kbQaData.js" [ref=f57e546]
+                      - cell "32 条知识点（首批 22 + 新增 10）" [ref=f57e551]
+                      - cell "protocol / frontend / engineering 三类，每条带旧仓库出处" [ref=f57e554]
+                    - row [ref=f57e557]:
+                      - cell "agentRules18.js" [ref=f57e558]
+                      - cell "18 条硬规则 + 演示入口映射" [ref=f57e563]
+                      - cell "前端只渲染不解释（ catalog.rules18 ）" [ref=f57e566]:
+                        - generic [ref=f57e568]:
+                          - text: 前端只渲染不解释（
+                          - generic [ref=f57e569]: catalog.rules18
+                          - text: ）
+                    - row [ref=f57e571]:
+                      - cell "labCaseRules.js" [ref=f57e572]
+                      - cell "9 类业务案例" [ref=f57e577]
+                      - cell "从 datasets 派生 case-* 规则 + LAB_CASE_ENTRIES 快捷入口，每条带 source" [ref=f57e580]:
+                        - generic [ref=f57e582]:
+                          - text: 从 datasets 派生 case-* 规则 +
+                          - generic [ref=f57e583]: LAB_CASE_ENTRIES
+                          - text: 快捷入口，每条带
+                          - generic [ref=f57e585]: source
+                    - row [ref=f57e587]:
+                      - cell "backendPatternsData.js" [ref=f57e588]
+                      - cell "6 范式" [ref=f57e593]
+                      - cell "typed-contract / bff / rsc / event-sourcing / crdt / industrial-sdui" [ref=f57e596]
+                    - row [ref=f57e599]:
+                      - cell "kbMockContent.js" [ref=f57e600]
+                      - cell "3 份设备手册 / 4 条回答脚本" [ref=f57e605]
+                      - cell "已从组件迁到后端，经目录接口下发" [ref=f57e608]
+                    - row [ref=f57e611]:
+                      - cell "datasets.js" [ref=f57e612]
+                      - cell "7 份数据集 + BUSINESS_DOMAINS" [ref=f57e617]:
+                        - generic [ref=f57e619]:
+                          - text: 7 份数据集 +
+                          - generic [ref=f57e620]: BUSINESS_DOMAINS
+                      - cell "REVENUE / NEW_USERS / ORDER_DRAFT / REFUND / RELEASE / SCHEDULE / RISK，业务数值唯一真源" [ref=f57e622]
+                - generic [ref=f57e625]:
+                  - generic [ref=f57e626]:
+                    - generic [ref=f57e628] [cursor=pointer]
+                    - generic [ref=f57e632] [cursor=pointer]
+                  - generic [ref=f57e638]: 回答链路（实验室为何也能答业务案例）
+                - generic [ref=f57e642]:
+                  - text: 前端
+                  - generic [ref=f57e643]: catalogAnswer.js
+                  - text: 只是规则执行器，仅一条
+                  - generic [ref=f57e645]: new RegExp(rule.pattern, rule.flags)
+                  - text: ，零业务词。改
+                  - generic [ref=f57e647]: datasets.js
+                  - text: 的数字，实验室与两个演示页同步变化。三条维护约定：①别在前端补业务词/数字（写「咖啡」「38」会被
+                  - generic [ref=f57e649]: agent-boundary.test.mjs
+                  - text: 拦下）；②别在 answer 规则里放函数（规则要经 JSON 下发，函数无法序列化）；③业务案例规则必须排在
+                  - generic [ref=f57e651]: overview(.*)
+                  - text: 兜底之前，否则永远命中不到。
+                - generic [ref=f57e653]:
+                  - generic [ref=f57e654]: backendPatternsData.js
+                  - text: 的 6 范式每个都下发六维内容：与现行 AG-UI/A2UI 的区别（
+                  - generic [ref=f57e656]: diff
+                  - text: ）、优点（
+                  - generic [ref=f57e658]: pros
+                  - text: ）、缺点（
+                  - generic [ref=f57e660]: cons
+                  - text: ）、项目落地关键（
+                  - generic [ref=f57e662]: impl
+                  - text: ）、疑难点（
+                  - generic [ref=f57e664]: hard
+                  - text: ）、风险（
+                  - generic [ref=f57e666]: problems
+                  - text: ）+ 可运行 demo 脚本数据。demo 由前端通用引擎（steps / fanin / stream / replay / merge / tree）演出，里面没有任何业务关键词或数值常量——下发的是「数据描述」而非代码。
+                - generic [ref=f57e671]:
+                  - generic [ref=f57e672]:
+                    - generic [ref=f57e674] [cursor=pointer]
+                    - generic [ref=f57e678] [cursor=pointer]
+                  - generic [ref=f57e684]: 四、/ai-guide 三组分栏
+                - generic [ref=f57e685]:
+                  - text: 文档中心清单本身也是配置：文档 key、分组、名称键、章节标签键以前写在页面里，现在全部由
+                  - generic [ref=f57e686]: aiGuide.js
+                  - text: 下发。一级分组由
+                  - generic [ref=f57e688]: AI_GUIDE_GROUPS
+                  - text: 定义，分组顺序即页面 tab 顺序：
+                - table [ref=f57e694]:
+                  - rowgroup [ref=f57e700]:
+                    - row [ref=f57e701]:
+                      - cell "分组 value" [ref=f57e702]
+                      - cell "标签" [ref=f57e705]
+                      - cell "文档数" [ref=f57e708]
+                      - cell "正文来源" [ref=f57e711]
+                    - row [ref=f57e714]:
+                      - cell "general" [ref=f57e715]
+                      - cell "aiGuide.docSwitchGeneral （通用 AI 文档）" [ref=f57e720]:
+                        - generic [ref=f57e722]:
+                          - generic [ref=f57e723]: aiGuide.docSwitchGeneral
+                          - text: （通用 AI 文档）
+                      - cell "5" [ref=f57e725]
+                      - cell "本地静态资源按 path 读取（ ?raw ，构建期内联）" [ref=f57e728]:
+                        - generic [ref=f57e730]:
+                          - text: 本地静态资源按
+                          - generic [ref=f57e731]: path
+                          - text: 读取（
+                          - generic [ref=f57e733]: "?raw"
+                          - text: ，构建期内联）
+                    - row [ref=f57e735]:
+                      - cell "agent" [ref=f57e736]
+                      - cell "aiGuide.docSwitchAgent （AG-UI / A2UI 专属）" [ref=f57e741]:
+                        - generic [ref=f57e743]:
+                          - generic [ref=f57e744]: aiGuide.docSwitchAgent
+                          - text: （AG-UI / A2UI 专属）
+                      - cell "8" [ref=f57e746]
+                      - cell "本地静态资源按 path 读取" [ref=f57e749]:
+                        - generic [ref=f57e751]:
+                          - text: 本地静态资源按
+                          - generic [ref=f57e752]: path
+                          - text: 读取
+                    - row [ref=f57e754]:
+                      - cell "lexiang" [ref=f57e755]
+                      - cell "乐享知识库（分组名称由后端下发 label ）" [ref=f57e760]:
+                        - generic [ref=f57e762]:
+                          - text: 乐享知识库（分组名称由后端下发
+                          - generic [ref=f57e763]: label
+                          - text: ）
+                      - cell "5" [ref=f57e765]
+                      - cell "正文随接口下发（ raw 字段）" [ref=f57e768]:
+                        - generic [ref=f57e770]:
+                          - text: 正文随接口下发（
+                          - generic [ref=f57e771]: raw
+                          - text: 字段）
+                - generic [ref=f57e773]:
+                  - generic [ref=f57e774]: ●
+                  - generic [ref=f57e777]:
+                    - generic [ref=f57e778]: GENERAL_DOCS
+                    - text: 5 份：
+                    - generic [ref=f57e780]: guide
+                    - text: （FRONTEND-AI-GUIDE，带 10 个
+                    - generic [ref=f57e782]: sectionLabelKeys
+                    - text: 章节标签）、
+                    - generic [ref=f57e784]: features
+                    - text: （FEATURES）、
+                    - generic [ref=f57e786]: knowledge
+                    - text: （AI-KNOWLEDGE-BASE）、
+                    - generic [ref=f57e788]: pitfalls
+                    - text: （AI-PITFALLS）、
+                    - generic [ref=f57e790]: triage
+                    - text: （AI-FAQ-TRIAGE）。
+                - generic [ref=f57e792]:
+                  - generic [ref=f57e793]: ●
+                  - generic [ref=f57e796]:
+                    - generic [ref=f57e797]: AGENT_DOCS
+                    - text: 8 份：
+                    - generic [ref=f57e799]: agentui
+                    - text: （AG-UI-A2UI-GUIDE）、
+                    - generic [ref=f57e801]: agentuicases
+                    - text: （案例手册）、
+                    - generic [ref=f57e803]: agentuilayers
+                    - text: （分层）、
+                    - generic [ref=f57e805]: agentuilearning
+                    - text: （注意点）、
+                    - generic [ref=f57e807]: agentuipipeline
+                    - text: （PIPELINE）、
+                    - generic [ref=f57e809]: agentuisessioncase
+                    - text: 、
+                    - generic [ref=f57e811]: agentuicompare
+                    - text: 、
+                    - generic [ref=f57e813]: agentuifilemap
+                    - text: （三页面文件地图，名称由后端直接给）。侧边栏子菜单按 agent 组的 key 生成直接链接。
+                - generic [ref=f57e815]:
+                  - generic [ref=f57e816]: ●
+                  - generic [ref=f57e819]:
+                    - generic [ref=f57e820]: AI_GUIDE_DOCS
+                    - text: 是扁平清单（
+                    - generic [ref=f57e822]: "[...GENERAL_DOCS, ...AGENT_DOCS, ...LEXIANG_DOCS]"
+                    - text: ），用于 URL
+                    - generic [ref=f57e824]: "?doc="
+                    - text: 定位的真源校验。
+                - generic [ref=f57e826]:
+                  - generic [ref=f57e827]: ●
+                  - generic [ref=f57e830]:
+                    - generic [ref=f57e831]: AI_GUIDE_CATALOG
+                    - text: 只发清单不发 import 路径——静态资源映射留在前端资源层；每条文档带
+                    - generic [ref=f57e833]: key / nameKey(或 name) / path
+                    - text: ，可选
+                    - generic [ref=f57e835]: sectionLabelKeys / sourceUrl / updatedAt / raw
+                    - text: 。
+                - generic [ref=f57e837]:
+                  - text: 判断标准：页面只拿清单去渲染；正文按
+                  - generic [ref=f57e838]: path
+                  - text: 从静态资源层取，链接与元信息一律来自接口。 真项目里这层就是文档中心 CMS 的目录树 + 静态站点资源。
+                - generic [ref=f57e840]:
+                  - generic [ref=f57e841]:
+                    - generic [ref=f57e843] [cursor=pointer]
+                    - generic [ref=f57e847] [cursor=pointer]
+                  - generic [ref=f57e853]: 乐享 5 份文档
+                - generic [ref=f57e854]:
+                  - generic [ref=f57e855]: lexiang.js
+                  - text: 是乐享知识库镜像内容（来源「顾佳炜的个人知识库」，2026-11-16 读取），存的是可离线展示的摘要副本，原文链接随条目一起下发，页面可跳转核对。链接由
+                  - generic [ref=f57e857]: ORIGIN = 'https://lexiangla.com/pages/'
+                  - text: + id +
+                  - generic [ref=f57e859]: company_from
+                  - text: 拼出。
+                - table [ref=f57e865]:
+                  - rowgroup [ref=f57e871]:
+                    - row [ref=f57e872]:
+                      - cell "key" [ref=f57e873]
+                      - cell "名称" [ref=f57e876]
+                      - cell "updatedAt" [ref=f57e879]
+                      - cell "内容摘要" [ref=f57e882]
+                    - row [ref=f57e885]:
+                      - cell "lx-nav" [ref=f57e886]
+                      - cell "前端 AI 板块导航" [ref=f57e891]
+                      - cell "2026-10-28" [ref=f57e894]
+                      - cell "四篇官方文档 + 四篇实战沉淀，三层能力地图（应用 / 运行时 / 协议），选型速查" [ref=f57e897]
+                    - row [ref=f57e900]:
+                      - cell "lx-guide" [ref=f57e901]
+                      - cell "实战沉淀·前端 AI 开发指南" [ref=f57e906]
+                      - cell "2026-10-28" [ref=f57e909]
+                      - cell "六层能力地图 + 22 要点 + 14 可复用模式 + 选型速查 + 反模式清单" [ref=f57e912]
+                    - row [ref=f57e915]:
+                      - cell "lx-agentlab" [ref=f57e916]
+                      - cell "实战沉淀·AI Agent 实验室维护手册" [ref=f57e921]
+                      - cell "2026-10-28" [ref=f57e924]
+                      - cell "目录结构、13 组对比 demo、六组新演示、新增演示六步法" [ref=f57e927]
+                    - row [ref=f57e930]:
+                      - cell "lx-chatbot" [ref=f57e931]
+                      - cell "实战沉淀·ChatBot 流式对话底座说明" [ref=f57e936]
+                      - cell "2026-10-28" [ref=f57e939]
+                      - cell "逐行 JSON 帧协议、三条累积规则、四类卡片契约、性能设计" [ref=f57e942]
+                    - row [ref=f57e945]:
+                      - cell "lx-index" [ref=f57e946]
+                      - cell "前端知识库·总导航 + 双向备份索引" [ref=f57e951]
+                      - cell "2026-11-01" [ref=f57e954]
+                      - cell "覆盖 11 板块，六篇根级页面乐享与资料库双向备份" [ref=f57e957]
+                - generic [ref=f57e960]:
+                  - text: 每条乐享文档带
+                  - generic [ref=f57e961]: sourceUrl
+                  - text: （原文链接）、
+                  - generic [ref=f57e963]: updatedAt
+                  - text: 、
+                  - generic [ref=f57e965]: raw
+                  - text: （可直接渲染的 Markdown）。文档名称由服务端直接给出（
+                  - generic [ref=f57e967]: name
+                  - text: ），前端文案表无需改动；页面不 import 本文件、也不拼乐享链接。真项目等价物是 Confluence / 乐享 / Notion 的同步任务 + CMS 内容表：定时拉取 + 人工校对后写入内容库。
+                - generic [ref=f57e972]:
+                  - generic [ref=f57e973]:
+                    - generic [ref=f57e975] [cursor=pointer]
+                    - generic [ref=f57e979] [cursor=pointer]
+                  - generic [ref=f57e985]: 五、前端零业务数据的边界纪律
+                - generic [ref=f57e986]:
+                  - generic [ref=f57e987]:
+                    - generic [ref=f57e989] [cursor=pointer]
+                    - generic [ref=f57e993] [cursor=pointer]
+                  - generic [ref=f57e999]: 5.1 三条硬边界
+                - generic [ref=f57e1000]:
+                  - generic [ref=f57e1001]: "1."
+                  - generic [ref=f57e1003]:
+                    - generic [ref=f57e1004]: frontend/**
+                    - text: 不得 import
+                    - generic [ref=f57e1006]: backend/**
+                    - text: ；
+                    - generic [ref=f57e1008]: backend/**
+                    - text: 不得 import
+                    - generic [ref=f57e1010]: frontend/**
+                    - text: 。
+                - generic [ref=f57e1012]:
+                  - generic [ref=f57e1013]: "2."
+                  - generic [ref=f57e1015]:
+                    - generic [ref=f57e1016]: shared/**
+                    - text: 里只有
+                    - generic [ref=f57e1018]: bootstrap.js
+                    - text: 可以同时看见两侧，且它只做装配、不含业务。
+                - generic [ref=f57e1020]:
+                  - generic [ref=f57e1021]: "3."
+                  - generic [ref=f57e1023]:
+                    - text: 前端不得出现
+                    - generic [ref=f57e1024]: INTENTS
+                    - text: 、
+                    - generic [ref=f57e1026]: keywords
+                    - text: 、
+                    - generic [ref=f57e1028]: reply()
+                    - text: 、案例脚本、业务数值等任何业务定义。
+                - generic [ref=f57e1030]:
+                  - generic [ref=f57e1031]: shared/encoder.js
+                  - text: 不算「业务漏到前端」：它是把已经生成好的 answer 按协议编成字节的契约（类似 protobuf stub），前端保留它只为校验收到的结构、以及后端只吐 answer 时做本地桥接（
+                  - generic [ref=f57e1033]: +local-bridge
+                  - text: ）。它不判断意图、不查数据、不写文案。一次完整调用中，页面从头到尾没有拿到过
+                  - generic [ref=f57e1035]: DATASETS
+                  - text: ——
+                  - generic [ref=f57e1037]: runAgent()
+                  - text: 里写死
+                  - generic [ref=f57e1039]: const datasets = DATASETS
+                  - text: ，前端伪造一个 datasets 传进来也影响不了答案（守卫有用例）。这正是真实产品里「客户端不可信」的最小演示。
+                - generic [ref=f57e1041]:
+                  - generic [ref=f57e1042]:
+                    - generic [ref=f57e1044] [cursor=pointer]
+                    - generic [ref=f57e1048] [cursor=pointer]
+                  - generic [ref=f57e1054]: 5.2 守卫清单（节选）
+                - generic [ref=f57e1055]:
+                  - generic [ref=f57e1056]: tests/unit/agent-boundary.test.mjs
+                  - text: 把边界钉成 20 条可执行断言，与本节直接相关的有：
+                - table [ref=f57e1062]:
+                  - rowgroup [ref=f57e1066]:
+                    - row [ref=f57e1067]:
+                      - cell "#" [ref=f57e1068]
+                      - cell "约束" [ref=f57e1071]
+                    - row [ref=f57e1074]:
+                      - cell "5" [ref=f57e1075]
+                      - cell "前端 / 页面无关键词表、意图模板、案例脚本、营收数字（去注释后扫业务特征）" [ref=f57e1078]
+                    - row [ref=f57e1081]:
+                      - cell "11" [ref=f57e1082]
+                      - cell "六个页面文件都从 useCatalog 取内容" [ref=f57e1085]:
+                        - generic [ref=f57e1087]:
+                          - text: 六个页面文件都从
+                          - generic [ref=f57e1088]: useCatalog
+                          - text: 取内容
+                    - row [ref=f57e1090]:
+                      - cell "16" [ref=f57e1091]
+                      - cell "后端只信自己的 DATASETS ，前端伪造无效" [ref=f57e1094]:
+                        - generic [ref=f57e1096]:
+                          - text: 后端只信自己的
+                          - generic [ref=f57e1097]: DATASETS
+                          - text: ，前端伪造无效
+                    - row [ref=f57e1099]:
+                      - cell "18" [ref=f57e1100]
+                      - cell "六处 AI 页面统一走 useCatalog ，不回引 agentData.js / kbData.js 等旧文件" [ref=f57e1103]:
+                        - generic [ref=f57e1105]:
+                          - text: 六处 AI 页面统一走
+                          - generic [ref=f57e1106]: useCatalog
+                          - text: ，不回引
+                          - generic [ref=f57e1108]: agentData.js
+                          - text: /
+                          - generic [ref=f57e1110]: kbData.js
+                          - text: 等旧文件
+                    - row [ref=f57e1112]:
+                      - cell "19" [ref=f57e1113]
+                      - cell "AgentLab / KbQaLab 回答规则不在前端，通用执行器不含业务词" [ref=f57e1116]
+                    - row [ref=f57e1119]:
+                      - cell "20" [ref=f57e1120]
+                      - cell "六处 AI 内容随目录接口下发；乐享 5 份文档带原文链接与正文" [ref=f57e1123]
+                - generic [ref=f57e1126]:
+                  - text: 配套还有
+                  - generic [ref=f57e1127]: ai-guide.test.mjs
+                  - text: （文档中心清单）、
+                  - generic [ref=f57e1129]: backend-patterns.test.mjs
+                  - text: （6 模式 / 六维齐全 / 前端零业务）、
+                  - generic [ref=f57e1131]: agent-client.test.mjs
+                  - text: （形态判别 22 例）、
+                  - generic [ref=f57e1133]: agent-ui.test.mjs
+                  - text: （协议与案例 45 例）。
+                - generic [ref=f57e1135]:
+                  - generic [ref=f57e1136]:
+                    - generic [ref=f57e1138] [cursor=pointer]
+                    - generic [ref=f57e1142] [cursor=pointer]
+                  - generic [ref=f57e1148]: 5.3 换真后端四步（内容层不用改）
+                - generic [ref=f57e1149]:
+                  - generic [ref=f57e1150]: "1."
+                  - generic [ref=f57e1152]:
+                    - text: 删装配：
+                    - generic [ref=f57e1153]: shared/bootstrap.js
+                    - text: 去掉
+                    - generic [ref=f57e1155]: installMockFetch(createMockFetch)
+                    - text: ；
+                    - generic [ref=f57e1157]: main.jsx
+                    - text: 改回
+                    - generic [ref=f57e1159]: bootstrapCatalog()
+                    - text: （有真 SSR 时连这个也删，由模板引擎注水）。
+                - generic [ref=f57e1161]:
+                  - generic [ref=f57e1162]: "2."
+                  - generic [ref=f57e1164]:
+                    - text: 改端点：
+                    - generic [ref=f57e1165]: catalogClient.js
+                    - text: 的
+                    - generic [ref=f57e1167]: CATALOG_ENDPOINT
+                    - text: 、
+                    - generic [ref=f57e1169]: turnClient.js
+                    - text: 的
+                    - generic [ref=f57e1171]: TURN_ENDPOINT
+                    - text: 、
+                    - generic [ref=f57e1173]: sessionClient.js
+                    - text: 的
+                    - generic [ref=f57e1175]: SESSION_ENDPOINT
+                    - text: 换成
+                    - generic [ref=f57e1177]: https://…
+                    - text: ；
+                    - generic [ref=f57e1179]: isMock()
+                    - text: 自动失效 → 走原生 fetch。
+                - generic [ref=f57e1181]:
+                  - generic [ref=f57e1182]: "3."
+                  - generic [ref=f57e1184]:
+                    - text: 实现四个接口：
+                    - generic [ref=f57e1185]: GET /api/catalog
+                    - text: 、
+                    - generic [ref=f57e1187]: POST /api/agent/run
+                    - text: 、
+                    - generic [ref=f57e1189]: POST /api/agent/resume
+                    - text: 、
+                    - generic [ref=f57e1191]: POST /api/agent/session
+                    - text: ，返回形状照接口清单；SSE 记得带
+                    - generic [ref=f57e1193]: X-Agent-Protocol
+                    - text: 与
+                    - generic [ref=f57e1195]: "X-Accel-Buffering: no"
+                    - text: 。
+                - generic [ref=f57e1197]:
+                  - generic [ref=f57e1198]: "4."
+                  - generic [ref=f57e1200]:
+                    - text: 删 mock 依赖：
+                    - generic [ref=f57e1201]: backend/transport/
+                    - text: 整层可移除，保留
+                    - generic [ref=f57e1203]: backend/data
+                    - text: （含
+                    - generic [ref=f57e1205]: aiContent/
+                    - text: ）+
+                    - generic [ref=f57e1207]: backend/agent
+                    - text: 作为服务端实现参考。
+                - generic [ref=f57e1209]:
+                  - text: 前端不需要改的东西：协议归约器、播放器、组件白名单、渲染器、六个页面的 JSX。依赖注入而非依赖导入是关键——前端 client 通过
+                  - generic [ref=f57e1210]: shared/runtime.js
+                  - text: 的槽位拿 fetch（
+                  - generic [ref=f57e1212]: "createTurnClient({ fetchImpl: getMockFetch() })"
+                  - text: ），既不知道 fetch 来自
+                  - generic [ref=f57e1214]: backend/
+                  - text: ，也不知道是不是真在发网络包；
+                  - generic [ref=f57e1216]: getMockFetch()
+                  - text: 返回
+                  - generic [ref=f57e1218]: "null"
+                  - text: 时自动退回原生
+                  - generic [ref=f57e1220]: window.fetch
+                  - text: 。
+                - generic [ref=f57e1222]:
+                  - generic [ref=f57e1223]:
+                    - generic [ref=f57e1225] [cursor=pointer]
+                    - generic [ref=f57e1229] [cursor=pointer]
+                  - generic [ref=f57e1235]: 5.4 最容易踩的三个坑
+                - generic [ref=f57e1236]:
+                  - generic [ref=f57e1237]: "1."
+                  - generic [ref=f57e1239]:
+                    - text: 把「方便」当理由在页面里写一份数据（例如文档示例里的营收数组）。一旦有第二份真源，改后端数字时前端示例永远对不上——现在文档示例也由
+                    - generic [ref=f57e1240]: backend/data/catalog.js
+                    - text: 从
+                    - generic [ref=f57e1242]: REVENUE_DATASET
+                    - text: 现场序列化，经目录接口下发。
+                - generic [ref=f57e1244]:
+                  - generic [ref=f57e1245]: "2."
+                  - generic [ref=f57e1247]:
+                    - text: 前端 client 直接 import
+                    - generic [ref=f57e1248]: backend/transport/fetch.js
+                    - text: 拿 mock。目录上看似只多一行，实际让前端编译产物绑死后端实现；一律走
+                    - generic [ref=f57e1250]: shared/runtime.js
+                    - text: 。
+                - generic [ref=f57e1252]:
+                  - generic [ref=f57e1253]: "3."
+                  - generic [ref=f57e1255]:
+                    - text: 后端 transport 为图方便 import 前端的
+                    - generic [ref=f57e1256]: createAgentClient
+                    - text: 。这会造成
+                    - generic [ref=f57e1258]: backend → frontend
+                    - text: 反向依赖；便捷工厂应属于装配层，不该属于服务端。
+                - generic [ref=f57e1263]:
+                  - generic [ref=f57e1264]:
+                    - generic [ref=f57e1266] [cursor=pointer]
+                    - generic [ref=f57e1270] [cursor=pointer]
+                  - generic [ref=f57e1276]: 六、小结
+                - generic [ref=f57e1277]:
+                  - generic [ref=f57e1278]: aiContent
+                  - text: 的价值不在「把文件挪了个位置」，而在确立了三条可执行的纪律：内容只有一个真源（改数字、改话术、加文档都只动后端）、页面只认目录接口（六个页面统一
+                  - generic [ref=f57e1280]: useCatalog(scope)
+                  - text: ，端点与清单都由后端下发）、前端零业务数据（规则执行器只有一条正则，业务词/数字/ID 一律不进浏览器 bundle）。三组分栏与乐享 5 份文档证明了这套边界能承载「本地静态资源 + 内部知识库镜像」两种正文来源，而 20 条守卫断言让边界在每次
+                  - generic [ref=f57e1282]: npm test
+                  - text: 时自动复核。真接后端时，删装配、改端点、实现四个接口、删 mock 依赖即可，前端内容层一行都不用改。
+              - generic [ref=f57e1286]:
+                - generic [ref=f57e1287] [cursor=pointer]
+                - paragraph [ref=f57e1289]: 若有收获，就点个赞吧
+                - generic [ref=f57e1290] [cursor=pointer]
+          - generic [ref=f57e1296]:
+            - generic [ref=f57e1297]:
+              - generic [ref=f57e1298]: 
+              - link "～五分胖@" [ref=f57e1302] [cursor=pointer]:
+                - /url: /wufenpang
+            - generic [ref=f57e1304]:
+              - generic [ref=f57e1305]: 
+              - generic [ref=f57e1306]: 今天 13:35
+            - generic [ref=f57e1307]:
+              - generic [ref=f57e1308]: 
+              - text: "0"
+            - generic [ref=f57e1309]: 
+          - generic [ref=f57e1317] [cursor=pointer]
+        - generic [ref=f57e1320]: 3752字
+        - generic [ref=f57e1324]:
+          - img "语雀" [ref=f57e1326]
+          - generic [ref=f57e1328]:
+            - link "关于语雀" [ref=f57e1329] [cursor=pointer]:
+              - /url: /help/about
+            - link "使用帮助" [ref=f57e1330] [cursor=pointer]:
+              - /url: /help
+            - link "数据安全" [ref=f57e1331] [cursor=pointer]:
+              - /url: /about/security
+            - link "服务协议" [ref=f57e1332] [cursor=pointer]:
+              - /url: /terms
+            - link "English" [ref=f57e1334] [cursor=pointer]:
+              - /url: "?language=en-us"
+    - generic [ref=f57e1335]:
+      - generic [ref=f57e1336]:
+        - generic [ref=f57e1337]:
+          - generic [ref=f57e1339]:
+            - link [ref=f57e1340] [cursor=pointer]:
+              - /url: /dashboard
+            - link "个人知识库" [ref=f57e1351] [cursor=pointer]:
+              - /url: /dashboard/books
+          - generic [ref=f57e1352]:
+            - generic [ref=f57e1360]:
+              - generic "智能 AI" [ref=f57e1361]
+              - img [ref=f57e1372] [cursor=pointer]
+            - generic [ref=f57e1374] [cursor=pointer]
+        - navigation [ref=f57e1377]:
+          - generic [ref=f57e1378]:
+            - generic [ref=f57e1379] [cursor=pointer]:
+              - generic [ref=f57e1382]: 搜索
+              - generic [ref=f57e1383]: ⌘ + J
+            - generic [ref=f57e1385] [cursor=pointer]
+          - generic [ref=f57e1388] [cursor=pointer]: 首页
+          - generic [ref=f57e1392]:
+            - generic [ref=f57e1393]:
+              - generic [ref=f57e1394] [cursor=pointer]: 目录
+              - generic [ref=f57e1398]:
+                - generic [ref=f57e1399] [cursor=pointer]
+                - generic [ref=f57e1402] [cursor=pointer]
+            - tabpanel [ref=f57e1407]:
+              - generic [ref=f57e1411]:
+                - button [ref=f57e1412] [cursor=pointer]:
+                  - link "05 · 20 个真实工作场景案例手册" [ref=f57e1413]:
+                    - /url: /wufenpang/vkgo6q/aspvea31ktyylcs0
+                - button [ref=f57e1419] [cursor=pointer]:
+                  - link "04 · 流程硬规则与「要不要发版」判据" [ref=f57e1420]:
+                    - /url: /wufenpang/vkgo6q/hayhdkmrg1lsdgzm
+                - button [ref=f57e1426] [cursor=pointer]:
+                  - link "03 · 会话标识 threadId/runId/surfaceId 的归属与全链路" [ref=f57e1427]:
+                    - /url: /wufenpang/vkgo6q/abiaeter63xfoer5
+                - button [ref=f57e1433] [cursor=pointer]:
+                  - link "02 · 两份协议：AG-UI 事件流 与 A2UI 界面消息" [ref=f57e1434]:
+                    - /url: /wufenpang/vkgo6q/lbld1gvziepoynap
+                - button [ref=f57e1440] [cursor=pointer]:
+                  - link "总纲 · AG-UI / A2UI AI 工程实践知识地图" [ref=f57e1441]:
+                    - /url: /wufenpang/vkgo6q/asmpydq1932l5kz9
+                - button [ref=f57e1447] [cursor=pointer]:
+                  - link "前端AI面试题合集" [ref=f57e1448]:
+                    - /url: /wufenpang/vkgo6q/fhi6wqy0mztp6ptr
+                - button [ref=f57e1454] [cursor=pointer]:
+                  - link "AI Agent 时代前端联调技术方案选型手册" [ref=f57e1455]:
+                    - /url: /wufenpang/vkgo6q/dcsnmgdpg14omou0
+                - button [ref=f57e1461] [cursor=pointer]:
+                  - link "AG-UI / A2UI 工程落地手册" [ref=f57e1462]:
+                    - /url: /wufenpang/vkgo6q/wn9dhcbivcl6vw4c
+                - button [ref=f57e1468] [cursor=pointer]:
+                  - link "AG‑UI / A2‑UI 完整落地规范（协议规则 + 接入方案 + 迭代流程）" [ref=f57e1469]:
+                    - /url: /wufenpang/vkgo6q/dbtww12fpb1s27yn
+                - button [ref=f57e1475] [cursor=pointer]:
+                  - link "Agent 面试【问答背诵版】" [ref=f57e1476]:
+                    - /url: /wufenpang/vkgo6q/ydmwu08tdtuqar2f
+                - button [ref=f57e1482] [cursor=pointer]:
+                  - link "Agent 面试速记版（精简背记，适合口述）" [ref=f57e1483]:
+                    - /url: /wufenpang/vkgo6q/mdacieycxf8mu8em
+                - button [ref=f57e1489] [cursor=pointer]:
+                  - link "Agent 开发大厂面试精解" [ref=f57e1490]:
+                    - /url: /wufenpang/vkgo6q/ok6kgx7k392bbwbw
+      - generic [ref=f57e1498] [cursor=pointer]
+    - generic [ref=f57e1501]:
+      - generic [ref=f57e1502]:
+        - generic [ref=f57e1503]: 大纲
+        - generic [ref=f57e1505] [cursor=pointer]
+        - generic [ref=f57e1509] [cursor=pointer]
+      - generic [ref=f57e1513]:
+        - generic [ref=f57e1515]:
+          - generic [ref=f57e1516] [cursor=pointer]: 
+          - generic "内容真源与文档中心：六处 AI 页面统一走 GET /api/catalog" [ref=f57e1519]:
+            - link "内容真源与文档中心：六处 AI 页面统一走 GET /api/catalog" [ref=f57e1520] [cursor=pointer]:
+              - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-0"
+        - generic "本文讲什么" [ref=f57e1523]:
+          - link "本文讲什么" [ref=f57e1524] [cursor=pointer]:
+            - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-1"
+        - generic "适用读者" [ref=f57e1527]:
+          - link "适用读者" [ref=f57e1528] [cursor=pointer]:
+            - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-3"
+        - generic "来源说明" [ref=f57e1531]:
+          - link "来源说明" [ref=f57e1532] [cursor=pointer]:
+            - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-7"
+        - generic "一、为什么要收敛到后端" [ref=f57e1535]:
+          - link "一、为什么要收敛到后端" [ref=f57e1536] [cursor=pointer]:
+            - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-10"
+        - generic [ref=f57e1538]:
+          - generic [ref=f57e1539] [cursor=pointer]: 
+          - generic "二、aiContent：唯一真源经 GET /api/catalog 下发" [ref=f57e1542]:
+            - link "二、aiContent：唯一真源经 GET /api/catalog 下发" [ref=f57e1543] [cursor=pointer]:
+              - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-15"
+        - generic "2.1 装配链" [ref=f57e1546]:
+          - link "2.1 装配链" [ref=f57e1547] [cursor=pointer]:
+            - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-16"
+        - generic "2.2 六个 scope 清单" [ref=f57e1550]:
+          - link "2.2 六个 scope 清单" [ref=f57e1551] [cursor=pointer]:
+            - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-19"
+        - generic [ref=f57e1553]:
+          - generic [ref=f57e1554] [cursor=pointer]: 
+          - generic "三、已沉淀条目清单" [ref=f57e1557]:
+            - link "三、已沉淀条目清单" [ref=f57e1558] [cursor=pointer]:
+              - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-24"
+        - generic "回答链路（实验室为何也能答业务案例）" [ref=f57e1561]:
+          - link "回答链路（实验室为何也能答业务案例）" [ref=f57e1562] [cursor=pointer]:
+            - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-26"
+        - generic [ref=f57e1564]:
+          - generic [ref=f57e1565] [cursor=pointer]: 
+          - generic "四、/ai-guide 三组分栏" [ref=f57e1568]:
+            - link "四、/ai-guide 三组分栏" [ref=f57e1569] [cursor=pointer]:
+              - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-31"
+        - generic "乐享 5 份文档" [ref=f57e1572]:
+          - link "乐享 5 份文档" [ref=f57e1573] [cursor=pointer]:
+            - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-39"
+        - generic [ref=f57e1575]:
+          - generic [ref=f57e1576] [cursor=pointer]: 
+          - generic "五、前端零业务数据的边界纪律" [ref=f57e1579]:
+            - link "五、前端零业务数据的边界纪律" [ref=f57e1580] [cursor=pointer]:
+              - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-44"
+        - generic "5.1 三条硬边界" [ref=f57e1583]:
+          - link "5.1 三条硬边界" [ref=f57e1584] [cursor=pointer]:
+            - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-45"
+        - generic "5.2 守卫清单（节选）" [ref=f57e1587]:
+          - link "5.2 守卫清单（节选）" [ref=f57e1588] [cursor=pointer]:
+            - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-50"
+        - generic "5.3 换真后端四步（内容层不用改）" [ref=f57e1591]:
+          - link "5.3 换真后端四步（内容层不用改）" [ref=f57e1592] [cursor=pointer]:
+            - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-54"
+        - generic "5.4 最容易踩的三个坑" [ref=f57e1595]:
+          - link "5.4 最容易踩的三个坑" [ref=f57e1596] [cursor=pointer]:
+            - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-60"
+        - generic "六、小结" [ref=f57e1599]:
+          - link "六、小结" [ref=f57e1600] [cursor=pointer]:
+            - /url: "#md-0dfc22b1c4f5f2efb7cffa817e558cfb-0-65"
+  - iframe [ref=f57e1603]

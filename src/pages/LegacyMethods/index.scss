@@ -1,0 +1,221 @@
+/**
+ * pages/LegacyMethods/index.scss · 方法与函数展廊样式
+ * ===============================================================
+ * 全部走 --c-* 主题变量，明暗主题自动跟随。
+ *
+ * 滚动约定：主站是唯一滚动容器（.app-main-scroll，overflow-x: hidden），
+ * 所以内部一律用 minmax(0, 1fr) / min-width: 0 兜住横向溢出。
+ */
+
+.legacy-methods {
+  /* 与其余四个存量模块共用同一套差值留白（父容器已有 padding） */
+  padding: 0 8px 12px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---- 顶部计数条 ---- */
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+
+    .ant-card-body {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 12px 14px;
+    }
+
+    b {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--c-primary);
+      line-height: 1;
+    }
+
+    span {
+      font-size: 12px;
+      color: var(--c-text-2);
+    }
+  }
+
+  /* ---- 移植组件 ---- */
+  &__portlets {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  &__portlet {
+    min-width: 0;
+  }
+
+  &__portlet-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 180px;
+    padding: 16px;
+    border-radius: 8px;
+    background: var(--c-bg-soft);
+    border: 1px solid var(--c-border-soft);
+    /* 移植组件里有自绘的 SVG/Canvas，不能被容器裁掉 */
+    overflow: hidden;
+  }
+
+  /* ---- 方法条目 ---- */
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  &__item {
+    padding: 12px 14px;
+    border: 1px solid var(--c-border-soft);
+    border-radius: 8px;
+    background: var(--c-bg-soft);
+    min-width: 0;
+  }
+
+  &__item-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  &__points {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--c-text-2);
+    font-size: 13px;
+    line-height: 1.9;
+  }
+
+  /* ---- 方法的可复用实现指向 ---- */
+  &__impl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--c-border-soft);
+    min-width: 0;
+  }
+
+  /* ---- 函数速查 ---- */
+  &__fngroup {
+    min-width: 0;
+  }
+
+  &__fnside {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 12px;
+  }
+
+  &__fnbox {
+    border: 1px solid var(--c-border-soft);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: var(--c-bg-soft);
+    min-width: 0;
+
+    &.is-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 60px;
+      font-size: 12px;
+      color: var(--c-text-3);
+      border-style: dashed;
+    }
+  }
+
+  &__fnhead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+
+    code {
+      font-size: 12px;
+      color: var(--c-text-2);
+      word-break: break-all;
+    }
+  }
+
+  &__fns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__fn {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--c-border-soft);
+    background: var(--c-card);
+    color: var(--c-text-1);
+    white-space: nowrap;
+    /* 现在是按钮：点开就能看真源码 + 在线试跑 */
+    cursor: pointer;
+    font-family: var(--font-mono, 'SFMono-Regular', Consolas, monospace);
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+
+    &:hover {
+      border-color: var(--c-primary);
+      color: var(--c-primary);
+      background: var(--c-primary-softer);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  /* ---- 真源码面板容器 ---- */
+  &__code {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--c-border-soft);
+    min-width: 0;
+  }
+
+  /* ---- 「查看真实实现」切换 ---- */
+  &__toggle {
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--c-primary);
+    user-select: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+@media (max-width: 1100px) {
+  .legacy-methods {
+    padding: 12px 20px 24px;
+  }
+}
+
+@media (max-width: 720px) {
+  .legacy-methods {
+    padding: 14px 22px 26px;
+  }
+}

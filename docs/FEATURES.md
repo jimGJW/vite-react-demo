@@ -123,7 +123,7 @@
 | 首页 | 周天星辰大阵 `/` · 关于 `/about` · 控制台 `/dashboard` |
 | 智学馆 | AI 指南 `/ai-guide` · Agent 实验室 `/agent-lab` · React 核心 API `/react-hooks` · 函数图谱 `/functions` · 命令面板 `/command-palette` · 快捷助手 `/assistant-demo` |
 | 阵法 | 阵法总览 `/honghuang` · 一元 `/zhen-yiyuan` · 两仪 `/zhen-liangyi` · 三才 `/zhen-sancai` · 四象 `/zhen-sixiang` · 五行 `/zhen-wuxing` · 六道 `/zhen-liudao` · 七星 `/zhen-qixing` · 八卦 `/zhen-bagua` · 九宫 `/zhen-jiugong` · 周天星斗 `/zhen-xingdou` · 十二都天 `/zhen-dutian` |
-| AI 助手 | ChatBot `/chatbot` · 分享 `/share` · 语音 `/voice` · Agent `/agent` · <span style="color:#e64545">Agent 实验室 `/agent-lab`</span> · <span style="color:#e64545">AI 指南 `/ai-guide`</span> · <span style="color:#e64545">AG-UI `/ag-ui`</span> · <span style="color:#e64545">A2UI `/a2ui`</span> |
+| AI 助手 | ChatBot `/chatbot` · 分享 `/share` · 语音 `/voice` · Agent `/agent` · <span style="color:#e64545">Agent 实验室 `/agent-lab`</span> · <span style="color:#e64545">AI 指南 `/ai-guide`</span> · <span style="color:#e64545">AG-UI `/ag-ui` + 案例对话 `/ag-ui-cases`</span> · <span style="color:#e64545">A2UI `/a2ui` + 案例对话 `/a2ui-cases`</span> |
 | 工具箱 | Kit `/kit` · Studio `/studio` · Templates `/templates` · Utils `/utils` · React 核心 API `/react-hooks` · 扫码 `/scan` · 嵌套预览 `/embed` · 配置表单 `/form-builder` · 主题 `/theme` · SVG 图表 `/charts` · ECharts `/echarts` · 命令面板 `/command-palette` · 通知 `/notify` · 高级表格 `/data-table` · 快捷助手 `/assistant-demo` |
 | 组件对比中心 | AntD 组件库 `/antd` + 6 个对比专题 `/compare-*` |
 | 进阶案例 | 性能实验室 `/perf-lab` · 错误边界 `/error-boundary` · 状态机 `/state-machine` · 浏览器原生能力 `/web-api` |
@@ -283,7 +283,7 @@
 
 ---
 
-### 3.7 <span style="color:#e64545">AG-UI 事件协议（`/ag-ui` → `src/pages/AguiDemo/` + `src/features/agent-ui/`，11/12 新增）</span>
+### 3.7 <span style="color:#e64545">AG-UI 事件协议（`/ag-ui` 知识流程页 + `/ag-ui-cases` 案例对话页 → `src/pages/AguiDemo/`、`src/pages/AguiCasesDemo/` + `src/features/agent-ui/`，11/12 新增）</span>
 
 把「Agent 一次运行」拆成事件流并渲染成界面，是本仓库对 **AG-UI（Agent-User Interaction Protocol）** 的落地实现与教学页：
 
@@ -296,35 +296,77 @@
 - **右栏「事件检查器 + 共享状态」**：七组事件占比条、运行指标（状态 / 事件数 / 工具 / 步骤）、逐条事件表（类型着色 + `+Nms` 时刻）、`STATE_SNAPSHOT`/`STATE_DELTA` 归约后的共享状态与本次补丁标签
 - **产物渲染区**：事件里的 `artifact.render` 描述交给 `ArtifactView` 分发——`chart` 走 `DataView`（图表 ⇄ 表格可切换、可导出 CSV）、`image` 过协议校验后渲染、`markdown` 走 `MarkdownText`（禁裸 HTML），与 A2UI 的富内容组件是同一套实现
 - **真机接入**：`createFetchTransport`（POST + `response.body.getReader()` 增量 SSE 解码，处理跨块截断 / 心跳注释 / 取消）与回放共用同一个 `applyAgUiEvent` 归约器；页面输入框填端点即连
-- **对话式问答（输入 → 事件流）**：控制台下方新增问答面板，三排 chips（5 个精准示例 + 8 个实战案例 + 6 个「随便问」）+ 自由输入；服务端 Agent（`backend/agent/`）做关键词意图路由（渠道营收 / 用户趋势 / 协议概念 / 点单 / 周报），未命中交给 `backend/agent/generalAnswer.js` 基础应答；服务端生成帧表后前端逐帧播放（文本打字机 + 工具卡 + 产物卡）；支持多轮追问（同一段会话贯穿多轮）、暂停 / 继续 / 清空，播放中禁发；默认路径是 `POST /api/agent/run`，切到具体端点则走真 SSE 流式
+- **对话式问答（输入 → 事件流）**：案例对话页 `/ag-ui-cases` 承接原控制台下方的问答面板，三排 chips（5 个精准示例 + 8 个实战案例 + 6 个「随便问」）+ 自由输入；服务端 Agent（`backend/agent/`）做关键词意图路由（渠道营收 / 用户趋势 / 协议概念 / 点单 / 周报），未命中交给 `backend/agent/generalAnswer.js` 基础应答；服务端生成帧表后前端逐帧播放（文本打字机 + 工具卡 + 产物卡）；支持多轮追问（同一段会话贯穿多轮）、暂停 / 继续 / 清空，播放中禁发；默认路径是 `POST /api/agent/run`，切到具体端点则走真 SSE 流式
 - **标识符由后端下发（11/16 补）**：`threadId`（一段会话）/ `runId`（一次运行）/ `surfaceId`（一个界面单元）三个 id 全部由服务端分配并回传 —— 前端挂载时向 `POST /api/agent/session` 要一段会话（本地那份只当「续用请求」的提示，服务端认才复用、不认就换新的），此后每轮原样带回；请求里的 `runId` / `surfaceId` 留空表示「你分配」，前端只收不造。此前前端写死 `threadId: 'thr_chat'`、自造 `run_${n}` / `chat_${n}`，后端只是原样回显 —— 等于前端冒充后端会话，服务端从未登记过任何会话；守卫钉死「前端不许自造这三个 id」
 - **基础应答（11/12 补，任意输入都有回答）**：`generalAnswer.js` 把旧「能力清单兜底」换成一层可复用能力——归一化 / 抽主题词 / 限长 400 字 → 四则运算（手写递归下降解析器，不用 `eval`）→ 10 类问法路由（计算 / 闲聊 / 归因 / 对比 / 决策 / 清单 / 方案 / 解释 / 盘点 / 综合）→ 每类 4 条贴题要点 + 前提边界 + 可继续追问的方向；同一份 `answer` 同时产出 53 帧 AG-UI 事件流与 3 条 A2UI `doc` 消息，纯函数、同输入同结果、不编业务数据；`/general`（或「通用：」）前缀可跳过案例与精准意图强制走它；守卫钉死「空 / 符号 / emoji / 英文 / 超长输入都返回三段正文 + 工具 + 产物 + 界面 / 无旧兜底话术 / 计算含除零与残缺括号 / 帧表闭合 / 界面零悬空 / 确定性与差异性 / 6 句随便问不误命中」
-- **八页签文档**：上手顺序（9 步操作 × 应看到什么 × 对应概念 / 零配置说明 / 接后端三处配置 / 自检 5 条）、协议剖析（事件分组表 30 项 / SSE 样例 / 三个实现坑）、接入配置（前后端契约表 / 三行接线 / Vite 代理 / 鉴权）、最小后端（Express + FastAPI 可直接跑）、富内容与产物（`artifact.render` 约定 / 四种 kind 字段表 / 分发器 / 为什么用 CUSTOM）、实战案例（按真实工单表 + 抄写四条 + 换真后端只换传输）、组件化复用（目录 / 迁移三步 / Vue 适配 / npm 打包 / 验收清单）、与 A2UI 组合（CUSTOM 承载 / 工具结果承载 / 双流）
-- **实战案例库（20 个真实工作场景，AG-UI / A2UI 各 10 个）**：`aguiWorkCases.js` 用紧凑构建器（`say` / `step` / `tool` / `snap` / `patch` / `art` / `hitl` + `timeline` 自动排时间轴）生成 10 份帧表——客服签收未收到 / 运维支付成功率下跌 / 财务差旅报销（HITL + resume 16 帧 + reject 8 帧）/ 会议纪要转待办 / 自然语言取数 / 合同条款审查（HITL）/ PR 代码评审 / 供应链补货决策；页面下方「实战案例库」按岗位分组筛选，点卡片即把该案例塞进控制台作第 6 个场景并自动开演（两页共用 `WorkCaseGallery.jsx`）；守卫钉死「首尾闭合 / 时间轴单调 / 工具参数可拼 JSON / 有 START 必有 RESULT / 挂起型不收 RUN_FINISHED / 岗位分组 ≥ 4」
-- **案例也能进对话（11/12 补）**：`workCaseChat.js` 把 20 个案例接进对话链路——按 `userText` + `keywords` 命中，重绑 `threadId` / `runId`（A2UI 侧重绑 `surfaceId`），对话里说同一句话就出该岗位的完整过程；挂起型案例在对话框里同样真挂起，点「确认并提交」→ `resolve(turnId,'approve')` 把 `resume` 流接在尾部（`reject` 接 `reject` 流），不弹 toast 假装处理；对话栏加第二排「实战案例」chips，案例卡加「在对话中提问」（`chatRequest` 投递口，自动滚到面板）；触发词须具体，泛词（数据 / 帮我）会把通用意图抢走
+- **公司业务场景（11/24 补）：知识库 + 问数同页落地**：案例对话页 `/ag-ui-cases` 对话面板下方新增「业务场景演示」独立卡组（对话式问答置顶，进页面即可提问）——`backend/data/businessCases.js` 为 AG-UI 下发知识库（检索制度 → 核对版本 → 带出处的 Markdown 引用）与问数（识别口径 → 执行查询 → 图表 / 表格同源）两套帧表，前端只把 `catalog.businessCases` 交给纯展示组件 `BusinessDemos.jsx`；每条业务卡既能「回放协议过程」（载入运行台逐帧看工具、状态、产物），也能「在对话中提问」（`userText` 走 `/api/agent/run` 案例层，重绑 `threadId` / `runId`）。问数数据取自 `REVENUE_DATASET` 唯一真源，守卫 `tests/unit/agent-business-demo.test.mjs` 钉死两类场景、帧序、对话命中与 id 重绑
+- **业务场景分类口径（11/24）**：知识库 = 文档出处 / 问数 = 口径与数值 / 流程处置 = 把事办掉；24 个演示场景（4 套业务 + 20 案例）逐项归类写在 `docs/AG-UI-A2UI-CASES.md` 第 0 章，协议形式不改变业务归属
+- **11/24 页面拆分：知识流程页 ↔ 案例对话页**：`/ag-ui` 只保留官网详解、八页签文档与预录事件流回放；对话面板物理迁到 `src/pages/AguiCasesDemo/ChatPanel.jsx`，业务场景卡与实战案例库迁到 `/ag-ui-cases`。案例卡「回放协议过程」带 `?case=<id>` 回流程页，由 `useSearchParams` 在首帧前载入对应脚本；案例页的「在对话中提问」用递增 id 投递给同一套 `useAgUiChat` 链路。路由 / 菜单 / meta 与 SSR 目标都补齐四页，守卫 `tests/unit/cases-page-split.test.mjs` 钉死拆分边界，不新增 i18n 键
+- **八页签文档（留在流程页）**：上手顺序（9 步操作 × 应看到什么 × 对应概念 / 零配置说明 / 接后端三处配置 / 自检 5 条）、协议剖析（事件分组表 30 项 / SSE 样例 / 三个实现坑）、接入配置（前后端契约表 / 三行接线 / Vite 代理 / 鉴权）、最小后端（Express + FastAPI 可直接跑）、富内容与产物（`artifact.render` 约定 / 四种 kind 字段表 / 分发器 / 为什么用 CUSTOM）、实战案例（按真实工单表 + 抄写四条 + 换真后端只换传输）、组件化复用（目录 / 迁移三步 / Vue 适配 / npm 打包 / 验收清单）、与 A2UI 组合（CUSTOM 承载 / 工具结果承载 / 双流）
+- **实战案例库（20 个真实工作场景，AG-UI / A2UI 各 10 个）**：`aguiWorkCases.js` 用紧凑构建器（`say` / `step` / `tool` / `snap` / `patch` / `art` / `hitl` + `timeline` 自动排时间轴）生成 10 份帧表——客服签收未收到 / 运维支付成功率下跌 / 财务差旅报销（HITL + resume 16 帧 + reject 8 帧）/ 会议纪要转待办 / 自然语言取数 / 合同条款审查（HITL）/ PR 代码评审 / 供应链补货决策；页面下方「实战案例库」按岗位分组筛选，点卡片带 `?case=<id>` 回流程页载入该脚本（两页共用 `WorkCaseGallery.jsx`，卡片本身只在案例对话页展示）；守卫钉死「首尾闭合 / 时间轴单调 / 工具参数可拼 JSON / 有 START 必有 RESULT / 挂起型不收 RUN_FINISHED / 岗位分组 ≥ 4」
+- **案例也能进对话（11/12 补，11/24 移至案例对话页）**：`workCaseChat.js` 把 20 个案例接进对话链路——按 `userText` + `keywords` 命中，重绑 `threadId` / `runId`（A2UI 侧重绑 `surfaceId`），对话里说同一句话就出该岗位的完整过程；挂起型案例在对话框里同样真挂起，点「确认并提交」→ `resolve(turnId,'approve')` 把 `resume` 流接在尾部（`reject` 接 `reject` 流），不弹 toast 假装处理；案例对话页的对话栏加第二排「实战案例」chips，案例卡加「在对话中提问」（`chatRequest` 投递口，自动滚到面板）；触发词须具体，泛词（数据 / 帮我）会把通用意图抢走
 - **守卫**：`tests/unit/agent-ui.test.mjs` 45 项（含问答与基础应答：意图命中 / 帧序单调 / 文本分片可还原 / 工具参数拼接 / A2UI 消息无悬空引用 / 一份答案两种协议数据同源 / 任意输入都有结构化回答）——事件按 id 归并（交错不串台）、工具参数分片成合法 JSON、RFC 6902 补丁与失败跳过、未知事件只计数、SSE 跨块解码与编解码往返、`RunAgentInput` 形状、场景时间轴单调且首帧必为 `RUN_STARTED`、图表规格收口 / option 结构 / 表格同源、富内容产物三种 kind 齐备且可序列化
+- **会话工作台（11/25 补，两个案例页共用）**：把「一次性演示」升级成真实聊天产品的形态 —— 左侧会话栏（新建对话 / 历史列表 / 切换 / 重命名 / 删除 / 查看完整记录）+ 右侧对话区，AG-UI 与 A2UI 两页共用 `frontend/views/ConversationSidebar.jsx`（纯展示组件）与 `frontend/hooks/useConversations.js`（状态与取数），侧栏数据全部来自新增的会话中心端点 `mock://agent/sessions`（`action: 'list' | 'history' | 'rename' | 'delete'`），前端不自己攒会话内容
+- **多会话与持久化（11/25 补）**：`backend/agent/session.js` 会话记录升级为「标题 + 轮次历史 + 更新时间」，标题由**首句用户输入**推导（真项目是 LLM 摘要）、每轮记「问了什么 / 答了什么 / 命中哪层 / 走哪个案例」；新增 `backend/agent/sessionStore.js` 落盘层（真项目是 DB / Redis，本仓库用 localStorage，键名按 scope 分开），所以**刷新页面后历史会话仍在**；切换会话时前端只做两件事——把服务端给的 id 原样带回 + 清掉旧界面的轮次（旧对话属于旧会话，不该留在新会话上方）
+- **上下文继承（11/25 补）**：新增 `backend/agent/context.js`，用「指代式追问 → 沿用上一轮意图」的规则演多轮上下文 —— 第一轮问「上月各渠道营收怎么样？」、第二轮问「那上个月呢」，第二轮回接回营收意图并带上同一份服务端数据，界面画「承接 · 渠道营收」提示条并回显上一轮问句；三条边界缺一不可（**本轮直命中用自己的不继承** / **超过 14 字当新问题** / **只有带指代标记才算追问**），否则「退款率是多少」会被误当成对营收的追问；判定放在后端，因为「什么算追问」是业务判断，放前端等于让客户端决定路由
+- **聊天产品化 UI（11/25 补，两个案例页共用）**：把「满屏 Tag 的演示面板」改成真实聊天产品的骨架 —— 新增 `frontend/views/chat/` 四个件（`ChatShell` 窗口外壳 / `ChatBubble` 消息气泡 / `ChatComposer` 底部输入区 / `ChatSuggestions` 空状态引导卡）+ `chat-shell.scss` 视觉层。六处关键改动：**① 消息气泡化**（用户右对齐主色底白字、助手左对齐白底带头像，工具调用 / 人工确认 / 产物收进气泡内部成为「附件」而非并列块）；**② 窗口三段式**（固定头部 + 独立滚动的消息区 + 固定底部输入区，Enter 发送 / Shift+Enter 换行 / 空内容不发）；**③ 示例问题收进引导卡且只在空状态出现**（原来一屏几十个彩色 Tag 盖过主交互位）；**④ 调试控件收进「开发者选项」Popover**（端点选择器与 console 开关不再占主视觉）；**⑤ 侧栏补齐产品要件**（标题栏 + 会话数 + 搜索框 + 按时间分组）；**⑥ A2UI 改成真正的多轮对话流**（此前只有「当前轮」一块 surface、历史退化成一行标签，现在每轮各自归约成独立 store，消息流里能一路翻看每块生成的界面）。配色一律走 `--c-*` 主题变量（暗色自动跟随），守卫 `tests/unit/agent-chat-ui.test.mjs` 10 项钉死骨架、行为与「旧写法不许复活」
+- **时间语义在后端（11/25 补）**：会话列表新增 `bucket`（today / yesterday / earlier）与 `timeLabel` 字段，由 `backend/agent/session.js` 的 `describeSessionTime` 算好后下发 —— 「今天」的边界由服务端时区决定（跨时区场景前端算不准），且前端渲染期不碰 `Date.now()`（react-hooks v7 纯度规则）；侧栏只按 `bucket` 归堆、把 `timeLabel` 显示出来
+- **会话链路同源（11/25 补，修「新建以后历史里没有记录」）**：一段对话要过**三个**请求（申请会话发 `threadId` / 推理记这一轮 / 列历史按 `threadId` 查），`threadId` 是它们唯一的关联键 —— **三者必须落在同一个后端**。此前是每个请求各自探测各自降级，于是真后端在线时出现「申请与推理走 back-AI、列历史 404 后降级到项目内 mock」，两套独立会话表按 `threadId` 对不上，历史列表永远是空的；且 `health 200` 只说明服务活着、不说明它实现了会话中心（back-AI 早期只有 session 与 run，**11/26 已补会话中心，见下**）。改法：`frontend/client/backendStatus.js` 新增 `probeSessionCenter()`（判据是**真的返回会话数组**，不是随便一个 200）与 `probeAgentChain()`（整条链路一次决策：真后端当不了会话中心则三项全走项目内 mock），同时删掉 `sessionClient.send()` 里制造错配的「单请求降级」—— 端点从一开始就该自洽
+- **列表跟着对话走（11/25 补）**：会话的标题与轮次数都是**服务端**算的（首句推导标题、每轮记一条历史），一轮问答结束后服务端会话表已变而前端列表还是旧的 —— 侧栏那条会一直停在「新对话 / 0 轮」。改法：`useAgUiChat.ask()` 增加 `onSettled` 回调（本轮落定即调）、`useConversations` 增加 `markDirty()`（重新拉列表）、`useAgUiChat.reset()` 改为返回 Promise（**新建对话要等后端真发下 id 再刷列表**，否则新会话在服务端登记好之前列表里看不到它）
+- **开发者选项加「试试这样问」整套（11/25 补）**：新增 `frontend/views/chat/ChatDevPanel.jsx` —— 预置问题原来只在**空状态**的建议卡里，一开对话就再也点不到。现在**三组全放进去**（示例问题 / 实战案例 / 随便问），带搜索框，对话进行中也能随时调起任意一条；与引导卡**共用同一份 `suggestionGroups`**，两边分类天然一致（不会出现「这边有分类那边没有」的割裂感）。归一化逻辑抽到 `chatPresets.js`（`normalizePresetGroups` / `filterPresetGroups`）—— 条目有两种形态（字符串 / 案例对象），引导卡显示**完整问句**、开发者选项显示**短标题**（浮层窄），提问都用完整问句
+- **历史回填（11/25 补）**：切回历史会话时消息区曾是空的（只有抽屉能看到一行摘要）。现在切回时 `loadHistory` 取回那场对话，用 `frontend/views/chat/ChatHistoryTurn.jsx` 渲染成**和实时对话一样的气泡**（用户问句在右、答复在左、工具/产物/界面作为内嵌卡片，标「历史记录」）；发新问题时清空回填，让位给新一轮
+- **历史存完整内容（11/25 补）**：会话历史以前每轮只存 `answer.text[0]`（第一段摘要），回看时几乎等于空白。现在后端 `appendTurn` 额外存 `answerText`（完整正文分段）、`tool`（工具调用）、`artifacts`（产物清单）、`surface`（A2UI 界面摘要）、`decision`（HITL 决策）；且 **HITL 续跑也记进历史**（`resumeAgent` 从「只记首轮」改为补记一条 `layer: 'resume'` 的轮次，回看时能看到当时点了哪个按钮、Agent 回了什么）
+- **探测不再产生 404（11/25 补，11/26 后端已补齐）**：`probeSessionCenter()` 原先直接 POST `/agent/sessions` 问「你能不能列会话」，而当时的 back-AI 确实没实现会话中心 —— 那个 404 每 10 秒出现一次（探测缓存周期），在浏览器 Network 面板里像页面在报错。改成**两步**：先 GET 端点清单（永远 200）看有没有会话相关端点，没有就直接判定「不能」，**一个 404 都不产生**；清单里有才打真实列表请求确认。11/26 `back-AI/app/routers/agent.py` 注册 `POST /agent/sessions`（list / history / rename / delete），`catalog.py` 声明该端点，`app/db.py` 用 SQLite 落盘；实测 `probeAgentChain=true`、`resolveEndpoint` 返回真实 `/api/back-ai/agent/run`，AG-UI / A2UI 全链路走真后端。数据库路径可用 `BACK_AI_DB_PATH` 覆盖（工作区沙箱下写不了 `/Users/Shared` 时的解决办法）
+- **真实天气工具（11/26 补）**：天气问法不再落进 `general` 盘点模板。back-AI 新增 `app/weather_tool.py`（Open-Meteo geocoding + forecast，系统 CA 显式加载、TTL 缓存、失败统一 `status=unavailable`）与 `app/weather_answer.py`（`detect_weather_command` 识别「今天天气怎么样 / 北京天气 / 上海气温」并排除「天气接口怎么设计」这类方案问题）；`run_agent()` 在案例/意图路由前先走 weather 分支，`post /agent/run` body 可带 `location` / `city`（请求体优先，缺省 `WEATHER_DEFAULT_CITY=北京`）。数值全部来自 `tool.result`，正文标注数据源、观测时间和获取时间；失败直接说「数据源不可用，未生成虚构数值」，`followups=[]` 关掉不贴切的通用动作。现有 `agui_encoder.py` 自动产出 `TOOL_CALL_START/ARGS/END/RESULT`，`db.record_turn` 把完整正文与工具结果写入历史。守卫：后端 `tests/test_weather.py` 6 条（含失败不伪造），前端 `agent-conversation-client.test.mjs` 13 条源码齐备断言；端到端实测北京/上海/方案反问/历史回填/AG-UI 工具帧全过。
+- **产品级交互（11/25 补）**：① 助手气泡可复制（悬停显形）；② 侧栏会话项显示轮次数 + 时间；③ Cmd/Ctrl+K 聚焦搜索、Esc 关闭抽屉；④ 消息流离开底部时出现「回到底部」悬浮按钮；⑤ **修掉一个真 bug** —— 同一个 `ref` 同时挂在 ChatShell 的 body 与内容层 div 上，内层会覆盖外层，「跟随到底部」实际从未生效
+- **历史可复制 + 显示选项（11/26 补）**：用户提出「历史提问要能复制，多余解释与 surface 要能选择隐藏」。① 新增 `frontend/views/chat/CopyableText.jsx`，AG-UI / A2UI 历史抽屉里的「问 / 答」逐条可复制；两页的历史回填气泡与实时用户提问也开复制，历史答复可导出 Markdown；`/msiq` 会话标题与用户提问同样可复制。② 两页头部新增「显示选项」Popover，用三个独立开关分别控制**处理过程 / 技术解释 / surface 标识**：上下文继承提示与协议不匹配说明收进「技术解释」，A2UI 原始消息 JSONL、threadId、surfaceId 收进「surface」，三者默认全关，真实产品只给结果。③ `/msiq` 同步三开关；「后续动作（闭环）」改成用户语言「接下来可以做」。守卫 `agent-chat-ui.test.mjs` 22 条、`msiq-client.test.mjs` 13 条；全量 1389/1389、SSR、build 全过。未新增任何 i18n 键。
+- **闭环补全（11/26 补，五处断点）**：优化完视觉后用户指出「仍不能形成完美闭环」——
+  拿真实输入跑一遍端到端，测出五个断点，逐一修掉：
+  ① **案例层 `answer.text` 是空的**（致命）：案例正文原本只存在于事件流的 `TEXT_MESSAGE_CONTENT` delta 里，
+  `answer` 里没放正文 → **远程轮次**（真后端直接回 answer，没有事件流可归约）、
+  **历史回填**（history 的 `answerText` 来自 `answer.text`）、任何按 `answer.text` 取正文的地方
+  全部拿到**空气泡**。修：新增 `extractCaseText` / `extractCaseTextFromMessages`
+  （A2UI 的正文在 `dataModelUpdate.contents[].valueMap[].valueString` 里，也要认），在
+  `buildAguiCaseTurn` / `buildA2uiCaseTurn` 里把正文聚合进 `answer.text`；
+  ② **工具调用结果被误当成「过程」收起来了**（11/26 修正 11/25 的判断）：工具返回的是
+  Agent 查到的**真实数据**（如「杭州 · 6 张票据 · 合计 ¥2,860」），藏起来等于用户看不到
+  Agent 到底查出了什么 —— 那正是他要的答案。现在 TOOL 归回「关键数据」始终显示（原始 JSON
+  转成人话摘要 `summarizeToolResult`），只把「调用参数原文」收进开关；
+  ③ **后续动作是固定 5 个，假闭环**：问一句「今天天气怎么样」也给「确认执行 / 暂存草稿 /
+  取消本次」。现在 `buildFollowups` 按层分化 —— 案例层（有预录剧本）给全套执行类动作、
+  意图层给查看类（查看详情 / 换一版 / 复制）、**通用问答不给动作**（宁可没有，
+  也不要给一个点下去只会装死的按钮）；
+  ④ **没有「处理中」状态**：点发送到出结果之间是空气泡，用户以为按钮没点上。
+  现在 `ChatBubble` 加 `typing`（跳动点 + `aria-live`），文案从**真实事件**读
+  （`describeWorking`：当前步骤名 / 正在调的工具），不是编的；
+  ⑤ **结果带不走**：只有复制纯文本。现在加「导出」按钮，导出为 `.md` 文件。
+  端到端实测：提问 → 有答复 → HITL 挂起 → 确认执行拿到 16 帧回执 → 历史 2 轮都有正文
+- **页面收敛（11/26 补）**：案例页之前「信息全铺」—— 引导卡 23 条建议 + 原语图谱 23 张卡 + 大页头，AG-UI 页 199 个可见文本、A2UI 页 404 个，输入框被顶到屏幕外。四项收敛：① **引导卡每组只露 4 条**（其余收进「展开全部 N 条」，真实产品只给 4~6 个建议，多了就不是引导是列表）；② **案例条目显示短标题**（「客服 · 签收未收到」而不是完整问句，全文留给悬停提示）；③ **案例库卡片折叠**（默认 6 张 + 「展开更多 N 个案例」）；④ **案例页页头紧凑化**（缩小内外边距、描述最多两行，让对话区成为首屏主角）。结果：AG-UI 199 → **142**（-29%）、A2UI 404 → **190**（-53%）
 
-### 3.8 <span style="color:#e64545">A2UI 声明式界面（`/a2ui` → `src/pages/A2uiDemo/` + `src/features/agent-ui/`，11/12 新增）</span>
+### 3.8 <span style="color:#e64545">A2UI 声明式界面（`/a2ui` 知识流程页 + `/a2ui-cases` 案例对话页 → `src/pages/A2uiDemo/`、`src/pages/A2uiCasesDemo/` + `src/features/agent-ui/`，11/12 新增）</span>
 
 Agent 只发 JSON、客户端用**白名单组件**渲染，是本仓库对 **A2UI（Agent to UI）** 的渲染器实现与教学页：
 
 - **五份消息脚本**（`a2uiScenarios.js`）：咖啡点单（骨架 → 表单 → 数据分三批下发 + 提交后增量出结果卡）、审批表单（日期 / 单选 / 布尔同意 + 双动作回传后替换按钮区）、运行看板（`List` + `template` 按数组重复渲染 + 自定义 `Progress`；末尾故意下发未登记的 `Iframe` 演示白名单拦截）、经营分析（`Markdown` 结论 + `DataView` 图表 ⇄ 表格切换 + 导出 CSV + 增量补脚注）、图文内容（内联 SVG 封面 + Markdown 长文 + `List` 模板标签 + 「复制文案 / 换一版」动作，换版只改数据不重发结构）
 - **渐进渲染演示**：逐条播放 / 上一条 / 下一条 / 跳到末尾 / 0.5–2× 倍速；右栏消息流每行带教学注解、可点击跳转，并显示当前消息原始 JSON
 - **真实交互闭环**：改输入框 / 拖滑块 / 点按钮都会记入「客户端 → Agent 动作日志」，界面变化来自 `updateDataModel` + `updateSurface` 增量消息；字段编辑为本地 dataModel 更新（对应 `sendDataModel` 语义）；`copy_text` 为纯端侧动作（调 `copyText` 不往返后端）
-- **对话式生成（输入 → 界面）**：预览卡下方新增生成面板，输入一句话（或点三排 chips 之一），Agent 现场决定界面组件并拼出一个新 surface（`metric` 数据看板 / `form` 表单 / `doc` 图文三种形态）；**任意输入**都由基础应答产出完整 `doc` 界面（标题 / Markdown 提纲 / 标签 / 动作），不会退回「暂无可用组件」；每次提问由服务端分配一个新的 `surfaceId`、历史界面用 chip 切回、本轮消息 JSONL 可展开查看；动作回传记入日志，`copy_text` 仍走端侧
+- **对话式生成（输入 → 界面）**：案例对话页 `/a2ui-cases` 的生成面板置顶（hero 之后、案例卡之前），输入一句话（或点三排 chips 之一），Agent 现场决定界面组件并拼出一个新 surface（`metric` 数据看板 / `form` 表单 / `doc` 图文三种形态）；**任意输入**都由基础应答产出完整 `doc` 界面（标题 / Markdown 提纲 / 标签 / 动作），不会退回「暂无可用组件」；每次提问由服务端分配一个新的 `surfaceId`、历史界面用 chip 切回、本轮消息 JSONL 可展开查看；动作回传记入日志，`copy_text` 仍走端侧
 - **标识符由后端下发（11/16 补，两页共用）**：`threadId`（一段会话）/ `runId`（一次运行）/ `surfaceId`（一个界面单元）三个 id 全部由服务端分配并回传（详见 3.7 同名条目）。A2UI 侧尤其关键：`surfaceId` 决定一个界面实例是谁，续跑的增量消息必须**沿用同一个**（服务端认得就复用，认不出才换新的并回传）；前端此前自造 `chat_${n}`，会让增量消息打到不存在的 surface 上被静默丢弃。
 - **组件目录即许可表**：`a2uiCatalog.js` 登记 20 个组件（`Tag` / `Progress` / `Chart` / `DataView` / `DataTable` / `Markdown` 六个自定义），渲染器三条硬规则——未登记类型降级占位、`isSafeUrl` 只放 http/https/data:image、递归深度上限 24
 - **富内容渲染**：`chartSpec.js` 把一份 `categories + series` 同时转成 ECharts option 与表格列 / 行（分类截 24、系列截 6、非数值兜 0），`DataView` 在图表 / 表格间切换并导出带 BOM 的 CSV（Excel 直接打开），`MarkdownText` 用 react-markdown 禁裸 HTML + `useDeferredValue` 降解析优先级
 - **两代信封统一**：`a2uiMessages.js` 把 v0.8（`beginRendering` / `surfaceUpdate` / `dataModelUpdate`）与 v0.9（`createSurface` / `updateComponents` / `updateDataModel`）归约成同一内部结构，换版本不改渲染器；`dataModelUpdate` 按**深合并**处理（写成替换会让表单其它字段消失）
-- **七页签文档**：上手顺序（9 步操作 × 应看到什么 × 对应概念 / 零配置说明 / 接后端三件事 / 自检 5 条）、协议模型（四概念 / 三消息成型 / 与生成 HTML 对比 / 版本差异表）、渲染器配置（四步渲染 / 最小接线 / props 表 / 加自定义组件 / template）、图表与图文（四个富内容组件 / 数据形状 / 声明写法 / 端侧切换与导出 / 图片与文案安全边界）、实战案例（8 个业务界面的组件清单 + 三段可复制写法 + 抄前三件事）、组件复用（4 文件职责 / 换 Element Plus 映射表 / 非 React 场景 / 与 AG-UI 组合）、安全边界（六类攻击面与挡法 + 三行防线 + 上线六检）
+- **公司业务场景（11/24 补）：同页知识库 + 问数**：案例对话页 `/a2ui-cases` 新增与 AG-UI 对齐的「业务场景演示」卡组；`backend/data/businessCases.js` 下发两套 A2UI 消息脚本——知识库卡用 Markdown 结论 + 引用列表 + 「展开条款」动作（增量只补数据与新组件），问数看板用 `DataView` 一份数据同时出图表 / 表格，「只看上周」动作只回数据更新、不重发组件树；`surfaceId` 由服务端分配，续跑动作随 `output:'resume'` 回到同一 surface。前端仅复用 `BusinessDemos.jsx` 与既有 `A2uiSurface`，零业务数据、零组件白名单改动；守卫 `tests/unit/agent-business-demo.test.mjs` 钉死首条建 surface、零悬空引用、动作有回复与身份重绑
+- **业务场景分类口径（11/24）**：两套业务场景分别归入知识库与问数；看板类案例（OKR / 库存健康 / 风控预警）按「数据为主、界面为呈现层」归问数，表单审批类归流程处置，完整分类表见 `docs/AG-UI-A2UI-CASES.md` 第 0 章
+- **11/24 页面拆分：知识流程页 ↔ 案例对话页**：`/a2ui` 只保留官网详解、七页签文档与消息流逐帧回放；对话面板物理迁到 `src/pages/A2uiCasesDemo/ChatPanel.jsx`，业务场景卡、实战案例库与 20+3 份原语图谱迁到 `/a2ui-cases`。案例卡「回放协议过程」带 `?case=<id>` 回流程页，由 `useSearchParams` 载入对应脚本；原语图谱是零件教学脚本，案例页不给「在对话中提问」以免误命中业务意图。两页继续共用 `A2uiSurface` 与后端下发的 `surfaceId`，守卫 `tests/unit/cases-page-split.test.mjs` 钉死拆分边界
+- **七页签文档（留在流程页）**：上手顺序（9 步操作 × 应看到什么 × 对应概念 / 零配置说明 / 接后端三件事 / 自检 5 条）、协议模型（四概念 / 三消息成型 / 与生成 HTML 对比 / 版本差异表）、渲染器配置（四步渲染 / 最小接线 / props 表 / 加自定义组件 / template）、图表与图文（四个富内容组件 / 数据形状 / 声明写法 / 端侧切换与导出 / 图片与文案安全边界）、实战案例（8 个业务界面的组件清单 + 三段可复制写法 + 抄前三件事）、组件复用（4 文件职责 / 换 Element Plus 映射表 / 非 React 场景 / 与 AG-UI 组合）、安全边界（六类攻击面与挡法 + 三行防线 + 上线六检）
 - **实战案例库（8 个业务界面）**：`a2uiWorkCases.js` 覆盖差旅报销填报 / 采购申请审批 / 季度 OKR 看板 / 候选人对比 / 库存健康看板 / 客服建议回复 / 活动图文 / 新人入职清单，刻意把白名单里的交互件（`TextField` / `MultipleChoice` / `CheckBox` / `DateTimeInput` / `Button` / `Progress` / `DataTable` / `DataView` / `Image`）各用一遍；守卫钉死「首条必为 createSurface / 零悬空引用 / replies 的动作名必有同名按钮 / 控件覆盖度」，并顺带修正 `Tag` 与 `Progress` 的 `tone` 支持 `{ path }` 绑定（template 里每行状态色不同，官方 catalog 无此项）
-- **案例也能进对话 + 按钮真回消息（11/12 补）**：对话栏加第二排「实战案例」chips，说一句或点一下即现场生成该岗位界面（每轮 `surfaceId` 由服务端分配并重绑，历史轮次互不覆盖）；点「提交审批」不再只弹提示——`continueA2uiCase(caseId, actionName, surfaceId)` 取 `replies` 增量消息（**必须连 `surfaceId` 一起重绑**，否则打到不存在的 surface 上被静默丢弃），界面当场变「已提交 · EXP-77121」，这就是「结构只发一次、之后只改数据」的现场
-- **基础应答也长界面（11/12 补）**：第三排「随便问（基础应答）」chips 与 AG-UI 页共用同一组 6 句；任意一句话经服务端 `backend/agent/generalAnswer.js` 产出 `doc` 界面（标题 / 4 条要点提纲 / `#问法` 标签 / 「复制回答」「换个角度」动作），`/general` 前缀可强制跳过案例与精准意图；守卫钉死「surface 可渲染 / 零悬空引用 / 无空态占位」，接真 LLM 时只换「框架填充」不换消息结构
+- **案例也能进对话 + 按钮真回消息（11/12 补，11/24 移至案例对话页）**：案例对话页的对话栏加第二排「实战案例」chips，说一句或点一下即现场生成该岗位界面（每轮 `surfaceId` 由服务端分配并重绑，历史轮次互不覆盖）；点「提交审批」不再只弹提示——`continueA2uiCase(caseId, actionName, surfaceId)` 取 `replies` 增量消息（**必须连 `surfaceId` 一起重绑**，否则打到不存在的 surface 上被静默丢弃），界面当场变「已提交 · EXP-77121」，这就是「结构只发一次、之后只改数据」的现场
+- **基础应答也长界面（11/12 补）**：案例对话页第三排「随便问（基础应答）」chips 与 AG-UI 案例对话页共用同一组 6 句；任意一句话经服务端 `backend/agent/generalAnswer.js` 产出 `doc` 界面（标题 / 4 条要点提纲 / `#问法` 标签 / 「复制回答」「换个角度」动作），`/general` 前缀可强制跳过案例与精准意图；守卫钉死「surface 可渲染 / 零悬空引用 / 无空态占位」，接真 LLM 时只换「框架填充」不换消息结构
 - **前后端物理分层（11/12 重构）**：`src/features/agent-ui/` 按进程边界拆为 `frontend/`（protocol / client / hooks / views）、`backend/`（data / agent / transport）、`shared/`（encoder / hydration / runtime / bootstrap）；页面内容（示例问题 / 案例库 / 场景脚本 / 文档示例 / 端点清单）由 `GET /api/catalog` 下发，答案与界面消息由 `POST /api/agent/run` 返回，按钮与 HITL 增量由 `output:'resume'` 补发；前端零业务数据、零关键词表、零回复模板，`backend/` 与 `frontend/` 互不 import，唯一跨界的 `shared/bootstrap.js` 只做运行时装配（依赖注入槽位 `shared/runtime.js`）；守卫 `tests/unit/agent-boundary.test.mjs` 现 20 条（静态边界 15 + 动态端到端 5）；详见 `docs/AG-UI-A2UI-LAYERS.md`
 - **分层学习注意点 + 4 个业务场景（11/13）**：新增 `docs/AG-UI-A2UI-LEARNING.md`（现前端 10 条 / 后端 8 条 / 契约 4 条，均与源码注释编号互相校验，注册为 `/ai-guide` 第 9 份文档、10 语种现 40 键）；`backend/data/datasets.js` 新增退款 / 发布 / 排班 / 风控 4 份数据集与 `BUSINESS_DOMAINS`，新增 `mock://data/ops` 端点（现端点总数 23，含会话申请端点）、`refund` / `release` 两类精准意图（共 7 类）、`case-refund` / `case-release` / `case-schedule` / `case-risk` 四个实战案例（16 → 20），案例数字全部从数据集派生；文档页业务域映射表由 `GET /api/catalog` 的 `domains` 下发；守卫 `tests/unit/agent-learning.test.mjs` 10 条
 - **长文档**：`docs/AG-UI-A2UI-GUIDE.md`（17 章：富内容、AG-UI × A2UI 结合方案、**交互式问答（一条输入的四步流水线 / answer 形状 / 帧序表 / 三 id 语义 / 四条入口 / §11.7 基础应答：6 项能力表 + 路由优先级 + 四条纪律）**、**页面怎么用（两个页面各 12 步操作顺序 / 三处配置 / 环境开关 / 迁移 8 步 / 自检判据）**、**实战案例库（16 个场景的清单 / 骨架顺序 / 抄写四步 / 七个刻意的取舍 / 案例进对话的四条实现要点）**、**模块地图（27 个文件逐个说明）**），另有配套 `docs/AG-UI-A2UI-CASES.md` 案例手册（20 个场景）（新增「五、没命中案例也不会冷场」）与 `docs/AG-UI-A2UI-LAYERS.md` 前后端分层说明，均已注册进 `/ai-guide` 文档中心
 - **会话 id 真正由后端下发 + 会话全链路案例文档（11/16）**：`threadId`（一段会话）/ `runId`（一次运行）/ `surfaceId`（一个界面单元）三个 id 全部改为服务端分配 —— 新增 `backend/agent/session.js`（会话登记簿 + 分配器，TTL 30 分钟）、`frontend/client/sessionClient.js`（`POST mock://agent/session`，body 与 `X-Agent-Thread` 响应头双写）、`frontend/hooks/useAgentThread.js`（挂载即申请、`adoptThread` 用服务端权威值覆盖本地、失败兜底 `thr_local_*`）；前端原先写死 `threadId: 'thr_chat'`、自造 `run_${n}` / `chat_${n}` 的写法全部清除（守卫 `tests/unit/agent-boundary.test.mjs` 新增「前端不许自造标识符」一条，现 20 条）；**归属域 scope 前后端双防线**（本地存储按 scope 分键 `agent-ui-thread-id:<scope>` + 服务端复用时校验 `session.scope`，不符即换新）；新增 `docs/AG-UI-A2UI-SESSION-CASE.md`（`/ai-guide` 第 11 份，10 语种键现 40 键）：把「进页面拿内容 → 申请会话 → 提问调接口 → 展示内容 → 追问 → 刷新沿用原 id → 原 id 失效换新 → HITL 续跑 → 跨域拒绝」T0-T9 每一步的真实请求体 / 响应体 / 控制台输出 / 代码位置写死，并附症状对照表与换真后端契约；守卫 `tests/unit/agent-mock.test.mjs` 新增「归属域不符即换新」与「案例文档数字与后端实测一致」两条（现 18 条）
-- **原语图谱：20 种原件各一份案例 + 3 份混合（11/16）**：新增 `backend/data/workCases/a2uiPrimitiveCases.js`——把渲染器 `switch (node.type)` 的 20 种原件逐个写成聚焦案例（`prim-<type>`，三帧结构 + 教学注解），再加复合表单（10 种）/ 运营看板（11 种）/ 图文回复（9 种）三份混合，合集覆盖全部 20 种；与业务案例 10 个刻意分开（业务案例只用 17 种是设计约束，教学案例补满 20 种），经 `catalogs.a2ui.primitiveCases` 下发，`/a2ui` 底部独立卡片区展示（复用 `WorkCaseGallery`，新增可选 `titleKey`/`descKey`），不给「在对话中提问」避免抢业务命中；守卫 `tests/unit/agent-primitives.test.mjs` 5 组（读渲染器源码比对 20 种 case / 混合 ≤12 种且并集覆盖 20 / 三帧结构合法无悬空 / 触发词 / 目录下发），全量 763/763
+- **原语图谱：20 种原件各一份案例 + 3 份混合（11/16）**：新增 `backend/data/workCases/a2uiPrimitiveCases.js`——把渲染器 `switch (node.type)` 的 20 种原件逐个写成聚焦案例（`prim-<type>`，三帧结构 + 教学注解），再加复合表单（10 种）/ 运营看板（11 种）/ 图文回复（9 种）三份混合，合集覆盖全部 20 种；与业务案例 10 个刻意分开（业务案例只用 17 种是设计约束，教学案例补满 20 种），经 `catalogs.a2ui.primitiveCases` 下发，`/a2ui-cases` 独立卡片区展示（复用 `WorkCaseGallery`，新增可选 `titleKey`/`descKey`），不给「在对话中提问」避免抢业务命中；守卫 `tests/unit/agent-primitives.test.mjs` 5 组（读渲染器源码比对 20 种 case / 混合 ≤12 种且并集覆盖 20 / 三帧结构合法无悬空 / 触发词 / 目录下发），全量 763/763
 - **导航与文档中心分组（11/16）**：侧边栏新增「AI Agent 实验场」组（排在智学馆下），三个演示页 + 可展开的「指南文档」子菜单（7 份协议专属文档，通用 AI 指南仍留智学馆，不重复）；`/ai-guide` 顶部切换器改**两级**——一级选「通用 / AG-UI·A2UI」分类（弱化、不吸顶），二级才选具体文档（唯一吸顶），URL `?doc=` 仍是定位真源；选中态递归收集嵌套子菜单 key，`?doc=` 直达也高亮；新增 `/ai-guide` 第 11 份文档（会话全链路案例）与 2 个 i18n 键
 - **历史脏数据收口 + 例句也走接口（11/16 收尾）**：`intents.js` 导出 `analyzePair()`，`backend/data/content.js`、`scenarios/a2uiScenarios.js`、`catalog.js` 的文档示例统一从 `REVENUE_DATASET` / `REFUND_DATASET` 派生，清掉「41.2 万 / +3.5% / 5200 / +8.4%」这类互相矛盾的旧副本；点单表单的商品、杯型、默认值与提交文案改为 `answer.ui` 下发，`shared/encoder.js` 只读 `ui.*`；五个 client 共用 `frontend/client/mockUrl.js` 的 `isMockUrl()`（FE-10），不再各写一份 mock 判定；两页输入框例句改为 `catalog.inputPlaceholder`（由后端意图表派生，页面只拼「试着问 / 试着说」这个 UI 前缀）；`docs/A2UI-FRONTEND-DATA-FLOW.md` 的报文示例同步为「先申请会话 → `runId` / `surfaceId` 留空 → 服务端回传权威 id」。守卫 `tests/unit/agent-boundary.test.mjs` 增至 17 条，后又增至 20 条（新增输入框例句来源、mock 判定唯一、shared 无业务事实、三 id 不自造四组），学习手册与分层说明的计数同步；全量 763/763
 
@@ -362,6 +404,22 @@ ReAct（推理+行动）单智能体模式接入演示，适合需要工具调�
 - **前后端分层**：后端 Python FastAPI 提供 `/api/react-agent/catalog` / `/session` / `/run`（SSE 流式）；前端只走 fetch/SSE，不 import 任何 Python 代码
 - **知识点**：推理模型（ReAct 思考→行动→观察） / 工具体系（Function Calling / 工具集） / 多智能体（通常为单智能体） / 人机协作（依赖具体实现） / 持久化（SQLite / JSON 轻量）
 - **部署**：本地 `uvicorn main:app --port 8002` + 前端 Vite :5173，Vite proxy 代理 `/api/react-agent/*`
+
+---
+
+### 3.12 <span style="color:#0958d9">Microsoft IQ 接入演示（`/msiq` → `src/pages/MsiqDemo/`，11/20 新增）</span>
+
+微软企业上下文智能层接入演示，与前三个 Agent 框架同构（左侧七模块 + 底部流式调试区）。**Microsoft IQ 不是 Agent 框架**：它是 Ignite 2025 提出、Build 2026 GA 的企业上下文平台，让 Agent 继承统一、权限感知、可治理的企业 IQ，本身不定义推理循环。
+
+- **核心定位**：Work IQ（人怎么工作）/ Fabric IQ（业务怎么运转）/ Foundry IQ（知识怎么复用）/ Web IQ（外部在发生什么）四层；最小权限原则，Agent 只消费需要的层
+- **官方能力 / 事件 / 模块**：agentic retrieval（规划→并行子查询→语义重排→带引用答案）、本体 / 语义模型、Entra Agent ID（OBO + MSAL）、MCP 细粒度策略、Business Plugin 复用、Work IQ Listen 事件订阅 / 实时会议上下文 / 人工审批；文档六模块逐项讲清
+- **前后端分层**：统一后端 back-AI（`:8100`，`app/routers/agent_multi.py` 为四个框架前缀注册 catalog / session / run（SSE）mock；仓库内 `agentscope-backend/main.py` 同构路由仅作 `:8000` 独立调试备选）；前端只走 fetch/SSE，零业务数据
+- **部署**：本地 back-AI `:8100` + 前端 Vite `:5173`，Vite proxy 代理 `/api/msiq/*`；真接入走 Microsoft 365 Agents SDK + Entra Agent ID + OpenTelemetry
+- **真链路闭环与补全（11/26）**：后端新增 `/api/msiq/*` 后按最新契约对齐前端。新建 `src/pages/MsiqDemo/msiqClient.js` 作为唯一接入层——目录从后端下发（后端源码原有 6 项，缺的官网详解由本地补齐并在页头披露数量；源码已补 `official`，**11/26 后端重启后实测目录 7 项、本地补项 0**，页头自动显示「后端目录已同步」）、`threadId` / `surfaceId` 只认后端下发且提问原样带回、SSE 按帧解析（`thinking` / `tool_call` 归过程，`text_delta` 归正文，`done` 收尾）再逐字渲染；页面默认只显示回答，眼睛图标展开推理过程，失败显示可重试错误且**不伪造模拟回答**。随后补全产品化交互：空状态四条引导问题、历史会话列表（后端发 id + localStorage 留存，切回时用原 id 续聊）、Markdown 导出与复制全部；新增 `src/pages/MsiqDemo/msiqHistory.js` 负责消息清洗、标题推导、最近排前与坏 JSON 容错，渲染期不读 localStorage（恢复走 useState initializer，避免 effect 同步 setState）。统一后端 `agent_multi.py` 与仓库内 mock `content.py` 均已补入 `official` 模块。守卫 `tests/unit/msiq-client.test.mjs` 12 条钉死分片解析、目录合并与补齐、会话下发与历史、正文聚合与失败不伪造；SSR MsiqDemo 目标 15 正向 + 3 反向（反向禁止 `data: {"type"` 原文泄漏）；全量 1384/1384。
+- **四页展现形式统一（11/20 同日）**：① **差异模块**：原四个页面各写一份「定位差异 / 知识点对比」表，列名、行序、措辞都不一致；现抽成唯一真源 `src/components/FrameworkCompare/data.js`（`FRAMEWORKS` + `POSITIONING_ROWS` 9 维 + `CAPABILITY_ROWS` 7 维），列顺序固定为 AgentScope → HaenessAgent → ReActAgent → Microsoft IQ。共享组件 `FrameworkCompare` 渲染身份卡 + 对照表，**当前页列高亮、其余列淡化**，四页只传 `current` / `variant`。② **表格模块**：四页剩余 6 张表格（4 张「技术栈对照表」+ MSIQ 的「四层 IQ 速览」「四层各管什么」）统一改由 `src/components/InfoCards/` 渲染成实体卡片网格——首列做卡片标题、其余列做带标签字段，数据内容原样保留，不再有横向长表格。两类组件都由收敛后的 `RichSections.jsx` 按区块类型交错渲染。守卫 `tests/unit/framework-compare.test.mjs` 钉死四页不得再内联私有差异表或 markdown 表格。
+- **六页官网级详解（r16 · 11/24）**：新增唯一真源 `src/components/OfficialGuide/`（`data.js` + `index.jsx` + `index.scss`），把 **AgentScope / ReActAgent / HaenessAgent / Microsoft IQ / AG-UI / A2UI** 六套技术按统一六段式组织——① 官方定义（含出处 URL）② 设计原理 ③ API/概念速查卡 ④ 带逐行注释的完整代码 ⑤ 使用规则 do / don't ⑥ 常见坑与排查。四点说明：**出处可核**——AgentScope 取 doc.agentscope.io 的 Key Concepts/Tool 章节，ReAct 取 ICLR 2023 论文（arXiv:2210.03629），MSIQ 取微软 Learn 的 Fabric IQ 文档，AG-UI 取 docs.ag-ui.com 的 Events 全表，A2UI 取 a2ui.org 的 Overview；**HaenessAgent 如实标注无公开官网**，按 Harness 工程范式（Agent = Model + Harness、ETCLOVG 七层、trace-native 评估）讲解，`url` 留空、不编造官方链接。接入方式：四个 Demo 页的官网详解是**页面左侧菜单里的独立模块**（`official`，位于「知识点」与「注意点·常见问题」之间，图标 `ReadOutlined`），不再藏在「知识点」子区块里，点开即见；**AGUI / A2UI 两页一致地置顶为页面第一屏的独立卡片模块**（`agui-demo__official` / `a2ui-demo__official`，位于标题 hero 之后、控制台之前，不再藏于文档页签），两者复用同一组件（标题中文直给，**不新增 i18n 键**），一处改六页同步。守卫 `tests/unit/official-guide.test.mjs` 7 条钉死六段式字段齐全、代码长度、出处真实性（含 HaenessAgent url 必须为空）、六页接入点、「官网详解必须是左侧独立模块而非知识点子区块」与「AGUI/A2UI 官网详解一致地置顶在 hero 之后、控制台之前」；时间轴 r16（2026-11-24，配色 `#c41d7f`，7 changes，全量 95）。
+
+- **知识点体系丰满（r15 · 11/23）**：结合五页内部培训幻灯片，MSIQ 知识点模块从 4 节扩到 13 节——新增 **Fabric IQ 三层结构**（Ontology 运营智能 + Power BI 语义模型商业智能 + OneLake 统一数据）、**整体架构分层协作**（统一数据 → 商业智能 → 运营智能 → Agent 层 → 交互层，自下而上）、**Data Agent 自然语言问数五步流程**（提问 → 理解语义 → 选择数据源 → 生成 SQL/KQL/DAX → 以用户本人权限执行与回答；边界：只查询不执行业务动作）、**度量值 / 属性 / 关系三者区别**（描述对象 / 是否存储 / 随上下文变化 / 定义位置 / APM 示例，含「磁体压力 4.2 psi 是属性值、超标占比 3% 是度量值」举例）、**自建 APM Agent 架构与 Microsoft 分层对照**（Agent 编排 / 非结构化知识 / 切块 Embedding / 检索重排 / 存储 / 业务实体本体 / 权限七层，注明功能类比非一一等价）。承载新增区块类型的组件 `src/components/SectionBlocks/`：`steps` 横向编号步骤流 + `layers` 自下而上分层条带。三框架页同规则增补：AgentScope 加「编排三模式」卡片 + 「一次提问完整链路」步骤流，HaenessAgent 加「轻量编排四构件」卡片 + 「带人工审批的执行流程」步骤流，ReActAgent 加「循环四节拍」步骤流 + 「失控三典型与对策」卡片。守卫同步：卡片计数 2/2/2/6、SectionBlocks 接线断言；时间轴批次 r15（2026-11-23，配色 `#5b8c00`，5 changes，全量 88）。
 
 ---
 
@@ -449,6 +507,79 @@ Context 四件套综合案例（带渲染计数徽标）+ 逐 API 讲解 + React
 | `/state-machine` | `src/components/StateMachine/` | 纯函数状态机 + 撤销栈（commit/undo/redo/jumpTo），工单流转演示 |
 | `/web-api` | `src/components/WebApi/` | 全屏/常亮/定位/通知/分享/网络探测，统一 `supported` 字段 |
 
+### 8.5 <span style="color:#e64545">存量项目集成（`/legacy` · `/legacy/:slug` · `/legacy/modules` · `/legacy/methods` · `/legacy/source/:slug`，11/30 新增）</span>
+
+把「旧项目素材库」整库整理统计后集成进本站：**74 个项目（React 58 / Vue 16）/ 1880 个功能模块 / 642 条路由 / 18475 个源码文件 / 327 万行代码**，全部脱敏。
+
+**分流铁律**：React 系项目落在**主站**（`src/pages/legacy/<Name>/`），Vue 系项目落在**qiankun Vue 子应用**（`micro-apps/vue-app/src/pages/legacy/<Name>/`），两边体例完全一致——内容层放数据、页面层只管渲染与交互。
+
+| 路由 | 位置 | 能力 |
+| --- | --- | --- |
+| `/legacy` | `src/pages/LegacyLab/` | 总览：KPI、技术栈分布、跨项目通用功能榜、按项目名检索；侧边栏按**项目名**分菜单 |
+| `/legacy/:slug` | `src/pages/LegacyEntry/` → `src/pages/legacy/<Name>/` | **业务域工作台**：页头 → KPI → **按业务域分 Tab**（左栏竖排）→ 每个域一张可筛选、可增删改的表（体例对齐手工精修的 VehicleConfig 车型配置中心） |
+| `/legacy/modules` | `src/pages/LegacyModules/` | **功能模块总览**：全库 1880 个模块平铺可检索（关键字 + 界面形态 + 归属项目三维筛选），点「定位」直接落到该模块所属业务域 |
+| `/legacy/methods` | `src/pages/LegacyMethods/` | **工程方法 + 可复用函数速查**：10 条工程方法（每条标注可直接抄走的实现位置）+ 19 组可复用函数（React/Vue 双栏对照，函数名逐个核对真实存在） |
+| `/legacy/source/:slug` | `src/pages/LegacySource/` | **脱敏原始源码**：左栏模块清单（可检索模块名/路径/源码正文）+ 右侧带行号源码，按项目分片按需加载 |
+
+**「具体效果」的落地形态**：
+
+1. **业务域工作台（421 个 React 域 / 48 个 Vue 域）** —— 域由**语义规格抽取器**（`src/lib/legacy/spec.js`）从真实源码解析：形态（11 种）、列、字段、动作、枚举、指标、置信度；数据由内容层按 FNV-1a 种子确定性生成，**筛选真的收敛、编辑真的写回、删除真移除、新增真追加**。
+2. **域规格摘要（域级）** —— 每个域先给一条硬指标（形态 / 置信度 / 列数 / 字段数 / 筛选项数 / 动作数 / 枚举数 / 指标数），再逐组摊开明细（表格列 / 表单项 / 筛选项 / 可执行动作 / 枚举候选 / 指标）。
+3. **域内模块明细（域级）** —— 每个域底部摊开「本域由哪几个功能模块拼成」：模块名 / 源码目录 / 界面形态 / 抽取置信度 / 列·字段规模 / 源码文件数与行数 / **代码档案项数**；每行可展开，展开即该模块的完整档案。
+4. **模块详情（模块级）** —— `/legacy/modules` 每行可展开，摊开该模块的完整规格：概要（类型 / 形态 / 置信度 / 入口文件 / 行数 / 文件数 / 命中路由数）+ 表格列 / 表单项 / 筛选项 / 动作 / 枚举 / 指标 + **代码档案** + 源码位置与命中路由路径。
+5. **项目明细（项目级）** —— `/legacy` 项目卡片可展开，摊开该项目的业务域分组（域 → 域内模块 chip）、界面形态分布、路由清单（附总数）、**项目代码档案**（跨模块横向汇总的依赖库 / UI 组件 / 导出符号 / 函数 / 类 / 接口路径 / 文档章节）。
+6. **可复用函数速查（19 组）** —— 独立成可 import 的纯数据模块 `src/lib/legacy/kit/functions.js`，指向 `src/components/Utils/*` 与 `micro-apps/vue-app/src/utils/index.js` 里**真实存在**的函数。
+7. **移植组件（3 个）** —— 旧项目的高价值自研件脱敏后改写为 React 组件，独立目录 `src/components/LegacyPortlets/`：`AiOrb`（SVG 光球 + CSS 动效）、`Accordion`（纯 CSS 过渡手风琴）、`SatisfactionSlider`（刻度滑块）。
+8. **脱敏原始源码（74 项目 / 1842 片段）** —— `src/lib/legacy/sources/<项目>.js` 按项目分片，点开谁加载谁；Vue 子应用同源同体例。
+
+**代码档案（第 4 轮新增 · 消灭空白域的关键）**：
+
+用户反馈「整理的模块很多都是空白的」。诊断后发现根因是**抽取维度单一**：早先只认「表格列 / 表单字段」，而全库 1880 个模块里只有 257 个（13.7%）抽得到列，其余 1535 个是小组件、目录、文档、脚本、工具函数——它们没有「列」，于是域视图渲染出来就是一句「该业务域未抽取到结构化信息」。
+
+现在抽出**第二组事实维度**（`extractProfile`，全语种覆盖），任何模块都至少能给出一项：
+
+| 维度组 | 内容 | 覆盖语言 |
+| --- | --- | --- |
+| 代码档案 | 依赖库 / 库版本 / UI 组件 / 导出符号 / 函数 / 类 / 接口路径 / Props / 状态字段 / 接口调用 / 资源引用 | JS · TS · Vue · Python · Java · PHP · HTML |
+| 文档档案 | 章节 / 条目（版本日志、需求文档的骨架） | Markdown |
+| 目录档案 | 模块目录下的真实文件清单（含行数） | 全部 |
+
+三个真实缺陷也在这一轮被修掉：
+
+1. **`snippet.extra` 的 ref 索引错位一位** —— 扫描器 push 之后才取 `extraData.length`，得到的是「下一个模块的起始下标」，抽取器一直在读**隔壁模块**的列定义。改成 `base + i` 后列覆盖率回升。
+2. **JSX 标签正则不允许连字符** —— `[\w.]*` 把 `el-button` / `router-view` 截成 `el` / `router` 后丢弃，Vue 子应用的组件清单整片是空的。改成 `[\w.-]*`。
+3. **TS 泛型被当成组件** —— `useState<React.SetStateAction<T>>` 被抽成「组件 React.SetStateAction」，已按含点过滤。
+
+覆盖率变化：**零信息模块 1535 → 78（4.1%）**，剩余 78 个全部是**源文件本身为空（0 字节）或路径定位不到**的客观事实（29 个已分类标注：`missing` 1 / `no-source` 20 / `empty-file` 8）。界面上对这类模块**如实标注**（「源文件未定位到」/「目录内无源码文件」/「源文件为空（0 字节）」），而不是留白或编造内容。
+
+**零空白域**：React 421 域 + Vue 48 域 = **469 个域全部有可展示内容**，零空白域 = 0（守卫 `legacy-projects.test.mjs` 钉死）。
+
+**脱敏铁律**（`src/lib/legacy/sanitize.js` 是唯一真源，扫描器与运行时共用）：
+
+- 项目名（菜单 key）**不脱敏**，内容字段（描述 / 包名 / 路径 / 路由 / 代码）**全脱敏**；
+- 客户名 → 同类中性占位、集团品牌 → 某医疗设备集团、内部域名 → `<内部域名>`、人名代号 → 同事A；
+- **凭据类也脱敏**：硬编码 Bearer 令牌 / JWT / 内网地址 / appSecret·apiKey·password 等键值对（保留键名与引号结构，只换值）；
+- ⚠ **脱敏不得破坏功能逻辑**：替换串一旦落在标识符上代码会当场崩，所以替换只动**值**不动**键名**；
+- 精准优于一刀切：第三方开源内容（如 pdf.js 作者署名）刻意保留。
+
+**布局与滚动铁律**（用户明确要求「注意页面滑动、flex 布局」）：
+
+- 主站唯一滚动容器是 `.app-main-scroll`（`overflow-y: auto; overflow-x: hidden`），内层滚动容器**不得锁滚动链**，否则滚轮被困；
+- 业务域工作台左栏 Tab 独立滚动（`max-height: min(68vh, 720px)`），95 个域的项目也够得着；
+- 网格子项一律显式 `min-width: 0`，长路径 / 长代码只让表格内部横向滚动，不撑破主容器；
+- **横向条要能真的滑**：flex 子项必须 `min-width: 0`（默认 `auto` 会让内容撑破容器、overflow 永不触发，内容被主容器裁掉），滚动条不得隐藏，macOS 上纵向滚轮要能转横向（`PageNav` 的 `wheelScroll`，到边界把滚动交还页面，不困住鼠标）；
+- **长列表不许一次性渲染**：分组视图一次只展开一个项目 / 一组模块，否则 1880 行表格全进 DOM（SSR 直接吐 2MB HTML），收成 76KB。
+
+**闭环检查**（三层，缺一不可）：
+
+| 层 | 命令 | 守什么 |
+| --- | --- | --- |
+| 单元守卫 | `npm test`（`tests/unit/legacy-projects.test.mjs` 45 组 + `page-nav-scroll.test.mjs` 5 组） | 项目收录齐全 / slug 唯一 / 菜单路由对齐 / 业务域体例 / 域内模块元信息 / 方法与函数双侧对齐 / 源码索引闭合且零泄漏 / 长列表滚动约束 / 规格里无 i18n 键残骸 / **零空白域** / **代码档案维度齐全** / **JSX 连字符标签可识别** / **Python·Markdown 事实可抽取** |
+| 渲染闭环 | `npm run test:ssr` | 各页 SSR 直出无异常，含模块总览、方法页，以及**零信息域如实标注**（断言含「域构成」「源文件为空」） |
+| 交互闭环 | `npm run test:browser` | CDP 真点真跑：模块总览筛选 → 定位跳业务域 → 域内增删改 → 源码页行号渲染 |
+
+> 数据产物：`src/lib/legacy/projects.js`（5.0M，扫描器生成）/ `projectsExtra.js`（5.5M，规格片段）/ `modules.js`（2.1M，模块索引含完整规格与档案）/ `archives.js`（165K，项目级横向档案）/ `manifest.js`（23K，菜单用）/ `sources/<项目>.js`（3.6M，74 份源码分片）/ `src/data/legacy/`（3.3M，内容层）。重建：`npm run scan:legacy` → `node scripts/legacy-modules.mjs` → `node scripts/legacy-archives.mjs` → `node scripts/legacy-sources.mjs` → `node scripts/legacy-port-react.mjs` → `node scripts/legacy-port-vue.mjs`。
+
 ---
 
 ## 9. 创意分组
@@ -488,6 +619,82 @@ Context 四件套综合案例（带渲染计数徽标）+ 逐 API 讲解 + React
 ### 8.5 共用词典与阈值
 
 `src/lib/earth/glossary.js`（地/海共用，枚举 + 30 条 KPI 释义 + `lookup`/`bandOf`）与 astro 词典是**阈值唯一真源**——两看板的分档/配色函数都转发它；分档表必须成对给 min/max（单测已钉）。
+
+---
+
+## 10.5 数据可视化大屏展厅（大屏模式开关）
+
+30 款大屏项目（展厅 / 编辑器 / 预览）源码全部归拢在 `src/bigscreen/`，与常规页面物理隔离：
+
+| 子目录 | 内容 | 路由 |
+| --- | --- | --- |
+| `gallery/` | 展厅列表 + 30 款 `ScreenNN` 组件 + 注册表 / 元数据 | `/data-viz-gallery`、`/data-viz-gallery/:id` |
+| `editor/` | 拖拽布局编辑器（组件库 / 画布 / 属性面板） | `/data-viz-editor` |
+| `preview/` | 只读预览（读编辑器保存的配置） | `/data-viz-preview` |
+| `config.js` | **大屏模式开关唯一真源** | — |
+
+**默认不出现**：常规 `npm run dev` / `npm run build` 下，侧边栏无「数据大屏」分组、四条大屏路由未注册（手输 URL 跳 404）、空闲预热不下载大屏 chunk。开关常量在 `src/bigscreen/config.js`，App.jsx（路由 + 预热）与 Layout.jsx（菜单）都读它。
+
+**两种打开方式**（等价，均设 `VITE_ENABLE_SCREEN=1`）：
+
+```bash
+npm run dev:screen     # 开发：带大屏
+npm run build:screen   # 构建：产物含大屏路由与菜单
+VITE_ENABLE_SCREEN=1 npm run dev   # 等价的环境变量写法
+```
+
+⚠️ 实现约束：开关必须用 `import.meta.env.VITE_ENABLE_SCREEN` **直接属性访问**（Vite 仅静态替换直接访问；写成 `env[FLAG]` 动态索引会残留到产物、使 `build:screen` 失效）。纯 Node 单测下 `import.meta.env` 为 `undefined`，用 `typeof` 守卫回退为关闭。守卫见 `tests/unit/bigscreen.test.mjs`；SSR 冒烟里两条大屏页面路径也已指向新目录。
+
+**画廊 ref 契约（12/01 全量整改）**：30 款大屏里有 15 款原先写 `const refs = { e1: useRef(null), … }`（对象字面量内调 hook + 渲染期读 ref），另有 Screen10 在 `.forEach()` 里调 `useRef`，共 24 文件 246 条 lint 错误阻塞 CI。统一改为 **`const refs = useRef({})` + JSX 回调 ref `ref={(el) => { refs.current.key = el }}` + effect 里读 DOM 元素**（实测这是唯一同时支持动态 key、又不触发 react-hooks v7 的写法）；`initChart` 相应改为直接接收 DOM 元素。静态 key 共 98 处、动态 key 4 处全部转换。
+
+同批修掉的真实缺陷：`Screen06` 的 `fmtBig` 定义在散点块内却被柱状坐标轴引用（渲染即 ReferenceError）→ 提升为模块级纯函数；`Screen13/15/21` 的图表 Option 工厂定义在组件内、`useEffect` 里先用后声明（immutability）→ 提升模块级；`Screen01` 在 render 期调 `Math.random()`（SSR/CSR 不一致）→ 改确定性公式（雨滴动画里的随机保留在 effect 内）；`Screen10` 回调内调 hook → 改模块级 `CHART_IDS`；另清掉 14 处未使用变量/常量。
+
+⚠️ 批量改写曾产生 **`refs.current.current.x`（99 处）**：lint 全绿但所有图表容器拿不到节点——编译通过不等于运行时正确。已全量修正，并新增守卫 `tests/unit/gallery-refs.test.mjs`（9 条）钉死：无双重 `.current`、容器只用 `useRef({})`、JSX ref 必须回调、initChart 按容器/具名 ref 两种口径收参、render 期无不确定函数、Option 无未用参数、大屏壳 contain 缩放与 flex `min-height: 0`、相关页面不隐藏滚动条。因浏览器属用户个人环境不擅自拉起，运行时契约用纯 Node 守卫覆盖。闭环：单测 **1534/1534**、SSR 冒烟全绿、主站 + Vue 子应用构建通过、全项目 ESLint 干净。
+
+**存量页白屏与「空白区」补全（12/01 二次整改）**：上一轮只清了 lint，只读检测列的 13 项功能/布局缺陷没有全部落地。用户反馈「没完整输出、有的页面报错」后做了一次**全页面 SSR 渲染探针**（逐页 `ssrLoadModule` + `renderToString`，174 页跑出 170 页），抓到真实白屏：`/legacy/eds-react` 的 Menu / Navigation / SideNav 三个域，示例行的业务字段 `children` 是字符串（`"下级-14"`），antd Table 默认 `childrenColumnName='children'` 会把它当树节点递归调 `.forEach` → `TypeError` 整页崩。**根因不在页面代码而在通用表格组件**：已在 `LegacyDomainView/index.jsx`、`Archive.jsx`、`PageProto/index.jsx` 的 8 张表统一加 `childrenColumnName="__legacy_no_tree__"`，守卫 `tests/unit/legacy-table-children.test.mjs`（3 条）钉死事故数据形态仍在（防止守卫空转）+ 每张表都有防护；SSR 目标新增 eds-react 页。
+
+同批补齐的 13 项：
+- **非法 CSS**：Screen05 跑马灯 `-0.52rem * ${i}` 浏览器不接受 → 改 `calc(...)`。
+- **空图表空操作**：Screen13 的 e1~e8 对应 React 版根本没有容器（源页布局不同），删掉 8 条无效 `initChart` 并修正头部注释 16→9；`rootRef` 死 ref 删除、`Math.random()` 改确定性公式。
+- **死代码**：`LegacyScreen.jsx`（导入不存在的 scss、noop effect、全库无引用）与 `DomainFallback` 删除；守卫随之改为跟随真实文件数（Screen01~30，不再硬编码 LegacyScreen）。
+- **定时器泄漏**：Screen06 的 enter/leave 用匿名函数注册、cleanup 又新建另一个函数移除（必然失败）→ 改具名 `stopXc/startXc` 同引用，滚动 `setTimeout` 也纳入清理。
+- **空白地图 / 画布**：新增 `src/bigscreen/gallery/chinaMapOption.js` 复用 Screen04 已抽出的中国 geoJSON，Screen05 / 11 / 25 / 27 接真地图（地图系列 + 点位散点）；Screen07 两块空 canvas 改为 rAF 流动粒子并逐个取消。
+- **占位文案**：Screen03 / Screen13 共 31 处 `XXX`/`XXXX`/`占位公开` 改成中性业务文案。
+- **滚动条**：Screen06 / Screen09 的 1px / 2px 滚动条改 7px。
+- **React/Vue 同构**：Vue 原型补齐 detail 收藏、account 切换用户/绑定手机+订单表、dashboard 分类分布、doc 变更时间线、other 分页+负责人列；页头 tag 的 `v-else` 改严格 `v-else-if`。两侧状态色调规则本就一致（antd `default` ↔ Element Plus `info` 是等价映射）。
+
+守卫 `tests/unit/gallery-completeness.test.mjs`（10 条）钉死上述契约。闭环：单测 **1547/1547**、SSR 全绿、主站 + Vue 子应用构建通过、全项目 ESLint 干净。**剩余 4 项探针「失败」是探针环境限制而非页面缺陷**：AiGuide / FunctionAtlas 用 `memo()` 导出（typeof object）、ChatBotShare 渲染期读 `window`、Login 需 `AuthProvider`。
+
+**页面原型「真交互」补全（12/01 三次整改）**：上一轮只保证能渲染，首页 / 列表 / 详情的购物车按钮、列表分页、配置保存、动作按钮仍是摆设。本轮 React `PageProto` 与 Vue `legacy-page-proto.vue` 同步补齐：共享购物车抽屉（查看 / 移除 / 结算）、列表按页码真实切片（6 条/页）、配置「保存写快照 / 放弃回滚」、详情收藏与立即下单、动作按钮反馈、表单候选项从源项目文案推导（`deriveOptions` / `fieldOptions`）、文档目录切换真实换正文（`deriveDocBlocks` / `docBlocks`），并给首页板块与 tile 加选中态高亮。所有文案中文直给，未新增 i18n 键。
+
+新增只读探针 `scripts/legacy-page-probe.mjs`（入口 `npm run test:legacy:pages`）：把 58 个项目数据文件里带 `page` 的 **485 个业务域**逐个 `renderToString`，结果 **485/485 非空、0 报错**（kind 分布：other 266 / form 76 / account 36 / detail 35 / order 27 / home 18 / list 16 / dashboard 6 / cart 4 / doc 1）。守卫 `tests/unit/legacy-page-interaction.test.mjs` 钉死两端交互同口径与推导函数确定性。
+
+**React 顶部 Tabbar 与 Vue 子应用适配补全（12/01 四次整改）**
+- React：58 个存量工作台从 antd `<Tabs tabPosition="left">` 全量改为共享 `PageNav` **顶部 tabbar**（`scripts/legacy-port-react.mjs` 是唯一真源）。根因是 iws-web 有 121 个域，左侧 `.ant-tabs-nav-list` 撑破布局且不能横滑；PageNav 自带 `min-width:0` + `overflow-x` + 可见滚动条 + 滚轮转横滑，并新增**选中项自动滚进视野**（只改轨道 `scrollLeft`，不调用 `scrollIntoView` 以免带动整页纵向滚动）。`sticky` 保证长列表滚动中仍能换域，每页只渲染当前域，SSR HTML 从 65881 → 61601 字符。守卫 `tests/unit/legacy-tabbar.test.mjs`（4 条）+ `tests/unit/legacy-projects.test.mjs` 同步改口径。
+- Vue：`scripts/legacy-page-content.mjs` 新增 **Vue SFC 语义抽取**（模板中文、ref/reactive/data 状态、方法动作、子组件），并过滤电话/邮箱/公司地址等真实标识；重跑后 **308 页 / 1099 条文案 / 1244 个状态字段**。`scripts/legacy-port-vue.mjs` 给未被模块命中的源项目页面补原型域，数据达到 **420 域 / 384 页 / 89 页带真实语义 / 1105 条语义条目**，11 种 kind 全覆盖（config 4 / doc 16 / list 32 / dashboard 3 等）。
+- Vue 交互与信息同口径：列表筛选归页 1、订单物流进度可点、购物车按勾选结算（抽屉仍显示全量合计）、14 个生成页加「查看脱敏原始源码」入口与空域构成说明、模块空状态分三档、弹窗按字段语义切换数字/下拉/多行控件、同名菜单用 hostRoute 区分；`/legacy/<vue-slug>` 现在直接定位到子应用对应项目页（Provider 缺席时降级为普通跳转，SSR 不炸）。推导规则不再手写第二份：Vue 直接复用 React `PageProto/data.js` 的逐字副本 `micro-apps/vue-app/src/lib/legacy-page-proto-data.js`，守卫钉死两边字节一致。
+
+**Vue 子应用顶部 Tabbar（12/01 五次整改）**：用户指出「子项目 vue 也需要同样处理」。14 个生成页原先也是 `<el-tabs tab-position="left">`，域多时左栏把内容挤出屏幕；现统一改为共享 `micro-apps/vue-app/src/components/legacy-page-nav.vue`，与 React `PageNav` 五条契约逐项对齐：`min-width:0` + `overflow-x:auto` + 可见细滚动条、纵向滚轮转 `scrollLeft` 且两端放行、选中项变化只滚轨道不调 `scrollIntoView`、`sticky` 吸顶、选中实色高亮 + 未选中变暗。生成器是唯一真源（`scripts/legacy-port-vue.mjs`），模板里以 `d = computed(() => current.value)` 保持域内容懒渲染；两个手工精修页（VehicleConfig / DealerWorkbench）本就是顶部 `el-tabs`，保留各自业务布局。守卫 `tests/unit/vue-tabbar.test.mjs`（7 条）钉死生成页无 `el-tabs` 左栏、生成器不回退、两端行为对齐、手工页不被误伤。
+
+**Vue 生成页 padding（12/01 六次整改）**：14 个生成页的 `.lvw-page` 原先没有根容器内边距，内容贴着 `App.vue` 的 `.app-view`（刻意 `padding: 0`）；现在按手工精修页口径补 `padding: 28px 36px 40px`（用户复看后从 18/20/28 再放大一档），窄屏（≤720px）收成 `18px 16px 28px`，并加 `max-width:100% / min-width:0` 防止长表格撑破；两个手工页同口径。不在 `.app-view` 统一加，否则会和其它 Vue 页面自身 padding 叠加成双倍留白。守卫 `tests/unit/vue-legacy-pages.test.mjs` 钉死生成页 / 生成器 / 手工页同口径。
+
+**React 主站 UI / 适配 / 功能补全（12/01 七次整改）**：用户要求「react 主项目下的重新处理下适配、UI，把所有功能补充完整，并设计出比较完善的 UI」。只读盘点后落地四类实质缺陷：
+- **留白与响应式**：58 个生成页原本零 padding，全靠 `.app-main-scroll` 的 `--pad`（14–28px），与已加大的 Vue 版（28/36/40）不对齐。生成模板新增**差值补偿** `padding: 0 8px 12px`（1100px → `12px 20px 24px`，720px → `14px 22px 26px`），叠加后视觉留白恰好 28/36/40，不产生双倍留白；域视图、页面原型、PageNav 均补 900/720/640 断点（横幅换行、统计两列、Tab 收窄）。`renderStyleFile(project, dir)` 同时修正 slug 消歧目录的注释路径。
+- **横向溢出**：`.lw-card` 原 `overflow: hidden` 会把业务表格裁掉且无滚动条；改为 `overflow: visible` 并给表格域 / 看板明细 / 通用表格统一 `scroll={{ x: 'max-content' }}`（模块明细保持 `x: 860`）。
+- **空壳与空状态**：返回入口由无 href 的 `<a>` 改为可聚焦 `Button type="link"`；空域用 `Empty` 引导；详情域支持记录切换 + 编辑写回、设置域支持保存 / 放弃回滚、表单提交写入可见记录、登录接 `Form` 必填校验、通用动作可点并留下执行记录；表格删除与购物车移除加二次确认，结算后清空购物车与选中项；列表推导在真实文案只有一条时补「示例 N」后缀（Vue 副本字节同步）。
+- **视觉一致性**：域规格摘要改用 antd `Card`，与同页其它区块统一圆角与阴影；表单改左右分栏、详情加切换条、登录卡限宽居中。
+
+唯一真源仍是 `scripts/legacy-port-react.mjs`，重跑后 58 页同步（58/58 覆盖新模板），新增守卫 `tests/unit/legacy-ui-adaptation.test.mjs`（7 条）钉死留白 / 断点 / 滚动 / 空态 / 交互 / 购物车一致性 / Vue 字节同步。闭环：单测 **1586/1586**、SSR 冒烟全绿、主站 + Vue 子应用构建通过、全项目 ESLint 干净、页面探针 **485/485 非空 0 报错**。未启动浏览器（用户个人环境不擅自拉起）。所有改动本地未提交、未推送。
+
+最终闭环：单测 **1579/1579**、SSR 冒烟全绿（含 `pg-navbar` 断言）、`npm run test:legacy:pages` **485/485**、主站 + Vue 子应用构建通过、全项目 ESLint 干净。未新增 i18n 键；所有改动本地保留，未提交、未推送。
+
+**存量去重：公共区块 + 空项目 + 相似项目（12/01 八轮）**：用户连续两轮要求「把公共相同内容的组件去除」「一个模块下什么都没有就把整个项目去除」「react 体系下项目名称不同但内容相似，保留一个就行，哪怕模块也清理」。三批去重均由**扫描器唯一真源**驱动（`scripts/legacy-scan.mjs`），重跑整条生成链后各生成物自动对齐，不做手工删生成物：
+- **逐域公共区块**：`DomainSpecSummary` / `DomainProfile` / `DomainModules` / 源码入口原先在 485 个域里逐个重复；从 `LegacyDomainView` 与 Vue 生成页模板移除，两共享组件的辅助函数与样式一并清理。项目级总览仍保留完整档案，信息没丢只是不再逐域重复。
+- **原型重复表**：`OtherProto` 的「内容列表」与 `AccountProto` 的订单表同源（`deriveItems` 前 N 条）且列结构重叠，删除前者与 Vue 对应表，两端只保留各自独有内容（指标 / 动作 / 账户资料 / 购物车）。
+- **全空项目**：`ai-agent-day03`、`python_knowledge` 所有模块都是 0 字节空文件 → 扫描器新增 `isVacantProject()` 判定（所有模块 `snippet.empty` 且无 code / extra / dirFiles 才剔除），留痕到 `skipped`。
+- **相似项目**：扫描器新增 `SIMILAR_DROP` 表（按 sourcePath 排除），按模块名集合覆盖率每簇只留一个，共删 9 个：`hc-apm-mobile-ib` / `hc-apm-mobile-old` → `hc-apm-mobile`；`hc-apm-monitor-new` / `hc-apm-monitor` → `hc-apm-monitor-web`；`hc-apm-pad-inhouseteam` → `hc-apm-pad`；`rcc-dashboar`（指纹相同）/ `hc-apm-xinhe` → `iot-rcc-dashboard`；`hc-apm-local-defend` → `hc-apm-local-admin`；`hc-apm-web-page` → `hc-mvs-frontend-pc`。随 old 项目删除的 3 个移植组件元数据也清空（用户明确授权「模块也可清理」）。
+
+去重后口径：**63 个项目（React 47 / Vue 16）/ 1703 模块 / 424 业务域 / 1203 页面**；扫描器留痕 12 条 `skipped`、`duplicates` 1。守卫 `legacy-ui-adaptation.test.mjs` 新增两条钉死「全空项目 / 相似项目不得复活 + 保留项仍在」，数量守卫 58→56→47、模块下限 1800→1600、域下限 460→400、SSR 目标改到仍在的 `HcApmBiDavinci`。闭环：单测 **1588/1588**、SSR 全绿、主站 + Vue 构建通过、ESLint 干净、页面探针 **364/364 非空 0 报错**。未启动浏览器；未新增 i18n 键；所有改动本地未提交、未推送。
 
 ---
 
@@ -544,11 +751,11 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 
 | 层 | 命令 | 覆盖（当前） |
 | --- | --- | --- |
-| ① 单元测试 | `npm test` | **584 用例 / 40 个测试文件**，零依赖 node runner（`scripts/run-tests.mjs`）。覆盖：alias 同步、i18n 10 语种治理、chat-stream 协议、changelog 不变量、agent-lab 数据、看板关联/词典、城市词典、latlng、honghuang（阵法）/jiugong、motion、page-shell、utils、creative-demos（32 demo 真跑 20 帧）等 |
+| ① 单元测试 | `npm test` | **1485 用例 / 67 个测试文件**，零依赖 node runner（`scripts/run-tests.mjs`）。覆盖：alias 同步、i18n 10 语种治理、chat-stream 协议、changelog 不变量、agent-lab 数据、看板关联/词典、城市词典、latlng、honghuang（阵法）/jiugong、motion、page-shell、utils、creative-demos（32 demo 真跑 20 帧）、**存量项目集成与脱敏守卫（40 组）**、**顶部导航条横向滚动守卫（5 组）**等 |
 | ② SSR 冒烟 | `npm run test:ssr` | Vite SSR 管线真实渲染 + 页面文案断言（抓 Hook 误用/浏览器 API 误用） |
 | ③ 应用内测试中心 | `/test-center` | 浏览器侧断言（导出完整性/计时/路由注册） |
 | ④ 浏览器冒烟 | `npm run test:browser` | CDP 驱动本机 Chrome，从 App.jsx 自动解析路由逐页访问抓 console error（需先起 dev） |
-| ⑤ 专项冒烟 + E2E | `test:astro`(73) / `test:earth`(63) / `test:qiankun` / `test:e2e` | 看板逐页签真浏览器断言、qiankun 融合断言、Playwright 交互测试 |
+| ⑤ 专项冒烟 + E2E | `test:astro`(73) / `test:earth`(63) / `test:qiankun` / `test:legacy:fn` / `test:e2e` | 看板逐页签真浏览器断言、qiankun 融合断言、**存量项目函数冒烟**（双侧工具函数真跑一遍）、Playwright 交互测试 |
 
 > 不引 vitest/jest：纯函数零依赖，node 直跑更快更省。单测约定：`tests/unit/<模块>.test.mjs`，default 导出 `[用例名, fn][]`。
 
@@ -562,6 +769,227 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 - **React 19 / eslint 红线**：ref 不进 hook 返回对象（调用方传入）、effect 不同步 setState、手动依赖与推断一致、组件文件不混导出工具函数
 - **性能约定**：Context 按变化频率拆分；memo 回调 `useCallback` 引用稳定；高频数据直写 DOM 不进框架渲染循环（Playground/Orbit 三端一致）
 - **勿删**：`public/ort/`(21M) + `public/models/`(43M) 运行时必需；`concurrently/sass/typescript/@types/*` 不能因"无 import"判未使用
+
+---
+
+## 15.5 功能反向索引 + 重复占位二次去重（12/01 九轮）
+
+> 用户反馈：「可执行动作 / 我的菜单 / 示例指标 / 该业务域未抽取到配置项等等不都是一样的吗，为什么你没有进行剔除」+「要么改变格式，每个功能在哪个项目里面出现，反向整理，避免不同项目下面功能模块一样的情况」。
+
+**根因**：页面原型的 6 个推导函数在真实数据不足时会用确定性池补足（`示例板块 A/B/C`、`示例指标 1/2/3`、`提交/重置/导出/刷新/更多`、`全部/待处理/...`、`示例名称/说明/...`、`示例选项 A/B/C`），加上 `ITEM_POOL` 的「示例商品 A–H」、写死的「我的菜单」六项、以及四处「未抽取到 X」空态占位——实测 262 个域里仅 56 个有真实文案、61 个有状态字段、**3 个有真实动作**，所以 1203 个页面绝大多数画的是同一批假内容。
+
+**两路整改**：
+
+1. **反向整理（治本）**：新增 `/legacy/features`「功能反向索引」页，以功能为主体，每项只出现一次并列出「出现在哪些项目 + 源码目录」，点项目跳工作台 / 子应用入口。数据取自唯一真源 `src/lib/legacy/index.js::aggregateFeatures()`（按模块中文标签聚合，861 条 / 198 条跨项目能力），页面不硬编码功能清单。接线四步齐全（loader→lazy→Route→allLoaders），并在 Layout 侧栏、pageMeta、SSR 冒烟登记。
+2. **占位剔除（治标）**：
+   - 两端字节一致的 `PageProto/data.js` + `legacy-page-proto-data.js`：删掉 6 个补足循环与 `ITEM_POOL`，推导只返回真实抽取条目，无内容返回空数组；`deriveOptions` 加空数组早退防取模除零。
+   - React / Vue 原型组件：删「我的菜单」侧栏、恒渲染的「可执行动作」卡片、四处「未抽取到 X」空态；指标 / 参数 / 配置无真实数据时整块不画。
+   - React `LegacyDomainView`：看板兜底 KPI 的「可执行动作」改「源码文件」，GenericDomain 动作卡片与 Modal 删除。
+   - Vue 生成器 `scripts/legacy-port-vue.mjs`：模板同步去占位，重跑生成 14 页 / 420 功能。
+
+**守卫**：新增 `tests/unit/legacy-feature-index.test.mjs`（6 条：接线 / 反向语义 / 唯一真源 / React 占位不得复活 / 两端字节一致 / Vue 生成页同步）；`legacy-page-proto` 反转旧的数量断言为「无源内容返回空 + 有源内容只产真实条目」；`legacy-ui-adaptation`、`legacy-page-interaction` 同步反占位断言。
+
+**闭环**：**1595/1595** 单测、SSR 全绿（含新页 5 断言）、lint 干净、双端 build ✓、探针 **364/364** 0 空白 0 报错。未启动浏览器；未新增 i18n；本地未提交、未推送。
+
+---
+
+## 15.6 React 主站剔除 Vue 体系（12/01 十轮）
+
+**用户要求**：「子项目 vue 不要在 react 里面显示 vue 体系」。
+
+**问题**：React 侧栏有「Vue 体系（16）」分组指向子应用；总览 / 反向索引 / 模块总览 / 入口分发都把 16 个 Vue 项目混进来，点项目名会跳到主站不存在的 `/legacy/<slug>` 死链。
+
+**做法（只过滤展示层，不动扫描真源）**：
+
+- `src/lib/legacy/index.js` 新增 `REACT_PROJECTS` / `REACT_MANIFEST` / `REACT_TOTALS`（47 项目 / 1380 模块 / 245 路由 / 12442 源码文件 / 204.7 万行）；`aggregateFeatures` / `searchProjects` / `allStacks` / `groupProjectsByStack` / `filterByStack` 接受可选项目集合参数，默认值仍是全量，子应用与守卫口径不变。
+- `Layout.jsx` 删除 `group-legacy-vue` 分组与 `LEGACY_VUE_PROJECTS`，侧栏标题改 `存量项目（47）`；通用微前端菜单 `micro:vue:/kit` 等保留，只禁止 legacy 项目的跨应用入口。
+- `LegacyLab` / `LegacyFeatures` 改用 React-only 取数；`LegacyModules` 用 `REACT_MODULE_INDEX`（1380 模块 / 267 域）并删除 `requestSubApp` 跨应用跳转；`LegacyEntry` 只认 `REACT_MANIFEST`、删 Vue 分流；`LegacySource` 同步。
+- `projects.js` / `manifest.js` / `LEGACY_MODULE_INDEX` 仍是全量真源（63 项目），Vue 子应用用自己的 `registry.js` 展示 16 个项目，两侧互不干扰。
+
+**顺手修**：`LegacyEntry` 的 `Spin tip` 在非嵌套模式下不渲染，加载提示实际不可见；改为 `<Spin />` + 兄弟文本节点，提示可见且可被 SSR 断言。
+
+**口径**：React 主站 47 项目 / 1380 模块 / 267 域 / 753 条反向功能条目；全库仍 63 项目 / 1703 模块 / 424 域。
+
+**守卫**：`legacy-projects` 钉死侧栏 Vue 分组与跨应用 legacy 入口不得复活；`legacy-page-interaction` 钉死入口分发无 `requestSubApp`；`legacy-feature-index` 钉死聚合传 `REACT_PROJECTS`；SSR 的 `LegacyEntry` 目标从 Vue 项目改为 React 项目 `eds-react`。
+
+---
+
+## 15.7 侧栏精简：项目介绍页 + 家族 tabbar（12/01 十一轮）
+
+**用户要求**：「把 react 体系等下面的功能去除，只做介绍，最好放在一个页面上，tabbar 切换就行，不要那么多 menu」。澄清后确认两点：按技术栈家族切 tab；47 个工作台页保留，只精简侧栏。
+
+**做法**：
+
+- 新增 `/legacy/intro`（`src/pages/LegacyIntro/`）：`PageNav` 顶部 tabbar 切换 5 个家族（React 体系 / 跨端移动 / 后端服务 / 工具脚本 / 通用库），每族展示项目卡片（名称 / 两行描述 / 技术栈 / 模块与源码规模），点卡片进入原有 `/legacy/<slug>` 工作台。**只做介绍**，不做筛选、不平铺功能模块。
+- `Layout.jsx` 删除 `LEGACY_REACT_FAMILIES` 与「家族 → 项目名」二级菜单；「存量项目」组只保留 5 个顶层入口（介绍 / 总览 / 反向索引 / 模块总览 / 好方法），侧栏从 50+ 项降到 5 项。
+- 家族字段只在 `REACT_MANIFEST`、详情在 `REACT_PROJECTS`，页面内用 id 映射关联，不新增数据真源。
+- 路由四步接线 + Layout + pageMeta + SSR target 全登记；`/legacy/intro` 必须放在 `legacy/:slug` 之前。
+
+**守卫**：`legacy-projects` 反转旧的「按家族展开菜单」断言，反向钉死侧栏无家族分组、介绍页有 `PageNav` 与卡片跳转、App 四步接线齐全。
+
+---
+
+## 15.8 存量项目工作台：五模块统一导航（12/02 十二轮）
+
+**用户反馈**：「现在存量项目下面的有点混乱，请合理优化各个模块，优化所有功能」。
+
+**问题**：侧栏仍平铺 5 个存量入口（介绍 / 总览 / 功能索引 / 模块总览 / 好方法），页面之间互不相通；其中 `LegacyModules` / `LegacyMethods` 缺统一容器留白与窄屏断点，`LegacyLab` 文案还停留在「侧栏按项目名分菜单」的旧口径。
+
+**做法**：
+
+- 新增 `src/components/LegacyHubNav/`：基于 `PageNav` 的统一 tabbar，五个模块一键切换；当前项由 `useLocation().pathname` 派生，切页走 `useNavigate`，滚轮横滑沿用 `wheelScroll` 契约。路由清单只在此组件定义，侧栏不重复维护。
+- 五个存量页面（`LegacyIntro` / `LegacyLab` / `LegacyFeatures` / `LegacyModules` / `LegacyMethods`）顶部统一渲染 `<LegacyHubNav />`；五个独立路由保留，仍可深链、SSR 冒烟与直接访问。
+- `Layout.jsx` 的 `group-legacy` 从 5 个平级入口收成一个「存量项目工作台」→ `/legacy/intro`，侧栏从 5 项降到 1 项；顺手清掉不再使用的 `FileTextOutlined` 导入。
+- 五页统一容器留白 `20px 24px 32px` / `max-width: 1320px` / 720px 断点 `14px 16px 24px`；非 flex 根的 `LegacyLab` / `LegacyModules` 给导航条补 14px 下间距。
+- 侧栏收拢后补两个功能兜底：header 标题对 `/legacy*` 路径从已登记的 `getPageMeta()` 取中文标题（不再掉回品牌名）；`selectedKeys` 对 `/legacy*` 统一点亮唯一的 `/legacy/intro` 入口（不再「侧栏全灭」）。
+- 修正 `LegacyLab` 旧口径文案，改为「顶部存量工作台可切换五个存量模块」。
+
+**守卫**：新增 `legacy-hub.test.mjs` 钉死「五页都挂同一条导航 / 侧栏只有一个 `/legacy` 路由 key / 五路由都在动态路由前 / 五页布局参数一致」；`legacy-feature-index` 的侧栏断言改为钉统一导航接线。
+
+---
+
+## 15.9 存量闭环复核：详情页返回、吸顶与深链同步（12/02 十三轮）
+
+**用户反馈**：「请仔细检查，没有办法完美闭环，请仔细优化」。上一轮虽然 1599 个单测全绿，但大多是对源码字符串的静态断言，真实用户路径仍有断点。
+
+**复核发现的问题**：
+
+- 从介绍页点卡片进 `/legacy/<slug>` 后，47 个生成页唯一的返回按钮指向 `/legacy`（项目总览）而非来处，且按钮在页头、滚下去就消失；
+- 侧栏把项目详情页也点亮成「存量工作台」，误导用户以为仍在介绍页；
+- 工作台导航不吸顶，长页面（如 121 个域、上千条模块）滚到底后切模块入口不可见；
+- 五个模块页自带完整 padding + `max-width:1320px`，与父容器 `.app-main-scroll` 的留白叠加，口径与 47 个生成页不一致；
+- `?domain=` 在同一 slug 内变化（浏览器前进/后退）时，生成页只在初始 state 读一次参数，tab 停在旧域。
+
+**做法**：
+
+- 改生成器 `scripts/legacy-port-react.mjs`（**唯一真源**，不手改生成物）：返回入口改为 `<Link to="/legacy/intro">返回存量工作台</Link>`（可新标签打开），重跑生成 47 页；`LegacyEntry` 两处兜底返回同步改 `Link`。
+- 同一模板把工作台组件拆成外层读 `useSearchParams`、内层 `<Workbench key={domainParam || ''}>`；参数变化时按 key 重建，URL 与选中域一致，且避开「effect 里 setState」的 hooks 规则。
+- 新增 `src/lib/legacy/hub.js` 作为五模块路由清单唯一真源，`LegacyHubNav` 与 `Layout` 共用；工作台导航开启 `sticky`，并用浅底描边样式与页内筛选 tabbar 分层，窄屏保留 label 避免两条同款蓝底 tab 混淆；介绍页家族 tabbar 取消 sticky。
+- `Layout.jsx`：只有五个模块页点亮 `/legacy/intro`，项目详情页改为点亮分组 `group-legacy`；`/legacy*` 路径自动展开该分组（折叠态也不丢失位置反馈）；详情页 header 取 `REACT_MANIFEST` 的真实项目名。
+- 五个模块页统一改为父容器差值留白 `0 8px 12px` / `max-width:100%`，并补齐 1100px、720px 两档断点，与生成页口径一致。
+
+**守卫**：`legacy-hub.test.mjs` 扩为 5 组（单一真源+吸顶+视觉分层 / 侧栏详情态+自动展开 / 标题口径 / 47 页返回与深链 / 留白口径）；`legacy-ui-adaptation` 的返回入口断言从 Button 改为 Link，并新增深链 key 断言。
+
+---
+
+## 15.10 工作台导航上移到 Layout：模块总览不「消失」（12/02 十四轮）
+
+**用户反馈**：「工作台 navbar 在模块总览的时候消失了，请检查，并保证在所有的都存在」。
+
+**诊断**：SSR 单页渲染证实五个模块页**都真实输出了** `.legacy-hub-nav`（组件没漏挂），所以不是渲染问题，而是布局层问题——导航条原先塞在各页面内部，而页面根节点是 `.app-main-scroll`（flex column + `overflow` 唯一滚动容器）里 `.page-transition` 的后代；模块总览页高达上千行，flex 链压缩 + 长内容滚动时，sticky 导航被父容器边界裁掉，滚下去即「消失」。
+
+**做法**：
+- 导航改由 `Layout.jsx` 在 `.app-main-scroll` 内、`PageTransition` 外统一渲染，成为滚动容器的**直接子元素**：`{LEGACY_HUB_PATHS.includes(pathname.replace(/\/$/, '')) && <LegacyHubNav />}`。尾斜杠规整与组件内一致，详情页 `/legacy/<slug>` 因精确匹配不会误挂。
+- 五个模块页移除页内 `<LegacyHubNav />` 挂载与对应 `.legacy-hub-nav` 间距样式，杜绝双条导航。
+- `LegacyHubNav/index.scss` 加 `flex: 0 0 auto`，钉死导航条在 flex 滚动容器里不被压缩成 0 高。
+
+**守卫**：`legacy-hub.test.mjs` 把「五页各自挂导航」反转为「Layout 统一挂一条 + 五页不再重复挂 + 导航禁止 flex 压缩」；`ssr-smoke.mjs` 新增 `LegacyHubNav` 本体渲染 target（五项齐全 + `legacy-hub-nav` + `is-sticky`），补上单页 SSR 不含 Layout 的覆盖盲区。
+
+**验证**：单测 1600/1600、SSR 全绿、lint 干净、主站 build ✓、存量探针 364/364（0 空白 0 失败）。未开浏览器（门禁 `SMOKE_ALLOW_BROWSER` 未授权），未新增 i18n，改动留本地未提交未推送。
+
+---
+
+## 15.11 空白域补真实档案 + 探针假阳性修正（12/02 十五轮）
+
+**用户反馈**：「为什么很多进入存量工作台都是空白的，没有任何注释和内容」。
+
+**诊断**（只读脚本实证）：旧探针 `legacy-page-probe.mjs` 用 `html.length >= 100` 判定空白，而 `ProtoShell` 页头外壳就超过阈值，且 `if (!domain.page) continue` 跳过全部 336 个无 page 域——364/364 全绿是**假阳性**。真实情况：700 个域里约 169 个 `other` 域 + 数十个空形态域只有页头、正文零节点；其中 161/161 个空白 `other` 域其实都有真实模块数据，70 个有真实依赖，只是去重时把示例内容删掉后没有配套兜底。
+
+**做法**（不复活被删的假示例，只补真实源码事实）：
+- 新增 `src/components/LegacyDomainView/DomainFacts.jsx`：展示从真实源码抽取的**页面档案**——模块构成、源码文件与行数、依赖库、导出符号、源项目界面文案，并对空文件 / 无源码域如实标注「是源项目客观状态，不是整理遗漏」。
+- 兜底接入所有会纯留白的分支：`OtherProto`（指标与动作皆空）、`ListProto`（无条目）、`SettingsDomain` / `ListDomain` / `ChartDomain` / `FormDomain`（字段 / 行 / 列为空）。页面原型推导函数仍只用真实数据（守卫不放松），兜底发生在展示层。
+- 探针重写：渲染完整 `LegacyDomainView`（覆盖带 page + 无 page 全部 700 域），判定从 HTML 字符串长度改为**正文内容标记**（antd 内容组件 + PageProto 自绘 `lp-card` / `lp-toolbar` / `lp-facts` 等），页头 `lp-head` 不再算正文。
+
+**守卫**：新增 `legacy-domain-facts.test.mjs`（3 组：档案只展示真实事实 / 所有留白分支都接兜底 / 探针覆盖 700 域且用正文标记判定）。
+
+**验证**：单测全部通过、SSR 全绿、lint 干净、主站与 Vue 子应用 build ✓、存量探针 **700/700**（此前虚报 364/364，今覆盖全部域）0 空白 0 失败。未开浏览器、未新增 i18n，改动留本地未提交未推送。
+
+---
+
+## 15.12 存量工作台整体优化：功能模块组件 + 全 menu 内容（12/02 十六轮）
+
+**用户反馈**：「优化升级功能模块组件，以及优化整个 menu 下面的所有内容」。
+
+**只读审查发现**（按严重度）：
+1. 项目详情页的业务域 tabbar 与 Layout 的工作台导航都 `sticky top:0 / z-index:5`，DOM 靠前的业务域 tab 在长列表滚动后盖住「存量工作台」入口——与 15.10 修的是同一类遮挡问题，只是发生在项目详情页。
+2. `LegacyMethods` 的「车型配置中心」指向 `/legacy/vehicle-config`，那是 qiankun Vue 子应用的手工路由，React 主站点进去是「未找到项目」死链。
+3. 多个页面原型仍渲染**编造内容**：首页「示例品牌」横幅、详情页按 key 长度算的假评分 + 「示例评价 128 条」、账户页「未抽取 ×4」+ 假按钮（切换示例用户 / 绑定手机号）、仪表盘按 key 长度编造的 D1–D7 假趋势、文档页假目录、购物车空壳、表单空壳——与文件头「抽不到就留白、不补示例」的约定直接冲突。
+4. 5 个形态视图无真实数据时画空表 / 恒 0 KPI / 假登录表单 / 整页留白（GenericDomain 的 `DomainComposition` 无 modules 时返回 null）。
+5. `LegacyModules` 展开详情六连「未抽取到列 / 表单项 / 筛选项 / 动作 / 枚举 / 指标」——1380 条里仅 127 条有列，绝大多数模块重复这六行。
+6. 「查看脱敏原始源码」只跳项目级源码列表、默认停第 0 条，不定位到该模块文件；12 张项目卡片重复「源项目未提供描述」；`LegacyMethods` 的 `**加粗**` 在 antd Paragraph 里原样显示。
+
+**做法**：
+- **双层 sticky 分层**：生成器模板 `scripts/legacy-port-react.mjs` 的 `.lw-tabbar.is-sticky` 改 `top:46px / z-index:4`，工作台导航保留 `top:0 / z-index:5` 最上层；重跑生成 47 页。
+- **编造内容清零 + 真实兜底**：`PageProto` 各原型在有真实数据时保留完整交互，无真实数据时统一走 `DomainFacts`（Home 无板块无条目 / Detail 无条目无参数 / Form 无字段 / Cart 无商品 / Order 无条目无页签 / Account 无指标 / Dashboard 无指标无条目 / Doc 无目录 / Config 无配置项）；删掉假评分、`pickRate`、D1–D7 假趋势、假目录、假账户资料按钮，首页横幅的 `示例` fallback 改空串。
+- **形态视图全覆盖**：`TableDomain` / `DashboardDomain` / `DetailDomain` / `LoginDomain` / `GenericDomain` 接入兜底（`DomainFacts` 分支从 4 处扩到 9 处）；补 `tree` pattern 注册（9 个域此前静默落 fallback）；`GenericDomain` 弃用会返回 null 的 `DomainComposition`。
+- **模块总览**：`hasSpec` 判定——六项规格全空时整块不画，只留概要 + 代码档案；源码入口带 `?file=<path>`，`LegacySource` 按路径选中对应模块（无 effect setState，纯派生 `fileIndex`），手动点选时 `replace` 清参数。
+- **文案修正**：失效链接换真实存在的 `/legacy/e-commerce-wap`；Markdown `**` 改中文引号；12 张卡片的描述改条件渲染（无描述就不显示，与 `LegacyLab` 同口径）；过时注释 / 数字同步（1880→1380、侧栏口径、四块→分块说明）。
+
+**守卫**：新增 `legacy-hub-optimization.test.mjs`（5 组：双层 sticky 分层覆盖 47 页 / hasSpec 收拢 / ?file= 定位 / 失效链接与星号 / 卡片描述）；扩 `legacy-domain-facts.test.mjs`：形态兜底 ≥9 处 + 编造字面量清零（只查 JSX 渲染文本，避开注释误匹配）。
+
+**验证**：单测 1609/1609、SSR 全绿、lint 干净、主站与 Vue 子应用 build ✓、存量探针 700/700（0 空白 0 失败）。未开浏览器、未新增 i18n，改动留本地未提交未推送。
+
+---
+
+## 15.13 同类业务域归并 + 项目详情就地展开（12/02 十七轮）
+
+**用户反馈**：「例如 ApplyRefunds 和 Refundlist 下面都是退货退款列表等等，这些还是一样的重复了，请整理后去除所有这些相关的同类项」「项目总览里面，具体项目打开详细也都无效」。
+
+**根因**：
+1. 生成器按源项目路由页划域，语义相同但页面名不同的功能各自成 Tab：电商项目里退款退货 5 个（退款列表 / 申请退款 / 申请退货 / 退款详情 / 退货详情）、登录 7 个、订单 4 个、地址 / 物流 / 优惠券 / 评价等各 2 个——共 41 个同类 Tab 在多个项目里重复。
+2. `LegacyLab` 的「展开明细」虽然改了 state，但详情统一挂在整页最底部；项目多时点完看不见变化，用户判定为「无效」。
+3. `LegacyModules` 的「业务域」深链用的是模块索引的父目录（`app/containers`），工作台的域 key 是页面目录（`app/containers/ApplyRefunds`），参数对不上。
+
+**做法**：
+- 新增生成器公共真源 `scripts/legacy-domain-families.mjs`：15 条明确语义家族规则（退款退货 / 物流 / 地址 / 购物车 / 优惠券 / 订单 / 登录 / 注册找回 …），一个项目内同家族只留一个业务域；被合并域的模块、源码档案、页面文案、列 / 字段 / 动作全部并入保留域并留 `aliases`（原名 / 原路径 / 原 key），不丢真实信息，只去掉重复 Tab。
+- React 与 Vue 两端生成器都调用同一份归并规则；生成页的 `?domain=` 定位同时认域名、源码目录末段与 aliases，所以从模块总览点「定位」仍能落到合并后的 Tab。页面上以「同类归并：…」如实列出来源。
+- `LegacyLab` 明细改为卡片内就地展开（网格整行，紧跟被点击的项目），删掉整页底部的统一详情卡；`ProjectDetail` 的域分组改用源码目录末段，不再把整个项目塞进一个 `containers` 组。
+- `LegacyModules` 展示与深链都改用源码目录末段，修掉父目录参数对不上导致「点了没反应」。
+
+**口径变化**：React 存量业务域 **700 → 659**（47 项目不变）；e-commerce-wap 75 → 49，退款退货合成 1 个 Tab（含 5 个来源模块与两路真实文案），登录 7 → 1，订单 4 → 1；Vue 子应用同步 386 个功能域归并。
+
+**守卫**：扩 `legacy-domain-facts.test.mjs`（7 组：家族判定 / 生成物落地 / 两端共用规则 / 详情就地展开 / 深链口径）。
+
+**验证**：单测全绿、SSR 全绿、lint 干净、主站与 Vue 子应用 build ✓、存量探针 **659/659**（0 空白 0 失败）。未开浏览器、未新增 i18n，改动留本地未提交未推送。
+
+---
+
+## 15.14 深度去重：源码档案收敛 + 标题加密 + 导航回归侧栏（12/02 十八轮）
+
+**用户反馈**：「请仔细检查还有很大一部分是重复项」「项目的 title 都是用一个加密方式展示，不要直接展示出来」「加密的时候，可以使用哈希加项目的中文翻译为 title」「功能里面的组件、表单之类的，点击增删改查没有完成效果」「把 tabbar 做成 menu 里面是不是更合适，现在这样四不像了」。
+
+**根因实证**（只读统计）：十五轮归并后仍有 659 域，其中 567 个没有真实界面文案、336 个无页面、288 个无页面无列——每个都渲染同一套「页面档案」兜底卡。`components` 出现在 14 个项目、`scripts` 8 个、`CONTRIBUTING.md` 6 个：源码目录 / 文档文件被扫描器当成业务域，是观感上最大的重复源。另有 6 个语义家族（支付 / 账户 / 配置 / 错误 / 首页 / 源码文档）未被 15 家族规则覆盖，支付驼峰词 `AliPayInWeiXin` 也因边界正则漏判。
+
+**做法**：
+- `scripts/legacy-domain-families.mjs` 新增 6 个家族（account / config / error / home / source），放宽 pay 规则；新增 `collapseArchiveDomains()`：把**无真实界面内容**（无页面文案 / 列 / 行 / 字段 / 动作 / 路由）的域收敛成项目级 1 个「源码档案」Tab，全部模块 / 文件 / 依赖 / 导出与原域名（`aliases`）并入保留域，不丢真实信息。两端生成器共用。
+- 归并时页面原型改为取「有真实页面 + 信息最丰富」的来源（避免账户家族保留 form 而丢掉 account 语义），`page.content` 从**全部来源**依次合并（避免丢原保留域文案）。
+- React 档案 Tab 由 `DomainFacts` 渲染「源码档案」专用文案 + aliases 来源标签；Vue 生成页通用域补 `d.archive` 分支，如实说明合并来源。
+- `LegacyLab` 的「跨项目通用功能」胶囊墙与 `/legacy/features` 反向索引重复，收敛为一行跳转入口。
+- **项目标题加密**：新增 `src/lib/legacy/projectCode.js`（FNV-1a 32 → `P-XXXX`，确定性、47 项目零撞号）+ 中文语义译名表，`titleOf()` 输出 `P-BF14 · 电商移动端`（哈希 + 中文翻译）；React 版与 Vue 子应用版字节一致。介绍卡片 / 总览表格与明细 / 反向索引项目列 / Layout 详情页 header / 两端生成页页头全部改用 `titleOf`。真实项目名只留在 URL slug 与数据真源，页面不再直出。
+- **五模块导航回归侧栏 menu**：十七轮曾把五个模块收成内容区 sticky tabbar，用户反馈「四不像」——十八轮恢复为侧栏菜单项（从 `LEGACY_HUB_ITEMS` 真源派生），去掉 Layout 里的 `LegacyHubNav` 渲染；项目详情页内的业务域 Tab 保留不变。
+- **增删改查真交互**：`ComponentsPage.vue` 表格的编辑 / 删除 / 新增接上真实 handler（`tableData` 改 ref，`saveRow/removeRow` 真改数据），表单提交与输入框、确认框都真写入表格；15 个 Vue 生成页的「查询」按钮从空操作 `page = 1` 改为 `applyFilter`，给出命中条数反馈。
+
+**口径变化**：React 业务域 **659 → 264**（真实业务 217 + 项目级档案 ≤47）；Vue 功能 **386 → 106**；47 / 14 项目数不变。
+
+**守卫**：新增 `legacy-project-code.test.mjs`（3 组：标题唯一性 / 中文译名格式 / 展示点覆盖且真源保留）；反转 `legacy-projects.test.mjs` 的「页头必须直出真实项目名」为「必须走 titleOf」；反转 `legacy-hub.test.mjs` / `legacy-feature-index.test.mjs` 的「页内 tabbar + 侧栏单入口」为「侧栏五菜单 + 内容区无 tabbar」；域数下限 400→200、Vue 页面数下限 300→60（改为形态覆盖 + 语义量守卫）。
+
+**验证**：单测全绿、SSR 全绿、lint 干净、双端 build ✓、存量探针 **264/264**（0 空白 0 失败）。未开浏览器、未新增 i18n，改动留本地未提交未推送。
+
+---
+
+## 15.15 彩色图标：本地 iconfont 风格图标集（12/02 十九轮）
+
+**用户反馈**：「整个项目的 icon 都换更高亮一点，最好是使用 iconfont 里面的彩色 icon」。
+
+**方案**：不引入外网 iconfont CDN（无账号资源、离线不可靠、SSR 不稳），改为**本地内置彩色 SVG 图标集**，iconfont 风格双色渐变 + 微发光。
+- 新增 `scripts/color-icons-gen.mjs`：从 `@ant-design/icons-svg`（MIT）离线提取 **87 个图标**的 path，生成 `src/components/ColorIcon/icons.js`（viewBox + paths + 语义分组双色配色表，如 AI=紫粉、数据=青绿、学习=橙黄、火/热点=红橙）。生成物是运行时唯一真源，两端字节一致。
+- React `ColorIcon`（`src/components/ColorIcon/index.jsx`）+ Vue `color-icon.vue`（`micro-apps/vue-app/src/components/color-icon.vue`，数据副本 `color-icon-data.js`）：`<ColorIcon name="Robot" size={16} />` 即渲染彩色图标，未知 name 回退 Appstore；渐变 id 用 `useId` / `getCurrentInstance().uid` 逐实例派生，SSR 多实例不冲突；className / style 透传。
+- **侧栏 96 处导航图标**全换彩色（Layout 的 `icon:` 字段），import 清理到 13 个 antd 操作图标（折叠/搜索/下拉等保留语义色）；**页头**：五个存量模块页 + 47 React 生成页 + 14 Vue 生成页 + 2 Vue 手工页（DealerWorkbench / VehicleConfig）全部换彩色图标。
+- `src/index.scss` 全局给 `.anticon` 加 brightness/saturate + 主色微光提亮，danger 按钮图标保留语义红。
+
+**守卫**：新增 `color-icons.test.mjs`（4 组：数据完整 + 两端字节一致 / 侧栏 90+ 处彩色且操作图标保留 / 五模块页与两端生成页页头落地 / SSR 渐变 id 逐实例派生 + 全局提亮）。
+
+**验证**：单测全绿、SSR 全绿、lint 干净、双端 build ✓。未开浏览器、未新增 i18n，改动留本地未提交未推送。
 
 ---
 

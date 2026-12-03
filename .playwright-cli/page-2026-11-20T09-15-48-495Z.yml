@@ -1,0 +1,8 @@
+- generic [ref=f2e2]:
+  - generic [aria-hidden] [ref=f2e3] [cursor=pointer]
+  - generic [ref=f2e13] [cursor=pointer]:
+    - generic [aria-hidden] [ref=f2e17]: 🚀
+    - heading "星际控制台" [level=1] [ref=f2e18]
+    - paragraph [ref=f2e19]: 深空 · 地球 · 海洋 · 时间
+    - paragraph [ref=f2e23]: 正在初始化星图引擎…
+  - paragraph [aria-hidden] [ref=f2e24] [cursor=pointer]: 点击跳过

@@ -83,6 +83,7 @@ export default function UtilsDemo() {
             options={CATEGORIES.map((c) => ({ label: t(c.labelKey), value: c.key }))}
             value={cat}
             onChange={setCat}
+            wheelScroll
           />
           <div className="utils-demo__grid">{current.render()}</div>
         </div>

@@ -11,12 +11,16 @@ import { toAguiFrames, toA2uiMessages } from '@/features/agent-ui/shared/encoder
 /**
  * 一条输入 → 一个完整回合（AG-UI 帧表 + A2UI 消息 + 语义答案）。
  * 页面只需要一个函数就能同时驱动两种演示。
+ *
+ * `options.answer` 可以传入**已经算好的**答案（上下文继承时由调用方先算好，
+ * 再交给这里编码）；不给才自己算一遍。两种路径产出的协议字节完全一致。
+ *
  * @param {string} input 用户输入
- * @param {object} [options] { threadId, runId, surfaceId, datasets }
+ * @param {object} [options] { threadId, runId, surfaceId, datasets, answer }
  * @returns {{answer: object, frames: Array, messages: Array}} 回合
  */
 export function buildTurn(input, options = {}) {
-  const answer = buildAnswer(input, { datasets: options.datasets })
+  const answer = options.answer || buildAnswer(input, { datasets: options.datasets })
   return {
     answer,
     frames: toAguiFrames(answer, options),

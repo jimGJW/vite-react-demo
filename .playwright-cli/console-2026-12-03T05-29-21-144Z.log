@@ -1,0 +1,1616 @@
+[     209ms] [WARNING] [Vue warn]: Failed to resolve component: bc
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     209ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     210ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     210ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     210ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     211ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     211ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     212ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     212ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     212ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     213ms] [WARNING] [Vue warn]: Failed to resolve component: bc
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     213ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     214ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     214ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     215ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     215ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     215ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     216ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     216ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     216ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     217ms] [WARNING] [Vue warn]: Failed to resolve component: bc
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     218ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     218ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     219ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     219ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     219ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     220ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     220ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     220ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     221ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     221ms] [WARNING] [Vue warn]: Failed to resolve component: bc
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     222ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     222ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     223ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     223ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     223ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     224ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     224ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     224ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     225ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     225ms] [WARNING] [Vue warn]: Failed to resolve component: bc
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     226ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     226ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     226ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     227ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     227ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     227ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     228ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     228ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     228ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     229ms] [WARNING] [Vue warn]: Failed to resolve component: bc
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     229ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     230ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     230ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     230ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     231ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     231ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     232ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     232ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     232ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     233ms] [WARNING] [Vue warn]: Failed to resolve component: bc
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     233ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     234ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     234ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     234ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     235ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     235ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     235ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     236ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     236ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     237ms] [WARNING] [Vue warn]: Failed to resolve component: bc
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     237ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     238ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     238ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     238ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     239ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     239ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     239ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     240ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[     240ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1853ms] [WARNING] [Vue warn]: Failed to resolve component: bc
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1853ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1854ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1854ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1855ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1855ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1855ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1856ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1856ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1857ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="protocol" catalog= {} > 
+  at <ElTabPane name="protocol" title="协议模型" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1858ms] [WARNING] [Vue warn]: Failed to resolve component: bc
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1858ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1858ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1859ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1859ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1859ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1860ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1860ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1860ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1861ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="start" > 
+  at <ElTabPane name="start" title="上手顺序" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1861ms] [WARNING] [Vue warn]: Failed to resolve component: bc
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1862ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1862ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1862ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1863ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1863ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1864ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1864ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1864ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1865ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="config" > 
+  at <ElTabPane name="config" title="接入配置" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1865ms] [WARNING] [Vue warn]: Failed to resolve component: bc
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1866ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1866ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1866ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1867ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1867ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1867ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1868ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1868ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1868ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="server" > 
+  at <ElTabPane name="server" title="最小后端" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1869ms] [WARNING] [Vue warn]: Failed to resolve component: bc
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1870ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1870ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1870ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1871ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1871ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1871ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1871ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1872ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1872ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="rich" > 
+  at <ElTabPane name="rich" title="富内容产物" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1873ms] [WARNING] [Vue warn]: Failed to resolve component: bc
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1873ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1873ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1874ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1874ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1874ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1875ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1875ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1875ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1876ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="cases" > 
+  at <ElTabPane name="cases" title="实战案例" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1876ms] [WARNING] [Vue warn]: Failed to resolve component: bc
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1876ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1877ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1877ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1877ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1878ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1878ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1878ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1879ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1879ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="reuse" > 
+  at <ElTabPane name="reuse" title="组件复用" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1879ms] [WARNING] [Vue warn]: Failed to resolve component: bc
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1880ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1880ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1881ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1881ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1881ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1882ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1882ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1882ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837
+[    1883ms] [WARNING] [Vue warn]: Property "type" was accessed during render but is not defined on instance. 
+  at <AguiDocs type="compose" > 
+  at <ElTabPane name="compose" title="与 A2UI 组合" > 
+  at <ElTabs modelValue="protocol" onUpdate:modelValue=fn type="card"  ... > 
+  at <ElCard shadow="never" class="agui-demo__card agui-demo__docs" > 
+  at <AguiDemo onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > key="/ai/ag-ui" > 
+  at <BaseTransition mode="out-in" appear=false persisted=false  ... > 
+  at <Transition name="view-fade" mode="out-in" > 
+  at <RouterView> 
+  at <App> @ http://localhost:7101/node_modules/.vite/deps/vue.runtime.esm-bundler-CKf4HldU.js?v=52a7a8d1:1837

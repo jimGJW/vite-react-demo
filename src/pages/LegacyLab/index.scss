@@ -1,0 +1,372 @@
+/* ============ 存量项目功能总览 / 单项目详情 ============ */
+/* 配色一律走 --c-* 主题变量，明暗主题自动跟随；不写死颜色。 */
+
+.legacy-lab,
+.legacy-project {
+  /* 父容器 .app-main-scroll 已有 padding，这里只补差值（与生成页同口径） */
+  padding: 0 8px 12px;
+  max-width: 100%;
+
+  &__header {
+    margin-bottom: 18px;
+  }
+
+  &__kpi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  &__kpi-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 118px;
+    padding: 10px 16px;
+    border-radius: var(--r-lg, 8px);
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    background: var(--c-card, #fff);
+  }
+
+  &__kpi-icon {
+    font-size: 1.05rem;
+    color: var(--c-primary, #1677ff);
+  }
+
+  &__kpi-value {
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--c-text-1, #000000e0);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__kpi-label {
+    font-size: 0.78rem;
+    color: var(--c-text-3, #00000073);
+  }
+
+  &__filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+
+    /* 技术栈横向条要能占满剩余宽度并且可收缩：
+       不给 flex-basis 的话 nav 会被内容撑开，横向溢出后
+       被主容器（overflow-x: hidden）裁掉，用户看到的就是「无法滑动」。 */
+    .pg-navbar {
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+  }
+
+  &__search {
+    flex: 0 1 320px;
+    max-width: 320px;
+  }
+
+  &__count {
+    margin-bottom: 14px;
+    font-size: 0.85rem;
+
+    b {
+      color: var(--c-primary, #1677ff);
+    }
+  }
+
+  &__card {
+    margin-bottom: 16px;
+  }
+
+  &__card-extra {
+    font-size: 0.78rem;
+  }
+
+  /* —— 跨项目通用功能入口（完整反查在 /legacy/features）—— */
+  &__feature-link {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    border-radius: 8px;
+    background: var(--c-primary-softer, rgba(22, 119, 255, 0.03));
+    color: var(--c-text-2, #000000a6);
+
+    b {
+      font-weight: 700;
+      color: var(--c-primary, #1677ff);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  /* —— 项目卡片网格 —— */
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: var(--r-lg, 8px);
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    background: var(--c-bg-soft, #fafafa);
+    cursor: pointer;
+    transition: box-shadow var(--t, 0.2s), transform var(--t, 0.2s), border-color var(--t, 0.2s);
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--sh-md, 0 6px 16px rgba(0, 0, 0, 0.08));
+      border-color: var(--c-primary-ring, rgba(22, 119, 255, 0.12));
+    }
+  }
+
+  &__item-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__item-name {
+    font-weight: 600;
+    color: var(--c-text-1, #000000e0);
+    word-break: break-all;
+  }
+
+  &__item-count {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--c-primary, #1677ff);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__item-desc {
+    font-size: 0.8rem;
+    color: var(--c-text-2, #000000a6);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &__item-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  &__item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 6px;
+    font-size: 0.75rem;
+    color: var(--c-text-3, #00000073);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 卡片内的操作行：点它不该触发「进入工作台」 */
+  &__item-ops {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    padding-top: 2px;
+    border-top: 1px dashed var(--c-border-soft, #f0f0f0);
+  }
+
+  /* 明细就地展开：网格里独占整行，紧跟被点开的卡片，
+     不再甩到整页底部让用户以为点了没反应。 */
+  &__detail-slot {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: 12px 14px;
+    border-radius: var(--r-lg, 8px);
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    background: var(--c-card, #fff);
+  }
+
+  /* —— 展开后的项目明细 —— */
+  &__detail {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--c-border-soft, #f0f0f0);
+    min-width: 0;
+  }
+
+  &__detail-block {
+    min-width: 0;
+  }
+
+  &__detail-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--c-text-2, #000000a6);
+    margin-bottom: 5px;
+  }
+
+  &__detail-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  /* 业务域分组：域内模块用 chip 平铺 */
+  &__domains {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  &__domain {
+    min-width: 0;
+  }
+
+  &__domain-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+
+  &__domain-name {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--c-text-2, #000000a6);
+    word-break: break-all;
+  }
+
+  &__domain-count {
+    font-size: 0.72rem;
+    color: var(--c-text-3, #00000073);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 路由清单：纵向流式，长路径换行不撑破 */
+  &__routes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    max-height: 260px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  &__route {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 0;
+    word-break: break-all;
+
+    em {
+      font-style: normal;
+      font-size: 0.72rem;
+      color: var(--c-text-3, #00000073);
+    }
+  }
+
+  /* 项目级代码档案：跨模块横向汇总 */
+  &__archive {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+  }
+
+  &__archive-group {
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    border-radius: 6px;
+    background: var(--c-bg-soft, rgba(0, 0, 0, 0.015));
+  }
+
+  &__archive-title {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--c-text-2, #000000a6);
+
+    em {
+      font-style: normal;
+      padding: 0 5px;
+      border-radius: 8px;
+      background: var(--c-primary-soft, #e6f4ff);
+      color: var(--c-primary, #1677ff);
+      font-size: 0.68rem;
+    }
+  }
+}
+
+/* ============ 单项目详情页 ============ */
+.legacy-project {
+  &__back {
+    display: inline-block;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+    color: var(--c-text-2, #000000a6);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--c-primary, #1677ff);
+    }
+  }
+
+  &__tags {
+    margin-top: 4px;
+  }
+
+  &__stats {
+    margin-bottom: 16px;
+  }
+
+  &__stat-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--c-text-1, #000000e0);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__stat-label {
+    font-size: 0.78rem;
+    color: var(--c-text-3, #00000073);
+  }
+}
+
+@media (max-width: 1100px) {
+  .legacy-lab {
+    padding: 12px 20px 24px;
+  }
+}
+
+@media (max-width: 720px) {
+  .legacy-lab {
+    padding: 14px 22px 26px;
+  }
+}

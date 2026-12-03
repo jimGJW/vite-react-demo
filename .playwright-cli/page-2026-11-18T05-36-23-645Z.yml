@@ -1,0 +1,1442 @@
+- generic [ref=f45e8]:
+  - generic [ref=f45e9]:
+    - generic [ref=f45e11]:
+      - generic [ref=f45e12]:
+        - generic "06 · 前后端分离：22 条编号化学习注意点" [ref=f45e13] [cursor=pointer]
+        - button [ref=f45e17] [cursor=pointer]
+      - generic [ref=f45e24]:
+        - button [ref=f45e25] [cursor=pointer]
+        - generic [ref=f45e31] [cursor=pointer]
+        - generic [ref=f45e38] [cursor=pointer]
+        - generic [ref=f45e42] [cursor=pointer]
+        - button [ref=f45e47] [cursor=pointer]
+        - button "分享" [ref=f45e51] [cursor=pointer]
+        - button "编辑" [ref=f45e54] [cursor=pointer]
+        - generic [ref=f45e58]:
+          - generic [ref=f45e60] [cursor=pointer]
+          - generic [ref=f45e63] [cursor=pointer]
+    - generic [ref=f45e69]:
+      - generic [ref=f45e70]:
+        - generic [ref=f45e71]:
+          - generic [ref=f45e74]:
+            - heading [level=1]
+            - heading "06 · 前后端分离：22 条编号化学习注意点" [level=1] [ref=f45e77]
+          - article [ref=f45e79]:
+            - generic [ref=f45e84]:
+              - generic [ref=f45e85]:
+                - generic [ref=f45e86]:
+                  - generic [ref=f45e88] [cursor=pointer]
+                  - generic [ref=f45e92] [cursor=pointer]
+                - generic [ref=f45e98]: 学习注意点 22 条：前端 10 / 后端 8 / 契约 4 的编号化边界手册
+              - generic [ref=f45e100]:
+                - text: "本文讲什么：把项目里近期（11/1311/16 陆续落地）沉淀的 22 条「学习注意点」整理成可反查的编号手册——`FE-0110"
+                - generic [ref=f45e101]: 只谈浏览器职责、
+                - text: BE-0108
+                - generic [ref=f45e103]: 只谈服务职责、
+                - text: SH-0104
+                - generic [ref=f45e105]: 只谈两侧共同认的契约。每条按统一五要素写：**现象 / 为什么 / 判断标准 / 真项目里的等价物 / 关联守卫**。这 22 条以注释形式写在各文件定义点头部，并由单测做「源码编号 ↔ 文档条目」交叉校验，不是口号。 **适用读者**：刚接手
+                - text: src/features/agent-ui/
+                - generic [ref=f45e107]: 的同学（按编号逐条对照源码即可上手）、准备改边界代码的开发者、review 时想引用明确规则的人。 **来源说明**：提炼自
+                - text: "docs/AG-UI-A2UI-LEARNING.md` 与同期工作日志；编号、字段、文件名与守卫名称均与源码一致。"
+              - generic [ref=f45e112]:
+                - generic [ref=f45e113]:
+                  - generic [ref=f45e115] [cursor=pointer]
+                  - generic [ref=f45e119] [cursor=pointer]
+                - generic [ref=f45e125]: 零、一条判据，加一套编号读法
+              - generic [ref=f45e127]:
+                - text: 把
+                - generic [ref=f45e128]: backend/
+                - text: 整个删掉、换成真的 Go / Node 服务，前端页面一行都不该改。
+              - generic [ref=f45e130]: 22 条都是这一句的展开。判断代码该放哪，别问「是数据还是逻辑」，要问「它跑在浏览器进程还是服务进程」：
+              - table [ref=f45e135]:
+                - rowgroup [ref=f45e139]:
+                  - row [ref=f45e140]:
+                    - cell "问自己" [ref=f45e141]
+                    - cell "答「是」就放" [ref=f45e144]
+                  - row [ref=f45e147]:
+                    - cell "需要用户输入、屏幕、React 状态吗？" [ref=f45e148]
+                    - cell "frontend/" [ref=f45e151]
+                  - row [ref=f45e156]:
+                    - cell "决定答案是什么、数字是多少、规则怎么算吗？" [ref=f45e157]
+                    - cell "backend/" [ref=f45e160]
+                  - row [ref=f45e165]:
+                    - cell "两边都要认，但自己不产生业务内容吗？" [ref=f45e166]
+                    - cell "shared/" [ref=f45e169]
+              - generic [ref=f45e174]:
+                - text: 编号读法：定义点文件头统一写
+                - generic [ref=f45e175]: 【FE-01 · 前端学习注意点：只传意图，不传业务数据】
+                - text: 。
+                - generic [ref=f45e177]: FE-xx
+                - text: 只在
+                - generic [ref=f45e179]: frontend/
+                - text: 与两个演示页，
+                - generic [ref=f45e181]: BE-xx
+                - text: 只在
+                - generic [ref=f45e183]: backend/
+                - text: ，
+                - generic [ref=f45e185]: SH-xx
+                - text: 只在
+                - generic [ref=f45e187]: shared/
+                - text: ；别处引用写作「见 BE-01」，不带方括号、不另立定义。真实产品里浏览器产物连一行后端源码都没有；本演示为「不起服务也能跑」让假后端跑在浏览器进程，因此用
+                - generic [ref=f45e189]: shared/runtime.js
+                - text: 做注入槽位（SH-03）——这是演示妥协，换真服务整层删除（SH-04）。
+              - generic [ref=f45e194]:
+                - generic [ref=f45e195]:
+                  - generic [ref=f45e197] [cursor=pointer]
+                  - generic [ref=f45e201] [cursor=pointer]
+                - generic [ref=f45e207]: 一、前端 10 件事（浏览器进程）
+              - generic [ref=f45e208]: 前端职责只有四个字：发请求、画界面。
+              - generic [ref=f45e209]:
+                - generic [ref=f45e210]:
+                  - generic [ref=f45e212] [cursor=pointer]
+                  - generic [ref=f45e216] [cursor=pointer]
+                - generic [ref=f45e222]: FE-01 · 只传意图，不传业务数据
+              - generic [ref=f45e223]:
+                - generic [ref=f45e224]: ●
+                - generic [ref=f45e227]:
+                  - text: 现象：
+                  - generic [ref=f45e228]: turnClient.js
+                  - text: 请求体只有
+                  - generic [ref=f45e230]: input / scope / threadId / runId / surfaceId
+                  - text: ，没有 datasets、关键词表、路由判断。
+              - generic [ref=f45e232]:
+                - generic [ref=f45e233]: ●
+                - generic [ref=f45e236]: 为什么：塞入业务判断，服务端就不是唯一决策方；换 LLM、改口径要发前端版，且客户端可绕过。
+              - generic [ref=f45e237]:
+                - generic [ref=f45e238]: ●
+                - generic [ref=f45e241]: 判断标准：出现任何业务数值 / 字段名即分工漏了；只允许「用户说了什么 + 会话标识」，鉴权走 header。
+              - generic [ref=f45e242]:
+                - generic [ref=f45e243]: ●
+                - generic [ref=f45e246]:
+                  - text: 等价物：
+                  - generic [ref=f45e247]: POST /api/agent/run
+                  - text: 的 body。守卫：
+                  - generic [ref=f45e249]: agent-boundary.test.mjs
+                  - text: 「伪造 datasets 改不了答案」。定义点
+                  - generic [ref=f45e251]: frontend/client/turnClient.js
+                  - text: 。
+              - generic [ref=f45e253]:
+                - generic [ref=f45e254]:
+                  - generic [ref=f45e256] [cursor=pointer]
+                  - generic [ref=f45e260] [cursor=pointer]
+                - generic [ref=f45e266]: FE-02 · 首屏注水与 revalidate 是两件事
+              - generic [ref=f45e267]:
+                - generic [ref=f45e268]: ●
+                - generic [ref=f45e271]:
+                  - text: 现象：
+                  - generic [ref=f45e272]: useCatalog()
+                  - text: 初始 state 来自
+                  - generic [ref=f45e274]: readHydration()
+                  - text: （SSR 快照），挂载后再发一次真请求刷新并标来源
+                  - generic [ref=f45e276]: http
+                  - text: 。
+              - generic [ref=f45e278]:
+                - generic [ref=f45e279]: ●
+                - generic [ref=f45e282]: 为什么：首屏必须有内容、不能空一帧；但注水可能过期，必须由 HTTP 再校验。只做前者显示旧配置，只做后者白屏闪一下。
+              - generic [ref=f45e283]:
+                - generic [ref=f45e284]: ●
+                - generic [ref=f45e287]:
+                  - text: 判断标准：
+                  - generic [ref=f45e288]: source
+                  - text: 区分
+                  - generic [ref=f45e290]: hydration
+                  - text: /
+                  - generic [ref=f45e292]: http
+                  - text: ，两路结构一致，页面不许写分支。
+              - generic [ref=f45e294]:
+                - generic [ref=f45e295]: ●
+                - generic [ref=f45e298]:
+                  - text: 等价物：
+                  - generic [ref=f45e299]: getServerSideProps
+                  - text: + SWR
+                  - generic [ref=f45e301]: revalidateOnMount
+                  - text: 。守卫：
+                  - generic [ref=f45e303]: agent-boundary.test.mjs
+                  - text: 「挂载前完成运行时装配」。定义点
+                  - generic [ref=f45e305]: frontend/hooks/useCatalog.js
+                  - text: 、
+                  - generic [ref=f45e307]: shared/hydration.js
+                  - text: 。
+              - generic [ref=f45e309]:
+                - generic [ref=f45e310]:
+                  - generic [ref=f45e312] [cursor=pointer]
+                  - generic [ref=f45e316] [cursor=pointer]
+                - generic [ref=f45e322]: FE-03 · transport 与 payload 正交
+              - generic [ref=f45e323]:
+                - generic [ref=f45e324]: ●
+                - generic [ref=f45e327]:
+                  - text: 现象：判别结果永远是一对值，如
+                  - generic [ref=f45e328]: sse/agui
+                  - text: 、
+                  - generic [ref=f45e330]: ndjson/a2ui
+                  - text: 、
+                  - generic [ref=f45e332]: json/answer
+                  - text: ；transport 管「字节怎么传」，payload 管「装什么」。
+              - generic [ref=f45e334]:
+                - generic [ref=f45e335]: ●
+                - generic [ref=f45e338]:
+                  - text: 为什么：揉成一个
+                  - generic [ref=f45e339]: format
+                  - text: 字符串后，遇到「
+                  - generic [ref=f45e341]: text/plain
+                  - text: 里其实是 SSE」就表达不了，只能到处补丁。
+              - generic [ref=f45e343]:
+                - generic [ref=f45e344]: ●
+                - generic [ref=f45e347]:
+                  - text: 判断标准：优先级固定为后端声明头 > Content-Type > 首块嗅探 > 兜底，
+                  - generic [ref=f45e348]: by
+                  - text: 全程可追溯；头与内容不符时信内容（
+                  - generic [ref=f45e350]: sniff-over-ct
+                  - text: ）。
+              - generic [ref=f45e352]:
+                - generic [ref=f45e353]: ●
+                - generic [ref=f45e356]:
+                  - text: 等价物：网关的 Content-Type 与业务协议头。守卫：
+                  - generic [ref=f45e357]: agent-client.test.mjs
+                  - text: 的
+                  - generic [ref=f45e359]: resolveFormat
+                  - text: /
+                  - generic [ref=f45e361]: sniff-over-ct
+                  - text: 用例组。定义点
+                  - generic [ref=f45e363]: frontend/client/agentClient.js
+                  - text: 。
+              - generic [ref=f45e365]:
+                - generic [ref=f45e366]:
+                  - generic [ref=f45e368] [cursor=pointer]
+                  - generic [ref=f45e372] [cursor=pointer]
+                - generic [ref=f45e378]: FE-04 · 数据接口 ≠ 推理接口
+              - generic [ref=f45e379]:
+                - generic [ref=f45e380]: ●
+                - generic [ref=f45e383]:
+                  - text: 现象：
+                  - generic [ref=f45e384]: dataClient
+                  - text: 取「哪份数字」，
+                  - generic [ref=f45e386]: turnClient
+                  - text: /
+                  - generic [ref=f45e388]: agentClient
+                  - text: 取「哪句回答」，不共用 url、不互相调用。
+              - generic [ref=f45e390]:
+                - generic [ref=f45e391]: ●
+                - generic [ref=f45e394]: 为什么：混成一个接口后，权限、缓存、超时、降级策略被迫同步——指标能缓存 5 分钟，推理一秒都不能缓存。
+              - generic [ref=f45e395]:
+                - generic [ref=f45e396]: ●
+                - generic [ref=f45e399]:
+                  - text: 判断标准：看 url 就能说出属于哪个服务；默认路径只依赖推理接口，数据接口仅演示保留（
+                  - generic [ref=f45e400]: mock://data/metrics
+                  - text: 、
+                  - generic [ref=f45e402]: mock://data/ops
+                  - text: ）。
+              - generic [ref=f45e404]:
+                - generic [ref=f45e405]: ●
+                - generic [ref=f45e408]:
+                  - text: 等价物：
+                  - generic [ref=f45e409]: GET /api/metrics
+                  - text: 与
+                  - generic [ref=f45e411]: POST /api/agent/run
+                  - text: 。守卫：
+                  - generic [ref=f45e413]: agent-mock.test.mjs
+                  - text: 端点引用完整性。定义点
+                  - generic [ref=f45e415]: frontend/client/dataClient.js
+                  - text: 。
+              - generic [ref=f45e417]:
+                - generic [ref=f45e418]:
+                  - generic [ref=f45e420] [cursor=pointer]
+                  - generic [ref=f45e424] [cursor=pointer]
+                - generic [ref=f45e430]: FE-05 · Hook 只搬运，不加工
+              - generic [ref=f45e431]:
+                - generic [ref=f45e432]: ●
+                - generic [ref=f45e435]:
+                  - text: 现象：
+                  - generic [ref=f45e436]: useCatalog()
+                  - text: 除「取字段 / 塞 state」外没有
+                  - generic [ref=f45e438]: filter
+                  - text: /
+                  - generic [ref=f45e440]: sort
+                  - text: / 拼接，更没有「没案例补几条默认示例」。
+              - generic [ref=f45e442]:
+                - generic [ref=f45e443]: ●
+                - generic [ref=f45e446]: 为什么：筛选规则、排序权重、默认文案进浏览器就成了第二份口径；SSR 首屏与 HTTP revalidate 走出不同结果，是最难查的「刷新前后不一样」。
+              - generic [ref=f45e447]:
+                - generic [ref=f45e448]: ●
+                - generic [ref=f45e451]:
+                  - text: 判断标准：要筛选就筛接口给的字段，规则仍来自后端；连计数也用
+                  - generic [ref=f45e452]: catalog.workCases.length
+                  - text: 派生。
+              - generic [ref=f45e454]:
+                - generic [ref=f45e455]: ●
+                - generic [ref=f45e458]:
+                  - text: 等价物：React Query / SWR 的 query 层。守卫：
+                  - generic [ref=f45e459]: agent-boundary.test.mjs
+                  - text: 「六个页面都从 useCatalog 取内容」+「前端无案例脚本 / 业务数值」。定义点
+                  - generic [ref=f45e461]: frontend/hooks/useCatalog.js
+                  - text: （兼 FE-02）。
+              - generic [ref=f45e463]:
+                - generic [ref=f45e464]:
+                  - generic [ref=f45e466] [cursor=pointer]
+                  - generic [ref=f45e470] [cursor=pointer]
+                - generic [ref=f45e476]: FE-06 · 默认路径必须走接口
+              - generic [ref=f45e477]:
+                - generic [ref=f45e478]: ●
+                - generic [ref=f45e481]: 现象：默认提问发 POST 拿完整回合剧本再本地逐帧播放；只有选了具体流式端点才走真 SSE 归约。
+              - generic [ref=f45e482]:
+                - generic [ref=f45e483]: ●
+                - generic [ref=f45e486]:
+                  - text: 为什么：早期在 Hook 里现场
+                  - generic [ref=f45e487]: buildTurn()
+                  - text: 造答案，等于把 Agent 服务编译进浏览器，换真后端整条链路重写。
+              - generic [ref=f45e489]:
+                - generic [ref=f45e490]: ●
+                - generic [ref=f45e493]: 判断标准：本文件不出现答案生成、意图匹配、案例命中的符号；两条路径只差「字节怎么读」。
+              - generic [ref=f45e494]:
+                - generic [ref=f45e495]: ●
+                - generic [ref=f45e498]:
+                  - text: 等价物：回放模式读 JSON 剧本，生产读 SSE。守卫：
+                  - generic [ref=f45e499]: agent-boundary.test.mjs
+                  - text: 「前端不许出现后端业务函数定义」。定义点
+                  - generic [ref=f45e501]: frontend/hooks/useAgUiChat.js
+                  - text: 。
+              - generic [ref=f45e503]:
+                - generic [ref=f45e504]:
+                  - generic [ref=f45e506] [cursor=pointer]
+                  - generic [ref=f45e510] [cursor=pointer]
+                - generic [ref=f45e516]: FE-07 · 协议归约是纯函数
+              - generic [ref=f45e517]:
+                - generic [ref=f45e518]: ●
+                - generic [ref=f45e521]:
+                  - text: 现象：
+                  - generic [ref=f45e522]: applyAgUiEvent(state, event)
+                  - text: 只把事件折成 run state，不认识「营收」「退款」，也不决定「该不该挂起」。
+              - generic [ref=f45e524]:
+                - generic [ref=f45e525]: ●
+                - generic [ref=f45e528]: 为什么：掺入业务语义后，同一事件流在不同页面归约出不同状态，协议失去可移植性且无法零依赖单测。
+              - generic [ref=f45e529]:
+                - generic [ref=f45e530]: ●
+                - generic [ref=f45e533]:
+                  - text: 判断标准：输入相同则输出逐字相同；函数体内不许
+                  - generic [ref=f45e534]: Date.now()
+                  - text: 、
+                  - generic [ref=f45e536]: fetch
+                  - text: 、读 ref、import
+                  - generic [ref=f45e538]: backend/
+                  - text: 。
+              - generic [ref=f45e540]:
+                - generic [ref=f45e541]: ●
+                - generic [ref=f45e544]:
+                  - text: 等价物：Redux reducer / protobuf 解码器，属 SDK。守卫：
+                  - generic [ref=f45e545]: agent-ui.test.mjs
+                  - text: 的事件归并、交错、JSON Patch 用例组。定义点
+                  - generic [ref=f45e547]: frontend/protocol/aguiEvents.js
+                  - text: 。
+              - generic [ref=f45e549]:
+                - generic [ref=f45e550]:
+                  - generic [ref=f45e552] [cursor=pointer]
+                  - generic [ref=f45e556] [cursor=pointer]
+                - generic [ref=f45e562]: FE-08 · 白名单渲染，动作只回名字
+              - generic [ref=f45e563]:
+                - generic [ref=f45e564]: ●
+                - generic [ref=f45e567]:
+                  - text: 现象：组件类型先过
+                  - generic [ref=f45e568]: a2uiCatalog
+                  - text: 白名单才渲染；点按钮只抛
+                  - generic [ref=f45e570]: action.name + context
+                  - text: ，不改数据、不发请求。
+              - generic [ref=f45e572]:
+                - generic [ref=f45e573]: ●
+                - generic [ref=f45e576]: 为什么：服务端 JSON 属不可信输入，允许任意组件/回调等于把模型输出当代码执行；让前端决定「点了通过改哪张表」，规则又漏回浏览器。
+              - generic [ref=f45e577]:
+                - generic [ref=f45e578]: ●
+                - generic [ref=f45e581]:
+                  - text: 判断标准：
+                  - generic [ref=f45e582]: views/
+                  - text: 无
+                  - generic [ref=f45e584]: fetch
+                  - text: 、无后端 import、无业务数字；组件拿不到也不该拿到「动作意味着什么」。
+              - generic [ref=f45e586]:
+                - generic [ref=f45e587]: ●
+                - generic [ref=f45e590]:
+                  - text: 等价物：低代码渲染器的组件注册表 + 事件总线。守卫：
+                  - generic [ref=f45e591]: agent-boundary.test.mjs
+                  - text: 「views 只渲染」+ catalog 安全用例。定义点
+                  - generic [ref=f45e593]: frontend/views/A2uiSurface.jsx
+                  - text: 、
+                  - generic [ref=f45e595]: frontend/protocol/a2uiCatalog.js
+                  - text: 。
+              - generic [ref=f45e597]:
+                - generic [ref=f45e598]:
+                  - generic [ref=f45e600] [cursor=pointer]
+                  - generic [ref=f45e604] [cursor=pointer]
+                - generic [ref=f45e610]: FE-09 · 标识符只能来自后端
+              - generic [ref=f45e611]:
+                - generic [ref=f45e612]: ●
+                - generic [ref=f45e615]:
+                  - text: 现象：挂载时向
+                  - generic [ref=f45e616]: POST mock://agent/session
+                  - text: 要会话，服务端回
+                  - generic [ref=f45e618]: threadId
+                  - text: ；每轮原样带回。
+                  - generic [ref=f45e620]: runId
+                  - text: /
+                  - generic [ref=f45e622]: surfaceId
+                  - text: 也由服务端分配——请求留空表示「你分配」，收到什么用什么；本地那份 threadId 只是「续用请求」的提示。
+              - generic [ref=f45e624]:
+                - generic [ref=f45e625]: ●
+                - generic [ref=f45e628]: 为什么：会话 id 是服务端上下文（历史、权限、配额）的唯一钥匙；客户端自造会多标签撞车、刷新接不上，还能伪造别人的 id 读别人上下文。
+              - generic [ref=f45e629]:
+                - generic [ref=f45e630]: ●
+                - generic [ref=f45e633]:
+                  - text: 判断标准：出现
+                  - generic [ref=f45e634]: "threadId: 'thr_xxx'"
+                  - text: 或
+                  - generic [ref=f45e636]: "runId: \\"
+                  - text: run_
+                  - generic [ref=f45e638]: 非法 TeX 公式
+                  - text: "{n}`"
+                  - generic [ref=f45e641]: 就是错的；认得出复用、认不出换新并回传，客户端照单全收。前端
+                  - text: turn.id
+                  - generic [ref=f45e643]: 、
+                  - text: scope
+                  - generic [ref=f45e645]: /
+                  - text: output
+                  - generic [ref=f45e647]: 不算。**scope**：本地存储按 scope 分键（
+                  - text: agent-ui-thread-id:agui
+                  - generic [ref=f45e649]: /
+                  - text: :a2ui
+                  - generic [ref=f45e651]: ），服务端复用校验
+                  - text: "session.scope`，不符当场换新——两道防线都要有。"
+              - generic [ref=f45e653]:
+                - generic [ref=f45e654]: ●
+                - generic [ref=f45e657]:
+                  - text: 等价物：
+                  - generic [ref=f45e658]: POST /api/agent/session
+                  - text: 响应体；AG-UI
+                  - generic [ref=f45e660]: RUN_STARTED
+                  - text: 自带 threadId / runId，A2UI
+                  - generic [ref=f45e662]: beginRendering
+                  - text: 带 surfaceId。守卫：
+                  - generic [ref=f45e664]: agent-boundary.test.mjs
+                  - text: 「前端不许自造标识符」、
+                  - generic [ref=f45e666]: agent-mock.test.mjs
+                  - text: 归属域用例。定义点
+                  - generic [ref=f45e668]: frontend/hooks/useAgentThread.js
+                  - text: 等四处。
+              - generic [ref=f45e670]:
+                - generic [ref=f45e671]:
+                  - generic [ref=f45e673] [cursor=pointer]
+                  - generic [ref=f45e677] [cursor=pointer]
+                - generic [ref=f45e683]: FE-10 · 同一件事只判一次
+              - generic [ref=f45e684]:
+                - generic [ref=f45e685]: ●
+                - generic [ref=f45e688]:
+                  - text: 现象：五个 client 都写过
+                  - generic [ref=f45e689]: url.startsWith('mock://') || url.startsWith('/mock/')
+                  - text: 决定是否注入假 fetch，老注释还宣称「已收敛为唯一真源」——其实各自收敛了一份。
+              - generic [ref=f45e691]:
+                - generic [ref=f45e692]: ●
+                - generic [ref=f45e695]: 为什么：规则一改（加协议头、白名单、真地址别名），漏改一处就出现「这页走 mock、那页走原生 fetch」的静默分叉，只在特定页面复现。
+              - generic [ref=f45e696]:
+                - generic [ref=f45e697]: ●
+                - generic [ref=f45e700]:
+                  - text: 判断标准：
+                  - generic [ref=f45e701]: frontend/client/
+                  - text: 下只准
+                  - generic [ref=f45e703]: mockUrl.js
+                  - text: 有判定实现，其余 import；允许导出别名（
+                  - generic [ref=f45e705]: isMockEndpoint
+                  - text: ），不许第二份实现。
+              - generic [ref=f45e707]:
+                - generic [ref=f45e708]: ●
+                - generic [ref=f45e711]:
+                  - text: 等价物：endpoint resolver / transport factory。守卫：
+                  - generic [ref=f45e712]: agent-boundary.test.mjs
+                  - text: 「mock 协议判定只有一份实现」。定义点
+                  - generic [ref=f45e714]: frontend/client/mockUrl.js
+                  - text: 。
+              - generic [ref=f45e719]:
+                - generic [ref=f45e720]:
+                  - generic [ref=f45e722] [cursor=pointer]
+                  - generic [ref=f45e726] [cursor=pointer]
+                - generic [ref=f45e732]: 二、后端 8 件事（服务进程）
+              - generic [ref=f45e733]: 后端职责：决定答案、决定数字、决定规则、决定怎么发。
+              - generic [ref=f45e734]:
+                - generic [ref=f45e735]:
+                  - generic [ref=f45e737] [cursor=pointer]
+                  - generic [ref=f45e741] [cursor=pointer]
+                - generic [ref=f45e747]: BE-01 · 业务数值唯一真源
+              - generic [ref=f45e748]:
+                - generic [ref=f45e749]: ●
+                - generic [ref=f45e752]:
+                  - text: 现象：
+                  - generic [ref=f45e753]: datasets.js
+                  - text: 里 7 份数据集（营收 / 新增 / 订单草稿 / 退款 / 发布 / 排班 / 风控）是全部业务数字唯一出处，案例、模板、文档、
+                  - generic [ref=f45e755]: GET /api/ops
+                  - text: 都从它取。
+              - generic [ref=f45e757]:
+                - generic [ref=f45e758]: ●
+                - generic [ref=f45e761]: 为什么：以前单号、金额写进文案，改一个数要同步改三处，副本必然某次对不上且被当真值展示——静默错误。
+              - generic [ref=f45e762]:
+                - generic [ref=f45e763]: ●
+                - generic [ref=f45e766]:
+                  - text: 判断标准：改任一数字，页面、文档、回答、回放应一起变，且
+                  - generic [ref=f45e767]: frontend/
+                  - text: 搜不到这个数。
+              - generic [ref=f45e769]:
+                - generic [ref=f45e770]: ●
+                - generic [ref=f45e773]:
+                  - text: 等价物：数据库 / 指标服务。守卫：
+                  - generic [ref=f45e774]: agent-boundary.test.mjs
+                  - text: 「前端无业务数值」、
+                  - generic [ref=f45e776]: agent-learning.test.mjs
+                  - text: 「案例与数据集同源」。定义点
+                  - generic [ref=f45e778]: backend/data/datasets.js
+                  - text: （写在运营数据集注释块内）。
+              - generic [ref=f45e780]:
+                - generic [ref=f45e781]:
+                  - generic [ref=f45e783] [cursor=pointer]
+                  - generic [ref=f45e787] [cursor=pointer]
+                - generic [ref=f45e793]: BE-02 · 内容数据也是后端资产
+              - generic [ref=f45e794]:
+                - generic [ref=f45e795]: ●
+                - generic [ref=f45e798]:
+                  - text: 现象：示例问题、
+                  - generic [ref=f45e799]: inputPlaceholder
+                  - text: 、案例库、场景脚本、协议示例、端点清单、业务域映射，全部由
+                  - generic [ref=f45e801]: catalog.js
+                  - text: 装配后经
+                  - generic [ref=f45e803]: GET /api/catalog
+                  - text: 下发。
+              - generic [ref=f45e805]:
+                - generic [ref=f45e806]: ●
+                - generic [ref=f45e809]: 为什么：这些看似「界面文案」，真实产品由 CMS / 配置中心维护，运营要能不发版就改一条；写进页面就成了前端代码。
+              - generic [ref=f45e810]:
+                - generic [ref=f45e811]: ●
+                - generic [ref=f45e814]: 判断标准：前端不该出现 chips 数组、案例常量、文档示例字符串；计数从数组长度派生。
+              - generic [ref=f45e815]:
+                - generic [ref=f45e816]: ●
+                - generic [ref=f45e819]:
+                  - text: 等价物：CMS + 配置中心 + 注水。守卫：
+                  - generic [ref=f45e820]: agent-boundary.test.mjs
+                  - text: 「六个页面都从 useCatalog 取内容」。定义点
+                  - generic [ref=f45e822]: backend/data/catalog.js
+                  - text: 。
+              - generic [ref=f45e824]:
+                - generic [ref=f45e825]:
+                  - generic [ref=f45e827] [cursor=pointer]
+                  - generic [ref=f45e831] [cursor=pointer]
+                - generic [ref=f45e837]: BE-03 · 关键词表、模板、口径只在服务端
+              - generic [ref=f45e838]:
+                - generic [ref=f45e839]: ●
+                - generic [ref=f45e842]:
+                  - text: 现象：
+                  - generic [ref=f45e843]: INTENTS
+                  - text: 的
+                  - generic [ref=f45e845]: keywords / examples / reply()
+                  - text: 全在
+                  - generic [ref=f45e847]: intents.js
+                  - text: ；
+                  - generic [ref=f45e849]: reply
+                  - text: 只接收服务端查好的
+                  - generic [ref=f45e851]: datasets
+                  - text: ，数字它算，取不到明说没有，绝不编。
+              - generic [ref=f45e853]:
+                - generic [ref=f45e854]: ●
+                - generic [ref=f45e857]: 为什么：路由规则与话术是 Agent 资产；放前端可绕过，改话术要发版，口径（含税 / 剔除退款）更不能由客户端决定。
+              - generic [ref=f45e858]:
+                - generic [ref=f45e859]: ●
+                - generic [ref=f45e862]:
+                  - text: 判断标准：挪任一条到
+                  - generic [ref=f45e863]: frontend/
+                  - text: 即破坏边界；新增关键词不得撞案例触发词或吞掉基础应答示例。现有 7 类意图：营收 / 趋势 / FAQ / 点单 / 周报 / 售后指标 / 发布检查。
+              - generic [ref=f45e865]:
+                - generic [ref=f45e866]: ●
+                - generic [ref=f45e869]:
+                  - text: 等价物：LLM 路由模型 + 提示词模板后台。守卫：
+                  - generic [ref=f45e870]: agent-ui.test.mjs
+                  - text: 遍历
+                  - generic [ref=f45e872]: AGENT_INTENTS
+                  - text: 。定义点
+                  - generic [ref=f45e874]: backend/agent/intents.js
+                  - text: 。
+              - generic [ref=f45e876]:
+                - generic [ref=f45e877]:
+                  - generic [ref=f45e879] [cursor=pointer]
+                  - generic [ref=f45e883] [cursor=pointer]
+                - generic [ref=f45e889]: BE-04 · 三层路由，只信自己的库
+              - generic [ref=f45e890]:
+                - generic [ref=f45e891]: ●
+                - generic [ref=f45e894]:
+                  - text: 现象：
+                  - generic [ref=f45e895]: runAgent()
+                  - text: 依次查「实战案例 → 精准意图 → 基础应答」，命中层写进
+                  - generic [ref=f45e897]: layer
+                  - text: ；
+                  - generic [ref=f45e899]: datasets
+                  - text: 直接取服务端
+                  - generic [ref=f45e901]: DATASETS
+                  - text: ，忽略入参。
+              - generic [ref=f45e903]:
+                - generic [ref=f45e904]: ●
+                - generic [ref=f45e907]: 为什么：采信请求里的 datasets，客户端就能伪造指标让 Agent 说任意结论——这是数据完整性问题，不是显示问题。
+              - generic [ref=f45e908]:
+                - generic [ref=f45e909]: ●
+                - generic [ref=f45e912]:
+                  - text: 判断标准：
+                  - generic [ref=f45e913]: options.datasets
+                  - text: 传什么都不影响输出；任意输入都有答案，无「没匹配就返回空」。
+              - generic [ref=f45e915]:
+                - generic [ref=f45e916]: ●
+                - generic [ref=f45e919]:
+                  - text: 等价物：
+                  - generic [ref=f45e920]: POST /api/agent/run
+                  - text: 的 handler。守卫：
+                  - generic [ref=f45e922]: agent-boundary.test.mjs
+                  - text: 「伪造 datasets 改不了答案」。定义点
+                  - generic [ref=f45e924]: backend/agent/index.js
+                  - text: 。
+              - generic [ref=f45e926]:
+                - generic [ref=f45e927]:
+                  - generic [ref=f45e929] [cursor=pointer]
+                  - generic [ref=f45e933] [cursor=pointer]
+                - generic [ref=f45e939]: BE-05 · 预录剧本按本轮重绑 id
+              - generic [ref=f45e940]:
+                - generic [ref=f45e941]: ●
+                - generic [ref=f45e944]:
+                  - text: 现象：案例脚本写死
+                  - generic [ref=f45e945]: threadId / runId / surfaceId
+                  - text: ，进对话时由服务端重绑，HITL 与按钮续跑同样重绑。
+              - generic [ref=f45e947]:
+                - generic [ref=f45e948]: ●
+                - generic [ref=f45e951]: 为什么：不重绑，AG-UI 本轮 run 与事件头对不上，A2UI 第二轮骨架覆盖第一轮；增量消息不重绑被归约器静默丢弃，表现为「点了按钮没反应」——不报错、最难查。
+              - generic [ref=f45e952]:
+                - generic [ref=f45e953]: ●
+                - generic [ref=f45e956]:
+                  - text: 判断标准：重绑只改 id，帧数、时间轴、内容不许变；
+                  - generic [ref=f45e957]: approve
+                  - text: /
+                  - generic [ref=f45e959]: reject
+                  - text: 两流独立且都能折叠成完成态。
+              - generic [ref=f45e961]:
+                - generic [ref=f45e962]: ●
+                - generic [ref=f45e965]:
+                  - text: 等价物：按 requestId 组装事件流，历史轮次冻结快照。守卫：
+                  - generic [ref=f45e966]: agent-ui.test.mjs
+                  - text: 重绑与续跑用例组。定义点
+                  - generic [ref=f45e968]: backend/agent/workCaseChat.js
+                  - text: 。
+              - generic [ref=f45e970]:
+                - generic [ref=f45e971]:
+                  - generic [ref=f45e973] [cursor=pointer]
+                  - generic [ref=f45e977] [cursor=pointer]
+                - generic [ref=f45e983]: BE-06 · 端点目录是后端配置
+              - generic [ref=f45e984]:
+                - generic [ref=f45e985]: ●
+                - generic [ref=f45e988]:
+                  - text: 现象：
+                  - generic [ref=f45e989]: url / kind / fixture / profile
+                  - text: 一份清单（现 23 个端点），服务端按它组装响应，前端下拉只画接口返回的清单。
+              - generic [ref=f45e991]:
+                - generic [ref=f45e992]: ●
+                - generic [ref=f45e995]: 为什么：前端硬编码端点等于把服务拓扑写死在 bundle，灰度新增或下线都得发版。
+              - generic [ref=f45e996]:
+                - generic [ref=f45e997]: ●
+                - generic [ref=f45e1000]:
+                  - text: 判断标准：新增端点只改
+                  - generic [ref=f45e1001]: endpoints.js
+                  - text: （必要时加
+                  - generic [ref=f45e1003]: server.js
+                  - text: 的 kind 分支），下拉自动多项，前端零改。
+              - generic [ref=f45e1005]:
+                - generic [ref=f45e1006]: ●
+                - generic [ref=f45e1009]:
+                  - text: 等价物：服务发现 / 网关路由表。守卫：
+                  - generic [ref=f45e1010]: agent-mock.test.mjs
+                  - text: 端点字段、URL 唯一、引用完整性。定义点
+                  - generic [ref=f45e1012]: backend/transport/endpoints.js
+                  - text: 。
+              - generic [ref=f45e1014]:
+                - generic [ref=f45e1015]:
+                  - generic [ref=f45e1017] [cursor=pointer]
+                  - generic [ref=f45e1021] [cursor=pointer]
+                - generic [ref=f45e1027]: BE-07 · 后端有权无视协商
+              - generic [ref=f45e1028]:
+                - generic [ref=f45e1029]: ●
+                - generic [ref=f45e1032]:
+                  - text: 现象：前端用
+                  - generic [ref=f45e1033]: Accept
+                  - text: /
+                  - generic [ref=f45e1035]: X-Agent-Output
+                  - text: /
+                  - generic [ref=f45e1037]: body.output
+                  - text: 表达期望，服务端仍按自己
+                  - generic [ref=f45e1039]: kind
+                  - text: /
+                  - generic [ref=f45e1041]: profile
+                  - text: 决定发什么，甚至改写响应头。
+              - generic [ref=f45e1043]:
+                - generic [ref=f45e1044]: ●
+                - generic [ref=f45e1047]: 为什么：协商是「请求」不是「命令」；网关会改 Content-Type，服务也可能因降级、灰度、限流临时换形态。
+              - generic [ref=f45e1048]:
+                - generic [ref=f45e1049]: ●
+                - generic [ref=f45e1052]: 判断标准：响应头、分块节奏、协议声明都由服务端算；演示故意提供谎报头、断流、空 body、挂死、限流档位演练前端容错。
+              - generic [ref=f45e1053]:
+                - generic [ref=f45e1054]: ●
+                - generic [ref=f45e1057]:
+                  - text: 等价物：路由层 + 序列化层 + 反向代理。守卫：
+                  - generic [ref=f45e1058]: agent-client.test.mjs
+                  - text: 四层判别、
+                  - generic [ref=f45e1060]: agent-mock.test.mjs
+                  - text: 六种异常。定义点
+                  - generic [ref=f45e1062]: backend/transport/server.js
+                  - text: 、
+                  - generic [ref=f45e1064]: profiles.js
+                  - text: 。
+              - generic [ref=f45e1066]:
+                - generic [ref=f45e1067]:
+                  - generic [ref=f45e1069] [cursor=pointer]
+                  - generic [ref=f45e1073] [cursor=pointer]
+                - generic [ref=f45e1079]: BE-08 · 取消连接要 error 不能 close
+              - generic [ref=f45e1080]:
+                - generic [ref=f45e1081]: ●
+                - generic [ref=f45e1084]:
+                  - text: 现象：断流 / 超时用
+                  - generic [ref=f45e1085]: controller.error(new DOMException(..., 'AbortError'))
+                  - text: ，不用
+                  - generic [ref=f45e1087]: controller.close()
+                  - text: ；取消后还要让
+                  - generic [ref=f45e1089]: wire
+                  - text: 标
+                  - generic [ref=f45e1091]: none
+                  - text: 。
+              - generic [ref=f45e1093]:
+                - generic [ref=f45e1094]: ●
+                - generic [ref=f45e1097]:
+                  - text: 为什么：
+                  - generic [ref=f45e1098]: close()
+                  - text: 表示「正常读完」，上层把半截响应当完整结果继续渲染，界面不报错但数据缺一半；只有错误才能让 fetch 的 promise reject。
+              - generic [ref=f45e1100]:
+                - generic [ref=f45e1101]: ●
+                - generic [ref=f45e1104]:
+                  - text: 判断标准：任何中途停止都必须产生
+                  - generic [ref=f45e1105]: AbortError
+                  - text: ，不留
+                  - generic [ref=f45e1107]: "[DONE]"
+                  - text: 、不发
+                  - generic [ref=f45e1109]: RUN_FINISHED
+                  - text: 。
+              - generic [ref=f45e1111]:
+                - generic [ref=f45e1112]: ●
+                - generic [ref=f45e1115]:
+                  - text: 等价物：
+                  - generic [ref=f45e1116]: AbortController
+                  - text: /
+                  - generic [ref=f45e1118]: ReadableStream.cancel
+                  - text: / 网关 504。守卫：
+                  - generic [ref=f45e1120]: agent-client.test.mjs
+                  - text: 超时与取消用例、
+                  - generic [ref=f45e1122]: agent-mock.test.mjs
+                  - text: 的
+                  - generic [ref=f45e1124]: drop
+                  - text: 档位。定义点
+                  - generic [ref=f45e1126]: backend/transport/fetch.js
+                  - text: 。
+              - generic [ref=f45e1131]:
+                - generic [ref=f45e1132]:
+                  - generic [ref=f45e1134] [cursor=pointer]
+                  - generic [ref=f45e1138] [cursor=pointer]
+                - generic [ref=f45e1144]: 三、共同契约 4 件事（shared/）
+              - generic [ref=f45e1145]: 判据很硬：只放两侧都要认的形状，不放任何一侧业务内容。
+              - generic [ref=f45e1146]:
+                - generic [ref=f45e1147]:
+                  - generic [ref=f45e1149] [cursor=pointer]
+                  - generic [ref=f45e1153] [cursor=pointer]
+                - generic [ref=f45e1159]: SH-01 · 协议 stub 不含业务
+              - generic [ref=f45e1160]:
+                - generic [ref=f45e1161]: ●
+                - generic [ref=f45e1164]:
+                  - text: 现象：
+                  - generic [ref=f45e1165]: toAguiFrames
+                  - text: /
+                  - generic [ref=f45e1167]: toA2uiMessages
+                  - text: 只做「一份 answer → 两种协议字节」，不认识关键词、不查数据、不决定内容。
+              - generic [ref=f45e1169]:
+                - generic [ref=f45e1170]: ●
+                - generic [ref=f45e1173]: 为什么：前后端都要链接这一层；掺入业务会让浏览器被塞进服务端规则、服务端被绑上前端渲染假设。
+              - generic [ref=f45e1174]:
+                - generic [ref=f45e1175]: ●
+                - generic [ref=f45e1178]:
+                  - text: 判断标准：
+                  - generic [ref=f45e1179]: shared/
+                  - text: 下除
+                  - generic [ref=f45e1181]: bootstrap.js
+                  - text: 外不许 import
+                  - generic [ref=f45e1183]: backend/
+                  - text: 或
+                  - generic [ref=f45e1185]: frontend/
+                  - text: 。
+              - generic [ref=f45e1187]:
+                - generic [ref=f45e1188]: ●
+                - generic [ref=f45e1191]:
+                  - text: 等价物：protobuf / OpenAPI 生成的 SDK stub。守卫：
+                  - generic [ref=f45e1192]: agent-boundary.test.mjs
+                  - text: 「shared 只有 bootstrap 可跨」。定义点
+                  - generic [ref=f45e1194]: shared/encoder.js
+                  - text: 。
+              - generic [ref=f45e1196]:
+                - generic [ref=f45e1197]:
+                  - generic [ref=f45e1199] [cursor=pointer]
+                  - generic [ref=f45e1203] [cursor=pointer]
+                - generic [ref=f45e1209]: SH-02 · 注水键名是共同约定
+              - generic [ref=f45e1210]:
+                - generic [ref=f45e1211]: ●
+                - generic [ref=f45e1214]:
+                  - text: 现象：
+                  - generic [ref=f45e1215]: window.__AGENT_CATALOG__
+                  - text: 的键名与结构只定义一次，服务端模板写、浏览器 Hook 读，两边 import 同一常量。
+              - generic [ref=f45e1217]:
+                - generic [ref=f45e1218]: ●
+                - generic [ref=f45e1221]: 为什么：各写一份字面量，改名只改到一侧，表现为「本地好好的，SSR 首屏是空的」，且无报错。
+              - generic [ref=f45e1222]:
+                - generic [ref=f45e1223]: ●
+                - generic [ref=f45e1226]: 判断标准：键名不许别处再出现常量；读不到注水要有空结构兜底，页面不能因缺 window 数据而崩。
+              - generic [ref=f45e1227]:
+                - generic [ref=f45e1228]: ●
+                - generic [ref=f45e1231]:
+                  - text: 等价物：SSR 的
+                  - generic [ref=f45e1232]: __INITIAL_STATE__
+                  - text: / dehydrate。守卫：
+                  - generic [ref=f45e1234]: agent-boundary.test.mjs
+                  - text: 「挂载前完成运行时装配」。定义点
+                  - generic [ref=f45e1236]: shared/hydration.js
+                  - text: 。
+              - generic [ref=f45e1238]:
+                - generic [ref=f45e1239]:
+                  - generic [ref=f45e1241] [cursor=pointer]
+                  - generic [ref=f45e1245] [cursor=pointer]
+                - generic [ref=f45e1251]: SH-03 · 依赖注入而非依赖导入
+              - generic [ref=f45e1252]:
+                - generic [ref=f45e1253]: ●
+                - generic [ref=f45e1256]:
+                  - text: 现象：
+                  - generic [ref=f45e1257]: runtime.js
+                  - text: 是纯槽位，前端 client 调
+                  - generic [ref=f45e1259]: getMockFetch()
+                  - text: 拿实现，既不知它来自
+                  - generic [ref=f45e1261]: backend/
+                  - text: ，也不知是否真发网络包。
+              - generic [ref=f45e1263]:
+                - generic [ref=f45e1264]: ●
+                - generic [ref=f45e1267]: 为什么：本仓库要在不起服务下演完整前后端，假后端只能跑在浏览器进程；各处直接 import 后端传输层，物理分层就名存实亡。
+              - generic [ref=f45e1268]:
+                - generic [ref=f45e1269]: ●
+                - generic [ref=f45e1272]:
+                  - text: 判断标准：
+                  - generic [ref=f45e1273]: runtime.js
+                  - text: 零 import、零业务、零数据；未装配返回
+                  - generic [ref=f45e1275]: "null"
+                  - text: ，调用方自动退回原生 fetch。
+              - generic [ref=f45e1277]:
+                - generic [ref=f45e1278]: ●
+                - generic [ref=f45e1281]:
+                  - text: 等价物：DI 容器 / 测试替身。守卫：
+                  - generic [ref=f45e1282]: agent-boundary.test.mjs
+                  - text: 槽位行为用例。定义点
+                  - generic [ref=f45e1284]: shared/runtime.js
+                  - text: 。
+              - generic [ref=f45e1286]:
+                - generic [ref=f45e1287]:
+                  - generic [ref=f45e1289] [cursor=pointer]
+                  - generic [ref=f45e1293] [cursor=pointer]
+                - generic [ref=f45e1299]: SH-04 · 唯一允许跨进程边界的文件
+              - generic [ref=f45e1300]:
+                - generic [ref=f45e1301]: ●
+                - generic [ref=f45e1304]:
+                  - text: 现象：只有
+                  - generic [ref=f45e1305]: bootstrap.js
+                  - text: 同时 import
+                  - generic [ref=f45e1307]: backend/
+                  - text: 的 fetch 工厂与
+                  - generic [ref=f45e1309]: data/catalog
+                  - text: ，在 React 挂载前完成「装假后端 + 首屏注水」。
+              - generic [ref=f45e1311]:
+                - generic [ref=f45e1312]: ●
+                - generic [ref=f45e1315]: 为什么：演示没有服务端模板，必须有装配点；但它若被业务代码引用边界就破，所以必须唯一且可整体删除。
+              - generic [ref=f45e1316]:
+                - generic [ref=f45e1317]: ●
+                - generic [ref=f45e1320]:
+                  - text: 判断标准：删掉本文件与
+                  - generic [ref=f45e1321]: main.jsx
+                  - text: /
+                  - generic [ref=f45e1323]: ssr-smoke.mjs
+                  - text: 里的
+                  - generic [ref=f45e1325]: bootstrapRuntime()
+                  - text: 调用，前端应能直接指向真服务，其余一行不改。
+              - generic [ref=f45e1327]:
+                - generic [ref=f45e1328]: ●
+                - generic [ref=f45e1331]:
+                  - text: 等价物：SSR 模板 + 服务端入口初始化，浏览器产物里不存在。守卫：
+                  - generic [ref=f45e1332]: agent-boundary.test.mjs
+                  - text: 「shared 只有 bootstrap 可跨」。定义点
+                  - generic [ref=f45e1334]: shared/bootstrap.js
+                  - text: 。
+              - generic [ref=f45e1339]:
+                - generic [ref=f45e1340]:
+                  - generic [ref=f45e1342] [cursor=pointer]
+                  - generic [ref=f45e1346] [cursor=pointer]
+                - generic [ref=f45e1352]: 四、最容易搞混的 8 组对照
+              - table [ref=f45e1357]:
+                - rowgroup [ref=f45e1363]:
+                  - row [ref=f45e1364]:
+                    - cell "看起来像" [ref=f45e1365]
+                    - cell "实际属于" [ref=f45e1368]
+                    - cell "判断依据" [ref=f45e1371]
+                    - cell "编号" [ref=f45e1374]
+                  - row [ref=f45e1377]:
+                    - cell "归约器决定「有没有挂起」" [ref=f45e1378]
+                    - cell "前端纯函数" [ref=f45e1381]
+                    - cell "挂起是服务端不发 RUN_FINISHED 造成的，归约器只照实折叠" [ref=f45e1384]:
+                      - generic [ref=f45e1386]:
+                        - text: 挂起是服务端不发
+                        - generic [ref=f45e1387]: RUN_FINISHED
+                        - text: 造成的，归约器只照实折叠
+                    - cell "FE-07 / BE-05" [ref=f45e1389]
+                  - row [ref=f45e1392]:
+                    - cell "组件白名单是「后端配置」" [ref=f45e1393]
+                    - cell "前端安全边界" [ref=f45e1396]
+                    - cell "限制浏览器能执行什么，属 SDK" [ref=f45e1399]
+                    - cell "FE-08" [ref=f45e1402]
+                  - row [ref=f45e1405]:
+                    - cell "案例库、示例问题是「界面文案」" [ref=f45e1406]
+                    - cell "后端内容数据" [ref=f45e1409]
+                    - cell "运营要能不发版就改，来自 CMS" [ref=f45e1412]
+                    - cell "BE-02 / FE-05" [ref=f45e1415]
+                  - row [ref=f45e1418]:
+                    - cell "关键词放前端能「少一次请求」" [ref=f45e1419]
+                    - cell "后端业务资产" [ref=f45e1422]
+                    - cell "规则可绕过，改话术要发版" [ref=f45e1425]
+                    - cell "BE-03 / FE-01" [ref=f45e1428]
+                  - row [ref=f45e1431]:
+                    - cell "图表数值写进页面「加载更快」" [ref=f45e1432]
+                    - cell "后端数据" [ref=f45e1435]
+                    - cell "两副本必然对不上，且被当真值展示" [ref=f45e1438]
+                    - cell "BE-01" [ref=f45e1441]
+                  - row [ref=f45e1444]:
+                    - cell "「后端只回文本」要前端包协议" [ref=f45e1445]
+                    - cell "前端桥接，不是业务" [ref=f45e1448]
+                    - cell "answer → 帧/消息 是编码，不是生成答案" [ref=f45e1451]:
+                      - generic [ref=f45e1453]:
+                        - generic [ref=f45e1454]: answer → 帧/消息
+                        - text: 是编码，不是生成答案
+                    - cell "FE-03 / SH-01" [ref=f45e1456]
+                  - row [ref=f45e1459]:
+                    - cell "mock:// 要前端 import 后端传输层" [ref=f45e1460]:
+                      - generic [ref=f45e1462]:
+                        - generic [ref=f45e1463]: mock://
+                        - text: 要前端 import 后端传输层
+                    - cell "运行时注入" [ref=f45e1465]
+                    - cell "真实浏览器拿不到后端源码" [ref=f45e1468]
+                    - cell "SH-03 / SH-04" [ref=f45e1471]
+                  - row [ref=f45e1474]:
+                    - cell "按钮点了要前端改 dataModel 才「有反馈」" [ref=f45e1475]
+                    - cell "后端补发增量" [ref=f45e1478]
+                    - cell "前端改数据等于替后端做业务判断" [ref=f45e1481]
+                    - cell "FE-08 / BE-05" [ref=f45e1484]
+              - generic [ref=f45e1487]:
+                - text: 一句话：决定内容的在后端，决定怎么显示 / 怎么读字节的在前端，两边都得认的形状在 shared 且不存内容。 另有 3 处未编号的内容层注意点：
+                - generic [ref=f45e1488]: backend/data/aiContent/
+                - text: 统一知识规则；前端只留通用规则执行器不复制关键词；乐享知识库条目经接口下发，页面不拼链接、不存正文副本。
+              - generic [ref=f45e1493]:
+                - generic [ref=f45e1494]:
+                  - generic [ref=f45e1496] [cursor=pointer]
+                  - generic [ref=f45e1500] [cursor=pointer]
+                - generic [ref=f45e1506]: 五、改一行代码前的 6 问
+              - generic [ref=f45e1507]:
+                - generic [ref=f45e1508]: "1."
+                - generic [ref=f45e1510]: 这个数字 / 文案 / 规则，用户能不发前端版本就改掉吗？不能 → 不该在前端。（BE-01 / BE-02）
+              - generic [ref=f45e1511]:
+                - generic [ref=f45e1512]: "2."
+                - generic [ref=f45e1514]:
+                  - text: 这段代码放没有浏览器的服务器上能跑吗？能跑却写在
+                  - generic [ref=f45e1515]: frontend/
+                  - text: → 放错了。（零 / FE-06）
+              - generic [ref=f45e1517]:
+                - generic [ref=f45e1518]: "3."
+                - generic [ref=f45e1520]: 页面里这个数是从接口字段派生的吗？写死的 → 改成派生。（FE-05）
+              - generic [ref=f45e1521]:
+                - generic [ref=f45e1522]: "4."
+                - generic [ref=f45e1524]: 新增的业务判断前端有必要知道吗？没必要 → 只回结果不回规则。（FE-01 / BE-04）
+              - generic [ref=f45e1525]:
+                - generic [ref=f45e1526]: "5."
+                - generic [ref=f45e1528]: import 的文件和我在同一进程吗？跨了 → 用接口或注入槽位。（SH-03 / SH-04）
+              - generic [ref=f45e1529]:
+                - generic [ref=f45e1530]: "6."
+                - generic [ref=f45e1532]: 这段注释是前端还是后端注意点？混写 → 拆开并补编号。
+              - generic [ref=f45e1536]:
+                - generic [ref=f45e1537]:
+                  - generic [ref=f45e1539] [cursor=pointer]
+                  - generic [ref=f45e1543] [cursor=pointer]
+                - generic [ref=f45e1549]: 六、新增业务场景的 10 步流程
+              - generic [ref=f45e1550]: 11/13 新增的 4 个场景（售后退款审核、发布前回归、周末值班调整、风控预警处置台）照此完成，可作模板：
+              - generic [ref=f45e1551]:
+                - generic [ref=f45e1552]: "1."
+                - generic [ref=f45e1554]:
+                  - text: 数据先行：
+                  - generic [ref=f45e1555]: datasets.js
+                  - text: 加数据集，数字只写一次。（BE-01）
+              - generic [ref=f45e1557]:
+                - generic [ref=f45e1558]: "2."
+                - generic [ref=f45e1560]:
+                  - text: 业务域登记：
+                  - generic [ref=f45e1561]: BUSINESS_DOMAINS
+                  - text: 加一行，目录接口自动下发。（BE-02）
+              - generic [ref=f45e1563]:
+                - generic [ref=f45e1564]: "3."
+                - generic [ref=f45e1566]:
+                  - text: 接口：需要独立服务时
+                  - generic [ref=f45e1567]: endpoints.js
+                  - text: 加端点、
+                  - generic [ref=f45e1569]: server.js
+                  - text: 加 kind 分支。（BE-06 / BE-07）
+              - generic [ref=f45e1571]:
+                - generic [ref=f45e1572]: "4."
+                - generic [ref=f45e1574]:
+                  - text: 精准回答：
+                  - generic [ref=f45e1575]: intents.js
+                  - text: 加意图，
+                  - generic [ref=f45e1577]: reply()
+                  - text: 从 datasets 算文案；关键词避开触发词。（BE-03）
+              - generic [ref=f45e1579]:
+                - generic [ref=f45e1580]: "5."
+                - generic [ref=f45e1582]:
+                  - text: 案例脚本：AG-UI 用
+                  - generic [ref=f45e1583]: timeline()
+                  - text: 生成帧表，A2UI 用
+                  - generic [ref=f45e1585]: beginRendering → surfaceUpdate → dataModelUpdate
+                  - text: ；引用数据集不抄数字。（BE-05）
+              - generic [ref=f45e1587]:
+                - generic [ref=f45e1588]: "6."
+                - generic [ref=f45e1590]:
+                  - text: 闭环动作：资金 / 不可逆操作必须 HITL 挂起，给
+                  - generic [ref=f45e1591]: resume
+                  - text: /
+                  - generic [ref=f45e1593]: reject
+                  - text: 两条流；按钮
+                  - generic [ref=f45e1595]: replies
+                  - text: 键要能在某个
+                  - generic [ref=f45e1597]: Button.action.name
+                  - text: 找到。（BE-05 / FE-08）
+              - generic [ref=f45e1599]:
+                - generic [ref=f45e1600]: "7."
+                - generic [ref=f45e1602]:
+                  - text: 目录装配：案例加进
+                  - generic [ref=f45e1603]: "*_WORK_CASES"
+                  - text: ，页面案例库与文档表格自动跟随，前端零改。
+              - generic [ref=f45e1605]:
+                - generic [ref=f45e1606]: "8."
+                - generic [ref=f45e1608]:
+                  - text: 守卫：同步
+                  - generic [ref=f45e1609]: agent-ui.test.mjs
+                  - text: 案例数、
+                  - generic [ref=f45e1611]: agent-mock.test.mjs
+                  - text: 端点数；跑「20 句原话都能命中自己」。
+              - generic [ref=f45e1613]:
+                - generic [ref=f45e1614]: "9."
+                - generic [ref=f45e1616]:
+                  - text: 文档：
+                  - generic [ref=f45e1617]: CASES.md
+                  - text: 加一节（痛点 / 用户说 / Agent 做 / 事件形状 / 前后端分工 / 可复用到），同步
+                  - generic [ref=f45e1619]: LAYERS.md
+                  - text: /
+                  - generic [ref=f45e1621]: FEATURES.md
+                  - text: 计数。
+              - generic [ref=f45e1623]:
+                - generic [ref=f45e1624]: "10."
+                - generic [ref=f45e1626]:
+                  - text: 回归：
+                  - generic [ref=f45e1627]: npm test
+                  - text: →
+                  - generic [ref=f45e1629]: eslint
+                  - text: →
+                  - generic [ref=f45e1631]: build
+                  - text: →
+                  - generic [ref=f45e1633]: test:ssr
+                  - text: →
+                  - generic [ref=f45e1635]: test:browser
+                  - text: 。
+              - generic [ref=f45e1637]:
+                - text: 一句话：加场景只动
+                - generic [ref=f45e1638]: backend/
+                - text: 与文档，不动页面。
+              - generic [ref=f45e1643]:
+                - generic [ref=f45e1644]:
+                  - generic [ref=f45e1646] [cursor=pointer]
+                  - generic [ref=f45e1650] [cursor=pointer]
+                - generic [ref=f45e1656]: 七、守卫怎么保证注释与文档不脱节
+              - generic [ref=f45e1657]:
+                - generic [ref=f45e1658]: tests/unit/agent-learning.test.mjs
+                - text: 把手册变成可执行约束：
+              - table [ref=f45e1664]:
+                - rowgroup [ref=f45e1668]:
+                  - row [ref=f45e1669]:
+                    - cell "检查" [ref=f45e1670]
+                    - cell "防的是什么" [ref=f45e1673]
+                  - row [ref=f45e1676]:
+                    - 'cell "源码 22 个编号 ↔ 本文 22 个 ### 条目集合相等" [ref=f45e1677]':
+                      - generic [ref=f45e1679]:
+                        - text: 源码 22 个编号 ↔ 本文 22 个
+                        - generic [ref=f45e1680]: "###"
+                        - text: 条目集合相等
+                    - cell "注释加了没写文档、文档写了没写注释" [ref=f45e1682]
+                  - row [ref=f45e1685]:
+                    - cell "每个编号恰好一个定义点，FE 在 frontend/ 、BE 在 backend/ 、SH 在 shared/" [ref=f45e1686]:
+                      - generic [ref=f45e1688]:
+                        - text: 每个编号恰好一个定义点，FE 在
+                        - generic [ref=f45e1689]: frontend/
+                        - text: 、BE 在
+                        - generic [ref=f45e1691]: backend/
+                        - text: 、SH 在
+                        - generic [ref=f45e1693]: shared/
+                    - cell "前后端注意点串台" [ref=f45e1695]
+                  - row [ref=f45e1698]:
+                    - cell "每条含「现象 / 判断标准 / 真项目等价物 / 关联守卫」" [ref=f45e1699]
+                    - cell "注释退化成口号" [ref=f45e1702]
+                  - row [ref=f45e1705]:
+                    - cell "新增案例原话都能命中自己，通用示例不被抢走" [ref=f45e1706]
+                    - cell "加了场景却用不了" [ref=f45e1709]
+                  - row [ref=f45e1712]:
+                    - cell "案例脚本数字能在 DATASETS 找到" [ref=f45e1713]:
+                      - generic [ref=f45e1715]:
+                        - text: 案例脚本数字能在
+                        - generic [ref=f45e1716]: DATASETS
+                        - text: 找到
+                    - cell "场景里又抄了数字" [ref=f45e1718]
+                  - row [ref=f45e1721]:
+                    - cell "GET /api/ops 真返回四份运营数据集" [ref=f45e1722]:
+                      - generic [ref=f45e1724]:
+                        - generic [ref=f45e1725]: GET /api/ops
+                        - text: 真返回四份运营数据集
+                    - cell "数据接口只是摆设" [ref=f45e1727]
+              - generic [ref=f45e1730]:
+                - generic [ref=f45e1731]: agent-boundary.test.mjs
+                - text: 的 20 条守卫负责依赖方向：
+                - generic [ref=f45e1733]: frontend/
+                - text: 不 import
+                - generic [ref=f45e1735]: backend/
+                - text: ，
+                - generic [ref=f45e1737]: backend/
+                - text: 不反向 import，
+                - generic [ref=f45e1739]: shared/
+                - text: 只有
+                - generic [ref=f45e1741]: bootstrap.js
+                - text: 可跨，页面零业务符号。22 条管「每条规则写全写对」，边界守卫管「依赖方向没错」，两者配合才让分层可执行。
+              - generic [ref=f45e1746]:
+                - generic [ref=f45e1747]:
+                  - generic [ref=f45e1749] [cursor=pointer]
+                  - generic [ref=f45e1753] [cursor=pointer]
+                - generic [ref=f45e1759]: 八、22 条速查表
+              - table [ref=f45e1764]:
+                - rowgroup [ref=f45e1769]:
+                  - row [ref=f45e1770]:
+                    - cell "编号" [ref=f45e1771]
+                    - cell "一句话" [ref=f45e1774]
+                    - cell "定义文件" [ref=f45e1777]
+                  - row [ref=f45e1780]:
+                    - cell "FE-01" [ref=f45e1781]
+                    - cell "只传意图，不传业务数据" [ref=f45e1784]
+                    - cell "frontend/client/turnClient.js" [ref=f45e1787]
+                  - row [ref=f45e1792]:
+                    - cell "FE-02" [ref=f45e1793]
+                    - cell "首屏注水与 revalidate 是两件事" [ref=f45e1796]
+                    - cell "frontend/hooks/useCatalog.js" [ref=f45e1799]
+                  - row [ref=f45e1804]:
+                    - cell "FE-03" [ref=f45e1805]
+                    - cell "transport 与 payload 正交" [ref=f45e1808]
+                    - cell "frontend/client/agentClient.js" [ref=f45e1811]
+                  - row [ref=f45e1816]:
+                    - cell "FE-04" [ref=f45e1817]
+                    - cell "数据接口 ≠ 推理接口" [ref=f45e1820]
+                    - cell "frontend/client/dataClient.js" [ref=f45e1823]
+                  - row [ref=f45e1828]:
+                    - cell "FE-05" [ref=f45e1829]
+                    - cell "Hook 只搬运，不加工" [ref=f45e1832]
+                    - cell "frontend/hooks/useCatalog.js" [ref=f45e1835]
+                  - row [ref=f45e1840]:
+                    - cell "FE-06" [ref=f45e1841]
+                    - cell "默认路径必须走接口" [ref=f45e1844]
+                    - cell "frontend/hooks/useAgUiChat.js" [ref=f45e1847]
+                  - row [ref=f45e1852]:
+                    - cell "FE-07" [ref=f45e1853]
+                    - cell "协议归约是纯函数" [ref=f45e1856]
+                    - cell "frontend/protocol/aguiEvents.js" [ref=f45e1859]
+                  - row [ref=f45e1864]:
+                    - cell "FE-08" [ref=f45e1865]
+                    - cell "白名单渲染，动作只回名字" [ref=f45e1868]
+                    - cell "frontend/views/A2uiSurface.jsx" [ref=f45e1871]
+                  - row [ref=f45e1876]:
+                    - cell "FE-09" [ref=f45e1877]
+                    - cell "标识符只来自后端" [ref=f45e1880]
+                    - cell "frontend/hooks/useAgentThread.js" [ref=f45e1883]
+                  - row [ref=f45e1888]:
+                    - cell "FE-10" [ref=f45e1889]
+                    - cell "同一件事只判一次" [ref=f45e1892]
+                    - cell "frontend/client/mockUrl.js" [ref=f45e1895]
+                  - row [ref=f45e1900]:
+                    - cell "BE-01" [ref=f45e1901]
+                    - cell "业务数值唯一真源" [ref=f45e1904]
+                    - cell "backend/data/datasets.js" [ref=f45e1907]
+                  - row [ref=f45e1912]:
+                    - cell "BE-02" [ref=f45e1913]
+                    - cell "内容数据也是后端资产" [ref=f45e1916]
+                    - cell "backend/data/catalog.js" [ref=f45e1919]
+                  - row [ref=f45e1924]:
+                    - cell "BE-03" [ref=f45e1925]
+                    - cell "关键词表 / 模板 / 口径只在服务端" [ref=f45e1928]
+                    - cell "backend/agent/intents.js" [ref=f45e1931]
+                  - row [ref=f45e1936]:
+                    - cell "BE-04" [ref=f45e1937]
+                    - cell "三层路由，只信自己的库" [ref=f45e1940]
+                    - cell "backend/agent/index.js" [ref=f45e1943]
+                  - row [ref=f45e1948]:
+                    - cell "BE-05" [ref=f45e1949]
+                    - cell "预录剧本按本轮重绑 id" [ref=f45e1952]
+                    - cell "backend/agent/workCaseChat.js" [ref=f45e1955]
+                  - row [ref=f45e1960]:
+                    - cell "BE-06" [ref=f45e1961]
+                    - cell "端点目录是后端配置" [ref=f45e1964]
+                    - cell "backend/transport/endpoints.js" [ref=f45e1967]
+                  - row [ref=f45e1972]:
+                    - cell "BE-07" [ref=f45e1973]
+                    - cell "后端有权无视协商" [ref=f45e1976]
+                    - cell "backend/transport/server.js" [ref=f45e1979]
+                  - row [ref=f45e1984]:
+                    - cell "BE-08" [ref=f45e1985]
+                    - cell "取消连接要 error 不能 close" [ref=f45e1988]
+                    - cell "backend/transport/fetch.js" [ref=f45e1991]
+                  - row [ref=f45e1996]:
+                    - cell "SH-01" [ref=f45e1997]
+                    - cell "协议 stub 不含业务" [ref=f45e2000]
+                    - cell "shared/encoder.js" [ref=f45e2003]
+                  - row [ref=f45e2008]:
+                    - cell "SH-02" [ref=f45e2009]
+                    - cell "注水键名是共同约定" [ref=f45e2012]
+                    - cell "shared/hydration.js" [ref=f45e2015]
+                  - row [ref=f45e2020]:
+                    - cell "SH-03" [ref=f45e2021]
+                    - cell "依赖注入而非依赖导入" [ref=f45e2024]
+                    - cell "shared/runtime.js" [ref=f45e2027]
+                  - row [ref=f45e2032]:
+                    - cell "SH-04" [ref=f45e2033]
+                    - cell "唯一允许跨进程边界的文件" [ref=f45e2036]
+                    - cell "shared/bootstrap.js" [ref=f45e2039]
+              - generic [ref=f45e2045]:
+                - text: 换真后端时的分工信号：前端那列几乎全是「不改动」（只把 client 的 url 换成
+                - generic [ref=f45e2046]: /api/...
+                - text: 、删掉
+                - generic [ref=f45e2048]: bootstrapRuntime()
+                - text: 与
+                - generic [ref=f45e2050]: shared/bootstrap.js
+                - text: ）；若需要改页面组件或 Hook，说明分层还没做干净。守卫在断掉注入后只会更严格，不用改。
+            - generic [ref=f45e2054]:
+              - generic [ref=f45e2055] [cursor=pointer]
+              - paragraph [ref=f45e2057]: 若有收获，就点个赞吧
+              - generic [ref=f45e2058] [cursor=pointer]
+        - generic [ref=f45e2063]:
+          - generic [ref=f45e2064]:
+            - generic [ref=f45e2065]: 
+            - link "～五分胖@" [ref=f45e2069] [cursor=pointer]:
+              - /url: /wufenpang
+          - generic [ref=f45e2071]:
+            - generic [ref=f45e2072]: 
+            - generic [ref=f45e2073]: 今天 13:35
+          - generic [ref=f45e2074]:
+            - generic [ref=f45e2075]: 
+            - text: "0"
+          - generic [ref=f45e2076]: 
+        - generic [ref=f45e2079] [cursor=pointer]
+      - generic [ref=f45e2081]: 6474字
+      - generic [ref=f45e2085]:
+        - img "语雀" [ref=f45e2087]
+        - generic [ref=f45e2089]:
+          - link "关于语雀" [ref=f45e2090] [cursor=pointer]:
+            - /url: /help/about
+          - link "使用帮助" [ref=f45e2091] [cursor=pointer]:
+            - /url: /help
+          - link "数据安全" [ref=f45e2092] [cursor=pointer]:
+            - /url: /about/security
+          - link "服务协议" [ref=f45e2093] [cursor=pointer]:
+            - /url: /terms
+          - link "English" [ref=f45e2095] [cursor=pointer]:
+            - /url: "?language=en-us"
+  - generic [ref=f45e2096]:
+    - generic [ref=f45e2097]:
+      - generic [ref=f45e2098]:
+        - generic [ref=f45e2100]:
+          - link [ref=f45e2101] [cursor=pointer]:
+            - /url: /dashboard
+          - link "个人知识库" [ref=f45e2112] [cursor=pointer]:
+            - /url: /dashboard/books
+        - generic [ref=f45e2113]:
+          - generic [ref=f45e2121]:
+            - generic "智能 AI" [ref=f45e2122]
+            - img [ref=f45e2133] [cursor=pointer]
+          - generic [ref=f45e2135] [cursor=pointer]
+      - navigation [ref=f45e2138]:
+        - generic [ref=f45e2139]:
+          - generic [ref=f45e2140] [cursor=pointer]:
+            - generic [ref=f45e2143]: 搜索
+            - generic [ref=f45e2144]: ⌘ + J
+          - generic [ref=f45e2146] [cursor=pointer]
+        - generic [ref=f45e2149] [cursor=pointer]: 首页
+        - generic [ref=f45e2153]:
+          - generic [ref=f45e2154]:
+            - generic [ref=f45e2155] [cursor=pointer]: 目录
+            - generic [ref=f45e2159]:
+              - generic [ref=f45e2160] [cursor=pointer]
+              - generic [ref=f45e2163] [cursor=pointer]
+          - tabpanel [ref=f45e2168]:
+            - generic [ref=f45e2172]:
+              - button [ref=f45e2173] [cursor=pointer]:
+                - link "05 · 20 个真实工作场景案例手册" [ref=f45e2174]:
+                  - /url: /wufenpang/vkgo6q/aspvea31ktyylcs0
+              - button [ref=f45e2180] [cursor=pointer]:
+                - link "04 · 流程硬规则与「要不要发版」判据" [ref=f45e2181]:
+                  - /url: /wufenpang/vkgo6q/hayhdkmrg1lsdgzm
+              - button [ref=f45e2187] [cursor=pointer]:
+                - link "03 · 会话标识 threadId/runId/surfaceId 的归属与全链路" [ref=f45e2188]:
+                  - /url: /wufenpang/vkgo6q/abiaeter63xfoer5
+              - button [ref=f45e2194] [cursor=pointer]:
+                - link "02 · 两份协议：AG-UI 事件流 与 A2UI 界面消息" [ref=f45e2195]:
+                  - /url: /wufenpang/vkgo6q/lbld1gvziepoynap
+              - button [ref=f45e2201] [cursor=pointer]:
+                - link "总纲 · AG-UI / A2UI AI 工程实践知识地图" [ref=f45e2202]:
+                  - /url: /wufenpang/vkgo6q/asmpydq1932l5kz9
+              - button [ref=f45e2208] [cursor=pointer]:
+                - link "前端AI面试题合集" [ref=f45e2209]:
+                  - /url: /wufenpang/vkgo6q/fhi6wqy0mztp6ptr
+              - button [ref=f45e2215] [cursor=pointer]:
+                - link "AI Agent 时代前端联调技术方案选型手册" [ref=f45e2216]:
+                  - /url: /wufenpang/vkgo6q/dcsnmgdpg14omou0
+              - button [ref=f45e2222] [cursor=pointer]:
+                - link "AG-UI / A2UI 工程落地手册" [ref=f45e2223]:
+                  - /url: /wufenpang/vkgo6q/wn9dhcbivcl6vw4c
+              - button [ref=f45e2229] [cursor=pointer]:
+                - link "AG‑UI / A2‑UI 完整落地规范（协议规则 + 接入方案 + 迭代流程）" [ref=f45e2230]:
+                  - /url: /wufenpang/vkgo6q/dbtww12fpb1s27yn
+              - button [ref=f45e2236] [cursor=pointer]:
+                - link "Agent 面试【问答背诵版】" [ref=f45e2237]:
+                  - /url: /wufenpang/vkgo6q/ydmwu08tdtuqar2f
+              - button [ref=f45e2243] [cursor=pointer]:
+                - link "Agent 面试速记版（精简背记，适合口述）" [ref=f45e2244]:
+                  - /url: /wufenpang/vkgo6q/mdacieycxf8mu8em
+              - button [ref=f45e2250] [cursor=pointer]:
+                - link "Agent 开发大厂面试精解" [ref=f45e2251]:
+                  - /url: /wufenpang/vkgo6q/ok6kgx7k392bbwbw
+    - generic [ref=f45e2259] [cursor=pointer]
+  - generic [ref=f45e2262]:
+    - generic [ref=f45e2263]:
+      - generic [ref=f45e2264]: 大纲
+      - generic [ref=f45e2266] [cursor=pointer]
+      - generic [ref=f45e2270] [cursor=pointer]
+    - generic [ref=f45e2274]:
+      - generic [ref=f45e2276]:
+        - generic [ref=f45e2277] [cursor=pointer]: 
+        - generic "学习注意点 22 条：前端 10 / 后端 8 / 契约 4 的编号化边界手册" [ref=f45e2280]:
+          - link "学习注意点 22 条：前端 10 / 后端 8 / 契约 4 的编号化边界手册" [ref=f45e2281] [cursor=pointer]:
+            - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-0"
+      - generic "零、一条判据，加一套编号读法" [ref=f45e2284]:
+        - link "零、一条判据，加一套编号读法" [ref=f45e2285] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-3"
+      - generic [ref=f45e2287]:
+        - generic [ref=f45e2288] [cursor=pointer]: 
+        - generic "一、前端 10 件事（浏览器进程）" [ref=f45e2291]:
+          - link "一、前端 10 件事（浏览器进程）" [ref=f45e2292] [cursor=pointer]:
+            - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-9"
+      - generic "FE-01 · 只传意图，不传业务数据" [ref=f45e2295]:
+        - link "FE-01 · 只传意图，不传业务数据" [ref=f45e2296] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-11"
+      - generic "FE-02 · 首屏注水与 revalidate 是两件事" [ref=f45e2299]:
+        - link "FE-02 · 首屏注水与 revalidate 是两件事" [ref=f45e2300] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-16"
+      - generic "FE-03 · transport 与 payload 正交" [ref=f45e2303]:
+        - link "FE-03 · transport 与 payload 正交" [ref=f45e2304] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-21"
+      - generic "FE-04 · 数据接口 ≠ 推理接口" [ref=f45e2307]:
+        - link "FE-04 · 数据接口 ≠ 推理接口" [ref=f45e2308] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-26"
+      - generic "FE-05 · Hook 只搬运，不加工" [ref=f45e2311]:
+        - link "FE-05 · Hook 只搬运，不加工" [ref=f45e2312] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-31"
+      - generic "FE-06 · 默认路径必须走接口" [ref=f45e2315]:
+        - link "FE-06 · 默认路径必须走接口" [ref=f45e2316] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-36"
+      - generic "FE-07 · 协议归约是纯函数" [ref=f45e2319]:
+        - link "FE-07 · 协议归约是纯函数" [ref=f45e2320] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-41"
+      - generic "FE-08 · 白名单渲染，动作只回名字" [ref=f45e2323]:
+        - link "FE-08 · 白名单渲染，动作只回名字" [ref=f45e2324] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-46"
+      - generic "FE-09 · 标识符只能来自后端" [ref=f45e2327]:
+        - link "FE-09 · 标识符只能来自后端" [ref=f45e2328] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-51"
+      - generic "FE-10 · 同一件事只判一次" [ref=f45e2331]:
+        - link "FE-10 · 同一件事只判一次" [ref=f45e2332] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-56"
+      - generic [ref=f45e2334]:
+        - generic [ref=f45e2335] [cursor=pointer]: 
+        - generic "二、后端 8 件事（服务进程）" [ref=f45e2338]:
+          - link "二、后端 8 件事（服务进程）" [ref=f45e2339] [cursor=pointer]:
+            - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-62"
+      - generic "BE-01 · 业务数值唯一真源" [ref=f45e2342]:
+        - link "BE-01 · 业务数值唯一真源" [ref=f45e2343] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-64"
+      - generic "BE-02 · 内容数据也是后端资产" [ref=f45e2346]:
+        - link "BE-02 · 内容数据也是后端资产" [ref=f45e2347] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-69"
+      - generic "BE-03 · 关键词表、模板、口径只在服务端" [ref=f45e2350]:
+        - link "BE-03 · 关键词表、模板、口径只在服务端" [ref=f45e2351] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-74"
+      - generic "BE-04 · 三层路由，只信自己的库" [ref=f45e2354]:
+        - link "BE-04 · 三层路由，只信自己的库" [ref=f45e2355] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-79"
+      - generic "BE-05 · 预录剧本按本轮重绑 id" [ref=f45e2358]:
+        - link "BE-05 · 预录剧本按本轮重绑 id" [ref=f45e2359] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-84"
+      - generic "BE-06 · 端点目录是后端配置" [ref=f45e2362]:
+        - link "BE-06 · 端点目录是后端配置" [ref=f45e2363] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-89"
+      - generic "BE-07 · 后端有权无视协商" [ref=f45e2366]:
+        - link "BE-07 · 后端有权无视协商" [ref=f45e2367] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-94"
+      - generic "BE-08 · 取消连接要 error 不能 close" [ref=f45e2370]:
+        - link "BE-08 · 取消连接要 error 不能 close" [ref=f45e2371] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-99"
+      - generic [ref=f45e2373]:
+        - generic [ref=f45e2374] [cursor=pointer]: 
+        - generic "三、共同契约 4 件事（shared/）" [ref=f45e2377]:
+          - link "三、共同契约 4 件事（shared/）" [ref=f45e2378] [cursor=pointer]:
+            - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-105"
+      - generic "SH-01 · 协议 stub 不含业务" [ref=f45e2381]:
+        - link "SH-01 · 协议 stub 不含业务" [ref=f45e2382] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-107"
+      - generic "SH-02 · 注水键名是共同约定" [ref=f45e2385]:
+        - link "SH-02 · 注水键名是共同约定" [ref=f45e2386] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-112"
+      - generic "SH-03 · 依赖注入而非依赖导入" [ref=f45e2389]:
+        - link "SH-03 · 依赖注入而非依赖导入" [ref=f45e2390] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-117"
+      - generic "SH-04 · 唯一允许跨进程边界的文件" [ref=f45e2393]:
+        - link "SH-04 · 唯一允许跨进程边界的文件" [ref=f45e2394] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-122"
+      - generic "四、最容易搞混的 8 组对照" [ref=f45e2397]:
+        - link "四、最容易搞混的 8 组对照" [ref=f45e2398] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-128"
+      - generic "五、改一行代码前的 6 问" [ref=f45e2401]:
+        - link "五、改一行代码前的 6 问" [ref=f45e2402] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-132"
+      - generic "六、新增业务场景的 10 步流程" [ref=f45e2405]:
+        - link "六、新增业务场景的 10 步流程" [ref=f45e2406] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-140"
+      - generic "七、守卫怎么保证注释与文档不脱节" [ref=f45e2409]:
+        - link "七、守卫怎么保证注释与文档不脱节" [ref=f45e2410] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-154"
+      - generic "八、22 条速查表" [ref=f45e2413]:
+        - link "八、22 条速查表" [ref=f45e2414] [cursor=pointer]:
+          - /url: "#md-6cdcfadb515feb440fb6e9f2b9e2c7bc-0-159"

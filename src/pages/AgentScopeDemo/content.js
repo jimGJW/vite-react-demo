@@ -8,6 +8,7 @@ export const MODULE_ORDER = [
   'tech',
   'docs',
   'knowledge',
+  'official',
   'faq',
   'deploy',
 ]
@@ -17,6 +18,7 @@ export const MODULE_LABELS = {
   tech: '使用技术',
   docs: '文档',
   knowledge: '知识点',
+  official: '官网详解',
   faq: '注意点·常见问题',
   deploy: '部署方式',
 }
@@ -32,35 +34,10 @@ export const agentScopeCatalog = {
         content: 'AgentScope 侧重「看得见、看得懂、信得过」的 Agent：ReAct 推理循环、结构化输出、可中断恢复、工具调用（Python 函数 / MCP / Skills）、上下文压缩、中间件（RAG / 记忆 / TTS）、多智能体流水线与团队流水线、A2A 协议。适合构建生产级多智能体系统。',
       },
       {
-        title: '与 HaenessAgent / ReActAgent 的定位差异',
-        type: 'table',
-        columnOrder: ['框架', '定位', '适合场景', '核心循环', '后端语言', '通信方式'],
-        content: [
-          {
-            框架: 'AgentScope',
-            定位: '生产级多智能体，ReAct 循环 + 工具沙箱 + A2A',
-            适合场景: '企业级多智能体系统、复杂推理任务',
-            核心循环: 'ReAct 循环 + 结构化输出',
-            后端语言: 'Python (FastAPI)',
-            通信方式: 'HTTP / SSE / WebSocket',
-          },
-          {
-            框架: 'HaenessAgent',
-            定位: '轻量多智能体，插件式工具 + 轻量编排',
-            适合场景: '中小型业务快速接入、中文优先场景',
-            核心循环: '轻量推理循环',
-            后端语言: 'Python',
-            通信方式: 'HTTP / SSE',
-          },
-          {
-            框架: 'ReActAgent',
-            定位: 'ReAct（推理+行动）单智能体模式',
-            适合场景: '需要工具调用与多步推理的单智能体',
-            核心循环: '思考 → 行动 → 观察',
-            后端语言: 'Python / Node.js 等',
-            通信方式: 'HTTP / SSE',
-          },
-        ],
+        title: '四者定位一览（当前页高亮）',
+        type: 'frameworkCompare',
+        variant: 'positioning',
+        current: 'agentScope',
       },
       {
         title: '环境要求',
@@ -93,7 +70,7 @@ export const agentScopeCatalog = {
     sections: [
       {
         title: '技术栈对照表',
-        type: 'table',
+        type: 'infoCards',
         columnOrder: ['层', '技术', '说明'],
         content: [
           { 层: '后端（AgentScope 服务）', 技术: 'Python 3.11 + FastAPI + uvicorn', 说明: 'Agent Service 层，管理会话、持久化、消息总线、工具沙箱' },
@@ -223,6 +200,28 @@ export const agentScopeCatalog = {
         ],
       },
       {
+        title: '多智能体编排的三种常用模式',
+        type: 'infoCards',
+        columnOrder: ['模式', '一句话定位', '适合场景', '关键点'],
+        content: [
+          { 模式: '顺序流水线（Pipeline）', 一句话定位: 'Agent 依次接力，上一个的输出是下一个的输入', 适合场景: '线性任务：提取 → 加工 → 汇总', 关键点: '职责清晰的固定链路，出问题好定位' },
+          { 模式: '消息广播（MsgHub）', 一句话定位: '多个 Agent 订阅同一消息主题，彼此可见对方输出', 适合场景: '圆桌讨论、交叉校验、协作写作', 关键点: '注意消息风暴：参与者越多，流量接近平方级增长' },
+          { 模式: '显式工作流', 一句话定位: '按 DAG 声明节点与依赖，支持分支与并行', 适合场景: '有条件跳转、多路并行的复杂流程', 关键点: '编排全部在后端执行，前端只接收事件流' },
+        ],
+      },
+      {
+        title: '一次提问的完整链路（本项目演示口径）',
+        type: 'steps',
+        items: [
+          { title: '前端发起', desc: 'POST /api/agent-scope/run，threadId 由后端下发' },
+          { title: 'Service 层接手', desc: '鉴权、取会话与历史，装载 Agent 与工具集' },
+          { title: 'ReAct 循环', desc: '思考 → 调用工具 → 观察结果，直至收敛出答案' },
+          { title: 'SSE 回传', desc: 'thinking / tool_call / text_delta / done 事件流式推送' },
+          { title: '前端增量渲染', desc: '边收边渲染，TextDecoder 处理多字节与尾部 flush' },
+        ],
+        note: '链路中所有业务逻辑都在后端；前端只负责发请求与渲染事件流。',
+      },
+      {
         title: '前后端边界（照搬本项目 AG-UI/A2UI 约定）',
         type: 'list',
         content: [
@@ -233,16 +232,21 @@ export const agentScopeCatalog = {
         ],
       },
       {
-        title: '与 HaenessAgent / ReActAgent 的知识点对比',
-        type: 'table',
-        columnOrder: ['概念', 'AgentScope', 'HaenessAgent', 'ReActAgent'],
-        content: [
-          { 概念: '推理模型', AgentScope: 'ReAct 循环 + 结构化输出', HaenessAgent: '轻量循环', ReActAgent: 'ReAct（思考→行动→观察）' },
-          { 概念: '工具体系', AgentScope: 'Toolkit / MCP / Skills', HaenessAgent: '插件式注册表', ReActAgent: 'Function Calling / 工具集' },
-          { 概念: '多智能体', AgentScope: '流水线 / 团队流水线 / A2A', HaenessAgent: '轻量编排', ReActAgent: '通常为单智能体' },
-          { 概念: '人机协作', AgentScope: '可中断恢复 + 人工确认', HaenessAgent: '内置 HITL 挂钩', ReActAgent: '依赖具体实现' },
-          { 概念: '持久化', AgentScope: 'SQL / Redis（生产级）', HaenessAgent: 'SQLite / JSON（轻量）', ReActAgent: 'SQLite / JSON（轻量）' },
-        ],
+        title: '关键能力对照（当前页高亮）',
+        type: 'frameworkCompare',
+        variant: 'capability',
+        current: 'agentScope',
+      },
+    ],
+  },
+  official: {
+    title: '官网详解：官方定义 / 设计原理 / 逐行注释代码 / 使用规则 / 避坑',
+    desc: '按官方资料逐项核对的六段式详解：官方定义与出处、设计原理、API/概念速查、带逐行注释代码、使用规则（推荐/禁止）、常见坑与排查。所有内容集中在 src/components/OfficialGuide/data.js，一处修改六页同步。',
+    sections: [
+      {
+        title: '官方定义 / 设计原理 / 注释代码 / 使用规则 / 避坑（六段式）',
+        type: 'officialGuide',
+        tech: 'agentscope',
       },
     ],
   },

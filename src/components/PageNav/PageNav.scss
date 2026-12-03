@@ -9,6 +9,10 @@
   align-items: center;
   gap: 12px;
   padding: 8px 12px;
+  /* 不能被内容撑破：主容器是 overflow-x: hidden，
+     一旦横向溢出就是「内容被裁掉且没有滚动条」。 */
+  max-width: 100%;
+  min-width: 0;
   border: 1px solid var(--c-border-soft, #f0f0f0);
   border-radius: var(--r-lg, 12px);
   background: var(--glass-bg, rgba(255, 255, 255, 0.86));
@@ -38,10 +42,30 @@
     align-items: center;
     gap: 6px;
     flex: 1 1 auto;
+    /* 关键：flex item 的 min-width 默认是 auto（= 内容宽度），
+       不置 0 它就永远不会收缩，于是 overflow-x 永远不触发——
+       内容直接溢出 nav，被主容器（overflow-x: hidden）裁掉且没有滚动条。
+       这正是「技术栈模块无法滑动」的根因。 */
+    min-width: 0;
     overflow-x: auto;
-    scrollbar-width: none; /* Firefox */
+    overflow-y: hidden;
+    /* 滚动条保持可见（细）：隐藏掉用户就不知道右边还有内容 */
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-border, #d9d9d9) transparent;
 
-    &::-webkit-scrollbar { display: none; } /* Chrome / Safari */
+    &::-webkit-scrollbar {
+      height: 6px;
+    }
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: var(--c-border, #d9d9d9);
+      border-radius: 3px;
+    }
+    &::-webkit-scrollbar-thumb:hover {
+      background: var(--c-text-3, rgba(0, 0, 0, 0.45));
+    }
   }
 
   &__item {
@@ -79,6 +103,12 @@
       outline: 2px solid var(--pg-accent, var(--c-primary, #1677ff));
       outline-offset: 2px;
     }
+  }
+
+  /* 中屏：先收紧切换项，让更多业务域出现在首屏 */
+  @media (max-width: 900px) {
+    gap: 8px;
+    &__item { padding: 6px 10px; font-size: 0.8rem; }
   }
 
   /* 窄屏：省去标签、收紧间距，切换项横滑 */

@@ -212,7 +212,7 @@ export default [
       eq(cat.payload.domains.length, 4, '目录接口没下发业务域')
       notEq(cat.payload.catalogs.agui.workCases.length, 0, 'AG-UI 案例库为空')
       eq(cat.payload.catalogs.a2ui.workCases.length, 10, 'A2UI 案例库不是 10 个')
-      eq(cat.payload.endpoints.length, 23, '端点清单数量与守卫不同步')
+      eq(cat.payload.endpoints.length, 24, '端点清单数量与守卫不同步')
     })
   }],
 ]

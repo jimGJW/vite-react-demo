@@ -698,15 +698,47 @@ export function classifyIntent(input) {
  * 不传也能跑：带数字的意图会走「没有数据就不编数字」的分支，
  * 这样前端永远不会用写死的常量把图与文案凑成一对。
  *
+ * `history` 是**这一段对话的历史轮次**（真产品里是把历史消息一起发给模型）。
+ * 它的作用只有一个：让「那上个月呢」这种指代式追问能接回上一轮的意图，
+ * 而不是掉进基础应答（详见 context.js）。判定在调用方做完，
+ * 这里只收判定结果 `context`。
+ *
  * @param {string} input 用户输入
  * @param {object} [options]
  * @param {object} [options.datasets] 业务数据集（来自 dataClient / useAgentData）
+ * @param {object} [options.context] detectFollowUp 的判定结果
  * @returns {object} answer
  */
-export function buildAnswer(input, { datasets } = {}) {
+export function buildAnswer(input, { datasets, context = null } = {}) {
   const intent = classifyIntent(input)
   /* 未命中 → 基础应答：任意输入都产出完整答案，不再有「暂时没有数据源」这句空话 */
-  if (intent.id === GENERAL.id) return buildGeneralAnswer(input)
+  if (intent.id === GENERAL.id) {
+    /* 上下文继承：追问接回上一轮的意图，走同一套数据与文案 */
+    if (context?.followUp && context.carryIntentId) {
+      const carried = INTENTS.find((it) => it.id === context.carryIntentId)
+      if (carried) {
+        const draft = carried.reply(input, { datasets })
+        return {
+          input: String(input || ''),
+          intent: {
+            id: carried.id,
+            zh: carried.zh,
+            score: intent.score,
+            matched: intent.matched,
+            /* carriedFrom 告诉前端「这一轮是承接上一轮的」 */
+            carriedFrom: context.prevQuestion,
+          },
+          ...draft,
+          context: {
+            followUp: true,
+            carryIntentId: carried.id,
+            prevQuestion: context.prevQuestion,
+          },
+        }
+      }
+    }
+    return buildGeneralAnswer(input)
+  }
   const def = INTENTS.find((it) => it.id === intent.id)
   const draft = def.reply(input, { datasets })
   return { input: String(input || ''), intent, ...draft }

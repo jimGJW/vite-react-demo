@@ -6,34 +6,37 @@
  *   2. 前端只需要一个归约器（applyAgUiEvent）把事件折成界面状态；
  *   3. 接真实后端只需换一个 url（createFetchTransport），本地回放与真机共用同一套归约逻辑。
  *
- * 页面结构：左「运行控制台（对话 + 工具 + 人工确认）」、右「运行指标 + 事件流 + 共享状态」，
- * 再往下是「对话式问答」「实战案例库（数量由目录接口下发）」与八页签文档
- * （协议 / 上手顺序 / 配置 / 后端 / 富内容 / 实战案例 / 复用 / 与 A2UI 组合）。
- * 数据来源：场景脚本与案例库由 `GET /api/catalog` 返回（本仓库是 mock://catalog），
- * 页面不内置任何内容数据；首屏由服务端注水，挂载后再发一次真请求刷新。
+ * 页面职责（11/24 拆分后）：只讲知识体系与协议流程 —— 标题下方置顶「官网详解」独立卡片，
+ * 接着是左「协议流程回放（工具 / 人工确认 / 产物）」、右「运行指标 + 事件流 + 共享状态」，
+ * 最后是八页签文档（协议 / 上手顺序 / 配置 / 后端 / 富内容 / 实战案例 / 复用 / 与 A2UI 组合）。
+ * 具体案例与「输入一句话」对话已独立到 /ag-ui-cases；案例卡点「回放协议过程」会带
+ * ?case=<id> 跳回本页并载入对应脚本，所以流程能力完整保留。
+ * 数据来源：场景脚本仍由 `GET /api/catalog` 返回（本仓库是 mock://catalog），页面不内置内容数据。
  *
  * 时间轴块的还原统一走 frontend/protocol/aguiTimeline.js，与对话面板共用一份
  * buildTimelineBlocks —— 两页只负责「怎么画」，不再各自维护一份事件 → 块的形状。
  */
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   Alert, Button, Card, Col, Empty, Input, Row, Segmented, Space, Table, Tag, Typography, message,
 } from 'antd'
-import { PauseCircleOutlined, PlayCircleOutlined, RedoOutlined, StepForwardOutlined } from '@ant-design/icons'
+import {
+  ArrowRightOutlined, PauseCircleOutlined, PlayCircleOutlined, RedoOutlined, StepForwardOutlined,
+} from '@ant-design/icons'
 import { NewMark } from '@components/Changelog/NewMark.jsx'
+import OfficialGuide from '@components/OfficialGuide/index.jsx'
 import { CodeBlock } from '@/features/agent-ui/frontend/views/CodeBlock.jsx'
 import { ArtifactView } from '@/features/agent-ui/frontend/views/ArtifactView.jsx'
 import { AGUI_EVENT_GROUPS, summarizeEvent } from '@/features/agent-ui/frontend/protocol/aguiEvents.js'
 import { buildTimelineBlocks } from '@/features/agent-ui/frontend/protocol/aguiTimeline.js'
 import { framesToJsonl } from '@/features/agent-ui/shared/encoder.js'
 import { useCatalog } from '@/features/agent-ui/frontend/hooks/useCatalog.js'
-import { WorkCaseGallery } from '@/features/agent-ui/frontend/views/WorkCaseGallery.jsx'
 import { useAgUiRun } from '@/features/agent-ui/frontend/hooks/useAgUiRun.js'
 import { copyText } from '@components/Utils/download.js'
 import { useI18n } from '@i18n/index.js'
 import { Reveal } from '@/motion/index.jsx'
 import AguiDocs from './DocsTabs.jsx'
-import ChatPanel from './ChatPanel.jsx'
 import './index.scss'
 
 const { Title, Paragraph, Text } = Typography
@@ -56,21 +59,18 @@ const TYPE_GROUP = AGUI_EVENT_GROUPS.reduce((acc, g) => {
  */
 export default function AguiDemo() {
   const { t } = useI18n()
-  /* 场景脚本、案例库、示例问题全来自目录接口（首屏用服务端注水快照） */
+  /* 场景脚本与案例脚本都来自目录接口（首屏用服务端注水快照），页面零内置数据 */
   const { catalog } = useCatalog('agui')
   const scenarios = catalog.scenarios
-  const workCases = catalog.workCases
-  const [scenarioId, setScenarioId] = useState(() => scenarios[0]?.id || '')
-  /* 从案例库载入的实战案例：同时只保留一个，追加到场景列表尾部（数量由目录接口下发） */
-  const [workCase, setWorkCase] = useState(null)
-  /* 案例库「在对话中提问」的投递口：id 递增保证同一条请求只被消费一次 */
-  const [chatRequest, setChatRequest] = useState(null)
-  /* 单调递增序号：同一毫秒连点时 Date.now() 会撞值，导致请求被误判为「已消费」 */
-  const seqRef = useRef(0)
-  const nextSeq = () => {
-    seqRef.current += 1
-    return seqRef.current
-  }
+  const [searchParams] = useSearchParams()
+  /* 案例对话页「回放协议过程」带 ?case=<id> 过来：在首帧前就决定好播哪条脚本 */
+  const linkedCaseId = searchParams.get('case')
+  const workCase = useMemo(
+    () => [...(catalog.businessCases || []), ...(catalog.workCases || [])]
+      .find((c) => c.id === linkedCaseId) || null,
+    [catalog, linkedCaseId],
+  )
+  const [scenarioId, setScenarioId] = useState(() => workCase?.id || scenarios[0]?.id || '')
   const {
     live, playing, speed, mode, endpoint, connecting,
     setSpeed, setEndpoint, start, resume, play, pause, step, reset, connect, disconnect,
@@ -109,24 +109,6 @@ export default function AguiDemo() {
     setScenarioId(id)
     const next = scenarioList.find((s) => s.id === id)
     if (next) start(next)
-  }
-
-  /** 从案例库载入：塞进场景列表并立刻开演，同时把视线带回控制台 */
-  const handleWorkCase = (item) => {
-    setWorkCase(item)
-    setScenarioId(item.id)
-    start(item)
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  /**
-   * 案例库「在对话中提问」：不播预录帧表，而是把这句话交给对话面板 ——
-   * 由对话链路（workCaseChat → useAgUiChat）现场生成同一份过程，
-   * 差别在于它进入多轮上下文，且人工确认由对话里的按钮完成。
-   * @param {object} item 案例
-   */
-  const handleAskCase = (item) => {
-    setChatRequest({ id: nextSeq(), text: item.userText })
   }
 
   const columns = [
@@ -178,6 +160,31 @@ export default function AguiDemo() {
           <Tag color="green">{t('agentUi.agui.tagHitl')}</Tag>
         </Space>
       </div>
+
+      {/* 官网详解：置顶独立模块，页面第一屏就能看到（与 A2UI 保持一致） */}
+      <Reveal type="fade-up">
+        <Card
+          size="small"
+          className="agui-demo__card agui-demo__official"
+          title={<span>官网详解：官方定义 / 事件全集 / 使用规则 / 避坑 <NewMark route="/ag-ui" /></span>}
+          styles={{ body: { paddingTop: 4 } }}
+        >
+          <OfficialGuide tech="agui" />
+        </Card>
+      </Reveal>
+
+      {/* 案例与提问已独立成页：本页只留流程回放，给一个明确入口，不让用户找不到 */}
+      <Reveal type="fade-up" delay={0.02}>
+        <Card size="small" className="agui-demo__card">
+          <Space wrap size={10} align="center">
+            <Text strong>案例与提问已独立成页</Text>
+            <Text type="secondary" className="agui-demo__hint">
+              知识库 / 问数业务场景、全部实战案例与对话式问答集中在案例对话页；本页只看协议流程。
+            </Text>
+            <Link to="/ag-ui-cases">进入 AG-UI 案例对话 <ArrowRightOutlined /></Link>
+          </Space>
+        </Card>
+      </Reveal>
 
       <Row gutter={[16, 16]}>
         {/* —— 左：运行控制台 —— */}
@@ -336,11 +343,6 @@ export default function AguiDemo() {
             </Card>
           </Reveal>
 
-          {/* 输入式演示：把预录脚本换成「用户提问 → 现场生成事件流」 */}
-          <Reveal type="fade-up" delay={0.05}>
-            <ChatPanel chatRequest={chatRequest} />
-          </Reveal>
-
           <Reveal type="fade-up" delay={0.06}>
             <Card size="small" className="agui-demo__card" title={t('agentUi.agui.endpointTitle')}>
               <Space.Compact style={{ width: '100%' }}>
@@ -456,19 +458,7 @@ export default function AguiDemo() {
         </Col>
       </Row>
 
-      {/* 实战案例库：协议形状看上面，实际工作怎么用看这里 */}
-      <Reveal type="fade-up" delay={0.13}>
-        <Card size="small" className="agui-demo__card">
-          <WorkCaseGallery
-            cases={workCases}
-            activeId={workCase?.id}
-            onPick={handleWorkCase}
-            onAsk={handleAskCase}
-          />
-        </Card>
-      </Reveal>
-
-      <Reveal type="fade-up" delay={0.14}>
+      <Reveal type="fade-up" delay={0.15}>
         <Card size="small" className="agui-demo__card agui-demo__docs" styles={{ body: { paddingTop: 4 } }}>
           <AguiDocs />
         </Card>

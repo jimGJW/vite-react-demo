@@ -156,6 +156,32 @@ export function useAgentThread(scope = 'agui') {
     return request()
   }, [request, scope])
 
+  /**
+   * 切换到另一段已存在的会话（侧栏点历史会话时用）。
+   *
+   * 这里**不自己造 id**：传进来的 threadId 必须来自服务端下发的会话列表。
+   * 前端只做「把它记下来 + 存到本地」，下一轮请求原样带回去，
+   * 服务端认不认由服务端说了算（不认就会换新并回传，前端 adopt 覆盖）。
+   *
+   * @param {string} threadId 服务端下发的会话 id
+   * @returns {string} 记下的 id
+   */
+  const switchThread = useCallback((threadId) => {
+    const id = String(threadId || '').trim()
+    if (!id) return ''
+    threadRef.current = id
+    writeStored(id, scope)
+    setState((prev) => ({
+      ...prev,
+      threadId: id,
+      /* 来源标成 'history'：这是从服务端列表里挑出来的，不是接口当场下发的 */
+      source: prev.source === 'backend' ? 'backend' : 'history',
+      loading: false,
+      error: null,
+    }))
+    return id
+  }, [scope])
+
   /* 挂载即申请一次：让「threadId 由后端下发」这一步在 console 里看得见 */
   useEffect(() => {
     request()
@@ -169,5 +195,6 @@ export function useAgentThread(scope = 'agui') {
     ensureThread,
     adoptThread: adopt,
     resetThread,
+    switchThread,
   }
 }

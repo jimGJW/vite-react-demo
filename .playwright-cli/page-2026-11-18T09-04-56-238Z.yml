@@ -1,0 +1,334 @@
+- generic [ref=f12e8]:
+  - generic [ref=f12e9]:
+    - generic [ref=f12e11]:
+      - generic [ref=f12e12]:
+        - generic "技术总纲 · vite-react-demo 工程技术全景地图" [ref=f12e13] [cursor=pointer]
+        - button [ref=f12e17] [cursor=pointer]
+      - generic [ref=f12e24]:
+        - button [ref=f12e25] [cursor=pointer]
+        - generic [ref=f12e31] [cursor=pointer]
+        - img [ref=f12e40] [cursor=pointer]:
+          - generic [ref=f12e43]: MD
+        - generic [ref=f12e45] [cursor=pointer]
+        - button [ref=f12e50] [cursor=pointer]
+        - button "分享" [ref=f12e54] [cursor=pointer]
+        - button "编辑" [ref=f12e57] [cursor=pointer]
+        - generic [ref=f12e61]:
+          - generic [ref=f12e63] [cursor=pointer]
+          - generic [ref=f12e66] [cursor=pointer]
+    - generic [ref=f12e72]:
+      - generic [ref=f12e73]:
+        - generic [ref=f12e74]:
+          - generic [ref=f12e77]:
+            - heading [level=1]
+            - heading "技术总纲 · vite-react-demo 工程技术全景地图" [level=1] [ref=f12e80]
+          - article [ref=f12e82]:
+            - generic [ref=f12e87]:
+              - generic [ref=f12e88]:
+                - generic [ref=f12e89]:
+                  - generic [ref=f12e91] [cursor=pointer]
+                  - generic [ref=f12e95] [cursor=pointer]
+                - generic [ref=f12e101]: 技术总纲 · vite-react-demo 工程技术全景地图
+              - generic [ref=f12e103]:
+                - text: 本文是 vite-react-demo 项目工程技术系列（T01~T12）的导读与索引，覆盖 2026-11 梳理的全项目知识点与技术：技术栈与 monorepo、路由与页面架构、i18n 十语种、设计令牌与动效、路径别名、组件资产、性能工程、qiankun 微前端、四大星空数据看板、洪荒战场与三部曲数值体系、测试与工程纪律。 适用读者：接手或参考本项目的开发者；以及想要一套「可落地的前端工程守卫体系」的团队。 素材来源：
+                - generic [ref=f12e104]: docs/FEATURES.md
+                - text: （全功能权威文档）、源码与单测、项目记忆。
+              - generic [ref=f12e109]:
+                - generic [ref=f12e110]:
+                  - generic [ref=f12e112] [cursor=pointer]
+                  - generic [ref=f12e116] [cursor=pointer]
+                - generic [ref=f12e122]: 一、这个项目是什么
+              - generic [ref=f12e123]: 一个以 React 19 + Vite 8 为核心的大型前端工程试验场，同一仓库里并存：
+              - table [ref=f12e128]:
+                - rowgroup [ref=f12e132]:
+                  - row [ref=f12e133]:
+                    - cell "板块" [ref=f12e134]
+                    - cell "内容" [ref=f12e137]
+                  - row [ref=f12e140]:
+                    - cell "工程底座" [ref=f12e141]
+                    - cell "monorepo workspaces + 12 个 @myorg 独立包、路径别名单一真源、--c-* 设计令牌、i18n 十语种" [ref=f12e144]
+                  - row [ref=f12e147]:
+                    - cell "页面体系" [ref=f12e148]
+                    - cell "懒加载四步路由、PageShell 统一外壳、90+ Utils / 25 Hooks、19 款开源模板" [ref=f12e151]
+                  - row [ref=f12e154]:
+                    - cell "微前端" [ref=f12e155]
+                    - cell "qiankun 编排 React 主应用 + Vue 3 + Angular 22 三端" [ref=f12e158]
+                  - row [ref=f12e161]:
+                    - cell "数据看板" [ref=f12e162]
+                    - cell "深空 / 地球 / 海洋 / 时间线四大实时看板（NOAA/SWPC/USGS/NDBC 等真实数据源）" [ref=f12e165]
+                  - row [ref=f12e168]:
+                    - cell "修仙数值体系" [ref=f12e169]
+                    - cell "洪荒战场（113 素材 / 24 阵 / 54 契）与遮天·完美·圣墟三部曲两套独立推演体系" [ref=f12e172]
+                  - row [ref=f12e175]:
+                    - cell "AI 工程" [ref=f12e176]
+                    - cell "AG-UI / A2UI 前后端分层、知识库问答、内容真源（详见本库「AI 工程实践系列」10 篇）" [ref=f12e179]
+                  - row [ref=f12e182]:
+                    - cell "工程纪律" [ref=f12e183]
+                    - cell "零依赖 node 单测 645 用例 / 52 文件、五层验证、双 CI 门禁、全项目去敏" [ref=f12e186]
+              - generic [ref=f12e192]:
+                - generic [ref=f12e193]:
+                  - generic [ref=f12e195] [cursor=pointer]
+                  - generic [ref=f12e199] [cursor=pointer]
+                - generic [ref=f12e205]: 二、系列文档索引
+              - generic [ref=f12e206]: 以下均为可点击的语雀正式链接。
+              - table [ref=f12e212]:
+                - rowgroup [ref=f12e217]:
+                  - row [ref=f12e218]:
+                    - cell "#" [ref=f12e219]
+                    - cell "文档（点击直达）" [ref=f12e222]
+                    - cell "一句话内容" [ref=f12e225]
+                  - row [ref=f12e228]:
+                    - cell [ref=f12e229]:
+                      - link "T01" [ref=f12e232] [cursor=pointer]:
+                        - /url: https://www.yuque.com/wufenpang/vkgo6q/lqoh2y1kzzkqk9x6
+                    - cell "技术栈、构建与 monorepo 工程体系" [ref=f12e233]
+                    - cell "React 19/Vite 8(rolldown)/React Compiler、12 个 @myorg 包、构建铁律" [ref=f12e236]
+                  - row [ref=f12e239]:
+                    - cell [ref=f12e240]:
+                      - link "T02" [ref=f12e243] [cursor=pointer]:
+                        - /url: https://www.yuque.com/wufenpang/vkgo6q/gfrgbomqglsp2l0c
+                    - cell "路由、页面架构与全站外壳" [ref=f12e244]
+                    - cell "懒加载四步、navItems、RequireAuth、PageShell" [ref=f12e247]
+                  - row [ref=f12e250]:
+                    - cell [ref=f12e251]:
+                      - link "T03" [ref=f12e254] [cursor=pointer]:
+                        - /url: https://www.yuque.com/wufenpang/vkgo6q/qqfi0sl86vepd121
+                    - cell "i18n 十语种体系与治理守卫" [ref=f12e255]
+                    - cell "eager+按需装载、pickText/localize、三条治理守卫" [ref=f12e258]
+                  - row [ref=f12e261]:
+                    - cell [ref=f12e262]:
+                      - link "T04" [ref=f12e265] [cursor=pointer]:
+                        - /url: https://www.yuque.com/wufenpang/vkgo6q/dyvvp1511cgkwauu
+                    - cell "设计令牌、主题与动效中枢" [ref=f12e266]
+                    - cell "--c-* 变量唯一色彩来源、motion 动效中枢" [ref=f12e269]
+                  - row [ref=f12e272]:
+                    - cell [ref=f12e273]:
+                      - link "T05" [ref=f12e276] [cursor=pointer]:
+                        - /url: https://www.yuque.com/wufenpang/vkgo6q/kz5nfe4tz9rb3skg
+                    - cell "路径别名体系：单一真源" [ref=f12e277]
+                    - cell "aliases.mjs 与三条消费链、两条边界" [ref=f12e280]
+                  - row [ref=f12e283]:
+                    - cell [ref=f12e284]:
+                      - link "T06" [ref=f12e287] [cursor=pointer]:
+                        - /url: https://www.yuque.com/wufenpang/vkgo6q/bh6f9085c072e56a
+                    - cell "可复用组件资产与 AI 助手基座" [ref=f12e288]
+                    - cell "Utils/Kit/Studio/Templates、ChatBot 流式协议、语音双引擎" [ref=f12e291]
+                  - row [ref=f12e294]:
+                    - cell [ref=f12e295]:
+                      - link "T07" [ref=f12e298] [cursor=pointer]:
+                        - /url: https://www.yuque.com/wufenpang/vkgo6q/cgisu962u4789wmi
+                    - cell "ESLint 红线与性能工程" [ref=f12e299]
+                    - cell "react-hooks v7 五条红线、echarts 唯一注册点、perf-lab" [ref=f12e302]
+                  - row [ref=f12e305]:
+                    - cell [ref=f12e306]:
+                      - link "T08" [ref=f12e309] [cursor=pointer]:
+                        - /url: https://www.yuque.com/wufenpang/vkgo6q/ni2via17903lh3g6
+                    - cell "qiankun 微前端三端架构" [ref=f12e310]
+                    - cell "5173/7101/7102 三端、Angular JIT 诸坑、串行加载策略" [ref=f12e313]
+                  - row [ref=f12e316]:
+                    - cell [ref=f12e317]:
+                      - link "T09" [ref=f12e320] [cursor=pointer]:
+                        - /url: https://www.yuque.com/wufenpang/vkgo6q/lku7cim9lf717eby
+                    - cell "天·地·海·时间：四大数据看板" [ref=f12e321]
+                    - cell "代理绕 CORS、glossary 阈值真源、缺测哨兵与两大坑" [ref=f12e324]
+                  - row [ref=f12e327]:
+                    - cell [ref=f12e328]:
+                      - link "T10" [ref=f12e331] [cursor=pointer]:
+                        - /url: https://www.yuque.com/wufenpang/vkgo6q/gtqam3goeg9le21v
+                    - cell "洪荒战场：阵法法宝与修仙数值体系" [ref=f12e332]
+                    - cell "113 素材/24 阵/54 契、战力标尺、46 用例守卫" [ref=f12e335]
+                  - row [ref=f12e338]:
+                    - cell [ref=f12e339]:
+                      - link "T11" [ref=f12e342] [cursor=pointer]:
+                        - /url: https://www.yuque.com/wufenpang/vkgo6q/rnv37777qpkuzrim
+                    - cell "遮天·完美·圣墟三部曲文明谱" [ref=f12e343]
+                    - cell "五件套单向依赖链、10 纪元、17 式铸器契" [ref=f12e346]
+                  - row [ref=f12e349]:
+                    - cell [ref=f12e350]:
+                      - link "T12" [ref=f12e353] [cursor=pointer]:
+                        - /url: https://www.yuque.com/wufenpang/vkgo6q/ull4xbg06w7w9t8l
+                    - cell "测试体系、Changelog 与工程纪律" [ref=f12e354]
+                    - cell "五层验证、645 用例、三同步、双仓推送纪律" [ref=f12e357]
+              - generic [ref=f12e363]:
+                - generic [ref=f12e364]:
+                  - generic [ref=f12e366] [cursor=pointer]
+                  - generic [ref=f12e370] [cursor=pointer]
+                - generic [ref=f12e376]: 三、建议阅读路径
+              - generic [ref=f12e380]:
+                - generic [ref=f12e381]:
+                  - generic [ref=f12e383] [cursor=pointer]
+                  - generic [ref=f12e387] [cursor=pointer]
+                - generic [ref=f12e393]: 四、贯穿全项目的几条铁律
+              - generic [ref=f12e394]:
+                - generic [ref=f12e395]: "1."
+                - generic [ref=f12e397]:
+                  - text: 构建/启动必须带前缀：
+                  - generic [ref=f12e398]: env -u NODE_OPTIONS CODEBUDDY_SAFE_DELETE_ENABLED=0 npm run build|dev
+                  - text: 。
+              - generic [ref=f12e400]:
+                - generic [ref=f12e401]: "2."
+                - generic [ref=f12e403]: 所有 npm 数值口径以最新复核为准：单测 645/645、洪荒 113 素材——旧文档快照可能滞后。
+              - generic [ref=f12e404]:
+                - generic [ref=f12e405]: "3."
+                - generic [ref=f12e407]: 单一真源原则：别名 aliases.mjs、主题 --c-*、阈值 glossary.js、Utils 目录、echarts 注册点，都只允许一处定义。
+              - generic [ref=f12e408]:
+                - generic [ref=f12e409]: "4."
+                - generic [ref=f12e411]:
+                  - text: 守卫即文档：每个约定都有对应
+                  - generic [ref=f12e412]: tests/unit/*.test.mjs
+                  - text: 钉死，改约定必须先改守卫。
+              - generic [ref=f12e414]:
+                - generic [ref=f12e415]: "5."
+                - generic [ref=f12e417]:
+                  - generic [ref=f12e418]: docs/FEATURES.md
+                  - text: 是全功能权威文档，根 README 只是版本史；新增功能必须同步 FEATURES.md。
+              - generic [ref=f12e420]:
+                - generic [ref=f12e421]: "6."
+                - generic [ref=f12e423]:
+                  - text: 本地不提交
+                  - generic [ref=f12e424]: .tmptest/
+                  - text: ，全项目去敏；双仓推送（GitHub + Gitee）等用户明确指令。
+              - generic [ref=f12e426]: 本总纲与 T01~T12 构成技术系列整体；分篇中的版本号、命令、守卫条数均来自真实工程与单测，可直接对照源码验证。
+            - generic [ref=f12e430]:
+              - generic [ref=f12e431] [cursor=pointer]
+              - paragraph [ref=f12e433]: 若有收获，就点个赞吧
+              - generic [ref=f12e434] [cursor=pointer]
+        - generic [ref=f12e440]:
+          - generic [ref=f12e441]:
+            - generic [ref=f12e442]: 
+            - link "～五分胖@" [ref=f12e446] [cursor=pointer]:
+              - /url: /wufenpang
+          - generic [ref=f12e448]:
+            - generic [ref=f12e449]: 
+            - generic [ref=f12e450]: 今天 17:04
+          - generic [ref=f12e451]:
+            - generic [ref=f12e452]: 
+            - text: "0"
+          - generic [ref=f12e453]: 
+        - generic [ref=f12e461] [cursor=pointer]
+      - generic [ref=f12e464]: 1207字
+      - generic [ref=f12e468]:
+        - img "语雀" [ref=f12e470]
+        - generic [ref=f12e472]:
+          - link "关于语雀" [ref=f12e473] [cursor=pointer]:
+            - /url: /help/about
+          - link "使用帮助" [ref=f12e474] [cursor=pointer]:
+            - /url: /help
+          - link "数据安全" [ref=f12e475] [cursor=pointer]:
+            - /url: /about/security
+          - link "服务协议" [ref=f12e476] [cursor=pointer]:
+            - /url: /terms
+          - link "English" [ref=f12e478] [cursor=pointer]:
+            - /url: "?language=en-us"
+  - generic [ref=f12e479]:
+    - generic [ref=f12e480]:
+      - generic [ref=f12e481]:
+        - generic [ref=f12e483]:
+          - link [ref=f12e484] [cursor=pointer]:
+            - /url: /dashboard
+          - link "个人知识库" [ref=f12e495] [cursor=pointer]:
+            - /url: /dashboard/books
+        - generic [ref=f12e496]:
+          - generic [ref=f12e504]:
+            - generic "智能 AI" [ref=f12e505]
+            - img [ref=f12e516] [cursor=pointer]
+          - generic [ref=f12e518] [cursor=pointer]
+      - navigation [ref=f12e521]:
+        - generic [ref=f12e522]:
+          - generic [ref=f12e523] [cursor=pointer]:
+            - generic [ref=f12e526]: 搜索
+            - generic [ref=f12e527]: ⌘ + J
+          - generic [ref=f12e529] [cursor=pointer]
+        - generic [ref=f12e532] [cursor=pointer]: 首页
+        - generic [ref=f12e536]:
+          - generic [ref=f12e537]:
+            - generic [ref=f12e538] [cursor=pointer]: 目录
+            - generic [ref=f12e542]:
+              - generic [ref=f12e543] [cursor=pointer]
+              - generic [ref=f12e546] [cursor=pointer]
+          - tabpanel [ref=f12e551]:
+            - generic [ref=f12e555]:
+              - button [ref=f12e556] [cursor=pointer]:
+                - link "T04 · 设计令牌、主题与动效中枢" [ref=f12e557]:
+                  - /url: /wufenpang/vkgo6q/dyvvp1511cgkwauu
+              - button [ref=f12e563] [cursor=pointer]:
+                - link "T03 · i18n 十语种体系与治理守卫" [ref=f12e564]:
+                  - /url: /wufenpang/vkgo6q/qqfi0sl86vepd121
+              - button [ref=f12e570] [cursor=pointer]:
+                - link "T02 · 路由、页面架构与全站外壳" [ref=f12e571]:
+                  - /url: /wufenpang/vkgo6q/gfrgbomqglsp2l0c
+              - button [ref=f12e577] [cursor=pointer]:
+                - link "T01 · 技术栈、构建与 monorepo 工程体系" [ref=f12e578]:
+                  - /url: /wufenpang/vkgo6q/lqoh2y1kzzkqk9x6
+              - button [ref=f12e584] [cursor=pointer]:
+                - link "T10 · 洪荒战场：阵法、法宝与修仙数值体系" [ref=f12e585]:
+                  - /url: /wufenpang/vkgo6q/gtqam3goeg9le21v
+              - button [ref=f12e591] [cursor=pointer]:
+                - link "技术总纲 · vite-react-demo 工程技术全景地图" [ref=f12e592]:
+                  - /url: /wufenpang/vkgo6q/rqwur4wd2d9glhoe
+              - button [ref=f12e598] [cursor=pointer]:
+                - link "06 · 前后端分离：22 条编号化学习注意点" [ref=f12e599]:
+                  - /url: /wufenpang/vkgo6q/nvv7n3xlhgaiygrf
+              - button [ref=f12e605] [cursor=pointer]:
+                - link "07 · 知识库问答：从旧仓库梳理的 32 条经验" [ref=f12e606]:
+                  - /url: /wufenpang/vkgo6q/le7728tm8f5549o0
+              - button [ref=f12e612] [cursor=pointer]:
+                - link "08 · 选型对照与 6 种前后端分离实现模式" [ref=f12e613]:
+                  - /url: /wufenpang/vkgo6q/xxguwp5z2diq07fq
+              - button [ref=f12e619] [cursor=pointer]:
+                - link "09 · AI 内容真源与 /ai-guide 文档中心" [ref=f12e620]:
+                  - /url: /wufenpang/vkgo6q/bxkcm2uw3l1dae0c
+              - button [ref=f12e626] [cursor=pointer]:
+                - link "01 · 分层架构与工程边界（前后端物理分家）" [ref=f12e627]:
+                  - /url: /wufenpang/vkgo6q/oipsnii1xoiz670c
+              - button [ref=f12e633] [cursor=pointer]:
+                - link "05 · 20 个真实工作场景案例手册" [ref=f12e634]:
+                  - /url: /wufenpang/vkgo6q/aspvea31ktyylcs0
+              - button [ref=f12e640] [cursor=pointer]:
+                - link "04 · 流程硬规则与「要不要发版」判据" [ref=f12e641]:
+                  - /url: /wufenpang/vkgo6q/hayhdkmrg1lsdgzm
+              - button [ref=f12e647] [cursor=pointer]:
+                - link "03 · 会话标识 threadId/runId/surfaceId 的归属与全链路" [ref=f12e648]:
+                  - /url: /wufenpang/vkgo6q/abiaeter63xfoer5
+              - button [ref=f12e654] [cursor=pointer]:
+                - link "02 · 两份协议：AG-UI 事件流 与 A2UI 界面消息" [ref=f12e655]:
+                  - /url: /wufenpang/vkgo6q/lbld1gvziepoynap
+              - button [ref=f12e661] [cursor=pointer]:
+                - link "总纲 · AG-UI / A2UI AI 工程实践知识地图" [ref=f12e662]:
+                  - /url: /wufenpang/vkgo6q/asmpydq1932l5kz9
+              - button [ref=f12e668] [cursor=pointer]:
+                - link "前端AI面试题合集" [ref=f12e669]:
+                  - /url: /wufenpang/vkgo6q/fhi6wqy0mztp6ptr
+              - button [ref=f12e675] [cursor=pointer]:
+                - link "AI Agent 时代前端联调技术方案选型手册" [ref=f12e676]:
+                  - /url: /wufenpang/vkgo6q/dcsnmgdpg14omou0
+              - button [ref=f12e682] [cursor=pointer]:
+                - link "AG-UI / A2UI 工程落地手册" [ref=f12e683]:
+                  - /url: /wufenpang/vkgo6q/wn9dhcbivcl6vw4c
+              - button [ref=f12e689] [cursor=pointer]:
+                - link "AG‑UI / A2‑UI 完整落地规范（协议规则 + 接入方案 + 迭代流程）" [ref=f12e690]:
+                  - /url: /wufenpang/vkgo6q/dbtww12fpb1s27yn
+    - generic [ref=f12e698] [cursor=pointer]
+  - generic [ref=f12e701]:
+    - generic [ref=f12e702]:
+      - generic [ref=f12e703]: 大纲
+      - generic [ref=f12e705] [cursor=pointer]
+      - generic [ref=f12e709] [cursor=pointer]
+    - generic [ref=f12e713]:
+      - generic [ref=f12e715]:
+        - generic [ref=f12e716] [cursor=pointer]: 
+        - generic "技术总纲 · vite-react-demo 工程技术全景地图" [ref=f12e719]:
+          - link "技术总纲 · vite-react-demo 工程技术全景地图" [ref=f12e720] [cursor=pointer]:
+            - /url: "#md-6b7e6973d85bf1f8c2cbcf1160707492-0-0"
+      - generic "一、这个项目是什么" [ref=f12e723]:
+        - link "一、这个项目是什么" [ref=f12e724] [cursor=pointer]:
+          - /url: "#md-6b7e6973d85bf1f8c2cbcf1160707492-0-3"
+      - generic "二、系列文档索引" [ref=f12e727]:
+        - link "二、系列文档索引" [ref=f12e728] [cursor=pointer]:
+          - /url: "#md-6b7e6973d85bf1f8c2cbcf1160707492-0-7"
+      - generic "三、建议阅读路径" [ref=f12e731]:
+        - link "三、建议阅读路径" [ref=f12e732] [cursor=pointer]:
+          - /url: "#md-6b7e6973d85bf1f8c2cbcf1160707492-0-11"
+      - generic "四、贯穿全项目的几条铁律" [ref=f12e735]:
+        - link "四、贯穿全项目的几条铁律" [ref=f12e736] [cursor=pointer]:
+          - /url: "#md-6b7e6973d85bf1f8c2cbcf1160707492-0-13"

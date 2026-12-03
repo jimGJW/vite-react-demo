@@ -1,0 +1,33 @@
+[    1812ms] [ERROR] Executing inline script violates the following Content Security Policy directive 'script-src *.alicdn.com *.alipayobjects.com *.alipay.com *.cnzz.com res.wx.qq.com cf.aliyun.com ynuf.aliapp.org 'nonce-JSphVOPdNcFzrd85GNuo' 'unsafe-eval' 'self' 'report-sample' cf.aliyun.com ynuf.aliapp.org *.nlark.com *.taobao.com'. Either the 'unsafe-inline' keyword, a hash ('sha256-RPxVYBXPlLfnTzF6CoE0csHhGI4Ay9W7FBgvwId7Ma8='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked. @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:0
+[    1966ms] [LOG] Wed Nov 18 2026 14:46:17 GMT+0800 (中国标准时间) @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:0
+[    1990ms] [ERROR] Failed to load resource: the server responded with a status of 405 (Not Allowed) @ https://www.yuque.com/r/csp/report:0
+[    2343ms] [LOG] 🚀 app launch isH5: false @ https://gw.alipayobjects.com/os/chair-script/skylark/pc.6c68805e.js:65
+[    4692ms] [TIMEEND] LakexTextViewer-119750508: 79.455078125 ms @ https://gw.alipayobjects.com/os/chair-script/skylark/71187.f0b95002.async.js:0
+[  562771ms] [ERROR] Failed to load resource: net::ERR_CERT_AUTHORITY_INVALID @ https://www.yuque.com/api/collab/info?target_type=User&target_id=247727:0
+[  562792ms] [LOG] [app]error ignored:  {error: TypeError: 网络异常: Failed to fetch
+    at fetch (https://o.alicdn.com/frontend-lib/common-lib/jquery.…} @ https://gw.alipayobjects.com/os/chair-script/skylark/common.d572087e.js:0
+[  562825ms] [WARNING] [useSyncCollab] get collab info error TypeError: 网络异常: Failed to fetch
+    at fetch (https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1:171173)
+    at window.fetch (https://gw.alipayobjects.com/render/p/yuyan_npm/@alipay_yuyan-monitor-web/4.1.14/dist/index.umd.min.js:1:51331)
+    at P (https://gw.alipayobjects.com/os/chair-script/skylark/common.d572087e.js:1:423936)
+    at https://gw.alipayobjects.com/os/chair-script/skylark/common.d572087e.js:1:424463
+    at Object.<anonymous> (https://gw.alipayobjects.com/os/chair-script/skylark/common.d572087e.js:1:419467)
+    at s (https://gw.alipayobjects.com/os/chair-script/skylark/common.d572087e.js:1:417195)
+    at a (https://gw.alipayobjects.com/os/chair-script/skylark/common.d572087e.js:1:417392)
+    at https://gw.alipayobjects.com/os/chair-script/skylark/common.d572087e.js:1:417451
+    at new Promise (<anonymous>)
+    at https://gw.alipayobjects.com/os/chair-script/skylark/common.d572087e.js:1:417333 @ https://gw.alipayobjects.com/os/chair-script/skylark/14418.b276c146.async.js:0
+[  563127ms] [ERROR] Failed to load resource: net::ERR_CERT_AUTHORITY_INVALID @ https://www.yuque.com/api/collab/info?target_type=User&target_id=247727:0
+[  563127ms] [LOG] [app]error ignored:  {error: TypeError: 网络异常: Failed to fetch
+    at fetch (https://o.alicdn.com/frontend-lib/common-lib/jquery.…} @ https://gw.alipayobjects.com/os/chair-script/skylark/common.d572087e.js:0
+[  563127ms] [WARNING] [useSyncCollab] get collab info error TypeError: 网络异常: Failed to fetch
+    at fetch (https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1:171173)
+    at window.fetch (https://gw.alipayobjects.com/render/p/yuyan_npm/@alipay_yuyan-monitor-web/4.1.14/dist/index.umd.min.js:1:51331)
+    at P (https://gw.alipayobjects.com/os/chair-script/skylark/common.d572087e.js:1:423936)
+    at https://gw.alipayobjects.com/os/chair-script/skylark/common.d572087e.js:1:424463
+    at Object.<anonymous> (https://gw.alipayobjects.com/os/chair-script/skylark/common.d572087e.js:1:419467)
+    at s (https://gw.alipayobjects.com/os/chair-script/skylark/common.d572087e.js:1:417195)
+    at a (https://gw.alipayobjects.com/os/chair-script/skylark/common.d572087e.js:1:417392)
+    at https://gw.alipayobjects.com/os/chair-script/skylark/common.d572087e.js:1:417451
+    at new Promise (<anonymous>)
+    at https://gw.alipayobjects.com/os/chair-script/skylark/common.d572087e.js:1:417333 @ https://gw.alipayobjects.com/os/chair-script/skylark/14418.b276c146.async.js:0

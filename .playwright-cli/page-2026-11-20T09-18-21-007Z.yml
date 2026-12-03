@@ -1,0 +1,11 @@
+- generic [ref=f5e2]:
+  - status [ref=f5e3]:
+    - paragraph [ref=f5e19]: 正在跃迁
+    - paragraph [ref=f5e20]: 正在穿越星云，装载下一段星图…
+  - generic [aria-hidden] [ref=f5e21] [cursor=pointer]
+  - generic [ref=f5e31] [cursor=pointer]:
+    - generic [aria-hidden] [ref=f5e35]: 🚀
+    - heading "星际控制台" [level=1] [ref=f5e36]
+    - paragraph [ref=f5e37]: 深空 · 地球 · 海洋 · 时间
+    - paragraph [ref=f5e41]: 正在初始化星图引擎…
+  - paragraph [aria-hidden] [ref=f5e42] [cursor=pointer]: 点击跳过

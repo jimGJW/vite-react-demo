@@ -19,6 +19,12 @@ coverage/
 packages/*/*/dist/
 packages/@myorg/*/dist/
 
+# 子包内误装（应统一在仓库根安装、由 workspace 提升）的 node_modules 与零散 lock
+packages/*/node_modules/
+packages/*/package-lock.json
+packages/*/*/node_modules/
+packages/*/*/package-lock.json
+
 # 打包临时文件
 *.tgz
 *.tar.gz

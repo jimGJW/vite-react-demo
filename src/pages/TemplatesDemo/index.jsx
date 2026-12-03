@@ -62,6 +62,7 @@ export default function TemplatesDemo() {
         options={GROUPS.map((g) => ({ label: t(`templates.groups.${g.labelKey}`), value: g.key }))}
         value={group}
         onChange={setGroup}
+        wheelScroll
       />
 
       {list.length === 0 ? (

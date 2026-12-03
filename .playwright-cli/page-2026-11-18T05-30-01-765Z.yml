@@ -1,0 +1,90 @@
+- generic [ref=f37e8]:
+  - generic [ref=f37e11]:
+    - generic [ref=f37e12]:
+      - generic [ref=f37e13]: 智能 AI
+      - generic [ref=f37e22]:
+        - generic [ref=f37e23]: 收藏
+        - button "分享" [ref=f37e31] [cursor=pointer]
+        - generic [ref=f37e33] [cursor=pointer]
+    - generic [ref=f37e36]:
+      - generic [ref=f37e37]: 0 文档
+      - generic [ref=f37e38]: 152422字
+    - link [ref=f37e43] [cursor=pointer]:
+      - /url: /wufenpang
+      - img "～五分胖@" [ref=f37e45]
+    - generic [ref=f37e51]:
+      - generic [ref=f37e52]: 👋 欢迎来到知识库
+      - generic [ref=f37e53]: 知识库就像书一样，让多篇文档结构化，方便知识的创作与沉淀
+    - generic [ref=f37e57]:
+      - link "前端AI面试题合集" [ref=f37e59] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/fhi6wqy0mztp6ptr
+      - link "AI Agent 时代前端联调技术方案选型手册" [ref=f37e66] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/dcsnmgdpg14omou0
+      - link "AG-UI / A2UI 工程落地手册" [ref=f37e73] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/wn9dhcbivcl6vw4c
+      - link "AG‑UI / A2‑UI 完整落地规范（协议规则 + 接入方案 + 迭代流程）" [ref=f37e80] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/dbtww12fpb1s27yn
+      - link "Agent 面试【问答背诵版】" [ref=f37e87] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/ydmwu08tdtuqar2f
+      - link "Agent 面试速记版（精简背记，适合口述）" [ref=f37e94] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/mdacieycxf8mu8em
+      - link "Agent 开发大厂面试精解" [ref=f37e101] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/ok6kgx7k392bbwbw
+      - link "APM 助手（/wx/chatbot）组件复用指南" [ref=f37e108] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/lcagzh4nyudcpyfc
+      - link "本地大模型命令行调用通用手册（Intel CPU 专用版）" [ref=f37e115] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/ep4ve8rg5flkhoyu
+  - generic [ref=f37e121]:
+    - generic [ref=f37e122]:
+      - generic [ref=f37e123]:
+        - generic [ref=f37e125]:
+          - link [ref=f37e126] [cursor=pointer]:
+            - /url: /dashboard
+          - link "个人知识库" [ref=f37e137] [cursor=pointer]:
+            - /url: /dashboard/books
+        - generic [ref=f37e138]:
+          - generic [ref=f37e146]:
+            - generic "智能 AI" [ref=f37e147]
+            - img [ref=f37e158] [cursor=pointer]
+          - generic [ref=f37e160] [cursor=pointer]
+      - navigation [ref=f37e163]:
+        - generic [ref=f37e164]:
+          - generic [ref=f37e165] [cursor=pointer]:
+            - generic [ref=f37e168]: 搜索
+            - generic [ref=f37e169]: ⌘ + J
+          - generic [ref=f37e171] [cursor=pointer]
+        - generic [ref=f37e174] [cursor=pointer]: 首页
+        - generic [ref=f37e178]:
+          - generic [ref=f37e179]:
+            - generic [ref=f37e180] [cursor=pointer]: 目录
+            - generic [ref=f37e185] [cursor=pointer]
+          - tabpanel [ref=f37e190]:
+            - generic [ref=f37e194]:
+              - button [ref=f37e195] [cursor=pointer]:
+                - link "前端AI面试题合集" [ref=f37e196]:
+                  - /url: /wufenpang/vkgo6q/fhi6wqy0mztp6ptr
+              - button [ref=f37e202] [cursor=pointer]:
+                - link "AI Agent 时代前端联调技术方案选型手册" [ref=f37e203]:
+                  - /url: /wufenpang/vkgo6q/dcsnmgdpg14omou0
+              - button [ref=f37e209] [cursor=pointer]:
+                - link "AG-UI / A2UI 工程落地手册" [ref=f37e210]:
+                  - /url: /wufenpang/vkgo6q/wn9dhcbivcl6vw4c
+              - button [ref=f37e216] [cursor=pointer]:
+                - link "AG‑UI / A2‑UI 完整落地规范（协议规则 + 接入方案 + 迭代流程）" [ref=f37e217]:
+                  - /url: /wufenpang/vkgo6q/dbtww12fpb1s27yn
+              - button [ref=f37e223] [cursor=pointer]:
+                - link "Agent 面试【问答背诵版】" [ref=f37e224]:
+                  - /url: /wufenpang/vkgo6q/ydmwu08tdtuqar2f
+              - button [ref=f37e230] [cursor=pointer]:
+                - link "Agent 面试速记版（精简背记，适合口述）" [ref=f37e231]:
+                  - /url: /wufenpang/vkgo6q/mdacieycxf8mu8em
+              - button [ref=f37e237] [cursor=pointer]:
+                - link "Agent 开发大厂面试精解" [ref=f37e238]:
+                  - /url: /wufenpang/vkgo6q/ok6kgx7k392bbwbw
+              - button [ref=f37e244] [cursor=pointer]:
+                - link "APM 助手（/wx/chatbot）组件复用指南" [ref=f37e245]:
+                  - /url: /wufenpang/vkgo6q/lcagzh4nyudcpyfc
+              - button [ref=f37e251] [cursor=pointer]:
+                - link "本地大模型命令行调用通用手册（Intel CPU 专用版）" [ref=f37e252]:
+                  - /url: /wufenpang/vkgo6q/ep4ve8rg5flkhoyu
+    - generic [ref=f37e260] [cursor=pointer]

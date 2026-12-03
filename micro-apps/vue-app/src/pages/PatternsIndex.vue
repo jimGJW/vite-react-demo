@@ -44,7 +44,7 @@ const patterns = [
   transition: all 0.15s;
 }
 .pattern-card:hover {
-  border-color: #42b883;
+  border-color: var(--el-color-primary);
   box-shadow: 0 4px 14px rgba(66, 184, 131, 0.18);
   transform: translateY(-2px);
 }

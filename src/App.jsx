@@ -18,6 +18,7 @@ import { SubAppProvider } from './contexts/SubAppContext.jsx'
 import { AssistantProvider } from './components/Assistants/index.jsx'
 import PageLoader from './components/PageLoader/index.jsx'
 import Layout from './layouts/Layout.jsx'
+import { SCREEN_ENABLED } from './bigscreen/config.js'
 import './App.scss'
 import './motion/motion.scss'
 
@@ -45,10 +46,14 @@ const loadMsiqDemo = () => import('./pages/MsiqDemo/index.jsx')
 const loadAgentLab = () => import('./pages/AgentLab/index.jsx')
 // 知识库问答实验室（/kb-qa）：KnowledgeQA 可复用组件（SSE 流式 + 引用溯源 + 会话缓存）+ 知识点 / 帧协议 / 复用指南 + 角标实验台
 const loadKbQaLab = () => import('./pages/KbQaLab/index.jsx')
-// AG-UI 事件协议演示（/ag-ui）：四段预录事件流（订单/计划/人工确认/报错）+ 事件检查器 + 共享状态 + 五页签文档
+// AG-UI 知识与流程页（/ag-ui）：预录事件流 + 事件检查器 + 共享状态 + 文档页签
 const loadAguiDemo = () => import('./pages/AguiDemo/index.jsx')
-// A2UI 声明式界面演示（/a2ui）：三份消息脚本逐帧渲染 + 组件白名单 + 动作回传日志 + 四页签文档
+// AG-UI 案例对话页（/ag-ui-cases）：知识库 / 问数业务场景 + 实战案例库 + 对话式问答
+const loadAguiCasesDemo = () => import('./pages/AguiCasesDemo/index.jsx')
+// A2UI 知识与流程页（/a2ui）：消息脚本逐帧渲染 + 组件目录 + 文档页签
 const loadA2uiDemo = () => import('./pages/A2uiDemo/index.jsx')
+// A2UI 案例对话页（/a2ui-cases）：知识库 / 问数业务场景 + 案例与原语图谱 + 对话式生成
+const loadA2uiCasesDemo = () => import('./pages/A2uiCasesDemo/index.jsx')
 // AI 开发文档中心（/ai-guide）：docs/ 下 10 份归档文档经 ?raw 导入后按二级标题分页签阅读，支持块级检索
 const loadAiGuide = () => import('./pages/AiGuide/index.jsx')
 // AI 时代前后端分离模式对照（/backend-patterns）：六范式全景 + 优缺点并排 + 决策速查，集中比较页
@@ -84,6 +89,9 @@ const loadKitDemo = () => import('./pages/KitDemo/index.jsx')
 const loadStudioDemo = () => import('./pages/StudioDemo/index.jsx')
 // 模板画廊（/templates）：分组 Segmented 过滤 + 模板卡片网格 + 各分组统计，数据来自 @components/Templates 静态表
 const loadTemplatesDemo = () => import('./pages/TemplatesDemo/index.jsx')
+// Uiverse Galaxy 专题两页：/galaxy 讲使用方法和踩坑，/galaxy-demo 用 iframe 展厅展示 12 个真实组件
+const loadGalaxyGuide = () => import('./pages/GalaxyGuide/index.jsx')
+const loadGalaxyDemo = () => import('./pages/GalaxyDemo/index.jsx')
 // 工具函数演示（/utils）：左侧 Menu 与顶部 Segmented 双导航共用一套 CATEGORIES，各分类状态内聚在 components 下的分类文件
 const loadUtilsDemo = () => import('./pages/UtilsDemo/index.jsx')
 // Hooks 教学演示（/react-hooks）：Context 综合案例 / 核心 API 逐讲 / 新特性三个 Tab，配 TodoProvider 的 TodoMVC 演示
@@ -143,6 +151,20 @@ const loadZhenJiugong = () => import('./pages/ZhenJiugong/index.jsx')
 const loadZhenWar = () => import('./pages/ZhenWar/index.jsx')
 // 遮天·完美三部曲文明谱（/trilogy）：10 段纪元 / 9 档境界标尺 / 6 层器物文明 / 32 局事件谱，仿洪荒文明体系但按三部曲实际设定
 const loadTrilogy = () => import('./pages/Trilogy/index.jsx')
+// 存量项目介绍（/legacy/intro）：按技术栈家族在一个页面里 tabbar 切换浏览项目卡片
+const loadLegacyIntro = () => import('./pages/LegacyIntro/index.jsx')
+// 存量项目功能总览（/legacy）：旧项目素材库的项目技术栈 / 功能模块 / 路由 / 代码规模整理统计
+const loadLegacyLab = () => import('./pages/LegacyLab/index.jsx')
+// 功能反向索引（/legacy/features）：以功能为主体，每项列出出现在哪些项目（避免逐项目重复展示）
+const loadLegacyFeatures = () => import('./pages/LegacyFeatures/index.jsx')
+// 存量项目里的好方法与好组件（/legacy/methods）：移植组件真实渲染 + 工程范式提炼
+const loadLegacyMethods = () => import('./pages/LegacyMethods/index.jsx')
+// 功能模块总览（/legacy/modules）：React 主站 1380 个功能模块逐条可检索
+const loadLegacyModules = () => import('./pages/LegacyModules/index.jsx')
+// 存量项目入口分发（/legacy/:slug）：React 项目 → 主站原生重实现工作台；Vue 项目 → 指向 qiankun 子应用
+const loadLegacyEntry = () => import('./pages/LegacyEntry/index.jsx')
+// 存量项目脱敏原始源码（/legacy/source/:slug）：按模块看旧项目真实代码（已脱敏）
+const loadLegacySource = () => import('./pages/LegacySource/index.jsx')
 // 周天星辰页（/stars）：365 颗真实恒星星阵可视化 + 「天文 vs 阵法」说明区，星名 / 星等 / 距离取自公开星表
 const loadStars = () => import('./pages/Stars/index.jsx')
 // 本地媒体中心（/not-videos）：目录由用户自己选（showDirectoryPicker 客户端直读，受安全限制仅支持视频轮播），不绑定固定路径
@@ -183,7 +205,9 @@ const MsiqDemo = lazy(loadMsiqDemo)
 const AgentLab = lazy(loadAgentLab)
 const KbQaLab = lazy(loadKbQaLab)
 const AguiDemo = lazy(loadAguiDemo)
+const AguiCasesDemo = lazy(loadAguiCasesDemo)
 const A2uiDemo = lazy(loadA2uiDemo)
+const A2uiCasesDemo = lazy(loadA2uiCasesDemo)
 const AiGuide = lazy(loadAiGuide)
 const BackendPatterns = lazy(loadBackendPatterns)
 const PatternTypedContract = lazy(loadPatternTypedContract)
@@ -204,6 +228,8 @@ const ChatBotShare = lazy(loadChatBotShare)
 const KitDemo = lazy(loadKitDemo)
 const StudioDemo = lazy(loadStudioDemo)
 const TemplatesDemo = lazy(loadTemplatesDemo)
+const GalaxyGuide = lazy(loadGalaxyGuide)
+const GalaxyDemo = lazy(loadGalaxyDemo)
 const UtilsDemo = lazy(loadUtilsDemo)
 const ReactHooksDemo = lazy(loadReactHooksDemo)
 const PerfLabDemo = lazy(loadPerfLabDemo)
@@ -233,6 +259,20 @@ const ZhenBagua = lazy(loadZhenBagua)
 const ZhenJiugong = lazy(loadZhenJiugong)
 const ZhenWar = lazy(loadZhenWar)
 const Trilogy = lazy(loadTrilogy)
+// 存量项目介绍（/legacy/intro）
+const LegacyIntro = lazy(loadLegacyIntro)
+// 存量项目功能总览（/legacy）：旧项目素材库全量扫描结果的整理统计 + 项目清单检索
+const LegacyLab = lazy(loadLegacyLab)
+// 功能反向索引（/legacy/features）
+const LegacyFeatures = lazy(loadLegacyFeatures)
+// 存量项目里的好方法与好组件（/legacy/methods）
+const LegacyMethods = lazy(loadLegacyMethods)
+// 功能模块总览（/legacy/modules）
+const LegacyModules = lazy(loadLegacyModules)
+// 存量项目入口分发（/legacy/:slug）
+const LegacyEntry = lazy(loadLegacyEntry)
+// 存量项目脱敏原始源码（/legacy/source/:slug）
+const LegacySource = lazy(loadLegacySource)
 const Stars = lazy(loadStars)
 const NotVideos = lazy(loadNotVideos)
 const AstroBoard = lazy(() => import('./pages/AstroBoard/index.jsx'))
@@ -245,17 +285,18 @@ const OceanBoard = lazy(loadOcean)
 // 时空档案页（/timeline）：回答「数据是什么时候的」—— 各源最近抓取时刻、数据本身描述的时刻、轮换周期与当前状态
 const loadTimeline = () => import('./pages/TimelineBoard/index.jsx')
 const TimelineBoard = lazy(loadTimeline)
+// —— 大屏模式专属页面（src/bigscreen/）：默认不注册路由、不预热，开关见 bigscreen/config.js ——
 // 大屏编辑器（/data-viz-editor）：卡片选组件、拖拽布局、调整大小、渲染最终页面
-const loadDataVizEditor = () => import('./pages/DataVizEditor/index.jsx')
+const loadDataVizEditor = () => import('./bigscreen/editor/index.jsx')
 const DataVizEditor = lazy(loadDataVizEditor)
 // 大屏预览页（/data-viz-preview）：只读渲染编辑器保存的配置
-const loadDataVizPreview = () => import('./pages/DataVizPreview/index.jsx')
+const loadDataVizPreview = () => import('./bigscreen/preview/index.jsx')
 const DataVizPreview = lazy(loadDataVizPreview)
 // 数据可视化大屏展厅（/data-viz-gallery）：30 款大屏项目组件化整理后的展厅，点卡片进入固定画布预览
-const loadDataVizGallery = () => import('./pages/DataVizGallery/index.jsx')
+const loadDataVizGallery = () => import('./bigscreen/gallery/index.jsx')
 const DataVizGallery = lazy(loadDataVizGallery)
 // 大屏详情壳（/data-viz-gallery/:id）：固定画布缩放 + 组件/iframe 预览
-const loadDataVizScreen = () => import('./pages/DataVizGallery/components/ScreenShell.jsx')
+const loadDataVizScreen = () => import('./bigscreen/gallery/components/ScreenShell.jsx')
 const DataVizScreen = lazy(loadDataVizScreen)
 const MicroFrontendDemo = lazy(loadMicroFrontendDemo)
 const SubAppPage = lazy(loadSubAppPage)
@@ -272,7 +313,7 @@ const CompareRef = lazy(loadCompareRef)
 const allLoaders = [
   loadHome, loadAbout, loadDashboard, loadScanDemo, loadEmbed, loadAgent,
   loadAgentScopeDemo, loadHaenessAgentDemo, loadReActAgentDemo, loadMsiqDemo,
-  loadAgentLab, loadKbQaLab, loadAguiDemo, loadA2uiDemo,
+  loadAgentLab, loadKbQaLab, loadAguiDemo, loadAguiCasesDemo, loadA2uiDemo, loadA2uiCasesDemo,
   loadAiGuide,
   loadBackendPatterns,
   loadPatternTypedContract, loadPatternBff, loadPatternRsc,
@@ -280,7 +321,7 @@ const allLoaders = [
   loadFunctionAtlas,
   loadVoiceAssistant, loadFormBuilderDemo, loadThemeDemo, loadChartsDemo,
   loadEChartsDemo, loadAntdDemo, loadChatBotDemo, loadChatBotShare,
-  loadKitDemo, loadStudioDemo, loadTemplatesDemo, loadUtilsDemo,
+  loadKitDemo, loadStudioDemo, loadTemplatesDemo, loadGalaxyGuide, loadGalaxyDemo, loadUtilsDemo,
   loadReactHooksDemo, loadPerfLabDemo,
   loadErrorBoundaryDemo, loadStateMachineDemo, loadWebApiDemo,
   loadCommandPaletteDemo, loadNotifyDemo,
@@ -290,16 +331,17 @@ const allLoaders = [
   loadZhenXingdou, loadZhenDutian, loadZhenYiyuan, loadZhenLiangyi,
   loadZhenSancai, loadZhenSixiang, loadZhenWuxing, loadZhenLiudao,
   loadZhenQixing, loadZhenBagua, loadZhenJiugong, loadZhenWar, loadTrilogy,
+  loadLegacyIntro, loadLegacyLab, loadLegacyFeatures, loadLegacyMethods, loadLegacyEntry, loadLegacySource, loadLegacyModules,
   loadNotFound, loadCompareParentChild, loadCompareTwoWay, loadCompareProvide,
   loadCompareState, loadCompareSlot, loadCompareRef,
   loadMicroFrontendDemo,
   loadSubAppPage,
   loadGeo,
   loadOcean,
-  loadDataVizGallery,
-  loadDataVizScreen,
-  loadDataVizEditor,
-  loadDataVizPreview,
+  /* 大屏模式专属：仅开关打开时预热，默认启动连 chunk 都不下载 */
+  ...(SCREEN_ENABLED
+    ? [loadDataVizGallery, loadDataVizScreen, loadDataVizEditor, loadDataVizPreview]
+    : []),
 ]
 if (typeof window !== 'undefined') {
   const idle = window.requestIdleCallback || ((cb) => window.setTimeout(cb, 300))
@@ -365,7 +407,9 @@ function App() {
           <Route path="agent-lab" element={<AgentLab />} />
           <Route path="kb-qa" element={<KbQaLab />} />
           <Route path="ag-ui" element={<AguiDemo />} />
+          <Route path="ag-ui-cases" element={<AguiCasesDemo />} />
           <Route path="a2ui" element={<A2uiDemo />} />
+          <Route path="a2ui-cases" element={<A2uiCasesDemo />} />
           <Route path="ai-guide" element={<AiGuide />} />
           <Route path="backend-patterns" element={<BackendPatterns />} />
           <Route path="pattern-typed-contract" element={<PatternTypedContract />} />
@@ -386,6 +430,8 @@ function App() {
           <Route path="kit" element={<KitDemo />} />
           <Route path="studio" element={<StudioDemo />} />
           <Route path="templates" element={<TemplatesDemo />} />
+          <Route path="galaxy" element={<GalaxyGuide />} />
+          <Route path="galaxy-demo" element={<GalaxyDemo />} />
           <Route path="utils" element={<UtilsDemo />} />
           <Route path="react-hooks" element={<ReactHooksDemo />} />
           <Route path="perf-lab" element={<PerfLabDemo />} />
@@ -428,18 +474,34 @@ function App() {
           <Route path="zhen-war" element={<ZhenWar />} />
           {/* 遮天·完美三部曲：与洪荒文明体系并列的一套独立谱系 */}
           <Route path="trilogy" element={<Trilogy />} />
+          {/* 存量项目介绍：家族 tabbar + 项目卡片，必须放在 legacy/:slug 之前 */}
+          <Route path="legacy/intro" element={<LegacyIntro />} />
+          {/* 存量项目功能总览 + 单项目详情 */}
+          <Route path="legacy" element={<LegacyLab />} />
+          {/* 功能反向索引：以功能为主，每项列出出现在哪些项目（必须放在 legacy/:slug 之前） */}
+          <Route path="legacy/features" element={<LegacyFeatures />} />
+          {/* 存量项目里的好方法与好组件 */}
+          <Route path="legacy/methods" element={<LegacyMethods />} />
+          {/* 功能模块总览：全库功能模块平铺可检索 */}
+          <Route path="legacy/modules" element={<LegacyModules />} />
+          {/* 存量项目的脱敏原始源码：按模块看旧项目真实代码 */}
+          <Route path="legacy/source/:slug" element={<LegacySource />} />
+          {/* 单个存量项目：入口分发页——React 项目走主站原生重实现工作台，
+              Vue 项目指向 qiankun 子应用 */}
+          <Route path="legacy/:slug" element={<LegacyEntry />} />
           {/* 周天星辰（真实星表）*/}
           <Route path="stars" element={<Stars />} />
           <Route path="astro" element={<AstroBoard />} />
           <Route path="geo" element={<GeoBoard />} />
           <Route path="ocean" element={<OceanBoard />} />
           <Route path="timeline" element={<TimelineBoard />} />
-          {/* 数据可视化大屏展厅：30 款大屏入口列表 + 固定画布详情 */}
-          <Route path="data-viz-gallery" element={<DataVizGallery />} />
-          <Route path="data-viz-gallery/:id" element={<DataVizScreen />} />
-          {/* 大屏编辑器：从组件库选组件、拖拽布局、渲染最终页面 */}
-          <Route path="data-viz-editor" element={<DataVizEditor />} />
-          <Route path="data-viz-preview" element={<DataVizPreview />} />
+          {/* 大屏模式专属路由：仅 SCREEN_ENABLED 时注册，默认启动访问即落 404 */}
+          {SCREEN_ENABLED && [
+            <Route path="data-viz-gallery" key="dvg" element={<DataVizGallery />} />,
+            <Route path="data-viz-gallery/:id" key="dvs" element={<DataVizScreen />} />,
+            <Route path="data-viz-editor" key="dve" element={<DataVizEditor />} />,
+            <Route path="data-viz-preview" key="dvp" element={<DataVizPreview />} />,
+          ]}
           {/* 隐藏页：不进侧边栏，手动访问 /not-videos */}
           <Route path="not-videos" element={<NotVideos />} />
           <Route path="404" element={<NotFound />} />

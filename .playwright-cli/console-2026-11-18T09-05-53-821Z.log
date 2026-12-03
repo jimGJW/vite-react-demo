@@ -1,0 +1,13 @@
+[     918ms] [ERROR] Executing inline script violates the following Content Security Policy directive 'script-src *.alicdn.com *.alipayobjects.com *.alipay.com *.cnzz.com res.wx.qq.com cf.aliyun.com ynuf.aliapp.org 'nonce-CCHQz10TjhFtZsDgHNor' 'unsafe-eval' 'self' 'report-sample' cf.aliyun.com ynuf.aliapp.org *.nlark.com *.taobao.com'. Either the 'unsafe-inline' keyword, a hash ('sha256-RPxVYBXPlLfnTzF6CoE0csHhGI4Ay9W7FBgvwId7Ma8='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked. @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:0
+[     975ms] [LOG] Wed Nov 18 2026 17:05:54 GMT+0800 (中国标准时间) @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:0
+[     998ms] [ERROR] Failed to load resource: the server responded with a status of 405 (Not Allowed) @ https://www.yuque.com/r/csp/report:0
+[    1128ms] [LOG] 🚀 app launch isH5: false @ https://gw.alipayobjects.com/os/chair-script/skylark/pc.6c68805e.js:65
+[    3087ms] [TIMEEND] LakexTextViewer-119750508: 60.06298828125 ms @ https://gw.alipayobjects.com/os/chair-script/skylark/71187.f0b95002.async.js:0
+[   41509ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ https://www.yuque.com/api/books/83396860/catalog:0
+[   41734ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ https://www.yuque.com/api/books/83396860/catalog/nodes:0
+[   42011ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ https://www.yuque.com/api/books/83396860:0
+[   57759ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ https://www.yuque.com/api/books/83396860/toc?_csrf=MSaUAw78Qm1yEDCFuxi09cMI:0
+[   70170ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ https://www.yuque.com/api/books/83396860/docs/292422850/move?_csrf=MSaUAw78Qm1yEDCFuxi09cMI:0
+[   70274ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ https://www.yuque.com/api/docs/292422850/move?_csrf=MSaUAw78Qm1yEDCFuxi09cMI:0
+[   70376ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ https://www.yuque.com/api/docs/292422850/reorder?_csrf=MSaUAw78Qm1yEDCFuxi09cMI:0
+[   70474ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ https://www.yuque.com/api/books/83396860/toc?_csrf=MSaUAw78Qm1yEDCFuxi09cMI:0

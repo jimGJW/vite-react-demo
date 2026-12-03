@@ -1,0 +1,463 @@
+- generic [active] [ref=f83e1]:
+  - generic [ref=f83e8]:
+    - generic [ref=f83e9]:
+      - generic [ref=f83e11]:
+        - generic [ref=f83e12]:
+          - generic "总纲 · AG-UI / A2UI AI 工程实践知识地图" [ref=f83e13] [cursor=pointer]
+          - button [ref=f83e17] [cursor=pointer]
+        - generic [ref=f83e24]:
+          - button [ref=f83e25] [cursor=pointer]
+          - generic [ref=f83e31] [cursor=pointer]
+          - img [ref=f83e40] [cursor=pointer]:
+            - generic [ref=f83e43]: MD
+          - generic [ref=f83e45] [cursor=pointer]
+          - button [ref=f83e50] [cursor=pointer]
+          - button "分享" [ref=f83e54] [cursor=pointer]
+          - button "编辑" [ref=f83e57] [cursor=pointer]
+          - generic [ref=f83e61]:
+            - generic [ref=f83e63] [cursor=pointer]
+            - generic [ref=f83e66] [cursor=pointer]
+      - generic [ref=f83e72]:
+        - generic [ref=f83e73]:
+          - generic [ref=f83e74]:
+            - generic [ref=f83e77]:
+              - heading [level=1]
+              - heading "总纲 · AG-UI / A2UI AI 工程实践知识地图" [level=1] [ref=f83e80]
+            - article [ref=f83e82]:
+              - generic [ref=f83e87]:
+                - generic [ref=f83e88]:
+                  - generic [ref=f83e89]:
+                    - generic [ref=f83e91] [cursor=pointer]
+                    - generic [ref=f83e95] [cursor=pointer]
+                  - generic [ref=f83e101]: AG-UI / A2UI AI 工程实践知识地图（总纲）
+                - generic [ref=f83e102]: 本文是整个「智能 AI」知识库中 AG-UI / A2UI 工程实践系列 的导读与索引。 覆盖的是 2026-11-13 ～ 11-17 集中落地的一批前端 AI 工程实践：把 Agent 的输出以流式、可交互、可增量更新的方式渲染到自有前端界面，并在真实产品里做到「前后端彻底分家」。 适用读者：正在做 AI 对话 / Agent 前端、流式渲染、声明式界面（A2UI）、知识库问答（KB-QA）的 frontend / 全栈开发者。
+                - generic [ref=f83e107]:
+                  - generic [ref=f83e108]:
+                    - generic [ref=f83e110] [cursor=pointer]
+                    - generic [ref=f83e114] [cursor=pointer]
+                  - generic [ref=f83e120]: 一、这套知识解决什么问题
+                - generic [ref=f83e121]: 把大模型 / Agent 接进前端，最容易踩的坑不是「怎么调接口」，而是这几件事：
+                - table [ref=f83e126]:
+                  - rowgroup [ref=f83e131]:
+                    - row [ref=f83e132]:
+                      - cell "痛点" [ref=f83e133]
+                      - cell "表现" [ref=f83e136]
+                      - cell "本系列对应的解法" [ref=f83e139]
+                    - row [ref=f83e142]:
+                      - cell "前后端代码缠在一起" [ref=f83e143]
+                      - cell "前端持有关键词表、回复模板、业务数字，改一句话术要重新发前端版本" [ref=f83e146]
+                      - cell [ref=f83e149]:
+                        - link "01 分层架构与工程边界" [ref=f83e152] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/oipsnii1xoiz670c
+                    - row [ref=f83e153]:
+                      - cell "流式事件状态难维护" [ref=f83e154]
+                      - cell "SSE 事件一大堆，文本分块、工具调用、状态同步、取消、报错混在一起" [ref=f83e157]
+                      - cell [ref=f83e160]:
+                        - link "02 两份协议：事件流与界面消息" [ref=f83e163] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/lbld1gvziepoynap
+                    - row [ref=f83e164]:
+                      - cell "会话 id 归属不清" [ref=f83e165]
+                      - cell "threadId / runId / surfaceId 谁生成、谁校验、刷新后怎么续接，各写各的" [ref=f83e168]
+                      - cell [ref=f83e171]:
+                        - link "03 会话标识与归属域" [ref=f83e174] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/abiaeter63xfoer5
+                    - row [ref=f83e175]:
+                      - cell "不知何时该发版" [ref=f83e176]
+                      - cell "加一个业务场景就想加一种协议原语，协议越膨胀越难维护" [ref=f83e179]
+                      - cell [ref=f83e182]:
+                        - link "04 流程硬规则与发版判据" [ref=f83e185] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/hayhdkmrg1lsdgzm
+                    - row [ref=f83e186]:
+                      - cell "案例抄不过来" [ref=f83e187]
+                      - cell "有案例但不知道它体现了哪些原语、前后端各做什么" [ref=f83e190]
+                      - cell [ref=f83e193]:
+                        - link "05 业务场景案例手册" [ref=f83e196] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/aspvea31ktyylcs0
+                    - row [ref=f83e197]:
+                      - cell "前后端分离只停留在口号" [ref=f83e198]
+                      - cell "说不清哪些注意点属于浏览器、哪些属于服务端、哪些属于契约" [ref=f83e201]
+                      - cell [ref=f83e204]:
+                        - link "06 学习注意点 22 条" [ref=f83e207] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/nvv7n3xlhgaiygrf
+                    - row [ref=f83e208]:
+                      - cell "知识库问答细节反复踩坑" [ref=f83e209]
+                      - cell "SSE 漂移、thinking/content 覆盖、引用角标、缓存、防重试" [ref=f83e212]
+                      - cell [ref=f83e215]:
+                        - link "07 知识库问答 32 条经验" [ref=f83e218] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/le7728tm8f5549o0
+                    - row [ref=f83e219]:
+                      - cell "协议驱动到底值不值" [ref=f83e220]
+                      - cell "老形式 vs 协议驱动的代码量拐点在哪、6 种分离范式怎么选" [ref=f83e223]
+                      - cell [ref=f83e226]:
+                        - link "08 选型对照与分离范式" [ref=f83e229] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/xxguwp5z2diq07fq
+                    - row [ref=f83e230]:
+                      - cell "内容散落在页面里" [ref=f83e231]
+                      - cell "六处 AI 页面各自维护数据，改一处要动六个文件" [ref=f83e234]
+                      - cell [ref=f83e237]:
+                        - link "09 内容真源与文档中心" [ref=f83e240] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/bxkcm2uw3l1dae0c
+                - generic [ref=f83e244]:
+                  - generic [ref=f83e245]:
+                    - generic [ref=f83e247] [cursor=pointer]
+                    - generic [ref=f83e251] [cursor=pointer]
+                  - generic [ref=f83e257]: 二、一句话总览每个主题
+                - generic [ref=f83e258]:
+                  - generic [ref=f83e259]:
+                    - generic [ref=f83e261] [cursor=pointer]
+                    - generic [ref=f83e265] [cursor=pointer]
+                  - generic [ref=f83e271]: 01 · 分层架构与工程边界
+                - generic [ref=f83e272]:
+                  - text: 按进程边界而非文件类型切目录：
+                  - generic [ref=f83e273]: frontend/
+                  - text: （浏览器）、
+                  - generic [ref=f83e275]: backend/
+                  - text: （服务器）、
+                  - generic [ref=f83e277]: shared/
+                  - text: （两侧契约）。唯一判据：把
+                  - generic [ref=f83e279]: backend/
+                  - text: 整个删掉换成真的 Go/Node 服务，前端一行都不该改。包含完整调用链、
+                  - generic [ref=f83e281]: shared/runtime.js
+                  - text: 依赖注入槽、换真后端四步、20 条边界守卫、旧名→新位置映射、最容易踩的三个坑。
+                - generic [ref=f83e283]:
+                  - generic [ref=f83e284]:
+                    - generic [ref=f83e286] [cursor=pointer]
+                    - generic [ref=f83e290] [cursor=pointer]
+                  - generic [ref=f83e296]: 02 · 两份协议：事件流与界面消息
+                - generic [ref=f83e297]: AG-UI 管「怎么发」（七组约 30 事件、纯函数归约、RFC 6902 补丁、按 id 归并），A2UI 管「长什么样」（surface / components / dataModel / action 四概念、三段消息时序、白名单校验、受控组件写回）。两者通过富内容四类产物对齐，一份 answer 有「完整 / 轻量」两种表示。
+                - generic [ref=f83e298]:
+                  - generic [ref=f83e299]:
+                    - generic [ref=f83e301] [cursor=pointer]
+                    - generic [ref=f83e305] [cursor=pointer]
+                  - generic [ref=f83e311]: 03 · 会话标识与归属域
+                - generic [ref=f83e312]:
+                  - text: 三个 id 由服务端下发，且策略各异：threadId 客户端带来的要校验、surfaceId 要沿用、runId 一般留空由服务端分配。前端不许自造 id（
+                  - generic [ref=f83e313]: thr_local_*
+                  - text: 只是兜底占位）。覆盖 T0~T9 全链路真报文、scope 归属域双防线、症状→原因→修法排查表。
+                - generic [ref=f83e315]:
+                  - generic [ref=f83e316]:
+                    - generic [ref=f83e318] [cursor=pointer]
+                    - generic [ref=f83e322] [cursor=pointer]
+                  - generic [ref=f83e328]: 04 · 流程硬规则与发版判据
+                - generic [ref=f83e329]: 编号化规则体系：R1-R6 共用 / B1-B3 收益边界与发版判据 / A1-A9 A2UI / G1-G8 AG-UI。核心判据：10 个业务案例只用 17 种原语，业务变只改 JSON 不发版；只有要全新形态（签名板 / 地图 / 甘特图）才加原语发版。含类型白名单 + props 白名单双防线。
+                - generic [ref=f83e330]:
+                  - generic [ref=f83e331]:
+                    - generic [ref=f83e333] [cursor=pointer]
+                    - generic [ref=f83e337] [cursor=pointer]
+                  - generic [ref=f83e343]: 05 · 业务场景案例手册
+                - generic [ref=f83e344]: 20 个真实工作场景（AG-UI 过程型 10 例 + A2UI 界面型 10 例），含近期新增的退款 / 发布 / 排班 / 风控。每个案例给出痛点、用户说什么、Agent 做什么、事件或消息形状、前后端分工、可复用点；附 20 单原语 + 3 混合的原语图谱与「抄案例四步」。
+                - generic [ref=f83e345]:
+                  - generic [ref=f83e346]:
+                    - generic [ref=f83e348] [cursor=pointer]
+                    - generic [ref=f83e352] [cursor=pointer]
+                  - generic [ref=f83e358]: 06 · 学习注意点 22 条
+                - generic [ref=f83e359]:
+                  - text: 严格分区的编号化注意点：FE-01~10 只在
+                  - generic [ref=f83e360]: frontend/
+                  - text: 、
+                  - generic [ref=f83e362]: BE-01~08
+                  - text: 只在
+                  - generic [ref=f83e364]: backend/
+                  - text: 、
+                  - generic [ref=f83e366]: SH-01~04
+                  - text: 只在
+                  - generic [ref=f83e368]: shared/
+                  - text: 。每条含现象 / 为什么 / 判断标准 / 真项目等价物 / 关联守卫，守卫做「源码编号 ↔ 文档条目」交叉校验，任一侧改动必须同步。
+                - generic [ref=f83e370]:
+                  - generic [ref=f83e371]:
+                    - generic [ref=f83e373] [cursor=pointer]
+                    - generic [ref=f83e377] [cursor=pointer]
+                  - generic [ref=f83e383]: 07 · 知识库问答 32 条经验
+                - generic [ref=f83e384]:
+                  - text: 从旧仓库（
+                  - generic [ref=f83e385]: hc-apm-mobile-old@5e1bd4ba1
+                  - text: ）梳理的 32 条实操经验，分 protocol / frontend / engineering 三类。重点：SSE 三漂移点、thinking 追加 vs content 覆盖、引用角标三处同源、抽屉两模式、缓存四件套、超时抛 AbortError 防重试、Console 运行追踪（实测 27 步印证帧序）。
+                - generic [ref=f83e387]:
+                  - generic [ref=f83e388]:
+                    - generic [ref=f83e390] [cursor=pointer]
+                    - generic [ref=f83e394] [cursor=pointer]
+                  - generic [ref=f83e400]: 08 · 选型对照与分离范式
+                - generic [ref=f83e401]: 上半：协议驱动 vs 老形式实测对照——老形式固定 640 行 + 119 行/种，协议驱动 1635 行 + 0 行/种，交叉点在第 5 种形态前后，先贵后省。下半：AI 时代 6 种前后端分离实现模式——类型契约+Codegen / BFF / RSC 流 / 事件溯源 CQRS / CRDT / 工业 SDUI，各含 6 维分析与适用场景。
+                - generic [ref=f83e402]:
+                  - generic [ref=f83e403]:
+                    - generic [ref=f83e405] [cursor=pointer]
+                    - generic [ref=f83e409] [cursor=pointer]
+                  - generic [ref=f83e415]: 09 · 内容真源与文档中心
+                - generic [ref=f83e416]:
+                  - generic [ref=f83e417]: aiContent/
+                  - text: 成为唯一 AI 内容真源，经
+                  - generic [ref=f83e419]: GET /api/catalog
+                  - text: 下发多个 scope，六处 AI 页面统一用
+                  - generic [ref=f83e421]: useCatalog(scope)
+                  - text: ，前端零业务数据。已沉淀：agentLabData 22 知识点、kbQaData 32 条、agentRules18 18 条、labCaseRules 9 类、backendPatternsData 6 范式；
+                  - generic [ref=f83e423]: /ai-guide
+                  - text: 三组分栏接入乐享 5 份文档。
+                - generic [ref=f83e428]:
+                  - generic [ref=f83e429]:
+                    - generic [ref=f83e431] [cursor=pointer]
+                    - generic [ref=f83e435] [cursor=pointer]
+                  - generic [ref=f83e441]: 三、建议阅读路径
+                - generic [ref=f83e445]:
+                  - generic [ref=f83e446]:
+                    - generic [ref=f83e448] [cursor=pointer]
+                    - generic [ref=f83e452] [cursor=pointer]
+                  - generic [ref=f83e458]: 四、贯穿全系列的几条铁律
+                - generic [ref=f83e459]:
+                  - generic [ref=f83e460]: "1."
+                  - generic [ref=f83e462]: 前后端按进程边界分家，前端不 import 后端，backend 可整体替换。
+                - generic [ref=f83e463]:
+                  - generic [ref=f83e464]: "2."
+                  - generic [ref=f83e466]: 标识符由服务端下发，前端只「要、带回、收下」，不自造。
+                - generic [ref=f83e467]:
+                  - generic [ref=f83e468]: "3."
+                  - generic [ref=f83e470]: 业务内容走接口下发，前端零业务数据 / 关键词表 / 回复模板。
+                - generic [ref=f83e471]:
+                  - generic [ref=f83e472]: "4."
+                  - generic [ref=f83e474]: 协议原语克制扩张，能用现有原语组合的业务，只改 JSON 不发版。
+                - generic [ref=f83e475]:
+                  - generic [ref=f83e476]: "5."
+                  - generic [ref=f83e478]: 边界与注意点用单测钉死，源码编号与文档条目双向交叉校验。
+                - generic [ref=f83e482]:
+                  - generic [ref=f83e483]:
+                    - generic [ref=f83e485] [cursor=pointer]
+                    - generic [ref=f83e489] [cursor=pointer]
+                  - generic [ref=f83e495]: 五、本系列全部文档（可直接点击）
+                - table [ref=f83e500]:
+                  - rowgroup [ref=f83e505]:
+                    - row [ref=f83e506]:
+                      - cell "#" [ref=f83e507]
+                      - cell "文档" [ref=f83e510]
+                      - cell "一句话内容" [ref=f83e513]
+                    - row [ref=f83e516]:
+                      - cell "01" [ref=f83e517]
+                      - cell [ref=f83e520]:
+                        - link "分层架构与工程边界（前后端物理分家）" [ref=f83e523] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/oipsnii1xoiz670c
+                      - cell "frontend/backend/shared 三层切法、完整调用链、20 条边界守卫" [ref=f83e524]
+                    - row [ref=f83e527]:
+                      - cell "02" [ref=f83e528]
+                      - cell [ref=f83e531]:
+                        - link "两份协议：AG-UI 事件流 与 A2UI 界面消息" [ref=f83e534] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/lbld1gvziepoynap
+                      - cell "30 个事件怎么归约、四概念界面消息怎么渲染" [ref=f83e535]
+                    - row [ref=f83e538]:
+                      - cell "03" [ref=f83e539]
+                      - cell [ref=f83e542]:
+                        - link "会话标识 threadId/runId/surfaceId 的归属与全链路" [ref=f83e545] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/abiaeter63xfoer5
+                      - cell "三个 id 谁分配谁校验、T0~T9 真报文、排查表" [ref=f83e546]
+                    - row [ref=f83e549]:
+                      - cell "04" [ref=f83e550]
+                      - cell [ref=f83e553]:
+                        - link "流程硬规则与「要不要发版」判据" [ref=f83e556] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/hayhdkmrg1lsdgzm
+                      - cell "R/B/A/G 编号规则、17 种原语、发版边界" [ref=f83e557]
+                    - row [ref=f83e560]:
+                      - cell "05" [ref=f83e561]
+                      - cell [ref=f83e564]:
+                        - link "20 个真实工作场景案例手册" [ref=f83e567] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/aspvea31ktyylcs0
+                      - cell "AG-UI 过程型 10 例 + A2UI 界面型 10 例，可直接抄" [ref=f83e568]
+                    - row [ref=f83e571]:
+                      - cell "06" [ref=f83e572]
+                      - cell [ref=f83e575]:
+                        - link "前后端分离：22 条编号化学习注意点" [ref=f83e578] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/nvv7n3xlhgaiygrf
+                      - cell "FE-10 / BE-08 / SH-04，五要素成条" [ref=f83e579]
+                    - row [ref=f83e582]:
+                      - cell "07" [ref=f83e583]
+                      - cell [ref=f83e586]:
+                        - link "知识库问答：从旧仓库梳理的 32 条经验" [ref=f83e589] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/le7728tm8f5549o0
+                      - cell "SSE 漂移、thinking/content、缓存与防重试" [ref=f83e590]
+                    - row [ref=f83e593]:
+                      - cell "08" [ref=f83e594]
+                      - cell [ref=f83e597]:
+                        - link "选型对照与 6 种前后端分离实现模式" [ref=f83e600] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/xxguwp5z2diq07fq
+                      - cell "协议驱动 vs 老形式实测 + 六种范式取舍" [ref=f83e601]
+                    - row [ref=f83e604]:
+                      - cell "09" [ref=f83e605]
+                      - cell [ref=f83e608]:
+                        - link "AI 内容真源与 /ai-guide 文档中心" [ref=f83e611] [cursor=pointer]:
+                          - /url: https://www.yuque.com/wufenpang/vkgo6q/bxkcm2uw3l1dae0c
+                      - cell "aiContent 唯一真源、六页统一 catalog 接入" [ref=f83e612]
+                - generic [ref=f83e615]: 本总纲与各分篇构成一个整体；分篇中的项目路径、字段名、守卫用例均来自真实工程，可直接对照源码。
+              - generic [ref=f83e619]:
+                - generic [ref=f83e620] [cursor=pointer]
+                - paragraph [ref=f83e622]: 若有收获，就点个赞吧
+                - generic [ref=f83e623] [cursor=pointer]
+          - generic [ref=f83e629]:
+            - generic [ref=f83e630]:
+              - generic [ref=f83e631]: 
+              - link "～五分胖@" [ref=f83e635] [cursor=pointer]:
+                - /url: /wufenpang
+            - generic [ref=f83e637]:
+              - generic [ref=f83e638]: 
+              - generic [ref=f83e639]: 今天 13:50
+            - generic [ref=f83e640]:
+              - generic [ref=f83e641]: 
+              - text: "0"
+            - generic [ref=f83e643]:
+              - generic [ref=f83e644]: 
+              - text: "0"
+          - generic [ref=f83e646]:
+            - generic [ref=f83e653]:
+              - img "～五分胖@" [ref=f83e655]
+              - generic [ref=f83e656]:
+                - generic [ref=f83e660]:
+                  - generic [ref=f83e664]:
+                    - button [ref=f83e666] [cursor=pointer]
+                    - button "正文" [ref=f83e670] [cursor=pointer]
+                    - button [ref=f83e673] [cursor=pointer]
+                    - generic [ref=f83e677]:
+                      - button [ref=f83e678] [cursor=pointer]
+                      - button [ref=f83e682] [cursor=pointer]
+                    - button [ref=f83e684] [cursor=pointer]
+                    - button [ref=f83e688] [cursor=pointer]
+                    - button [ref=f83e692] [cursor=pointer]
+                    - generic: ⌘ + B粗体
+                  - generic [ref=f83e705] [cursor=pointer]
+                - button "回复" [disabled] [ref=f83e710]
+            - generic [ref=f83e711] [cursor=pointer]
+        - generic [ref=f83e714]: 2186字
+        - generic [ref=f83e718]:
+          - img "语雀" [ref=f83e720]
+          - generic [ref=f83e722]:
+            - link "关于语雀" [ref=f83e723] [cursor=pointer]:
+              - /url: /help/about
+            - link "使用帮助" [ref=f83e724] [cursor=pointer]:
+              - /url: /help
+            - link "数据安全" [ref=f83e725] [cursor=pointer]:
+              - /url: /about/security
+            - link "服务协议" [ref=f83e726] [cursor=pointer]:
+              - /url: /terms
+            - link "English" [ref=f83e728] [cursor=pointer]:
+              - /url: "?language=en-us"
+    - generic [ref=f83e729]:
+      - generic [ref=f83e730]:
+        - generic [ref=f83e731]:
+          - generic [ref=f83e733]:
+            - link [ref=f83e734] [cursor=pointer]:
+              - /url: /dashboard
+            - link "个人知识库" [ref=f83e745] [cursor=pointer]:
+              - /url: /dashboard/books
+          - generic [ref=f83e746]:
+            - generic [ref=f83e754]:
+              - generic "智能 AI" [ref=f83e755]
+              - img [ref=f83e766] [cursor=pointer]
+            - generic [ref=f83e768] [cursor=pointer]
+        - navigation [ref=f83e771]:
+          - generic [ref=f83e772]:
+            - generic [ref=f83e773] [cursor=pointer]:
+              - generic [ref=f83e776]: 搜索
+              - generic [ref=f83e777]: ⌘ + J
+            - generic [ref=f83e779] [cursor=pointer]
+          - generic [ref=f83e782] [cursor=pointer]: 首页
+          - generic [ref=f83e786]:
+            - generic [ref=f83e787]:
+              - generic [ref=f83e788] [cursor=pointer]: 目录
+              - generic [ref=f83e792]:
+                - generic [ref=f83e793] [cursor=pointer]
+                - generic [ref=f83e796] [cursor=pointer]
+            - tabpanel [ref=f83e801]:
+              - generic [ref=f83e805]:
+                - button [ref=f83e806] [cursor=pointer]:
+                  - link "01 · 分层架构与工程边界（前后端物理分家）" [ref=f83e807]:
+                    - /url: /wufenpang/vkgo6q/oipsnii1xoiz670c
+                - button [ref=f83e813] [cursor=pointer]:
+                  - link "05 · 20 个真实工作场景案例手册" [ref=f83e814]:
+                    - /url: /wufenpang/vkgo6q/aspvea31ktyylcs0
+                - button [ref=f83e820] [cursor=pointer]:
+                  - link "04 · 流程硬规则与「要不要发版」判据" [ref=f83e821]:
+                    - /url: /wufenpang/vkgo6q/hayhdkmrg1lsdgzm
+                - button [ref=f83e827] [cursor=pointer]:
+                  - link "03 · 会话标识 threadId/runId/surfaceId 的归属与全链路" [ref=f83e828]:
+                    - /url: /wufenpang/vkgo6q/abiaeter63xfoer5
+                - button [ref=f83e834] [cursor=pointer]:
+                  - link "02 · 两份协议：AG-UI 事件流 与 A2UI 界面消息" [ref=f83e835]:
+                    - /url: /wufenpang/vkgo6q/lbld1gvziepoynap
+                - button [ref=f83e841] [cursor=pointer]:
+                  - link "总纲 · AG-UI / A2UI AI 工程实践知识地图" [ref=f83e842]:
+                    - /url: /wufenpang/vkgo6q/asmpydq1932l5kz9
+                - button [ref=f83e848] [cursor=pointer]:
+                  - link "前端AI面试题合集" [ref=f83e849]:
+                    - /url: /wufenpang/vkgo6q/fhi6wqy0mztp6ptr
+                - button [ref=f83e855] [cursor=pointer]:
+                  - link "AI Agent 时代前端联调技术方案选型手册" [ref=f83e856]:
+                    - /url: /wufenpang/vkgo6q/dcsnmgdpg14omou0
+                - button [ref=f83e862] [cursor=pointer]:
+                  - link "AG-UI / A2UI 工程落地手册" [ref=f83e863]:
+                    - /url: /wufenpang/vkgo6q/wn9dhcbivcl6vw4c
+                - button [ref=f83e869] [cursor=pointer]:
+                  - link "AG‑UI / A2‑UI 完整落地规范（协议规则 + 接入方案 + 迭代流程）" [ref=f83e870]:
+                    - /url: /wufenpang/vkgo6q/dbtww12fpb1s27yn
+                - button [ref=f83e876] [cursor=pointer]:
+                  - link "Agent 面试【问答背诵版】" [ref=f83e877]:
+                    - /url: /wufenpang/vkgo6q/ydmwu08tdtuqar2f
+                - button [ref=f83e883] [cursor=pointer]:
+                  - link "Agent 面试速记版（精简背记，适合口述）" [ref=f83e884]:
+                    - /url: /wufenpang/vkgo6q/mdacieycxf8mu8em
+                - button [ref=f83e890] [cursor=pointer]:
+                  - link "Agent 开发大厂面试精解" [ref=f83e891]:
+                    - /url: /wufenpang/vkgo6q/ok6kgx7k392bbwbw
+                - button [ref=f83e897] [cursor=pointer]:
+                  - link "APM 助手（/wx/chatbot）组件复用指南" [ref=f83e898]:
+                    - /url: /wufenpang/vkgo6q/lcagzh4nyudcpyfc
+      - generic [ref=f83e906] [cursor=pointer]
+    - generic [ref=f83e909]:
+      - generic [ref=f83e910]:
+        - generic [ref=f83e911]: 大纲
+        - generic [ref=f83e913] [cursor=pointer]
+        - generic [ref=f83e917] [cursor=pointer]
+      - generic [ref=f83e921]:
+        - generic [ref=f83e923]:
+          - generic [ref=f83e924] [cursor=pointer]: 
+          - generic "AG-UI / A2UI AI 工程实践知识地图（总纲）" [ref=f83e927]:
+            - link "AG-UI / A2UI AI 工程实践知识地图（总纲）" [ref=f83e928] [cursor=pointer]:
+              - /url: "#md-024f31c3657cb789aaf453f5fbee387e-0-0"
+        - generic "一、这套知识解决什么问题" [ref=f83e931]:
+          - link "一、这套知识解决什么问题" [ref=f83e932] [cursor=pointer]:
+            - /url: "#md-024f31c3657cb789aaf453f5fbee387e-0-3"
+        - generic [ref=f83e934]:
+          - generic [ref=f83e935] [cursor=pointer]: 
+          - generic "二、一句话总览每个主题" [ref=f83e938]:
+            - link "二、一句话总览每个主题" [ref=f83e939] [cursor=pointer]:
+              - /url: "#md-024f31c3657cb789aaf453f5fbee387e-0-7"
+        - generic "01 · 分层架构与工程边界" [ref=f83e942]:
+          - link "01 · 分层架构与工程边界" [ref=f83e943] [cursor=pointer]:
+            - /url: "#md-024f31c3657cb789aaf453f5fbee387e-0-8"
+        - generic "02 · 两份协议：事件流与界面消息" [ref=f83e946]:
+          - link "02 · 两份协议：事件流与界面消息" [ref=f83e947] [cursor=pointer]:
+            - /url: "#md-024f31c3657cb789aaf453f5fbee387e-0-10"
+        - generic "03 · 会话标识与归属域" [ref=f83e950]:
+          - link "03 · 会话标识与归属域" [ref=f83e951] [cursor=pointer]:
+            - /url: "#md-024f31c3657cb789aaf453f5fbee387e-0-12"
+        - generic "04 · 流程硬规则与发版判据" [ref=f83e954]:
+          - link "04 · 流程硬规则与发版判据" [ref=f83e955] [cursor=pointer]:
+            - /url: "#md-024f31c3657cb789aaf453f5fbee387e-0-14"
+        - generic "05 · 业务场景案例手册" [ref=f83e958]:
+          - link "05 · 业务场景案例手册" [ref=f83e959] [cursor=pointer]:
+            - /url: "#md-024f31c3657cb789aaf453f5fbee387e-0-16"
+        - generic "06 · 学习注意点 22 条" [ref=f83e962]:
+          - link "06 · 学习注意点 22 条" [ref=f83e963] [cursor=pointer]:
+            - /url: "#md-024f31c3657cb789aaf453f5fbee387e-0-18"
+        - generic "07 · 知识库问答 32 条经验" [ref=f83e966]:
+          - link "07 · 知识库问答 32 条经验" [ref=f83e967] [cursor=pointer]:
+            - /url: "#md-024f31c3657cb789aaf453f5fbee387e-0-20"
+        - generic "08 · 选型对照与分离范式" [ref=f83e970]:
+          - link "08 · 选型对照与分离范式" [ref=f83e971] [cursor=pointer]:
+            - /url: "#md-024f31c3657cb789aaf453f5fbee387e-0-22"
+        - generic "09 · 内容真源与文档中心" [ref=f83e974]:
+          - link "09 · 内容真源与文档中心" [ref=f83e975] [cursor=pointer]:
+            - /url: "#md-024f31c3657cb789aaf453f5fbee387e-0-24"
+        - generic "三、建议阅读路径" [ref=f83e978]:
+          - link "三、建议阅读路径" [ref=f83e979] [cursor=pointer]:
+            - /url: "#md-024f31c3657cb789aaf453f5fbee387e-0-27"
+        - generic "四、贯穿全系列的几条铁律" [ref=f83e982]:
+          - link "四、贯穿全系列的几条铁律" [ref=f83e983] [cursor=pointer]:
+            - /url: "#md-024f31c3657cb789aaf453f5fbee387e-0-29"
+        - generic "五、本系列全部文档（可直接点击）" [ref=f83e986]:
+          - link "五、本系列全部文档（可直接点击）" [ref=f83e987] [cursor=pointer]:
+            - /url: "#md-024f31c3657cb789aaf453f5fbee387e-0-36"
+  - iframe [ref=f83e1004]

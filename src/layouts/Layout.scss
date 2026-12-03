@@ -361,6 +361,77 @@
 .app-shell.sidebar-hidden    .app-sidebar { width: var(--sw-hidden);    flex-basis: var(--sw-hidden);
   opacity: 0; visibility: collapse; border-right-color: transparent; }
 
+/* —— 侧边栏菜单搜索框 + 版本下拉（固定在菜单滚动区上方，不随菜单滚动）—— */
+.app-shell .sidebar-search {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px 4px;
+
+  .ant-input-affix-wrapper {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: var(--c-bg-soft, #fafafa);
+    border-color: var(--c-border-soft, #f0f0f0);
+    border-radius: var(--r-sm, 6px);
+    box-shadow: none;
+
+    &:hover,
+    &:focus-within {
+      border-color: var(--c-primary, #1677ff);
+      background: var(--c-card, #fff);
+    }
+
+    .anticon { color: var(--c-text-3, #00000073); }
+
+    input {
+      font-size: 0.85rem;
+      background: transparent;
+      &::placeholder { color: var(--c-text-3, #00000073); }
+    }
+  }
+
+  /* 版本下拉固定窄宽，避免挤压搜索框 */
+  .sidebar-version-select {
+    flex: 0 0 96px;
+    width: 96px;
+
+    .ant-select-selector {
+      background: var(--c-bg-soft, #fafafa) !important;
+      border-color: var(--c-border-soft, #f0f0f0) !important;
+      border-radius: var(--r-sm, 6px) !important;
+    }
+    .ant-select-selection-item { font-size: 0.8rem; }
+  }
+}
+
+/* 下拉选项内容：版本色点 + 短日期（下拉渲染在 body 层，必须是顶层选择器） */
+.nav-version-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-version-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+/* 搜索无结果空态：避免用户误以为菜单丢了 */
+.app-shell .sidebar-search__empty {
+  margin: 8px 12px;
+  padding: 18px 8px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--c-text-3, #00000073);
+  border: 1px dashed var(--c-border, #d9d9d9);
+  border-radius: var(--r-sm, 6px);
+}
+
 /* —— 侧边栏滚动容器（菜单本身保持自然高度，由本层负责滚动）——
    关键：菜单在 .app-sidebar(flex 列) 内被 flex 拉伸到容器高度，自身不会溢出，
    因此滚动必须放在这一层，否则 antd Menu / el-menu 都无法滚动。 */
@@ -993,6 +1064,30 @@
   width: 12px;
   height: 12px;
   margin-inline-start: 3px;
+}
+
+/* —— 菜单定位高亮：定位器跳转后，闪烁提示「目标菜单在这」——
+   类名由 JS 直接加在「带 data-menu-id 的那个元素」上，而 rc-menu 里这个元素有两种形态：
+     - 路由项：<li class="ant-menu-item" data-menu-id="...">（li 本身就是可见条目）
+     - 分组项：<div class="ant-menu-submenu-title" data-menu-id="...">（li 的子节点）
+   所以样式直接作用在带类的元素上，两种形态都命中。 */
+.app-shell .sidebar-menu .menu-locate-flash {
+  animation: menu-locate-flash 1.8s ease;
+}
+
+@keyframes menu-locate-flash {
+  0%, 100% {
+    background: transparent;
+    box-shadow: none;
+  }
+  12% {
+    background: var(--c-primary-soft, rgba(22, 119, 255, 0.12));
+    box-shadow: 0 0 0 2px var(--c-primary, #1677ff);
+  }
+  65% {
+    background: var(--c-primary-soft, rgba(22, 119, 255, 0.12));
+    box-shadow: 0 0 0 2px var(--c-primary, #1677ff);
+  }
 }
 
 /* =========================================================

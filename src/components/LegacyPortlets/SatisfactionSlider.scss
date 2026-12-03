@@ -1,0 +1,32 @@
+// LegacyDemo/portlets/SatisfactionSlider.scss · 满意度滑杆样式
+// 刻度密集（0~10 共 11 个），默认 antd 刻度会挤在一起，这里把字号压小、允许换行。
+
+.legacy-slider {
+  padding: 8px 12px 4px;
+
+  &__tip {
+    font-size: 12px;
+    color: var(--c-text-3);
+  }
+
+  &__result {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--c-primary-soft);
+    border: 1px solid var(--c-primary-ring);
+    font-size: 13px;
+    color: var(--c-text-2);
+
+    b {
+      color: var(--c-primary);
+      font-size: 16px;
+      margin: 0 2px;
+    }
+  }
+
+  :global(.ant-slider-mark-text) {
+    font-size: 11px;
+    color: var(--c-text-3);
+  }
+}

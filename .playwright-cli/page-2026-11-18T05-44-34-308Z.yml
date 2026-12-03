@@ -1,0 +1,100 @@
+- generic [ref=f49e8]:
+  - generic [ref=f49e11]:
+    - generic [ref=f49e12]:
+      - generic [ref=f49e13]: 智能 AI
+      - generic [ref=f49e23] [cursor=pointer]
+    - generic [ref=f49e26]:
+      - generic [ref=f49e27]: 0 文档
+      - generic [ref=f49e28]: 202342字
+    - generic [ref=f49e34]:
+      - link "05 · 20 个真实工作场景案例手册" [ref=f49e36] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/aspvea31ktyylcs0
+      - link "04 · 流程硬规则与「要不要发版」判据" [ref=f49e43] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/hayhdkmrg1lsdgzm
+      - link "03 · 会话标识 threadId/runId/surfaceId 的归属与全链路" [ref=f49e50] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/abiaeter63xfoer5
+      - link "02 · 两份协议：AG-UI 事件流 与 A2UI 界面消息" [ref=f49e57] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/lbld1gvziepoynap
+      - link "总纲 · AG-UI / A2UI AI 工程实践知识地图" [ref=f49e64] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/asmpydq1932l5kz9
+      - link "前端AI面试题合集" [ref=f49e71] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/fhi6wqy0mztp6ptr
+      - link "AI Agent 时代前端联调技术方案选型手册" [ref=f49e78] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/dcsnmgdpg14omou0
+      - link "AG-UI / A2UI 工程落地手册" [ref=f49e85] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/wn9dhcbivcl6vw4c
+      - link "AG‑UI / A2‑UI 完整落地规范（协议规则 + 接入方案 + 迭代流程）" [ref=f49e92] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/dbtww12fpb1s27yn
+      - link "Agent 面试【问答背诵版】" [ref=f49e99] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/ydmwu08tdtuqar2f
+      - link "Agent 面试速记版（精简背记，适合口述）" [ref=f49e106] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/mdacieycxf8mu8em
+      - link "Agent 开发大厂面试精解" [ref=f49e113] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/ok6kgx7k392bbwbw
+      - link "APM 助手（/wx/chatbot）组件复用指南" [ref=f49e120] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/lcagzh4nyudcpyfc
+      - link "本地大模型命令行调用通用手册（Intel CPU 专用版）" [ref=f49e127] [cursor=pointer]:
+        - /url: /wufenpang/vkgo6q/ep4ve8rg5flkhoyu
+  - generic [ref=f49e133]:
+    - generic [ref=f49e134]:
+      - generic [ref=f49e135]:
+        - generic [ref=f49e137]:
+          - link [ref=f49e138] [cursor=pointer]:
+            - /url: /dashboard
+          - link "个人知识库" [ref=f49e149] [cursor=pointer]:
+            - /url: /dashboard/books
+        - generic [ref=f49e150]:
+          - generic [ref=f49e158]:
+            - generic "智能 AI" [ref=f49e159]
+            - img [ref=f49e170] [cursor=pointer]
+          - generic [ref=f49e172] [cursor=pointer]
+      - navigation [ref=f49e175]:
+        - generic [ref=f49e176]:
+          - generic [ref=f49e177] [cursor=pointer]:
+            - generic [ref=f49e180]: 搜索
+            - generic [ref=f49e181]: ⌘ + J
+          - generic [ref=f49e183] [cursor=pointer]
+        - generic [ref=f49e186] [cursor=pointer]: 首页
+        - generic [ref=f49e190]:
+          - generic [ref=f49e191]:
+            - generic [ref=f49e192] [cursor=pointer]: 目录
+            - generic [ref=f49e197] [cursor=pointer]
+          - tabpanel [ref=f49e202]:
+            - generic [ref=f49e206]:
+              - button [ref=f49e207] [cursor=pointer]:
+                - link "05 · 20 个真实工作场景案例手册" [ref=f49e208]:
+                  - /url: /wufenpang/vkgo6q/aspvea31ktyylcs0
+              - button [ref=f49e214] [cursor=pointer]:
+                - link "04 · 流程硬规则与「要不要发版」判据" [ref=f49e215]:
+                  - /url: /wufenpang/vkgo6q/hayhdkmrg1lsdgzm
+              - button [ref=f49e221] [cursor=pointer]:
+                - link "03 · 会话标识 threadId/runId/surfaceId 的归属与全链路" [ref=f49e222]:
+                  - /url: /wufenpang/vkgo6q/abiaeter63xfoer5
+              - button [ref=f49e228] [cursor=pointer]:
+                - link "02 · 两份协议：AG-UI 事件流 与 A2UI 界面消息" [ref=f49e229]:
+                  - /url: /wufenpang/vkgo6q/lbld1gvziepoynap
+              - button [ref=f49e235] [cursor=pointer]:
+                - link "总纲 · AG-UI / A2UI AI 工程实践知识地图" [ref=f49e236]:
+                  - /url: /wufenpang/vkgo6q/asmpydq1932l5kz9
+              - button [ref=f49e242] [cursor=pointer]:
+                - link "前端AI面试题合集" [ref=f49e243]:
+                  - /url: /wufenpang/vkgo6q/fhi6wqy0mztp6ptr
+              - button [ref=f49e249] [cursor=pointer]:
+                - link "AI Agent 时代前端联调技术方案选型手册" [ref=f49e250]:
+                  - /url: /wufenpang/vkgo6q/dcsnmgdpg14omou0
+              - button [ref=f49e256] [cursor=pointer]:
+                - link "AG-UI / A2UI 工程落地手册" [ref=f49e257]:
+                  - /url: /wufenpang/vkgo6q/wn9dhcbivcl6vw4c
+              - button [ref=f49e263] [cursor=pointer]:
+                - link "AG‑UI / A2‑UI 完整落地规范（协议规则 + 接入方案 + 迭代流程）" [ref=f49e264]:
+                  - /url: /wufenpang/vkgo6q/dbtww12fpb1s27yn
+              - button [ref=f49e270] [cursor=pointer]:
+                - link "Agent 面试【问答背诵版】" [ref=f49e271]:
+                  - /url: /wufenpang/vkgo6q/ydmwu08tdtuqar2f
+              - button [ref=f49e277] [cursor=pointer]:
+                - link "Agent 面试速记版（精简背记，适合口述）" [ref=f49e278]:
+                  - /url: /wufenpang/vkgo6q/mdacieycxf8mu8em
+              - button [ref=f49e284] [cursor=pointer]:
+                - link "Agent 开发大厂面试精解" [ref=f49e285]:
+                  - /url: /wufenpang/vkgo6q/ok6kgx7k392bbwbw
+    - generic [ref=f49e293] [cursor=pointer]

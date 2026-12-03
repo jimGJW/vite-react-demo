@@ -4,9 +4,11 @@ import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { requestBrowserLaunch, resolveBrowser } from './lib/browser-gate.mjs'
 
 const BASE = 'http://localhost:5173'
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const CHROME = resolveBrowser()
+requestBrowserLaunch('qiankun 冒烟')
 const DEBUG_PORT = 9337
 const SESSION_KEY = 'starfleet.session'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))

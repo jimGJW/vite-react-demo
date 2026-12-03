@@ -17,10 +17,12 @@ import { spawn, execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { requestBrowserLaunch, resolveBrowser } from './lib/browser-gate.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const BASE = (process.env.BASE_URL || 'http://localhost:5173').replace(/\/$/, '')
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const CHROME = resolveBrowser()
+requestBrowserLaunch('性能 冒烟')
 const DEBUG_PORT = Number(process.env.CDP_PORT || 9333)
 const SESSION_KEY = 'starfleet.session'
 /** 单页最长等待（ms）：lazy 页面要下载 chunk，太短会误判 */

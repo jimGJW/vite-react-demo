@@ -629,7 +629,7 @@ watch(showTrails, (on) => { if (!on) trails.forEach((t) => { t.length = 0 }) })
 .orbit-hint {
   margin: 10px 0 0;
   padding-left: 10px;
-  border-left: 2px solid #42b883;
+  border-left: 2px solid var(--el-color-primary);
   font-size: 12px;
   color: #8a929f;
   line-height: 1.7;

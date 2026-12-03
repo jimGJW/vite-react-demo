@@ -1,0 +1,81 @@
+- generic [ref=f79e8]:
+  - generic [ref=f79e11]:
+    - generic [ref=f79e15]:
+      - heading [level=3] [ref=f79e16]
+      - list [ref=f79e17]:
+        - listitem [ref=f79e18]
+        - listitem [ref=f79e19]
+    - list [ref=f79e23]:
+      - listitem [ref=f79e24]
+      - listitem [ref=f79e25]
+      - listitem [ref=f79e26]
+    - list [ref=f79e31]:
+      - listitem [ref=f79e32]
+      - listitem [ref=f79e33]
+      - listitem [ref=f79e34]
+      - listitem [ref=f79e35]
+      - listitem [ref=f79e36]
+      - listitem [ref=f79e37]
+  - generic [ref=f79e38]:
+    - generic [ref=f79e39]:
+      - generic [ref=f79e40]:
+        - generic [ref=f79e42]:
+          - link [ref=f79e43] [cursor=pointer]:
+            - /url: /dashboard
+          - link "个人知识库" [ref=f79e54] [cursor=pointer]:
+            - /url: /dashboard/books
+        - generic [ref=f79e55]:
+          - generic [ref=f79e63]:
+            - generic "智能 AI" [ref=f79e64]
+            - img [ref=f79e75] [cursor=pointer]
+          - generic [ref=f79e77] [cursor=pointer]
+      - navigation [ref=f79e80]:
+        - generic [ref=f79e81]:
+          - generic [ref=f79e82] [cursor=pointer]:
+            - generic [ref=f79e85]: 搜索
+            - generic [ref=f79e86]: ⌘ + J
+          - generic [ref=f79e88] [cursor=pointer]
+        - generic [ref=f79e91] [cursor=pointer]: 首页
+        - generic [ref=f79e95]:
+          - generic [ref=f79e96]:
+            - generic [ref=f79e97] [cursor=pointer]: 目录
+            - generic [ref=f79e102] [cursor=pointer]
+          - tabpanel [ref=f79e107]:
+            - generic [ref=f79e111]:
+              - button [ref=f79e112] [cursor=pointer]:
+                - link "06 · 前后端分离：22 条编号化学习注意点" [ref=f79e113]:
+                  - /url: /wufenpang/vkgo6q/nvv7n3xlhgaiygrf
+              - button [ref=f79e119] [cursor=pointer]:
+                - link "07 · 知识库问答：从旧仓库梳理的 32 条经验" [ref=f79e120]:
+                  - /url: /wufenpang/vkgo6q/le7728tm8f5549o0
+              - button [ref=f79e126] [cursor=pointer]:
+                - link "08 · 选型对照与 6 种前后端分离实现模式" [ref=f79e127]:
+                  - /url: /wufenpang/vkgo6q/xxguwp5z2diq07fq
+              - button [ref=f79e133] [cursor=pointer]:
+                - link "09 · AI 内容真源与 /ai-guide 文档中心" [ref=f79e134]:
+                  - /url: /wufenpang/vkgo6q/bxkcm2uw3l1dae0c
+              - button [ref=f79e140] [cursor=pointer]:
+                - link "01 · 分层架构与工程边界（前后端物理分家）" [ref=f79e141]:
+                  - /url: /wufenpang/vkgo6q/oipsnii1xoiz670c
+              - button [ref=f79e147] [cursor=pointer]:
+                - link "05 · 20 个真实工作场景案例手册" [ref=f79e148]:
+                  - /url: /wufenpang/vkgo6q/aspvea31ktyylcs0
+              - button [ref=f79e154] [cursor=pointer]:
+                - link "04 · 流程硬规则与「要不要发版」判据" [ref=f79e155]:
+                  - /url: /wufenpang/vkgo6q/hayhdkmrg1lsdgzm
+              - button [ref=f79e161] [cursor=pointer]:
+                - link "03 · 会话标识 threadId/runId/surfaceId 的归属与全链路" [ref=f79e162]:
+                  - /url: /wufenpang/vkgo6q/abiaeter63xfoer5
+              - button [ref=f79e168] [cursor=pointer]:
+                - link "02 · 两份协议：AG-UI 事件流 与 A2UI 界面消息" [ref=f79e169]:
+                  - /url: /wufenpang/vkgo6q/lbld1gvziepoynap
+              - button [ref=f79e175] [cursor=pointer]:
+                - link "总纲 · AG-UI / A2UI AI 工程实践知识地图" [ref=f79e176]:
+                  - /url: /wufenpang/vkgo6q/asmpydq1932l5kz9
+              - button [ref=f79e182] [cursor=pointer]:
+                - link "前端AI面试题合集" [ref=f79e183]:
+                  - /url: /wufenpang/vkgo6q/fhi6wqy0mztp6ptr
+              - button [ref=f79e189] [cursor=pointer]:
+                - link "AI Agent 时代前端联调技术方案选型手册" [ref=f79e190]:
+                  - /url: /wufenpang/vkgo6q/dcsnmgdpg14omou0
+    - generic [ref=f79e198] [cursor=pointer]

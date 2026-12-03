@@ -274,10 +274,31 @@ export default defineConfig({
   server: {
     host: true,
     proxy: {
-      // Agent 框架后端（Python FastAPI，另起进程 :8000），前后端物理分离
-      '/api/agent-scope': 'http://localhost:8000',
-      '/api/haeness-agent': 'http://localhost:8000',
-      '/api/react-agent': 'http://localhost:8000',
+      // Agent 框架 / 平台后端（Python FastAPI，另起进程 :8000），前后端物理分离
+      // 已迁移到 back-AI (:8100) 统一后端，保留 :8000 仅作备选/本地独立调试
+      '/api/agent-scope': {
+        target: 'http://localhost:8100',
+        changeOrigin: true,
+      },
+      '/api/haeness-agent': {
+        target: 'http://localhost:8100',
+        changeOrigin: true,
+      },
+      '/api/react-agent': {
+        target: 'http://localhost:8100',
+        changeOrigin: true,
+      },
+      '/api/msiq': {
+        target: 'http://localhost:8100',
+        changeOrigin: true,
+      },
+      // back-AI 智能体后端（FastAPI :8100）：AG-UI / A2UI 的 session / run / chat 端点。
+      // 在线时前端 client 层优先调它，离线自动回退项目内 mock://（见 agent-ui/frontend/client/backendStatus.js）
+      '/api/back-ai': {
+        target: 'http://localhost:8100',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/api\/back-ai/, '/api'),
+      },
     },
     /**
      * dev 模式预热：server 启动后在空闲线程里预 transform 重页面源码。

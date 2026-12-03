@@ -12,12 +12,12 @@
       @pointerleave="onUp"
     />
     <div class="m-row">
-      <button class="m-btn m-btn--primary" type="button" @click="download">导出 PNG</button>
-      <button class="m-btn" type="button" :disabled="!strokes.length" @click="undo">撤销一笔</button>
-      <button class="m-btn" type="button" @click="clear">清空</button>
+      <el-button size="small" type="primary" @click="download">导出 PNG</el-button>
+      <el-button size="small" :disabled="!strokes.length" @click="undo">撤销一笔</el-button>
+      <el-button size="small" @click="clear">清空</el-button>
       <span class="m-chip m-chip--info">笔画 {{ strokes.length }}</span>
       <span class="m-chip">笔宽 {{ strokeWidth }}px</span>
-      <input v-model.number="strokeWidth" type="range" min="1" max="8" class="m-sign__range" />
+      <el-slider v-model="strokeWidth" :min="1" :max="8" :step="0.5" class="m-sign__range" />
     </div>
   </div>
 </template>
@@ -37,11 +37,18 @@ const strokeWidth = ref(2.5)
 let drawing = false
 let ctx = null
 
+/** canvas 的 fillStyle/strokeStyle 不认 var()，从 Element 令牌读真实色值 */
+const elVar = (name, fallback) => {
+  if (typeof window === 'undefined') return fallback
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
+}
+const inkColor = elVar('--el-text-color-primary', '#303133')
+
 /** 重绘全部笔画（撤销靠「删一笔 + 全量重绘」，比逐像素回滚简单可靠） */
 const redraw = () => {
   if (!ctx) return
   ctx.clearRect(0, 0, props.width, props.height)
-  ctx.fillStyle = '#fff'
+  ctx.fillStyle = '#fff' // 导出 PNG 需要不透明白底
   ctx.fillRect(0, 0, props.width, props.height)
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
@@ -65,7 +72,7 @@ const pos = (e) => {
 const onDown = (e) => {
   drawing = true
   canvasEl.value.setPointerCapture?.(e.pointerId)
-  strokes.value = [...strokes.value, { points: [pos(e)], width: strokeWidth.value, color: '#1f2d3d' }]
+  strokes.value = [...strokes.value, { points: [pos(e)], width: strokeWidth.value, color: inkColor }]
   redraw()
 }
 const onMove = (e) => {
@@ -93,10 +100,16 @@ watch(strokeWidth, () => { /* 笔宽只影响后续笔画，无需重绘 */ })
 </script>
 
 <style scoped>
+.m-sign { min-width: 0; }
 .m-sign__canvas {
-  width: 100%; max-width: 100%; display: block;
-  border: 1px dashed #c0c4cc; border-radius: 8px;
-  background: #fff; touch-action: none; cursor: crosshair;
+  width: 100%;
+  max-width: 100%;
+  display: block;
+  border: 1px dashed var(--el-border-color);
+  border-radius: var(--el-border-radius-base);
+  background: var(--el-bg-color);
+  touch-action: none;
+  cursor: crosshair;
 }
-.m-sign__range { width: 120px; }
+.m-sign__range { width: 140px; max-width: 100%; }
 </style>

@@ -20,13 +20,26 @@ const filter = process.argv[2] || ''
 
 const CJK = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/
 
+/**
+ * 生成物文件：内含旧项目源码片段，其中的中文属于旧项目，不计入本站 i18n 进度。
+ * 与 tests/unit/i18n.test.mjs 的排除清单保持一致。
+ */
+const GENERATED_FILES = new Set([
+  'src/lib/legacy/projects.js',
+  'src/lib/legacy/projectsExtra.js',
+  'src/lib/legacy/manifest.js',
+])
+
 function walk(dir) {
   const out = []
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.name === 'node_modules' || e.name === 'dist') continue
     const p = path.join(dir, e.name)
     if (e.isDirectory()) out.push(...walk(p))
-    else if (/\.(jsx?|mjs)$/.test(e.name)) out.push(p)
+    else if (/\.(jsx?|mjs)$/.test(e.name)) {
+      if (GENERATED_FILES.has(path.relative(ROOT, p))) continue
+      out.push(p)
+    }
   }
   return out
 }

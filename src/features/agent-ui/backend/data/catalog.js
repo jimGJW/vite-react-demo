@@ -30,6 +30,7 @@ import { A2UI_SCENARIOS } from './scenarios/a2uiScenarios.js'
 import { AGUI_WORK_CASES } from './workCases/aguiWorkCases.js'
 import { A2UI_WORK_CASES } from './workCases/a2uiWorkCases.js'
 import { A2UI_PRIMITIVE_CASES } from './workCases/a2uiPrimitiveCases.js'
+import { AGUI_BUSINESS_CASES, A2UI_BUSINESS_CASES } from './businessCases.js'
 import { AGENT_INTENTS, AGENT_EXAMPLES } from '../agent/intents.js'
 import { GENERAL_EXAMPLES, GENERAL_SKILLS } from '../agent/generalAnswer.js'
 import { MOCK_ENDPOINTS } from '../transport/endpoints.js'
@@ -104,8 +105,10 @@ const DEMO_CATALOGS = Object.freeze({
     generalExamples: GENERAL_EXAMPLES,
     /* 5 段协议形状脚本（Segmented + 运行台回放） */
     scenarios: AGUI_SCENARIOS,
-    /* 8 个实战案例（案例卡片库 + 对话触发第二排 chips） */
+    /* 10 个实战案例（案例卡片库 + 对话触发第二排 chips） */
     workCases: AGUI_WORK_CASES,
+    /* 公司项目的两类业务演示：知识库 / 问数（两个协议页各自都有一套） */
+    businessCases: AGUI_BUSINESS_CASES,
     /* 文档页里的真实 SSE 响应示例 */
     sseExample: SSE_RESPONSE_EXAMPLE,
     jsonlExample: A2UI_JSONL_EXAMPLE,
@@ -120,6 +123,8 @@ const DEMO_CATALOGS = Object.freeze({
     generalExamples: GENERAL_EXAMPLES,
     scenarios: A2UI_SCENARIOS,
     workCases: A2UI_WORK_CASES,
+    /* 公司项目的两类业务演示：知识库 / 问数（与 AG-UI 页一一对应） */
+    businessCases: A2UI_BUSINESS_CASES,
     /* 原语图谱：20 种原语各一份聚焦案例 + 3 份混合拼装，教学用途，与业务案例分开 */
     primitiveCases: A2UI_PRIMITIVE_CASES,
     sseExample: '',

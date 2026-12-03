@@ -14,10 +14,12 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import os from 'node:os'
 import path from 'node:path'
 import fs from 'node:fs'
+import { requestBrowserLaunch, resolveBrowser } from './lib/browser-gate.mjs'
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:5173'
 const PORT = Number(process.env.CDP_PORT || 9336)
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const CHROME = resolveBrowser()
+requestBrowserLaunch('地球看板 冒烟')
 
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'earth-cdp-'))
 const chromeBin = fs.existsSync(CHROME) ? CHROME : undefined

@@ -13,11 +13,16 @@
  */
 import { useMemo, useState } from 'react'
 import { Button, Segmented, Space, Tag, Tooltip, Typography } from 'antd'
-import { CheckCircleFilled, MessageOutlined, PlayCircleOutlined } from '@ant-design/icons'
+import {
+  CheckCircleFilled, DownOutlined, MessageOutlined, PlayCircleOutlined, UpOutlined,
+} from '@ant-design/icons'
 import { useI18n } from '@i18n/index.js'
 import './agent-ui.scss'
 
 const { Text, Paragraph } = Typography
+
+/** 默认展示多少张卡（其余收进「展开更多」） */
+const DEFAULT_VISIBLE = 6
 
 /**
  * 实战案例库。
@@ -28,11 +33,22 @@ const { Text, Paragraph } = Typography
  * @param {Function} [props.onAsk] 点击「在对话中提问」的回调 (item)
  * @param {string} [props.titleKey] 标题 i18n 键（缺省用「实战案例库」；原语图谱等第二组案例传自己的）
  * @param {string} [props.descKey] 说明 i18n 键（同上）
+ * @param {number} [props.visibleCount=6] 默认展示多少张卡（0 = 全部展示）
  * @returns {JSX.Element} 案例库
  */
-export function WorkCaseGallery({ cases, activeId, onPick, onAsk, titleKey = 'agentUi.work.title', descKey = 'agentUi.work.desc' }) {
+export function WorkCaseGallery({
+  cases,
+  activeId,
+  onPick,
+  onAsk,
+  titleKey = 'agentUi.work.title',
+  descKey = 'agentUi.work.desc',
+  visibleCount = DEFAULT_VISIBLE,
+}) {
   const { t } = useI18n()
   const [group, setGroup] = useState('all')
+  /* 是否展开全部卡片 */
+  const [expanded, setExpanded] = useState(false)
 
   /* 分组从数据里派生，加案例不用改这里的分组表 */
   const groups = useMemo(() => ['all', ...new Set((cases || []).map((c) => c.group).filter(Boolean))], [cases])
@@ -40,6 +56,10 @@ export function WorkCaseGallery({ cases, activeId, onPick, onAsk, titleKey = 'ag
     () => (group === 'all' ? (cases || []) : (cases || []).filter((c) => c.group === group)),
     [cases, group],
   )
+  /* 默认只露前几张：原语图谱有 23 张，全铺开会把页面拉得极长 */
+  const limit = visibleCount > 0 ? visibleCount : list.length
+  const shown = expanded ? list : list.slice(0, limit)
+  const rest = list.length - shown.length
 
   return (
     <div className="work-cases">
@@ -59,7 +79,7 @@ export function WorkCaseGallery({ cases, activeId, onPick, onAsk, titleKey = 'ag
       </div>
 
       <div className="work-cases__grid">
-        {list.map((c) => {
+        {shown.map((c) => {
           const active = c.id === activeId
           return (
             <div key={c.id} className={`work-case${active ? ' is-active' : ''}`}>
@@ -110,6 +130,20 @@ export function WorkCaseGallery({ cases, activeId, onPick, onAsk, titleKey = 'ag
           )
         })}
       </div>
+
+      {/* 卡片多的时候收一部分：「展开更多」比一屏 23 张卡清爽得多 */}
+      {rest > 0 || expanded ? (
+        <div className="work-cases__more">
+          <Button
+            type="link"
+            size="small"
+            icon={expanded ? <UpOutlined /> : <DownOutlined />}
+            onClick={() => setExpanded((prev) => !prev)}
+          >
+            {expanded ? '收起' : `展开更多 ${rest} 个案例`}
+          </Button>
+        </div>
+      ) : null}
     </div>
   )
 }
