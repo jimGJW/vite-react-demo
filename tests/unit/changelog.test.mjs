@@ -15,7 +15,7 @@ const HAS_CJK = /[一-鿿]/
 
 export default [
   ['批次数量与顺序正确', () => {
-    length(RELEASES, 16)
+    length(RELEASES, 17)
     eq(RELEASES[0].id, 'r1')
     eq(RELEASES[7].id, 'r8')
     eq(RELEASES[8].id, 'r9')
@@ -26,12 +26,14 @@ export default [
     eq(RELEASES[13].id, 'r14')
     eq(RELEASES[14].id, 'r15')
     eq(RELEASES[15].id, 'r16')
+    eq(RELEASES[16].id, 'r17')
     /* AGUI/A2UI + 三框架 + 文档更新都是 11/19 同日提交，合并为单一 r13（无虚构的 11-12）。
        r14 是 11/20 新增的 Microsoft IQ 案例，真实存在，与早先移除的虚构 r14/11-12 无关；
        r15 是 11/23 结合培训幻灯片的知识点丰满批次 */
     eq(getRelease('r14').date, '2026-11-20')
     eq(getRelease('r15').date, '2026-11-23')
     eq(getRelease('r16').date, '2026-11-24')
+    eq(getRelease('r17').date, '2026-12-03')
   }],
   ['getRelease 按 id 查找 / 缺失返回 null', () => {
     eq(pickText(getRelease('r2').title, 'zh-CN'), '核心 API 演示 + 验证体系')
@@ -134,6 +136,10 @@ export default [
     ]) {
       eq(ROUTE_LATEST[route], 'r16', `${route} 应归属 11/24 的 r16 批次`)
     }
+    /* r17（12/3）：Galaxy 两页必须能在功能时间轴里被索引，否则新功能「做了但看不到」 */
+    eq(getRelease('r17').short, '12/3')
+    eq(ROUTE_LATEST['/galaxy'], 'r17')
+    eq(ROUTE_LATEST['/galaxy-demo'], 'r17')
     eq(ROUTE_LATEST['/home-missing'] === undefined, true)
   }],
   ['ROUTE_RELEASES 路由归属全部批次（/utils 在 r1、r3）', () => {
@@ -143,10 +149,10 @@ export default [
     deepEq(ROUTE_RELEASES['/orbit'], ['r4'])
     eq(ROUTE_RELEASES['/home-missing'] === undefined, true)
   }],
-  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11+3+4+5+13+8+3+5+14=102）', () => {
+  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11+3+4+5+13+8+3+5+14+2=104）', () => {
     const sum = RELEASES.reduce((n, r) => n + r.changes.length, 0)
     eq(sum, TOTAL_CHANGES)
-    eq(TOTAL_CHANGES, 102)
+    eq(TOTAL_CHANGES, 104)
   }],
   ['每条改动都有必填字段', () => {
     for (const r of RELEASES) {

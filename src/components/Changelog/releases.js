@@ -3,7 +3,7 @@
  * 把"新功能"按上线批次（时间段）归类，每个 release 对应一次集中改动。
  * changes 列出该批次改动的具体页面与说明，changedAt 为改动日期。
  *
- * 字段 schema（16 批已统一，新增批次必须齐备，单测钉死）：
+ * 字段 schema（17 批已统一，新增批次必须齐备，单测钉死）：
  *   id / short('M/D') / label('YYYY-MM-DD') / date / color / title / commit / changes[]
  *   · 同一天的多批改动合并为一个 release（date 唯一，配色才一一对应）
  *   · color 用 antd 调色板，8 批之间明显区分；r9/r10 等历史 id 已按日期重排
@@ -26,12 +26,15 @@
  *   r14 2026-11-20  待提交（本地）       Microsoft IQ 企业上下文层接入演示（第四例）
  *   r15 2026-11-23  待提交（本地）       MSIQ 知识点按培训幻灯片丰满 + 三框架页知识点增补
  *   r16 2026-11-24  待提交（本地）       六页官网级详解：定义/原理/注释代码/使用规则/避坑
+ *   r17 2026-12-03  5d6388e             Uiverse Galaxy 开源组件专题（使用指南 + 组件展厅）
  *
  * 注：r13 原被误标为虚构的「11/12」（git 历史里 11/12 无任何提交）；AGUI/A2UI、三框架页面与
  * 三张清单速查文档实际均由 8716f11 / 2f89fd5 于 11-19 提交，按「同日合并、date 唯一」归为一批。
  * r14 是 11-20 新增的 Microsoft IQ 案例，按实际日期单列一批；与早先移除的虚构 r14（11/12）无关。
  * r15 是 11-23 结合内部培训幻灯片对 MSIQ / 三框架页知识点的丰满批次，同样按实际日期单列。
  * r16 是 11-24 按官网补齐六页深度详解（Agui/A2ui 文档页也含），与 r15 的卡片化罗列是不同深度的改动。
+ * r17 是 12-03 的 Uiverse Galaxy 专题：仓库真源统计 + 使用指南 + 12 份原样组件的隔离展厅；
+ * 与既有专题一样两页职责分开，但只登记时间轴，不新增任何 locales 键。
  *
  * 「新」标红窗口：FRESH_DAYS（7 天）内有改动的批次，PeriodTag / NewMark /
  * 时间轴抽屉统一红标展示，过窗自动恢复批次原色。
@@ -321,6 +324,29 @@ export const RELEASES = [
       { route: '__infra__', title: { 'zh-CN': '协议页拆分为「知识流程页 + 案例对话页」', en: 'Protocol pages split into knowledge/flow and case/chat pages' }, desc: { 'zh-CN': 'AG-UI / A2UI 原页只保留官网详解、协议文档与流程回放；对话面板（ChatPanel）物理迁到新页目录，业务场景卡、实战案例库与 A2UI 原语图谱也一并独立。案例卡上的「回放协议过程」带 ?case=<id> 跳回原页载入对应脚本，两条入口都不丢；新增两条路由、菜单入口与 meta，未新增任何 i18n 键。', en: 'The original AG-UI / A2UI pages now keep only official guides, protocol docs and flow replay. Chat panels move physically into new page folders along with business scenario cards, work-case galleries and the A2UI primitive gallery. Each case card replays its script back on the flow page via ?case=<id>, so both entry points survive; two routes, menu items and meta entries are added with no new i18n keys.' }, changedAt: '2026-11-24' },
       { route: '/ag-ui-cases', title: { 'zh-CN': 'AG-UI 案例对话页独立上线', en: 'AG-UI case & chat page goes standalone' }, desc: { 'zh-CN': '新知识流程页 /ag-ui-cases 承接知识库 Agent、问数 Agent、10 个实战案例与输入式问答；四类问句 chips（精准 / 案例 / 随便问 / 基础应答）全部由目录接口下发，前端零业务数据。对话里的人工确认、工具卡与产物渲染与协议页共用同一套归约器。', en: 'The new /ag-ui-cases page hosts the knowledge-base and data-query agents, ten work cases and input-driven chat. All four question chip groups come from the catalog API, so the frontend carries no business data; HITL, tool cards and artifacts reuse the same reducers as the flow page.' }, changedAt: '2026-11-24' },
       { route: '/a2ui-cases', title: { 'zh-CN': 'A2UI 案例对话页独立上线', en: 'A2UI case & chat page goes standalone' }, desc: { 'zh-CN': '新知识流程页 /a2ui-cases 承接知识库 Agent、问数 Agent、实战案例、20 种原语图谱与对话式生成；按钮动作仍只回传「动作名 + 上下文」，surfaceId 由服务端分配，增量消息由服务端决定。原语图谱是零件教学脚本，不进对话误触精准意图。', en: 'The new /a2ui-cases page hosts the knowledge-base and data-query agents, work cases, twenty primitives and generative chat. Button actions still send only name plus context; surface ids are server-assigned and incremental messages are server-authored. Primitive scripts stay out of chat to avoid false intent matches.' }, changedAt: '2026-11-24' },
+    ],
+  },
+  {
+    id: 'r17',
+    short: '12/3',
+    label: '2026-12-03',
+    date: '2026-12-03',
+    color: '#b37feb',
+    title: { 'zh-CN': 'Uiverse Galaxy 开源组件专题', en: 'Uiverse Galaxy Open-Source UI Topic' },
+    commit: '5d6388e',
+    changes: [
+      {
+        route: '/galaxy',
+        title: { 'zh-CN': 'Galaxy 使用指南', en: 'Galaxy Usage Guide' },
+        desc: { 'zh-CN': '按 clone @ adbd2ad 的真实统计讲清仓库定位：3802 份 HTML / 11 分类；上手四步、iframe / Shadow DOM / 类名前缀三种样式隔离写法、11 类统计表与 6 条可逐行对照原文件的踩坑清单。', en: 'Based on a real clone at adbd2ad: 3802 HTML files across 11 categories, with a four-step onboarding, three style-isolation options (iframe, Shadow DOM, class prefix), a category stats table and six pitfalls each traceable to the original file.' },
+        changedAt: '2026-12-03',
+      },
+      {
+        route: '/galaxy-demo',
+        title: { 'zh-CN': 'Galaxy 组件展厅', en: 'Galaxy Component Showcase' },
+        desc: { 'zh-CN': '12 个从仓库原样复制的组件覆盖全部 11 类，用 iframe srcdoc 隔离渲染（hover、勾选、CSS 动画可真实交互）；支持分类筛选、搜索、源码展开与复制、作者原页与固定 commit 的仓库文件链接、一键重播动画。', en: 'Twelve components copied verbatim from the repository cover all 11 categories and render in isolated iframe srcdoc documents, keeping hover, checkbox and CSS animations interactive. Includes category filters, search, source view and copy, author and pinned-commit file links, plus a one-click animation replay.' },
+        changedAt: '2026-12-03',
+      },
     ],
   },
 ]
