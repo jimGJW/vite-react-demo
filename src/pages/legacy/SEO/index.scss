@@ -75,6 +75,9 @@
       max-width: 240px;
       overflow: hidden;
       text-overflow: ellipsis;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      background: rgba(255, 255, 255, 0.6);
     }
   }
 

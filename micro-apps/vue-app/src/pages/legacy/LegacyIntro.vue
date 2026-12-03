@@ -89,6 +89,7 @@
  */
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessageBox } from 'element-plus'
 import { ArrowRight, Collection, Document, FolderOpened } from '@element-plus/icons-vue'
 import LegacyPageNav from '../../components/legacy-page-nav.vue'
 import { LEGACY_PROJECTS } from './registry.js'
@@ -111,11 +112,33 @@ const enter = () => {
   if (current.value) router.push(`/legacy/${current.value.route}`)
 }
 
-/** 查看脱敏数据来源（真实源码目录不对外展示，只给相对路径） */
+/** 查看脱敏数据来源
+ * Vue 子应用数据文件位于 micro-apps/vue-app/src/data/legacy/ 目录下
+ * 显示文件的实际保存位置，供用户在项目中查看
+ */
 const openSource = () => {
-  if (current.value) {
-    window.open(`/?file=src/data/legacy/${current.value.slug}.js`, '_blank')
-  }
+  if (!current.value) return
+  const filePath = `micro-apps/vue-app/src/data/legacy/${current.value.slug}.js`
+  ElMessageBox.alert(`
+    <div style="text-align: left; line-height: 1.6;">
+      <p>项目 <strong>${current.value.title}</strong> 的脱敏数据来源文件位于：</p>
+      <div style="background: #f5f5f5; padding: 12px; border-radius: 4px; margin: 8px 0; font-family: monospace; word-break: break-all; overflow-x: auto;">
+        ${filePath}
+      </div>
+      <p style="color: #666; font-size: 13px;">
+        在项目根目录下运行以下命令查看：<br/>
+        <code style="background: #e8f4fd; padding: 2px 6px; border-radius: 2px;">cat ${filePath}</code>
+      </p>
+      <p style="color: #666; font-size: 13px; margin-top: 12px;">
+        <strong>注意：</strong>此文件由脚本生成，修改后请重新运行生成器。
+      </p>
+    </div>
+  `, {
+    title: '数据来源文件路径',
+    width: '500px',
+    confirmButtonText: '确定',
+    showCancelButton: false
+  })
 }
 </script>
 

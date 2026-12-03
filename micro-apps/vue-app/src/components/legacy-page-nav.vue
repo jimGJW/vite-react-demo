@@ -105,10 +105,13 @@ watch(
   max-width: 100%;
   min-width: 0;
   padding: 8px 12px;
-  border: 1px solid var(--c-border-soft, #f0f0f0);
-  border-radius: 10px;
-  background: var(--c-surface, #fff);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.4));
+  border-radius: 12px;
+  background: var(--glass-bg, rgba(255, 255, 255, 0.75));
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  box-shadow: var(--sh-glass, 0 1px 2px rgba(var(--sh-color), 0.04), 0 2px 8px -2px rgba(var(--sh-color), 0.05));
+  transition: box-shadow 0.3s ease;
 }
 
 .pg-navbar.is-sticky {
@@ -123,7 +126,7 @@ watch(
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--c-text-weak, #888);
+  color: var(--c-text-3, rgba(0, 0, 0, 0.45));
   white-space: nowrap;
 }
 
@@ -138,20 +141,20 @@ watch(
   overflow-y: hidden;
   scrollbar-width: thin;
   scrollbar-color: var(--c-border, #d9d9d9) transparent;
-}
 
-.pg-navbar__track::-webkit-scrollbar {
-  height: 6px;
-}
-.pg-navbar__track::-webkit-scrollbar-track {
-  background: transparent;
-}
-.pg-navbar__track::-webkit-scrollbar-thumb {
-  background: var(--c-border, #d9d9d9);
-  border-radius: 3px;
-}
-.pg-navbar__track::-webkit-scrollbar-thumb:hover {
-  background: var(--c-text-weak, #888);
+  &::-webkit-scrollbar {
+    height: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--c-border, #d9d9d9);
+    border-radius: 3px;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--c-text-3, rgba(0, 0, 0, 0.45));
+  }
 }
 
 .pg-navbar__item {
@@ -160,14 +163,14 @@ watch(
   align-items: center;
   gap: 5px;
   appearance: none;
-  border: 1px solid transparent;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.4));
   border-radius: 8px;
   padding: 6px 12px;
   font: inherit;
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
-  color: var(--c-text-2, #555);
+  color: var(--c-text-2, rgba(0, 0, 0, 0.65));
   background: transparent;
   cursor: pointer;
   transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease,
@@ -175,17 +178,19 @@ watch(
 }
 
 .pg-navbar__item:hover {
-  color: var(--c-primary, #409eff);
-  background: var(--c-primary-soft, #e6f4ff);
+  color: var(--pg-accent, var(--c-primary, #1677ff));
+  background: rgba(255, 255, 255, 0.15);
   transform: translateY(-1px);
 }
 .pg-navbar__item:active {
-  transform: translateY(0) scale(0.97);
+  transform: translateY(0) scale(0.96);
 }
 .pg-navbar__item.is-active {
   color: #fff;
-  background: var(--c-primary, #409eff);
-  border-color: var(--c-primary, #409eff);
+  background: linear-gradient(135deg, var(--pg-accent, var(--c-primary, #1677ff)) 0%, var(--c-accent, #722ed1) 70%);
+  border-color: var(--pg-accent, var(--c-primary, #1677ff));
+  box-shadow: 0 4px 14px -4px var(--pg-accent, #1677ff), 0 8px 24px -8px rgba(var(--sh-color), 0.10);
+  transform: translateY(-2px);
 }
 .pg-navbar__item:focus-visible {
   outline: 2px solid var(--c-primary, #409eff);
