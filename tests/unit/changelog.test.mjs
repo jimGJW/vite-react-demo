@@ -191,6 +191,19 @@ export default [
       }
     }
   }],
+  ['双层时间节点：外层提交日期 + 内层每条改动的修改时间都已接线', () => {
+    const drawer = fs.readFileSync(path.join(ROOT, 'src', 'components', 'Changelog', 'ChangelogDrawer.jsx'), 'utf8')
+    const scss = fs.readFileSync(path.join(ROOT, 'src', 'components', 'Changelog', 'Changelog.scss'), 'utf8')
+    ok(drawer.includes('changelog-release__date'), '外层提交日期节点缺失')
+    ok(drawer.includes('cl-change-time'), '内层修改时间节点缺失')
+    ok(drawer.includes("t('changelog.changedAt'"), '内层时间节点未接完整日期提示')
+    ok(scss.includes('.cl-change-time'), '内层时间节点样式缺失')
+    for (const r of RELEASES) {
+      for (const c of r.changes) {
+        ok(/^\d{4}-\d{2}-\d{2}$/.test(c.changedAt), `${r.id} change changedAt 不是 YYYY-MM-DD: ${c.changedAt}`)
+      }
+    }
+  }],
   ['changelog 命名空间 UI 文案：10 语种齐备、英文真译、占位符保留', () => {
     const base = JSON.parse(fs.readFileSync(path.join(LOCALE_DIR, 'zh-CN', 'changelog.json'), 'utf8'))
     const baseKeys = Object.keys(base)

@@ -291,18 +291,20 @@
   gap: 12px;
 }
 
+/* 内层轨道：圆点 + 短日期构成「修改痕迹」节点，与外层批次「提交时间」日期区分 */
 .cl-change-rail {
   position: relative;
-  flex: 0 0 13px;
+  flex: 0 0 60px;
   display: flex;
-  justify-content: center;
+  align-items: flex-start;
+  gap: 6px;
 
   &::before {
     content: '';
     position: absolute;
     top: 20px;
     bottom: -14px;
-    left: 50%;
+    left: 5px;
     width: 2px;
     transform: translateX(-50%);
     background: color-mix(in srgb, var(--cl-color, #1677ff) 25%, transparent);
@@ -323,6 +325,17 @@
   flex-shrink: 0;
   background: var(--cl-color, #1677ff);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--cl-color, #1677ff) 18%, transparent);
+}
+
+/* 内层时间节点：短日期贴着圆点，悬停给完整「YYYY-MM-DD 改动」提示 */
+.cl-change-time {
+  margin-top: 5px;
+  color: var(--cl-color, #1677ff);
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0.9;
 }
 
 .changelog-change {
@@ -366,6 +379,8 @@
 
 .changelog-change__time {
   margin-top: 10px;
+  padding-left: 9px;
+  border-left: 2px solid color-mix(in srgb, var(--cl-color, #1677ff) 45%, transparent);
   color: var(--c-text-3, rgba(0, 0, 0, 0.42));
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
@@ -374,6 +389,7 @@
 /* ============ 抽屉「新」批次整组标红 ============ */
 .changelog-release--fresh .changelog-release__date,
 .changelog-release--fresh .changelog-release__subtitle,
+.changelog-release--fresh .cl-change-time,
 .changelog-release--fresh .changelog-change__title,
 .changelog-release--fresh .changelog-change__name {
   color: var(--c-danger, #ff4d4f);
@@ -422,6 +438,9 @@
   }
   .changelog-change {
     padding: 10px 12px;
+  }
+  .cl-change-rail {
+    flex-basis: 52px;
   }
   .changelog-release__subtitle {
     margin-left: 0;
