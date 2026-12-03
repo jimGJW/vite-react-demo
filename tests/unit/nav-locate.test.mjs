@@ -205,4 +205,17 @@ export default [
   ['守卫：最近访问持久化键唯一', () => {
     eq(NAV_RECENT_KEY, 'app.nav.recent.v1')
   }],
+
+  ['侧栏手风琴：一次只展开一个分组，默认 / 持久化 / 自动展开都收敛为单个 key', () => {
+    const layout = read('src/layouts/Layout.jsx')
+    ok(/const onlyLastOpenKey = \(keys\) =>/.test(layout), '缺少手风琴收敛函数')
+    ok(layout.includes('const DEFAULT_OPEN_KEYS = [NAV_GROUP_KEYS[0]]'), '默认仍是全展开')
+    ok(layout.includes('openKeys: onlyLastOpenKey('), '持久化 openKeys 未收敛为单个')
+    ok(layout.includes('setOpenKeys(onlyLastOpenKey(keys))'), '点击展开未走手风琴')
+    ok(layout.includes('onOpenChange={onMenuOpenChange}'), 'Menu 未接入手风琴回调')
+    ok(layout.includes('onlyLastOpenKey([...openKeys, ...microAutoOpenKeys, ...legacyAutoOpenKeys])'),
+      '当前页分组自动展开时未收起其它分组')
+    /* 搜索 / 版本筛选时仍强制展开全部分组，否则命中项藏在折叠里等于没筛到 */
+    ok(layout.includes('collectGroupKeys(navItems), ...collectGroupKeys(microMenuItems)'), '筛选态全展开被误删')
+  }],
 ]

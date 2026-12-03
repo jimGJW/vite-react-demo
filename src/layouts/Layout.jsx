@@ -399,8 +399,15 @@ function decorateMenuItems(items, selected) {
   })
 }
 
-/* 默认展开哪个分组：全展开 —— 不把任何入口藏在折叠里（用户手动折叠仍会被记住） */
-const DEFAULT_OPEN_KEYS = NAV_GROUP_KEYS
+/**
+ * 侧栏手风琴：一次只展开一个分组。
+ * antd onOpenChange 回传的是「当前全部展开 key」，点击新分组时旧 key 仍在数组里，
+ * 取最后一个即本次点击的分组；传空数组表示手动全部收起。
+ */
+const onlyLastOpenKey = (keys) => (Array.isArray(keys) && keys.length ? [keys[keys.length - 1]] : [])
+
+/* 默认只展开第一个分组（AI），其余入口点一下即展开 —— 与「每次只能打开一个」一致 */
+const DEFAULT_OPEN_KEYS = [NAV_GROUP_KEYS[0]]
 
 /**
  * 新加的分组（如「子应用 (qiankun)」「创意」）在老用户的 localStorage 里不存在，
@@ -433,7 +440,8 @@ function readLayout() {
     return {
       ...DEFAULT,
       ...parsed,
-      openKeys: [...new Set([...(parsed.openKeys?.length ? parsed.openKeys : DEFAULT_OPEN_KEYS), ...fresh])],
+      /* 老用户 localStorage 里可能是「全展开」，读入时收敛为单个分组 */
+      openKeys: onlyLastOpenKey([...new Set([...(parsed.openKeys?.length ? parsed.openKeys : DEFAULT_OPEN_KEYS), ...fresh])]),
     }
   } catch { return DEFAULT }
 }
@@ -612,6 +620,9 @@ export default function Layout() {
     recordRecent(key)
     gotoMenuKey(key)
   }, [recordRecent, gotoMenuKey])
+
+  // 手风琴：展开新分组时自动收起旧分组；再次点击当前分组则收起
+  const onMenuOpenChange = useCallback((keys) => setOpenKeys(onlyLastOpenKey(keys)), [])
 
   /* —— 顶栏「统一菜单」浮层：数据驱动的分区面板（配置抽自 headerPanel.js）。
         后续要加别的模块链接，只需往 actions 的 items 追加一项，或新增一个 list
@@ -793,7 +804,8 @@ export default function Layout() {
     if (isFiltering) {
       return [...new Set([...collectGroupKeys(navItems), ...collectGroupKeys(microMenuItems)])]
     }
-    return [...new Set([...openKeys, ...microAutoOpenKeys, ...legacyAutoOpenKeys])]
+    /* 当前页所在分组优先展开，并收起其它分组：整个侧栏始终只有一个展开项 */
+    return onlyLastOpenKey([...openKeys, ...microAutoOpenKeys, ...legacyAutoOpenKeys])
   }, [openKeys, microAutoOpenKeys, legacyAutoOpenKeys, isFiltering, navItems, microMenuItems])
 
   // 注入时间段下标 icon 并按选中批次高亮的菜单项（仅 antd Menu 使用），末尾拼接子应用动态菜单
@@ -1015,7 +1027,7 @@ export default function Layout() {
               items={menuItems}
               selectedKeys={selectedKeys}
               openKeys={isCollapsed ? [] : menuOpenKeys}
-              onOpenChange={setOpenKeys}
+              onOpenChange={onMenuOpenChange}
               onClick={onMenuClick}
               inlineCollapsed={isCollapsed}
               className="sidebar-menu"
