@@ -23,7 +23,7 @@ export const HCAPMCOUNTYDASHBOARD2_PROJECT = {
   stack: ["React","Ant Design","ECharts","二维码"],
   source: "front-end",
   sourceLabel: "前端项目库",
-  description: "apm-county-dashboard2",
+  description: "sample-county-dashboard2",
   domainCount: 5,
   moduleCount: 31,
 }

@@ -274,8 +274,10 @@ export function A2uiSurface({ store, surfaceId, onAction, onFieldChange, emptyHi
         return (
           <Button
             key={key}
-            type={p.variant === 'primary' ? 'primary' : 'default'}
-            className="a2ui-button"
+            /* primary 保留实心强调；text 是链接式（目录清单用），其余走默认描边 */
+            type={p.variant === 'primary' ? 'primary' : p.variant === 'text' ? 'text' : 'default'}
+            className={`a2ui-button${p.variant === 'text' ? ' a2ui-button--text' : ''}`}
+            disabled={Boolean(p.disabled)}
             onClick={() => onAction?.({
               name: p.action?.name || 'unknown',
               context: resolveActionContext(p.action?.context, ctx),
@@ -296,10 +298,11 @@ export function A2uiSurface({ store, surfaceId, onAction, onFieldChange, emptyHi
           <label key={key} className="a2ui-field">
             {label ? <span className="a2ui-field__label">{label}</span> : null}
             {long
-              ? <Input.TextArea value={value} placeholder={toText(resolveValue(p.placeholder, ctx))} rows={3} onChange={(e) => onFieldChange?.(path, e.target.value)} />
+              ? <Input.TextArea value={value} disabled={Boolean(p.disabled)} placeholder={toText(resolveValue(p.placeholder, ctx))} rows={3} onChange={(e) => onFieldChange?.(path, e.target.value)} />
               : (
                 <Input
                   value={value}
+                  disabled={Boolean(p.disabled)}
                   type={p.variant === 'number' ? 'number' : p.variant === 'obscured' ? 'password' : 'text'}
                   placeholder={toText(resolveValue(p.placeholder, ctx))}
                   onChange={(e) => onFieldChange?.(path, p.variant === 'number' ? Number(e.target.value) : e.target.value)}
@@ -314,7 +317,7 @@ export function A2uiSurface({ store, surfaceId, onAction, onFieldChange, emptyHi
         return (
           <label key={key} className="a2ui-field">
             <span className="a2ui-field__label">{toText(resolveValue(p.label, ctx))}</span>
-            <Input type="date" value={toText(resolveValue(p.value, ctx))} onChange={(e) => onFieldChange?.(path, e.target.value)} />
+            <Input type="date" disabled={Boolean(p.disabled)} value={toText(resolveValue(p.value, ctx))} onChange={(e) => onFieldChange?.(path, e.target.value)} />
           </label>
         )
       }
@@ -326,6 +329,7 @@ export function A2uiSurface({ store, surfaceId, onAction, onFieldChange, emptyHi
             key={key}
             className="a2ui-checkbox"
             checked={Boolean(resolveValue(p.value, ctx))}
+            disabled={Boolean(p.disabled)}
             onChange={(e) => onFieldChange?.(path, e.target.checked)}
           >
             {toText(resolveValue(p.label, ctx))}
@@ -343,6 +347,7 @@ export function A2uiSurface({ store, surfaceId, onAction, onFieldChange, emptyHi
               max={Number(p.maxValue) || 100}
               step={Number(p.steps) || 1}
               value={Number(resolveValue(p.value, ctx)) || 0}
+              disabled={Boolean(p.disabled)}
               onChange={(v) => onFieldChange?.(path, v)}
             />
           </div>
@@ -363,6 +368,7 @@ export function A2uiSurface({ store, surfaceId, onAction, onFieldChange, emptyHi
               optionType="button"
               options={options}
               value={Array.isArray(selected) ? selected[0] : selected}
+              disabled={Boolean(p.disabled)}
               onChange={(e) => onFieldChange?.(path, e.target.value)}
             />
           </div>

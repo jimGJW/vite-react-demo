@@ -595,3 +595,11 @@ builder 一行都不用改 —— 这正是把兜底做成**一层能力**而不
 ---
 
 > 版本：与 `docs/AG-UI-A2UI-GUIDE.md`（17 章）同批维护；案例源码改动后本手册的「事件形状」数字需同步。
+
+---
+
+## 增量补记（2026-12-04）
+
+- **<mark>12/03</mark> · Vue 侧协议页**：Vue 子应用新增 <mark>`/ai/ag-ui`、`/ai/ag-ui-cases`、`/ai/a2ui`、`/ai/a2ui-cases` 四页</mark>（`/ai/chat` 为旧入口别名），<mark>案例数据本地内置</mark>，不走 React 的 catalog 接口。
+- **<mark>12/04</mark> · 聊天体验升级**：<mark>`/ag-ui-cases`、`/a2ui-cases` 的文档区末尾新增「体验升级」页签（共享 `UpgradeTab`）</mark>；<mark>A2UI 案例对话改为流式吸底自动跟随</mark>；<mark>推荐问改为三池轮换并按 id 去重</mark>。
+- 本文案例正文未改，仅记录页面侧增量；完整六项能力见 `docs/CHATBOT-FEATURES-REUSE.md`。

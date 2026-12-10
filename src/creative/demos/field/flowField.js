@@ -7,6 +7,9 @@
  */
 import { TAU, clamp } from '../../utils/math.js'
 import { BG, makePalette } from '../../utils/canvas.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 1002
 
 const flowField = {
   id: 'flow-field',
@@ -15,6 +18,7 @@ const flowField = {
   desc: '一千多个粒子沿一个伪噪声速度场飘移，每个粒子每帧只画一小段线。无数短线段叠出丝绸质感 —— 这是可视化「场」最省力的做法：不画箭头，让粒子替你把场走一遍。',
   bg: BG,
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'count', label: '粒子数', min: 200, max: 3000, step: 100, value: 1300 },
     { key: 'speed', label: '流速', min: 10, max: 140, step: 5, value: 52 },
   ],
@@ -25,6 +29,7 @@ const flowField = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let t = 0
@@ -39,8 +44,8 @@ const flowField = {
     /** 把所有粒子随机播撒到画布上 */
     const seedAll = () => {
       for (let i = 0; i < MAX; i += 1) {
-        seeds[i * 2] = Math.random() * w
-        seeds[i * 2 + 1] = Math.random() * h
+        seeds[i * 2] = random() * w
+        seeds[i * 2 + 1] = random() * h
       }
     }
     /** 返回坐标 (x,y) 处噪声流场的角度 */
@@ -85,8 +90,8 @@ const flowField = {
           counts[b] = n + 1
 
           if (nx < -4 || nx > w + 4 || ny < -4 || ny > h + 4) {
-            seeds[i * 2] = Math.random() * w
-            seeds[i * 2 + 1] = Math.random() * h
+            seeds[i * 2] = random() * w
+            seeds[i * 2 + 1] = random() * h
           } else {
             seeds[i * 2] = nx
             seeds[i * 2 + 1] = ny
@@ -113,6 +118,7 @@ const flowField = {
       pointer() {},
       /** 更新运行参数：粒子数与流速 */
       setParam(k, v) {
+        if (k === 'seed') { demoSeed = v; applySeed(v) }
         if (k === 'count') count = Math.min(v, MAX)
         if (k === 'speed') speed = v
       },

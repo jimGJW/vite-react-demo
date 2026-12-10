@@ -1,4 +1,3 @@
-@use 'sass:math';
 @use 'sass:list';
 
 /* =====================================================================
@@ -10,14 +9,18 @@
    ===================================================================== */
 
 /* —— 生成一整片平铺星点 —— */
-@function star-field($count, $tile, $size, $alpha) {
+/* ⚠️ 坐标必须确定性：math.random() 在 SCSS 编译期执行，会让每次构建的 CSS
+   产物都不同 → chunk hash 变化 → 全站缓存失效。用线性同余 + 不同 seed 代替。
+   另外 $size/$w/$h 调用方已带 px 单位，插值时不要再拼 px
+   （旧版生成 `1pxpx` 无效值，星星层其实一直没渲染）。 */
+@function star-field($count, $tile, $size, $alpha, $seed: 0) {
   $layers: ();
   @for $i from 1 through $count {
-    $x: math.random($tile);
-    $y: math.random($tile);
+    $x: (($i * 197 + $seed * 31) % $tile) + 1;
+    $y: (($i * 359 + $seed * 67 + 41) % $tile) + 1;
     $layers: list.append(
       $layers,
-      radial-gradient(#{$size}px #{$size}px at #{$x}px #{$y}px, rgba(255, 255, 255, $alpha), transparent 75%),
+      radial-gradient(#{$size} #{$size} at #{$x}px #{$y}px, rgba(255, 255, 255, $alpha), transparent 75%),
       comma
     );
   }
@@ -25,14 +28,14 @@
 }
 
 /* —— 生成拉长星点（光剑感）—— */
-@function streak-field($count, $tile, $w, $h, $alpha) {
+@function streak-field($count, $tile, $w, $h, $alpha, $seed: 0) {
   $layers: ();
   @for $i from 1 through $count {
-    $x: math.random($tile);
-    $y: math.random($tile);
+    $x: (($i * 197 + $seed * 31) % $tile) + 1;
+    $y: (($i * 359 + $seed * 67 + 41) % $tile) + 1;
     $layers: list.append(
       $layers,
-      radial-gradient(#{$w}px #{$h}px at #{$x}px #{$y}px, rgba(255, 255, 255, $alpha), transparent 75%),
+      radial-gradient(#{$w} #{$h} at #{$x}px #{$y}px, rgba(255, 255, 255, $alpha), transparent 75%),
       comma
     );
   }
@@ -68,19 +71,19 @@
 }
 
 .stars-far {
-  background-image: star-field(90, 460, 1px, 0.5);
+  background-image: star-field(90, 460, 1px, 0.5, 1);
   background-size: 460px 460px;
   animation: drift-far 240s linear infinite;
 }
 
 .stars-mid {
-  background-image: star-field(60, 360, 1.5px, 0.8);
+  background-image: star-field(60, 360, 1.5px, 0.8, 2);
   background-size: 360px 360px;
   animation: drift-mid 160s linear infinite;
 }
 
 .stars-near {
-  background-image: star-field(34, 280, 2px, 1);
+  background-image: star-field(34, 280, 2px, 1, 3);
   background-size: 280px 280px;
   animation: drift-near 110s linear infinite;
 }
@@ -89,7 +92,7 @@
 .stars-twinkle {
   position: absolute;
   inset: 0;
-  background-image: star-field(16, 540, 2.5px, 1);
+  background-image: star-field(16, 540, 2.5px, 1, 4);
   background-size: 540px 540px;
   background-repeat: repeat;
   animation: drift-tw 300s linear infinite, twinkle 4s ease-in-out infinite alternate;
@@ -99,7 +102,7 @@
 .stars-streak {
   position: absolute;
   inset: 0;
-  background-image: streak-field(18, 620, 1px, 6px, 0.5);
+  background-image: streak-field(18, 620, 1px, 6px, 0.5, 5);
   background-size: 620px 620px;
   background-repeat: repeat;
   opacity: 0.6;

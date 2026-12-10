@@ -23,7 +23,7 @@ export const HCAPMPADIOS_PROJECT = {
   stack: ["iOS"],
   source: "front-end",
   sourceLabel: "前端项目库",
-  description: "某医疗设备集团 资产管理平台 iOS 应用，通过 WebView 加载 https://apm.internal-cloud.cn/web，支持 iPad 单应用模式（ASAM）。",
+  description: "某医疗设备集团 资产管理平台 iOS 应用，通过 WebView 加载 https://sample.internal-cloud.cn/web，支持 iPad 单应用模式（ASAM）。",
   domainCount: 1,
   moduleCount: 5,
 }

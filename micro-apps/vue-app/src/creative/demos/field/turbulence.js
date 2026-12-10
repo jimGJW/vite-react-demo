@@ -14,6 +14,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { TAU, rand, fbm } from '../../utils/math.js'
+import { applySeed } from '../../utils/random.js'
+
+let demoSeed = 1082
 
 const turbulence = {
   id: 'turbulence',
@@ -22,6 +25,7 @@ const turbulence = {
   desc: '和「流场丝绸」同一个思路（粒子沿场飘、半透明覆写留痕），区别在两点：速度场用 4 个倍频的 fbm 而不是单一正弦，所以流线有大小嵌套的旋涡；线宽和亮度随局部速度变化，慢的地方粗而暗、快的地方细而亮 —— 视觉上就有了「湍流」该有的层次。',
   bg: '#03060e',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'count', label: '丝带数', min: 80, max: 900, step: 20, value: 340 },
     { key: 'speed', label: '流速', min: 20, max: 260, step: 10, value: 110 },
     { key: 'detail', label: '细节层数', min: 1, max: 5, step: 1, value: 3 },
@@ -37,6 +41,7 @@ const turbulence = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     const MAXC = 900
     let w = 800
     let h = 360
@@ -120,6 +125,7 @@ const turbulence = {
       },
       /** 更新运行参数：丝带数、流速、细节层数、线宽 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'count') count = Math.min(MAXC, v)
         if (key === 'speed') speed = v
         if (key === 'detail') detail = v

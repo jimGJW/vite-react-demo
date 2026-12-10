@@ -199,7 +199,16 @@
     "table": "直近7日の監視データを表で表示",
     "chart": "温度推移の折れ線グラフを描く",
     "list": "リソース一覧をください",
-    "task": "タスク一覧を表示し一括エクスポートに対応"
+    "task": "タスク一覧を表示し一括エクスポートに対応",
+    "refresh": "別の候補を見る"
+  },
+  "feedback": {
+    "title": "どちらが役に立ちませんでしたか？",
+    "optWrong": "内容が不正確",
+    "optUnrelated": "問題が解決しなかった",
+    "optIncomplete": "回答が不完全",
+    "optOther": "その他",
+    "close": "フィードバック選択肢を閉じる"
   },
   "thinking": {
     "donePrefix": "Thought for ",

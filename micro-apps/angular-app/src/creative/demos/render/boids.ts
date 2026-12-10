@@ -16,6 +16,9 @@
  */
 import { TAU } from '../../utils/math'
 import { makePalette } from '../../utils/canvas'
+import { random, applySeed } from '../../utils/random'
+
+let demoSeed = 530
 
 const boids = {
   id: 'boids',
@@ -24,6 +27,7 @@ const boids = {
   desc: 'Reynolds 1987 年的三条规则 —— 分离、对齐、聚合 —— 加起来就能让一堆点看起来像鸟群。没有任何一只鸟知道「群」在哪、要飞向哪，群体是局部规则的副产品。把权重调乱，群会立刻散掉。',
   bg: '#060a16',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'count', label: '个体数', min: 40, max: 460, step: 20, value: 220 },
     { key: 'align', label: '对齐', min: 0, max: 3, step: 0.05, value: 1.1 },
     { key: 'cohere', label: '聚合', min: 0, max: 3, step: 0.05, value: 0.75 },
@@ -36,6 +40,7 @@ const boids = {
    * @returns {{resize:Function, frame:Function, pointer:Function, setParam:Function, action:Function, destroy:Function}} 生命周期方法集合
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let count = 220
@@ -54,9 +59,9 @@ const boids = {
     // 随机播撒所有个体的位置与初速度（方向随机、速率固定）
     const seed = () => {
       for (let i = 0; i < MAXN; i += 1) {
-        const a = Math.random() * TAU
-        xs[i] = Math.random() * w
-        ys[i] = Math.random() * h
+        const a = random() * TAU
+        xs[i] = random() * w
+        ys[i] = random() * h
         vxs[i] = Math.cos(a) * SPEED
         vys[i] = Math.sin(a) * SPEED
       }
@@ -145,6 +150,7 @@ const boids = {
       pointer() {},
       // 参数变更：更新个体数与三条规则的权重
       setParam(k, v) {
+        if (k === 'seed') { demoSeed = v; applySeed(v) }
         if (k === 'count') { count = v; seed() }
         if (k === 'align') wA = v
         if (k === 'cohere') wC = v
@@ -155,7 +161,7 @@ const boids = {
         /* 惊飞：给每个个体一个随机方向的冲量，然后看它多久重新聚成一群 */
         if (key !== 'burst') return
         for (let i = 0; i < count; i += 1) {
-          const a = Math.random() * TAU
+          const a = random() * TAU
           vxs[i] = Math.cos(a) * SPEED * 3.4
           vys[i] = Math.sin(a) * SPEED * 3.4
         }

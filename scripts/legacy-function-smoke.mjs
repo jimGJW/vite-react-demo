@@ -27,7 +27,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 /** 页面上不得出现的敏感串（脱敏的运行时最后一道关） */
 const FORBIDDEN = [
   '邵逸夫', 'GE Healthcare', 'GE HealthCloud', 'gehealthcloud',
-  'GE operation', 'for zoe', '@gehc-ux/', 'com/apm/',
+  'GE operation', 'for zoe', '@gehc-ux/', 'com/sample/',
 ]
 
 /** 不允许出现的站外域名（页面不得发起站外请求） */

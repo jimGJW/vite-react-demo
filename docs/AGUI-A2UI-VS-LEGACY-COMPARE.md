@@ -234,3 +234,11 @@ Console       0 error / 0 warning
 这说明「三形态还原同一张表」不是纸面承诺——三栏走的是三条完全不同的代码路径
 （`answer.payload` 直出 / 21 帧 AG-UI 归约 / 3 条 A2UI 消息归约），
 最终渲染出的 DOM 内容一模一样。
+
+---
+
+## 增量补记（2026-12-04）
+
+- **<mark>12/03</mark> · Vue 侧协议页**：Vue 子应用新增 <mark>`/ai/ag-ui`、`/ai/ag-ui-cases`、`/ai/a2ui`、`/ai/a2ui-cases` 四页</mark>（`/ai/chat` 为旧入口别名），<mark>三形态对照的结论在 Vue 端同样成立</mark>。
+- **<mark>12/04</mark> · 聊天体验升级**：<mark>`/ag-ui`、`/a2ui` 文档区末尾新增共享 `UpgradeTab`</mark>；<mark>A2UI 案例对话补流式吸底自动跟随</mark>；<mark>推荐问三池轮换按 id 去重</mark>。对比数据与 `stats` 派生逻辑未改。
+- 完整六项能力见 `docs/CHATBOT-FEATURES-REUSE.md`。

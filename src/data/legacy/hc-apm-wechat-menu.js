@@ -23,7 +23,7 @@ export const HCAPMWECHATMENU_PROJECT = {
   stack: ["JavaScript"],
   source: "front-end",
   sourceLabel: "前端项目库",
-  description: "将创建微信公众号菜单的程序从apm-mobile移出来",
+  description: "将创建微信公众号菜单的程序从sample-mobile移出来",
   domainCount: 1,
   moduleCount: 3,
 }

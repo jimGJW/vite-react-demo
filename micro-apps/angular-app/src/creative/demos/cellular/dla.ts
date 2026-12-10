@@ -16,6 +16,9 @@
  */
 import { TAU } from '../../utils/math'
 import { makeFieldBuffer } from '../../utils/canvas'
+import { random, applySeed } from '../../utils/random'
+
+let demoSeed = 306
 
 const dla = {
   id: 'dla',
@@ -24,6 +27,7 @@ const dla = {
   desc: '一堆粒子从远处随机行走，一旦碰到已有的凝聚体就粘住不动。没有生长方向、没有能量最低原理，只靠「先到先粘」就长出了枝晶和珊瑚状的团簇 —— 电解沉积、闪电纹路、烟灰颗粒都是这么长出来的。',
   bg: '#04070e',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'walkers', label: '行走者', min: 1, max: 60, step: 1, value: 24 },
     { key: 'stick', label: '附着概率', min: 0.1, max: 1, step: 0.05, value: 1 },
     { key: 'step', label: '每帧步数', min: 1, max: 60, step: 1, value: 14 },
@@ -38,6 +42,7 @@ const dla = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let nWalkers = 24
@@ -56,7 +61,7 @@ const dla = {
     const spawn = (i) => {
       /* 出发点半径跟着团簇长大 —— 贴着长出来的枝梢撒点，效率高得多 */
       const r = Math.max(14, cluster * 1.25)
-      const a = Math.random() * TAU
+      const a = random() * TAU
       wx[i] = gw / 2 + Math.cos(a) * r
       wy[i] = gh / 2 + Math.sin(a) * r
     }
@@ -76,8 +81,8 @@ const dla = {
 
     /** 一次随机行走步进；返回是否刚粘住 */
     const walk = (i) => {
-      const dx = Math.random() < 0.5 ? -1 : 1
-      const dy = Math.random() < 0.5 ? -1 : 1
+      const dx = random() < 0.5 ? -1 : 1
+      const dy = random() < 0.5 ? -1 : 1
       wx[i] += dx
       wy[i] += dy
       const gx = wx[i] | 0
@@ -87,7 +92,7 @@ const dla = {
       const j = gy * gw + gx
       if (grid[j]) { spawn(i); return false }
       if (grid[j - 1] || grid[j + 1] || grid[j - gw] || grid[j + gw]) {
-        if (Math.random() > stick) return false
+        if (random() > stick) return false
         grid[j] = 1
         cluster += 1
         spawn(i)
@@ -140,6 +145,7 @@ const dla = {
       pointer() {},
       /** 更新运行参数：游走者数量、附着概率、每帧步数 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'walkers') nWalkers = v
         if (key === 'stick') stick = v
         if (key === 'step') steps = v

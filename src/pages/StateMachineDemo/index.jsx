@@ -23,6 +23,7 @@ const { Title, Paragraph, Text } = Typography
 /* —— 工单流转规则：集中声明，非法流转由机器拦截 —— */
 
 import { TICKET, EVENT_LABEL, ALL_EVENTS, NODES, NW } from './components/smConfig.js'
+import DownloadCase from './components/DownloadCase.jsx'
 
 const NH = 34
 
@@ -230,6 +231,11 @@ export default function StateMachineDemo() {
 m.transition('draft', 'APPROVE')
 // → { ok: false, to: 'draft', reason: '「草稿」状态下不能触发「APPROVE」' }`}</pre>
           </div>
+        </Card>
+
+        {/* ===== 案例 2：下载任务状态机 ===== */}
+        <Card size="small" className="smd__card" title="案例 2：下载任务状态机">
+          <DownloadCase />
         </Card>
       </div>
     </div>

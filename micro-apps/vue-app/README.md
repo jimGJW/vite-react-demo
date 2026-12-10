@@ -20,6 +20,7 @@ src/
 ├── composables/index.js # 组合式函数（逻辑复用）
 ├── directives/index.js  # 8 个自定义指令 + 注册器 + 目录清单
 ├── components/          # 自研组件库（m- 前缀）+ styles.css + index.js 统一出口
+├── ai/                  # AI 协议与交互实验室（pages / protocol / composables / data）
 └── pages/               # 页面（含 pages/nested 嵌套子路由、pages/patterns 通信模式示例）
 ```
 
@@ -95,6 +96,9 @@ src/
 数据表格 `TablePage` / 表单与校验 `FormPage` / 反馈与加载 `FeedbackPage` / 自定义指令 `DirectivesPage` / 状态管理 `StorePage`
 **鉴权**：受保护页面 `AdminPage`（守卫日志）/ 登录 `LoginPage`（带回跳）
 **通信**：通信模式索引 `PatternsIndex` + 6 个独立示例（父子传值 / 双向绑定 / 跨层传值 / 全局状态 / 插槽 / 模板引用）
+**AI 协议**（<mark>与主应用 `/ag-ui`、`/a2ui` 同构，协议层用组合式函数重写、场景数据本地内置，不走 React 的 catalog 接口</mark>）：
+<mark>`/ai/ag-ui`</mark>（事件协议流程）/ <mark>`/ai/ag-ui-cases`</mark>（案例对话）/ <mark>`/ai/a2ui`</mark>（声明式界面协议）/ <mark>`/ai/a2ui-cases`</mark>（案例对话）；
+`/ai/chat` 为旧入口别名，复用 `/ai/ag-ui-cases` 页面。
 **创意**（与主应用、Angular 子应用同题同路由）：
 
 | 路由 | 页面 | 内容 |

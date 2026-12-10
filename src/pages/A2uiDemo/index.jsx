@@ -14,7 +14,7 @@
  * 数据来源：场景脚本由目录接口返回，逐帧喂给 applyA2uiMessage；页面不内置内容数据。
  */
 import { useMemo, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Button, Card, Col, Empty, Row, Segmented, Space, Table, Tag, Typography, message,
 } from 'antd'
@@ -28,6 +28,7 @@ import { CodeBlock } from '@/features/agent-ui/frontend/views/CodeBlock.jsx'
 import { useCatalog } from '@/features/agent-ui/frontend/hooks/useCatalog.js'
 import { applyA2uiMessage, createSurfaceStore, describeA2uiMessage } from '@/features/agent-ui/frontend/protocol/a2uiMessages.js'
 import { catalogList } from '@/features/agent-ui/frontend/protocol/a2uiCatalog.js'
+import { buildLockPatch, classifyAction } from '@/features/agent-ui/shared/a2uiLock.js'
 import { useFramePlayback } from '@/features/agent-ui/frontend/hooks/useFramePlayback.js'
 import { copyText } from '@components/Utils/download.js'
 import { useI18n } from '@i18n/index.js'
@@ -39,21 +40,36 @@ const { Title, Paragraph, Text } = Typography
 
 const CATALOG_ROWS = catalogList()
 
+/** 目录为空时的结构兜底：首屏注水缺失 / 接口暂时失败也不让页面取 messages 时崩 */
+const EMPTY_SCENARIO = Object.freeze({
+  id: '', zh: '', userText: '', messages: [], frames: [], resume: [], reject: [], replies: {},
+})
+
 /**
  * A2UI 演示页。
  * @returns {JSX.Element} 页面
  */
 export default function A2uiDemo() {
+  const navigate = useNavigate()
   const { t } = useI18n()
   /* 场景脚本来自目录接口，页面不内置内容数据 */
   const { catalog } = useCatalog('a2ui')
   const scenarios = catalog.scenarios
+  /* 跳转白名单：只认目录接口下发的站内路由，不接受外部地址 */
+  const routeAllowMap = useMemo(() => {
+    const map = {}
+    for (const module of catalog.projectFeatures || []) {
+      for (const item of module.items || []) map[item.path] = item.label
+    }
+    return map
+  }, [catalog])
   const [searchParams] = useSearchParams()
   /* 案例对话页「回放协议过程」带 ?case=<id> 过来：首帧前就决定播哪条脚本 */
   const linkedCaseId = searchParams.get('case')
   const workCase = useMemo(
     () => [
       ...(catalog.businessCases || []),
+      ...(catalog.projectCases || []),
       ...(catalog.workCases || []),
       ...(catalog.primitiveCases || []),
     ].find((c) => c.id === linkedCaseId) || null,
@@ -71,7 +87,7 @@ export default function A2uiDemo() {
     [scenarios, workCase],
   )
   const scenario = useMemo(
-    () => scenarioList.find((s) => s.id === scenarioId) || scenarioList[0],
+    () => scenarioList.find((s) => s.id === scenarioId) || scenarioList[0] || EMPTY_SCENARIO,
     [scenarioList, scenarioId],
   )
   const frames = scenario.messages
@@ -138,21 +154,54 @@ export default function A2uiDemo() {
       })
       return
     }
+    /* 跳转同样是纯客户端动作：只认目录里的功能页路径 */
+    if (name === 'navigate') {
+      const path = context?.path
+      if (typeof path === 'string' && path.startsWith('/') && !path.startsWith('//') && routeAllowMap[path]) {
+        navigate(path)
+      } else {
+        message.warning('这个链接不在项目功能清单里，已阻止跳转')
+      }
+      return
+    }
 
     const replies = scenario.replies?.[name] || []
     if (replies.length === 0) {
       message.info(t('agentUi.a2ui.noReply'))
       return
     }
-    setExtra((prev) => [...prev, ...replies])
+    /* 终态动作（提交 / 取消）之后把界面锁成只读：按钮置灰、表单不可编辑。
+       回放页的脚本是静态的，所以在这里补一条锁定增量，和真机后端行为一致。 */
+    const kind = classifyAction(name)
+    setExtra((prev) => {
+      const all = [...scenario.messages, ...prev]
+      const lock = buildLockPatch({ messages: all }, kind, name)
+      if (lock.length === 0) return [...prev, ...replies]
+      const sid = all.map((f) => f.msg || f)
+        .map((m) => m.beginRendering?.surfaceId || m.surfaceUpdate?.surfaceId || m.dataModelUpdate?.surfaceId)
+        .find(Boolean)
+      return [...prev, ...replies, {
+        note: '终态锁定：按钮置灰并改成完成态文案，表单控件只读',
+        msg: { surfaceUpdate: { surfaceId: sid, components: lock } },
+      }]
+    })
     message.success(t('agentUi.a2ui.actionSent', { name }))
   }
 
-  const catalogColumns = [
+  /* 回放每推进一帧整页都会重渲染：列定义与场景选项都与帧无关，固定引用少一次重挂载 */
+  const scenarioOptions = useMemo(
+    () => scenarioList.map((s) => ({
+      value: s.id,
+      /* 内置脚本走 i18n；案例库的脚本自带中文名（属数据，同 userText） */
+      label: s.zh || t(`agentUi.a2ui.scenario_${s.id}`),
+    })),
+    [scenarioList, t],
+  )
+  const catalogColumns = useMemo(() => [
     { title: t('agentUi.a2ui.catType'), dataIndex: 'type', width: 130, render: (v, r) => (<Space size={4}><Text code>{v}</Text>{r.custom ? <Tag color="gold">{t('agentUi.a2ui.catCustom')}</Tag> : null}</Space>) },
     { title: t('agentUi.a2ui.catZh'), dataIndex: 'zh', width: 130 },
     { title: t('agentUi.a2ui.catAntd'), dataIndex: 'antd' },
-  ]
+  ], [t])
 
   return (
     <div className="a2ui-demo">
@@ -291,11 +340,7 @@ export default function A2uiDemo() {
                   block
                   value={scenarioId}
                   onChange={handleScenario}
-                  options={scenarioList.map((s) => ({
-                    value: s.id,
-                    /* 内置脚本走 i18n；案例库的脚本自带中文名（属数据，同 userText） */
-                    label: s.zh || t(`agentUi.a2ui.scenario_${s.id}`),
-                  }))}
+                  options={scenarioOptions}
                 />
               </div>
               <div className="a2ui-msglist">

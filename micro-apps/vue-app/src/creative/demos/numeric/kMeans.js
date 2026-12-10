@@ -16,6 +16,9 @@
 import { clamp, rand } from '../../utils/math.js'
 import { makeFieldBuffer } from '../../utils/canvas.js'
 import { hsl2rgb, makeRgbLut } from '../../utils/color.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 685
 
 const kMeans = {
   id: 'k-means',
@@ -24,6 +27,7 @@ const kMeans = {
   desc: '把点染成离它最近的那个质心的颜色，再把每个质心挪到它名下所有点的平均位置 —— 重复这两步，区域会自己「长」成一块块拼图。它不保证找到全局最优，只保证每一步都不会变差，所以最后一定停在一个局部最优上；初值选得不好就会卡在奇怪的分割上。',
   bg: '#04060d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'k', label: '簇数 K', min: 2, max: 12, step: 1, value: 6 },
     { key: 'points', label: '点数', min: 60, max: 1200, step: 20, value: 420 },
     { key: 'speed', label: '迭代速度', min: 0.2, max: 4, step: 0.2, value: 1.2 },
@@ -34,6 +38,7 @@ const kMeans = {
   ],
   // 创建演示实例：初始化场缓冲与聚类状态，返回生命周期方法
   create(ctx) {
+    applySeed(demoSeed)
     const buf = makeFieldBuffer(5)
     const MAXP = 1200
     const MAXK = 12
@@ -57,14 +62,14 @@ const kMeans = {
       /* 撒成几个高斯团 + 均匀噪声：比纯均匀更容易看出「聚类」的意义 */
       const clusterCount = Math.max(2, Math.round(k * 0.7))
       for (let i = 0; i < MAXP; i += 1) {
-        if (Math.random() < 0.82) {
-          const c = (Math.random() * clusterCount) | 0
+        if (random() < 0.82) {
+          const c = (random() * clusterCount) | 0
           const cxx = ((c + 0.5) / clusterCount)
           px[i] = clamp(cxx + rand(-0.05, 0.05), 0, 1)
           py[i] = clamp(0.5 + rand(-0.16, 0.16), 0, 1)
         } else {
-          px[i] = Math.random()
-          py[i] = Math.random()
+          px[i] = random()
+          py[i] = random()
         }
       }
       shuffleCentroids()
@@ -74,8 +79,8 @@ const kMeans = {
     const shuffleCentroids = () => {
       LUT = assignColor()
       for (let i = 0; i < MAXK; i += 1) {
-        cxs[i] = Math.random()
-        cys[i] = Math.random()
+        cxs[i] = random()
+        cys[i] = random()
       }
     }
 
@@ -97,7 +102,7 @@ const kMeans = {
         cnt[best] += 1
       }
       for (let c = 0; c < k; c += 1) {
-        if (!cnt[c]) { cxs[c] = Math.random(); cys[c] = Math.random(); continue }
+        if (!cnt[c]) { cxs[c] = random(); cys[c] = random(); continue }
         cxs[c] = sx[c] / cnt[c]
         cys[c] = sy[c] / cnt[c]
       }
@@ -164,6 +169,7 @@ const kMeans = {
       pointer() {},
       // 参数变更：更新簇数 / 点数 / 迭代速度
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'k') { k = Math.min(MAXK, v); LUT = assignColor(); shuffleCentroids() }
         if (key === 'points') nPoints = Math.min(MAXP, v)
         if (key === 'speed') speed = v

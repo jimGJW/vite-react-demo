@@ -14,6 +14,10 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 430
+
 const maze = {
   id: 'maze',
   title: '迷宫生成与求解',
@@ -21,6 +25,7 @@ const maze = {
   desc: '先用随机深度优先「挖」出一棵生成树：从起点开始一路往前凿，撞墙就退回上一个岔口 —— 这样得到的迷宫任意两点之间恰好有一条路，没有死循环。再对这张图跑一遍 BFS，从出口往外的距离场会铺满整个迷宫，最短路径就是顺着距离递减的方向走回去。',
   bg: '#04060e',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'cell', label: '格子边长', min: 8, max: 32, step: 2, value: 16 },
     { key: 'growth', label: '挖掘速度', min: 1, max: 60, step: 1, value: 14 },
   ],
@@ -34,6 +39,7 @@ const maze = {
    * @returns {{ resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function }} 演示契约对象
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let cell = 16
@@ -101,7 +107,7 @@ const maze = {
       if (y < gh - 2 && visited[idx(x, y + 2)] === 0) dirs.push(2)
       if (x > 1 && visited[idx(x - 2, y)] === 0) dirs.push(3)
       if (!dirs.length) { stack.pop(); return }
-      const d = dirs[(Math.random() * dirs.length) | 0]
+      const d = dirs[(random() * dirs.length) | 0]
       const dx = [0, 1, 0, -1][d]
       const dy = [-1, 0, 1, 0][d]
       const nx = x + dx * 2
@@ -268,6 +274,7 @@ const maze = {
       pointer() {},
       // 接收外部参数：格子边长 / 挖掘速度
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'cell') { cell = v; alloc() }
         if (key === 'growth') growth = v
       },

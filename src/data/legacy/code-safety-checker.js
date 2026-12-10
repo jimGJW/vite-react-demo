@@ -120,7 +120,7 @@ export const CODESAFETYCHECKER_DOMAINS = [
             "-h, --help             显示帮助",
             "# 示例:",
             "./scripts/check-remote.sh https://github.com/octocat/Hello-World.git",
-            "./scripts/check-remote.sh git@github.com:jimGJW/code-safety-checker.git --strict",
+            "./scripts/check-remote.sh git@github.com:demo-owner/code-safety-checker.git --strict",
             "./scripts/check-remote.sh https://github.com/xxx/yyy.git --only secret,dep --branch dev"
           ],
           "entries": [],

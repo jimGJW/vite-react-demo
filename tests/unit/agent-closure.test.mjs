@@ -44,7 +44,7 @@ export default [
     ok(copy.summary.includes('大杯'), '用户选的杯型没进回执')
     ok(copy.summary.includes('燕麦拿铁'), '首轮商品没进回执')
     ok(copy.summary.includes('去冰'), '备注没进回执')
-    eq(copy.stage, '已受理')
+    eq(copy.stage, '已完成')
     eq(copy.tone, 'success')
     const cancel = closureCopy('cancel', {}, { answer: { intent: { zh: '点单下单' } } })
     ok(cancel.summary.includes('取消'), '取消回执没写取消')
@@ -131,9 +131,13 @@ export default [
     /* 归约后的组件形状是 { id, type, props }，props 即原 Column 的载荷 */
     const rootChildren = surface.components.root.props.children.explicitList
     ok(rootChildren.includes('flowCard'), 'root 没重挂回执卡')
-    eq(surface.dataModel.flow.stage, '已受理')
+    eq(surface.dataModel.flow.stage, '已完成')
     ok(String(surface.dataModel.flow.summary).includes('大杯'), '回执摘要丢了表单值')
     eq(surface.dataModel.flowInput.size, '大杯')
+    /* 终态锁定：提交后「提交订单」按钮必须变灰并改成已提交，表单只读 */
+    ok(surface.components.submitBtn.props.disabled, '提交后按钮没置灰（还能再点一次）')
+    eq(surface.components.submitBtn.props.label.literalString, '已提交')
+    ok(surface.components.nameField.props.disabled, '提交后表单还能编辑')
   }],
 
   ['A2UI 幂等：同一轮再点一次只更新数据，不重复挂回执卡', () => {
@@ -150,7 +154,7 @@ export default [
     eq(store.surfaces.chat_1.dataModel.flow.stage, '草稿已保存')
   }],
 
-  ['A2UI detail 动作：始终返回当前表单的原语数据视图，不走案例预录的固定文案', () => {
+  ['A2UI detail 动作：清单一律以可见回执卡呈现，不再只写数据', () => {
     resetSessions()
     const turn = runAgent('帮我点一杯燕麦拿铁', { scope: 'a2ui', surfaceId: 'chat_1' })
     /* 模拟前端把当前 dataModel 里的表单值作为 context 回传 */
@@ -160,21 +164,22 @@ export default [
     })
     eq(resumed.source, 'detail', 'detail 不应走案例预录')
     eq(resumed.action, 'detail')
-    ok(resumed.messages.length === 1, 'detail 应只返回一条原语数据增量')
-    const msg = resumed.messages[0].msg
-    ok(msg.dataModelUpdate, 'detail 应是 dataModelUpdate 增量')
-    const contents = msg.dataModelUpdate.contents.find((c) => c.key === 'order')
-    ok(contents, 'detail 应返回 order 字段集合')
-    const keys = contents.valueMap.map((c) => c.key)
-    ok(keys.includes('size'), '原语数据应包含杯型')
-    ok(keys.includes('sweetness'), '原语数据应包含甜度')
-    ok(keys.includes('note'), '原语数据应包含备注')
-    /* 不应包含 stage/summary/action 等回执封装字段 */
-    ok(!keys.includes('stage'), '原语数据不应包含回执字段 stage')
-    ok(!keys.includes('summary'), '原语数据不应包含回执字段 summary')
-    ok(!keys.includes('action'), '原语数据不应包含回执字段 action')
-    eq(contents.valueMap.find((c) => c.key === 'size').valueString, 'XL')
-    eq(contents.valueMap.find((c) => c.key === 'sweetness').valueString, '30')
+    /* 以前 detail 只发一条 dataModelUpdate —— 界面没有组件绑定它，用户点「查看详情」看不到任何东西。
+       现在必须同时把回执卡挂到 root 上，保证「点了必有回响」。 */
+    ok(resumed.messages.length >= 2, 'detail 应同时返回数据 + 可见回执卡')
+    const card = resumed.messages.find((m) => m.msg?.surfaceUpdate)?.msg?.surfaceUpdate
+    ok(card, 'detail 没挂回执卡（界面不会有任何变化）')
+    ok(card.components.some((c) => c.id === 'flowCard'), '回执卡没在 surfaceUpdate 里')
+    let store = turn.messages.reduce((acc, f) => applyA2uiMessage(acc, f.msg), createSurfaceStore())
+    for (const f of resumed.messages) store = applyA2uiMessage(store, f.msg)
+    const surface = store.surfaces.chat_1
+    ok(surface.components.flowCard, '回执卡没渲染')
+    ok(surface.components.root.props.children.explicitList.includes('flowCard'), 'root 没重挂回执卡')
+    /* 摘要是「当前表单值」拼出来的，不是案例里写死的订单号 */
+    const summary = String(surface.dataModel.flow.summary)
+    ok(summary.includes('XL'), `详情摘要丢了杯型：${summary}`)
+    ok(summary.includes('30'), `详情摘要丢了甜度：${summary}`)
+    ok(summary.includes('去冰'), `详情摘要丢了备注：${summary}`)
   }],
 
   ['A2UI 案例预录优先：报销案例的 submit_expense 仍走预录，零回归', () => {

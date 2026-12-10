@@ -11,7 +11,7 @@ export default defineConfig([
   //   legacy-demo 是**旧项目导出的已脱敏资源**（里面有旧项目自带的 eslint.config.js，
   //   若参与 lint，eslint 会把它当自己的配置加载并直接报错）；
   //   data-viz-gallery 等是历史大屏产物残留，同样不该被 lint 扫。
-  globalIgnores(['dist', 'dist-local', 'packages/**/dist', 'packages/**/dist-local', '**/*.vue', 'micro-apps', 'micro-apps/**', 'public', 'public/**']),
+  globalIgnores(['dist', 'dist-screen', 'dist-local', 'packages/**/dist', 'packages/**/dist-local', '**/*.vue', 'micro-apps', 'micro-apps/**', 'public', 'public/**']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

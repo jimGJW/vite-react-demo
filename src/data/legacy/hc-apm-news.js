@@ -23,7 +23,7 @@ export const HCAPMNEWS_PROJECT = {
   stack: ["React","Ant Design"],
   source: "front-end",
   sourceLabel: "前端项目库",
-  description: "for apm news",
+  description: "for sample news",
   domainCount: 1,
   moduleCount: 6,
 }

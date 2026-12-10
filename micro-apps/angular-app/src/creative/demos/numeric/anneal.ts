@@ -15,6 +15,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { rand } from '../../utils/math'
+import { random, applySeed } from '../../utils/random'
+
+let demoSeed = 624
 
 const anneal = {
   id: 'anneal',
@@ -23,6 +26,7 @@ const anneal = {
   desc: '随机交换路径上的两个位置，变短就接受，变长则以 exp(-Δ/T) 的概率接受。温度高时敢走「坏棋」以跳出局部最优，温度降下来后逐渐锁死在一条很短的环上 —— 这是最经典的元启发式，也是「接受次优」为什么有价值的直观演示。',
   bg: '#05070f',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'cities', label: '城市数', min: 12, max: 160, step: 4, value: 64 },
     { key: 'temp', label: '当前温度', min: 0.05, max: 12, step: 0.05, value: 4 },
     { key: 'moves', label: '尝试/帧', min: 200, max: 12000, step: 200, value: 4000 },
@@ -33,6 +37,7 @@ const anneal = {
   ],
   // 创建演示实例：初始化城市坐标与回路，返回生命周期方法
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let nCities = 64
@@ -64,7 +69,7 @@ const anneal = {
       tour = Array.from({ length: nCities }, (_, i) => i)
       /* 从一个随机排列出发 —— 顺序排列会让前期「看起来」已经很整齐，不容易看出退火在做工 */
       for (let i = nCities - 1; i > 0; i -= 1) {
-        const j = (Math.random() * (i + 1)) | 0
+        const j = (random() * (i + 1)) | 0
         const t = tour[i]
         tour[i] = tour[j]
         tour[j] = t
@@ -86,8 +91,8 @@ const anneal = {
       frame() {
         for (let k = 0; k < moves; k += 1) {
           /* 2-opt 的「交换两点」形式：改动小、接受率高，适合演示 */
-          const i = (Math.random() * nCities) | 0
-          let j = (Math.random() * nCities) | 0
+          const i = (random() * nCities) | 0
+          let j = (random() * nCities) | 0
           if (i === j) j = (j + 1) % nCities
           const a = tour[i]
           const b = tour[(i + 1) % nCities]
@@ -95,7 +100,7 @@ const anneal = {
           const d = tour[(j + 1) % nCities]
           if (a === c || b === d) continue
           const delta = dist(a, c) + dist(b, d) - dist(a, b) - dist(c, d)
-          if (delta <= 0 || Math.random() < Math.exp(-delta / (temp * 40))) {
+          if (delta <= 0 || random() < Math.exp(-delta / (temp * 40))) {
             /* 反转 i+1..j 这一段 —— 比交换两点正确，长度变化正好是 delta */
             let lo = (i + 1) % nCities
             let hi = j
@@ -141,6 +146,7 @@ const anneal = {
       pointer() {},
       // 参数变更：更新城市数 / 温度 / 每帧尝试次数
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'cities') { nCities = v; scatter() }
         if (key === 'temp') temp = v
         if (key === 'moves') moves = v

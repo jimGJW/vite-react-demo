@@ -15,6 +15,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { clamp } from '../../utils/math'
+import { random, applySeed } from '../../utils/random'
+
+let demoSeed = 1384
 
 const monteCarloPi = {
   id: 'monte-carlo-pi',
@@ -23,6 +26,7 @@ const monteCarloPi = {
   desc: '往单位正方形里随机撒点，落在四分之一圆内的比例就是 π/4 —— 于是数一数比例、乘四，就得到 π。这个算法慢得离谱（每多一位精度要多 100 倍样本），但它不依赖任何几何公式，只依赖「面积 = 概率」这一件事。当解析解写不出来的时候，这种「用随机数硬算」的办法往往是唯一出路。',
   bg: '#04060d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'rate', label: '每帧撒点', min: 10, max: 2000, step: 10, value: 300 },
     { key: 'keep', label: '保留已撒点(0/1)', min: 0, max: 1, step: 1, value: 1 },
   ],
@@ -32,6 +36,7 @@ const monteCarloPi = {
   ],
   // 创建演示实例：初始化计数与落点缓冲，返回生命周期方法
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let rate = 300
@@ -65,8 +70,8 @@ const monteCarloPi = {
       frame(ts, dt) {
         const n = Math.max(1, Math.round(rate * Math.min(dt * 60, 2)))
         for (let i = 0; i < n; i += 1) {
-          const x = Math.random()
-          const y = Math.random()
+          const x = random()
+          const y = random()
           const hit = x * x + y * y <= 1
           if (hit) inside += 1
           total += 1
@@ -132,6 +137,7 @@ const monteCarloPi = {
       pointer() {},
       // 参数变更：更新每帧撒点速率 / 是否保留落点
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'rate') rate = v
         if (key === 'keep') { keep = v; if (!v) pts.length = 0 }
       },
@@ -146,8 +152,8 @@ const monteCarloPi = {
         }
         if (key === 'million') {
           for (let i = 0; i < 100000; i += 1) {
-            const x = Math.random()
-            const y = Math.random()
+            const x = random()
+            const y = random()
             if (x * x + y * y <= 1) inside += 1
             total += 1
           }

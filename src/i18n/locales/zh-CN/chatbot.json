@@ -199,7 +199,16 @@
     "table": "用表格展示最近 7 天的监测数据",
     "chart": "画一张温度趋势折线图",
     "list": "给我一份资源清单",
-    "task": "列一个任务列表并支持批量导出"
+    "task": "列一个任务列表并支持批量导出",
+    "refresh": "换一批"
+  },
+  "feedback": {
+    "title": "觉得哪里没帮助？",
+    "optWrong": "内容不准确",
+    "optUnrelated": "没解决我的问题",
+    "optIncomplete": "回答不完整",
+    "optOther": "其它",
+    "close": "关闭反馈选项"
   },
   "thinking": {
     "donePrefix": "已完成思考 · 用时 ",

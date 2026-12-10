@@ -210,6 +210,43 @@
   background: var(--c-card, #fff);
 }
 
+/* 案例 5：时间切片 —— 小球由 CSS 动画驱动，同步排序期间浏览器主线程被占，动画自然停顿 */
+.perf-slice__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin: 14px 0;
+}
+
+.perf-slice__track {
+  position: relative;
+  height: 28px;
+  margin: 8px 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--c-bg-soft, #f5f7fa);
+}
+
+.perf-slice__ball {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #1677ff;
+  animation: perf-slice-move 1.6s linear infinite;
+}
+
+.perf-slice__track.is-jank .perf-slice__ball {
+  background: #ff4d4f;
+}
+
+@keyframes perf-slice-move {
+  from { left: 0; }
+  to { left: calc(100% - 20px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .perf-lab__grid > *,
   .perf-lab__cols > * { animation: none !important; }

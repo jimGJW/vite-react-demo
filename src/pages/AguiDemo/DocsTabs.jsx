@@ -8,6 +8,7 @@
 import { useMemo } from 'react'
 import { Alert, Table, Tabs, Tag, Typography } from 'antd'
 import { CodeBlock } from '@/features/agent-ui/frontend/views/CodeBlock.jsx'
+import { UpgradeTab } from '@/features/agent-ui/frontend/views/UpgradeTab.jsx'
 import { AGUI_EVENT_GROUPS } from '@/features/agent-ui/frontend/protocol/aguiEvents.js'
 import { useCatalog } from '@/features/agent-ui/frontend/hooks/useCatalog.js'
 import { useI18n } from '@i18n/index.js'
@@ -704,8 +705,8 @@ async function runReal(ticket) {
 /**
  * AG-UI 文档页签组。
  * 官网详解已提升为页面上的独立模块（见 AguiDemo/index.jsx 的「官网详解」Card），
- * 不再作为页签藏在文档区里；此处只保留八份操作型文档。
- * @returns {JSX.Element} 八页签
+ * 不再作为页签藏在文档区里；此处保留八份操作型文档 + 一份「体验升级」（页尾）。
+ * @returns {JSX.Element} 九页签
  */
 export default function AguiDocs() {
   const { t } = useI18n()
@@ -721,6 +722,7 @@ export default function AguiDocs() {
         { key: 'cases', label: t('agentUi.agui.tabCases'), children: <CasesTab /> },
         { key: 'reuse', label: t('agentUi.agui.tabReuse'), children: <ReuseTab /> },
         { key: 'compose', label: t('agentUi.agui.tabCompose'), children: <ComposeTab /> },
+        { key: 'upgrade', label: '体验升级', children: <UpgradeTab /> },
       ]}
     />
   )

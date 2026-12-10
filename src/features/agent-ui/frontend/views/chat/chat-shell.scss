@@ -627,6 +627,63 @@
     color: var(--c-success, #52c41a);
     opacity: 1;
   }
+
+  &.is-active {
+    color: var(--c-primary, #1677ff);
+    opacity: 1;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.35;
+  }
+}
+
+/* 消息级操作条：跟一轮回答绑定，默认半透明、悬停整条浮现（真实产品的克制口径） */
+.msg-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 4px;
+  opacity: 0.55;
+  transition: opacity 0.16s ease;
+
+  &:hover,
+  &:focus-within {
+    opacity: 1;
+  }
+
+  &__edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__input {
+    width: 220px;
+    max-width: 55vw;
+    padding: 3px 8px;
+    border: 1px solid var(--c-border, #d9d9d9);
+    border-radius: 6px;
+    background: var(--c-bg, #fff);
+    color: var(--c-text, #000000d9);
+    font-size: 0.76rem;
+  }
+
+  &__ok {
+    padding: 3px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--c-primary, #1677ff);
+    color: #fff;
+    font-size: 0.72rem;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
 }
 
 /* ——— 结构化正文：把一长串答案拆成能扫读的版式 ———
@@ -795,6 +852,24 @@
     &.is-done {
       color: var(--c-success, #52c41a);
     }
+
+    &.is-error {
+      color: var(--c-error, #ff4d4f);
+    }
+  }
+
+  &.is-error {
+    border-color: var(--c-error, #ff4d4f);
+  }
+
+  &__offline {
+    margin: 2px 0 6px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: var(--c-warning-soft, #fffbe6);
+    color: var(--c-warning-text, #92400e);
+    font-size: 0.7rem;
+    line-height: 1.5;
   }
 
   &__summary {
@@ -838,6 +913,80 @@
     line-height: 1.6;
     white-space: pre-wrap;
     word-break: break-word;
+  }
+}
+
+/* ——— 工具结果可视化：把工具真实返回渲染成结构化卡片 ——— */
+.chat-toolvis {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  &__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 6px 10px;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  &__label {
+    color: var(--c-text-3, #00000073);
+    font-size: 0.66rem;
+  }
+
+  &__value {
+    color: var(--c-text-1, #000000e0);
+    font-size: 0.82rem;
+    font-weight: 600;
+    word-break: break-word;
+
+    &.is-up { color: var(--c-danger, #ff4d4f); }
+    &.is-down { color: var(--c-success, #52c41a); }
+  }
+
+  &__imagewrap {
+    position: relative;
+    align-self: flex-start;
+    line-height: 0;
+  }
+
+  &__image {
+    display: block;
+    max-width: 220px;
+    max-height: 220px;
+    padding: 6px;
+    border-radius: 8px;
+    border: 1px solid var(--c-border-soft, #eceef2);
+    background: var(--c-card, #fff);
+  }
+
+  &__download {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    background: var(--c-card, #fff);
+  }
+
+  &__hint {
+    color: var(--c-text-3, #00000073);
+    font-size: 0.64rem;
+  }
+
+  /* 天气温度做主视觉，其他字段退居网格 */
+  &--weather &__field:first-child &__value {
+    font-size: 1.35rem;
+    color: var(--c-primary, #1677ff);
+  }
+
+  /* 汇率换算行强调 */
+  &--exchange &__field:last-child &__value {
+    color: var(--c-accent, #722ed1);
   }
 }
 
@@ -944,6 +1093,256 @@
 
   .chat-bubble__col {
     max-width: 88%;
+  }
+}
+
+/* ——— 常用工具快捷面板：面向普通用户的「能问什么」清单 ——— */
+.quicktools {
+  width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__head { flex: 0 0 auto; }
+
+  &__tabs {
+    align-self: flex-start;
+    font-size: 0.72rem;
+  }
+
+  &__loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 18px 0;
+    justify-content: center;
+  }
+
+  &__list {
+    max-height: 320px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-right: 2px;
+
+    /* 细滚动条可见（不 hide），与项目滚动约定一致 */
+    &::-webkit-scrollbar { width: 6px; }
+    &::-webkit-scrollbar-thumb {
+      background: var(--c-border, #d9d9d9);
+      border-radius: 3px;
+    }
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 8px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+
+    &:hover:not(:disabled) {
+      background: var(--c-primary-soft, rgba(22, 119, 255, 0.06));
+      border-color: var(--c-primary-ring, rgba(22, 119, 255, 0.12));
+    }
+
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+
+  &__item-icon {
+    flex: 0 0 auto;
+    color: var(--c-warning, #faad14);
+    font-size: 0.8rem;
+  }
+
+  &__item-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  &__item-name {
+    color: var(--c-text-1, #000000e0);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  &__item-demo {
+    color: var(--c-text-3, #00000073);
+    font-size: 0.7rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__item-tag { flex: 0 0 auto; }
+
+  &__foot {
+    padding-top: 4px;
+    border-top: 1px dashed var(--c-border-soft, #eceef2);
+    font-size: 0.66rem;
+  }
+}
+
+/* 纪要入口：空会话只是「内容少」，不是「不能用」——降低视觉权重但保持可点 */
+.digest-entry {
+  &.is-empty {
+    opacity: 0.45;
+  }
+}
+
+/* ——— 会话纪要预览：等宽排版，便于整段复制 ——— */
+.digest-preview {
+  max-height: 460px;
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: 8px;
+  border: 1px solid var(--c-border-soft, #eceef2);
+  background: var(--c-bg-soft, #f6f7f9);
+  color: var(--c-text-1, #000000e0);
+  font-size: 0.78rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+
+  &::-webkit-scrollbar { width: 6px; }
+  &::-webkit-scrollbar-thumb {
+    background: var(--c-border, #d9d9d9);
+    border-radius: 3px;
+  }
+}
+
+/* 场景预设：页头图标点开的问句清单（带入输入框，不直接发） */
+.scenario-presets {
+  width: 280px;
+  max-width: 80vw;
+
+  &__tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  &__tab {
+    padding: 3px 9px;
+    border: 1px solid var(--c-border-soft, #eceef2);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--c-text-2, #000000a6);
+    font-size: 0.72rem;
+    cursor: pointer;
+
+    &.is-active {
+      border-color: var(--c-primary, #1677ff);
+      color: var(--c-primary, #1677ff);
+      background: var(--c-primary-bg, #e6f4ff);
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 260px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--c-bg-soft, #f6f7f9);
+      outline: none;
+    }
+  }
+
+  &__label {
+    color: var(--c-text-1, #000000e6);
+    font-size: 0.78rem;
+  }
+
+  &__hint {
+    color: var(--c-text-3, #00000073);
+    font-size: 0.68rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* 命令面板：Cmd/Ctrl+Shift+K 唤起的快捷操作清单 */
+.cmd-palette {
+  &__input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--c-border-soft, #eceef2);
+    color: var(--c-text-3, #00000073);
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 320px;
+    margin-top: 8px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--c-text-1, #000000e6);
+    text-align: left;
+    cursor: pointer;
+
+    &.is-active,
+    &:hover {
+      background: var(--c-primary-bg, #e6f4ff);
+    }
+  }
+
+  &__icon {
+    flex: none;
+    color: var(--c-primary, #1677ff);
+  }
+
+  &__label {
+    font-size: 0.82rem;
+  }
+
+  &__hint {
+    margin-left: auto;
+    color: var(--c-text-3, #00000073);
+    font-size: 0.7rem;
   }
 }
 

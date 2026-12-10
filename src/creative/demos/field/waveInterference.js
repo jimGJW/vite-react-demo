@@ -8,6 +8,9 @@
 import { TAU, clamp, rand } from '../../utils/math.js'
 import { makeFieldBuffer } from '../../utils/canvas.js'
 import { hsl2rgb, makeRgbLut } from '../../utils/color.js'
+import { applySeed } from '../../utils/random.js'
+
+let demoSeed = 1755
 
 const waveInterference = {
   id: 'wave-interference',
@@ -16,6 +19,7 @@ const waveInterference = {
   desc: '两个波源同时振动，波谷遇波谷会加强、波峰遇波谷会抵消 —— 双缝实验里那排明暗条纹就是这个式子。这里每个点源贡献 `sin(k·r − ωt)/√r`，把所有源的贡献加起来再映射成颜色：亮的是相长，暗的是相消，条纹是从公式里自己长出来的。',
   bg: '#03040c',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'sources', label: '波源数', min: 1, max: 8, step: 1, value: 2 },
     { key: 'wavelength', label: '波长', min: 14, max: 90, step: 2, value: 34 },
     { key: 'speed', label: '频率', min: 0.4, max: 6, step: 0.2, value: 2.2 },
@@ -30,6 +34,7 @@ const waveInterference = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     const buf = makeFieldBuffer(4)
     let w = 800
     let h = 360
@@ -129,6 +134,7 @@ const waveInterference = {
       },
       /** 更新运行参数：波源数、波长、频率 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'sources') nSources = v
         if (key === 'wavelength') wavelength = v
         if (key === 'speed') speed = v

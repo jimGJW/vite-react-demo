@@ -217,6 +217,20 @@
     gap: 6px;
     margin-top: 2px;
   }
+
+  /* 可见回执兜底：后端只回数据层回执、界面没有可见变化时补的一条回执 */
+  &__receipt {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    background: var(--c-fill-weak, #fafafa);
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
 }
 
 /* ——— 历史记录抽屉：一轮问答的上下对照（A2UI 与 AG-UI 共用一套类名） ——— */

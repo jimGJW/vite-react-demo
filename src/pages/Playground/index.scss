@@ -66,7 +66,7 @@
     }
   }
 
-  /* 手风琴分组卡片：82 个条目平铺会滚到天边，折起来左栏高度才稳。
+  /* 手风琴分组卡片：88 个条目平铺会滚到天边，折起来左栏高度才稳。
      同一时刻只展开一张（React 侧用 openGroup 保证），收起时走 `hidden` 而不是不渲染 ——
      `[data-pg="demo"]` 必须始终是全集，探针拿它当结构断言。 */
   .pg-acc {
@@ -404,6 +404,112 @@
     color: var(--c-primary);
     border-color: var(--c-primary-ring);
     background: var(--c-primary-softer);
+  }
+
+  .pg-btn--ghost {
+    border-style: dashed;
+    color: var(--c-text-2);
+    background: transparent;
+  }
+
+  /* 作品台提示：贴画布右下角，不进 React 渲染循环之外的地方 */
+  .pg-toast {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    color: #e8f7ff;
+    background: rgba(6, 10, 20, 0.72);
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+  }
+
+  /* 预设条：条目多了换行，不搞横向滚动（flex 子项横向滚动容易踩 min-width 坑） */
+  .pg-presets {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    min-width: 0;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border: 1px dashed var(--c-border);
+    border-radius: 10px;
+    background: var(--c-bg-soft);
+
+    &__title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--c-text-2);
+    }
+
+    &__empty {
+      font-size: 11.5px;
+      color: var(--c-text-3);
+    }
+  }
+
+  .pg-preset {
+    display: inline-flex;
+    align-items: stretch;
+    min-width: 0;
+    border: 1px solid var(--c-border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--c-card);
+    transition: border-color 0.15s, background 0.15s;
+
+    &:hover {
+      border-color: var(--c-primary);
+      background: var(--c-primary-soft);
+    }
+
+    &__load {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+      min-width: 0;
+      border: 0;
+      padding: 4px 8px;
+      background: transparent;
+      color: var(--c-text-1);
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+
+      b {
+        max-width: 150px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 11.5px;
+      }
+
+      em {
+        font-style: normal;
+        font-size: 10px;
+        color: var(--c-text-3);
+      }
+    }
+
+    &__del {
+      border: 0;
+      border-left: 1px solid var(--c-border-soft);
+      padding: 0 9px;
+      background: transparent;
+      color: var(--c-text-3);
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+
+      &:hover {
+        color: #e5484d;
+        background: var(--c-primary-softer);
+      }
+    }
   }
 
   .pg-desc {

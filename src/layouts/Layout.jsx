@@ -52,16 +52,27 @@ import { LEGACY_MANIFEST } from '../lib/legacy/manifest.js'
 import { titleOf } from '../lib/legacy/projectCode.js'
 import { LEGACY_HUB_ITEMS } from '../lib/legacy/hub.js'
 import { getPageMeta } from '../lib/pageMeta.js'
-import { SCREEN_ENABLED } from '../bigscreen/config.js'
 import './Layout.scss'
 
 const { Text } = Typography
 
-/* —— 分组 key 与语言无关（localStorage 迁移逻辑复用），单独抽出 —— */
+/* 页脚年份在模块加载时算一次：渲染期读时钟违反 react-hooks 纯度规则，
+   且 SSR 与 CSR 若跨年会输出不同文案（与 releases.js 的 NOW_MS 同口径）。 */
+const FOOTER_YEAR = new Date().getFullYear()
+
+/* —— 分组 key 与语言无关（localStorage 迁移逻辑复用），单独抽出 ——
+   ⚠ 这里只放「顶层分组」：group-agentlab 下的 split / docs 是二级子菜单，
+     它们若混进来会被手风琴当成同级分组，点三级条目时把父级收掉（二级/三级冲突）。 */
 const NAV_GROUP_KEYS = [
-  'group-ai', 'group-agentlab', 'group-agentlab-docs', 'group-agentlab-split', 'group-agentscope', 'group-learn', 'group-zhen', 'group-toolbox',
+  'group-ai', 'group-agentlab', 'group-agentscope', 'group-learn', 'group-zhen', 'group-toolbox',
   'group-compare', 'group-case', 'group-creative', 'group-databoards', 'group-dataviz', 'group-micro', 'group-legacy',
 ]
+
+/* 二级子分组 → 所属顶层分组：切换顶层分组时一并清掉，避免下次回来时子菜单「自己开着」 */
+const NESTED_GROUP_PARENT = {
+  'group-agentlab-split': 'group-agentlab',
+  'group-agentlab-docs': 'group-agentlab',
+}
 
 /* —— 存量项目侧栏：五个模块作为菜单项，不再逐个列项目 / 不再铺页内 tabbar ——
    ⚠ 12/01 用户要求「不要那么多 menu」：原来家族 + 47 个项目名铺成二级菜单；
@@ -92,14 +103,17 @@ function buildNavItems(t) {
     },
     {
       /* AI Agent 实验场：三个演示页 + 一份可展开的「协议文档」子菜单（排在「智学馆」下面）。
-         ① 演示页与文档不再平铺 —— 六条文档链接收进子菜单，一级只留三个入口；
-         ② 通用 AI 指南仍留在「智学馆」的 /ai-guide，这里只放 AG-UI / A2UI 专属六份，
+         ① 演示页与文档不再平铺 —— 九条文档链接收进子菜单，一级只留三个入口；
+         ② 通用 AI 指南仍留在「智学馆」的 /ai-guide，这里只放 AG-UI / A2UI 专属九份，
             两组职责分开，不再两边重复同一个入口。
          文档项的 key 带 ?doc=xxx —— 点进去直接落到 /ai-guide 的对应那一份。 */
       key: 'group-agentlab', icon: <ColorIcon name="NodeIndex" />, label: t('nav.groupAgentLab'),
       children: [
         { key: '/ag-ui', icon: <ColorIcon name="Api" />, label: t('nav.agui') },
         { key: '/ag-ui-cases', icon: <ColorIcon name="Message" />, label: 'AG-UI 案例对话' },
+        /* 企业场景工作台：知识库 / 问数 / 工作流 / 运行记录，label 中文直给不新增 i18n 键。
+           与 AG-UI 案例同层：点「据此提问」回到上面的案例页，共享 ask 问句闭环。 */
+        { key: '/ai-workspace', icon: <ColorIcon name="Appstore" />, label: 'AI 工作台' },
         { key: '/a2ui', icon: <ColorIcon name="Interaction" />, label: t('nav.a2ui') },
         { key: '/a2ui-cases', icon: <ColorIcon name="Message" />, label: 'A2UI 案例对话' },
         { key: '/agent-lab', icon: <ColorIcon name="Aim" />, label: t('nav.agentLab') },
@@ -133,6 +147,9 @@ function buildNavItems(t) {
             { key: '/ai-guide?doc=agentuisessioncase', label: t('nav.docAgentUiSessionCase') },
             { key: '/ai-guide?doc=agentuicompare', label: t('nav.docAgentUiCompare') },
             { key: '/ai-guide?doc=agentuifilemap', label: '文件地图' },
+            { key: '/ai-guide?doc=aiworkspace', label: 'AI 工作台学习手册' },
+            { key: '/ai-guide?doc=crawlerguard', label: '内容防抓取手册' },
+            { key: '/ai-guide?doc=proj-root-readme', label: '项目文档总览' },
           ],
         },
       ],
@@ -285,15 +302,6 @@ function buildNavItems(t) {
         { key: '/timeline', icon: <ColorIcon name="FieldTime" />, label: t('nav.timeline') },
       ],
     },
-    /* 数据可视化大屏展厅：仅「大屏模式」启动才显示分组（开关见 bigscreen/config.js）。
-       30 款大屏已全部改为 React 组件（30/30），进入后按卡片等比预览，无 iframe 残留 */
-    ...(SCREEN_ENABLED ? [{
-      key: 'group-dataviz', icon: <ColorIcon name="Desktop" />, label: '数据大屏',
-      children: [
-        { key: '/data-viz-gallery', icon: <ColorIcon name="Appstore" />, label: '大屏展厅' },
-        { key: '/data-viz-editor', icon: <ColorIcon name="Code" />, label: '大屏编辑器' },
-      ],
-    }] : []),
     {
       /* 子应用固定入口：启动 npm run dev:all 后，点这两项直达独立宿主页，
          进入即自动加载对应子应用；加载后子应用自身的功能菜单会动态追加到侧边栏 */
@@ -400,11 +408,28 @@ function decorateMenuItems(items, selected) {
 }
 
 /**
- * 侧栏手风琴：一次只展开一个分组。
- * antd onOpenChange 回传的是「当前全部展开 key」，点击新分组时旧 key 仍在数组里，
- * 取最后一个即本次点击的分组；传空数组表示手动全部收起。
+ * 侧栏手风琴收口：顶层分组（NAV_GROUP_KEYS）一次只保留一个，二级子分组跟随其所属顶层分组。
+ *
+ * 旧实现「取最后一个 key」有一个回归：antd 的 onOpenChange 全量回传所有展开 key
+ * （含嵌套子分组的父级链），取末位会把嵌套分组的父级收掉 —— 内层菜单永远展不开、
+ * 菜单定位器对深层条目也静默失败。这里改为按「顶层分组 key」收口：
+ * 顶层只留 primary（本次点击/自动展开的那一个）；二级子分组只保留其父级仍在的，
+ * 其余随顶层分组一起清掉，避免切换分组后子菜单残留。
+ *
+ * @param {string[]} keys 全量展开 key
+ * @param {string} [primaryTop] 期望保留的顶层分组；不传时保留 keys 里最后一个顶层分组
  */
-const onlyLastOpenKey = (keys) => (Array.isArray(keys) && keys.length ? [keys[keys.length - 1]] : [])
+const accordionKeys = (keys, primaryTop) => {
+  if (!Array.isArray(keys)) return []
+  const topKeys = keys.filter((k) => NAV_GROUP_KEYS.includes(k))
+  if (!topKeys.length) return keys
+  const keep = primaryTop && topKeys.includes(primaryTop) ? primaryTop : topKeys[topKeys.length - 1]
+  return keys.filter((k) => {
+    if (NAV_GROUP_KEYS.includes(k)) return k === keep
+    const parent = NESTED_GROUP_PARENT[k]
+    return !parent || parent === keep
+  })
+}
 
 /* 默认只展开第一个分组（AI），其余入口点一下即展开 —— 与「每次只能打开一个」一致 */
 const DEFAULT_OPEN_KEYS = [NAV_GROUP_KEYS[0]]
@@ -441,7 +466,7 @@ function readLayout() {
       ...DEFAULT,
       ...parsed,
       /* 老用户 localStorage 里可能是「全展开」，读入时收敛为单个分组 */
-      openKeys: onlyLastOpenKey([...new Set([...(parsed.openKeys?.length ? parsed.openKeys : DEFAULT_OPEN_KEYS), ...fresh])]),
+      openKeys: accordionKeys([...new Set([...(parsed.openKeys?.length ? parsed.openKeys : DEFAULT_OPEN_KEYS), ...fresh])]),
     }
   } catch { return DEFAULT }
 }
@@ -621,8 +646,16 @@ export default function Layout() {
     gotoMenuKey(key)
   }, [recordRecent, gotoMenuKey])
 
-  // 手风琴：展开新分组时自动收起旧分组；再次点击当前分组则收起
-  const onMenuOpenChange = useCallback((keys) => setOpenKeys(onlyLastOpenKey(keys)), [])
+  // 手风琴：展开新分组时收起其它顶层分组；嵌套子分组可自由叠加；再次点击当前分组则收起
+  const onMenuOpenChange = useCallback(
+    (keys) => {
+      const next = Array.isArray(keys) ? keys : []
+      /* antd 全量回传展开 key，找出本次新增的（即刚点开的），以其顶层分组为保留对象 */
+      const added = next.filter((k) => !openKeys.includes(k))
+      setOpenKeys(accordionKeys(next, added[added.length - 1]))
+    },
+    [openKeys],
+  )
 
   /* —— 顶栏「统一菜单」浮层：数据驱动的分区面板（配置抽自 headerPanel.js）。
         后续要加别的模块链接，只需往 actions 的 items 追加一项，或新增一个 list
@@ -804,8 +837,9 @@ export default function Layout() {
     if (isFiltering) {
       return [...new Set([...collectGroupKeys(navItems), ...collectGroupKeys(microMenuItems)])]
     }
-    /* 当前页所在分组优先展开，并收起其它分组：整个侧栏始终只有一个展开项 */
-    return onlyLastOpenKey([...openKeys, ...microAutoOpenKeys, ...legacyAutoOpenKeys])
+    /* 当前页所在分组优先展开，并收起其它顶层分组；嵌套子分组原样保留 */
+    const merged = [...openKeys, ...microAutoOpenKeys, ...legacyAutoOpenKeys]
+    return accordionKeys(merged, legacyAutoOpenKeys[0] ?? microAutoOpenKeys[0])
   }, [openKeys, microAutoOpenKeys, legacyAutoOpenKeys, isFiltering, navItems, microMenuItems])
 
   // 注入时间段下标 icon 并按选中批次高亮的菜单项（仅 antd Menu 使用），末尾拼接子应用动态菜单
@@ -1065,7 +1099,7 @@ export default function Layout() {
             </PageTransition>
             <footer className="app-footer">
               <Text type="secondary" style={{ fontSize: '0.8rem' }}>
-                {t('shell.footer', { year: new Date().getFullYear() })}
+                {t('shell.footer', { year: FOOTER_YEAR })}
               </Text>
             </footer>
           </main>

@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { DEMOS, DEMO_GROUPS } from '@/creative/index.js'
+import {
+  downloadPng, indexOfDemo, loadPresets, normalizeValues,
+  randomValues, readSnapshot, removePreset, savePreset, shareUrl,
+} from '@/creative/utils/studio.js'
 import './index.scss'
 
 /**
  * 创意 Playground（React 主应用版）
  *
- * 82 个 demo 的实现在 `src/creative/` —— 按分组成目录、一个 demo 一个文件，
+ * 88 个 demo 的实现在 `src/creative/` —— 按分组成目录、一个 demo 一个文件，
  * 纯 canvas、零框架依赖。
  * 本页只负责四件事：选 demo、挂 canvas、跑 rAF、把控件事件转发进去。
  * Vue / Angular 两份薄壳（micro-apps 下的 Playground.vue / playground-view.ts）结构与本页一一对应，
@@ -17,7 +21,7 @@ import './index.scss'
  *  3. HUD（FPS / 指针坐标）走 `data-live` 直写 DOM，不进 React 渲染循环。
  *
  * 左栏是**手风琴**：7 张分组卡片，同一时刻只展开一张（默认展开当前 demo 所在的那组）。
- * 82 条 demo 平铺会滚到天边，折叠后左栏高度基本恒定。注意收起用的是 `hidden` 而不是不渲染 ——
+ * 88 条 demo 平铺会滚到天边，折叠后左栏高度基本恒定。注意收起用的是 `hidden` 而不是不渲染 ——
  * `[data-pg="demo"]` 必须始终是全集且顺序等于 `DEMOS` 下标，探针拿这个当结构断言。
  *
  * `data-pg="*"` 是**跨三端统一的探针选择器**（三份薄壳的 DOM 结构、类名、属性完全一致），
@@ -36,20 +40,28 @@ import { defaultsFor, GROUP_OF, pad2 } from './components/playgroundUtils.js'
  * @returns {JSX.Element} 创意 Playground 整页
  */
 export default function Playground() {
-  const [active, setActive] = useState(0)
-  /* nonce 只用来强制重建实例（「重开」按钮），值本身没有含义 */
+  /* 首屏先看 URL 里有没有分享快照。读操作放 useState 初始化函数里：SSR 侧无 window，
+     返回 null，与客户端首帧一致；也不会在 effect 里 setState（hooks v7 规则）。 */
+  const [boot] = useState(() => readSnapshot(DEMOS))
+  const [active, setActive] = useState(() => (boot ? boot.index : 0))
+  /* nonce 只用来强制重建实例（「重开」/「随机」/「载入预设」都走这条路） */
   const [nonce, setNonce] = useState(0)
   const [paused, setPaused] = useState(false)
   /* 展开的组序号；-1 = 全部收起（手风琴允许「只看目录」） */
-  const [openGroup, setOpenGroup] = useState(0)
+  const [openGroup, setOpenGroup] = useState(() => (boot ? GROUP_OF[boot.index] : 0))
   /* values 仅驱动控件显示；demo 内部状态由 setParam 命令式维护，不回流 React */
-  const [values, setValues] = useState(() => defaultsFor(0))
+  const [values, setValues] = useState(() => (boot ? boot.values : defaultsFor(0)))
+  const [presets, setPresets] = useState(() => loadPresets())
+  const [toast, setToast] = useState('')
 
   const canvasRef = useRef(null)
   const hudRef = useRef(null)
   const ptrRef = useRef(null)
   const instRef = useRef(null)
   const pausedRef = useRef(false)
+  /* 待灌进新实例的参数：只有「恢复快照」才非空；切 demo 走默认值（见 pick） */
+  const initialRef = useRef(boot ? boot.values : null)
+  const toastTimer = useRef(0)
 
   const demo = DEMOS[active]
 
@@ -76,8 +88,11 @@ export default function Playground() {
     }
     fit()
 
-    /* 实例建好后再灌一遍声明里的默认值，保证「切 demo → 立刻可用」 */
-    for (const p of demo.params) inst.setParam(p.key, p.value)
+    /* 实例建好后灌参数：普通切换走声明默认值，恢复快照 / 预设走 initialRef。
+       initialRef 只在这里消费一次，避免后续拖滑块时误把旧值重新灌回去。 */
+    const initial = initialRef.current
+    initialRef.current = null
+    for (const p of demo.params) inst.setParam(p.key, (initial?.[p.key] ?? p.value))
 
     const ro = new ResizeObserver(fit)
     ro.observe(el)
@@ -141,6 +156,7 @@ export default function Playground() {
 
   // 选中某个 demo：切换当前项、展开它所属的分组、重置参数默认值并解除暂停
   const pick = useCallback((index) => {
+    initialRef.current = null   // 手动切换 → 用声明默认值，不继承上一次恢复的快照
     setActive(index)
     /* 选中的 demo 可能不在当前展开的那组里（比如探针直接按 index 点），顺手把它的组打开 */
     setOpenGroup(GROUP_OF[index])
@@ -159,6 +175,70 @@ export default function Playground() {
     pausedRef.current = !pausedRef.current
     setPaused(pausedRef.current)
   }, [])
+
+  useEffect(() => () => window.clearTimeout(toastTimer.current), [])
+
+  const notify = useCallback((msg) => {
+    setToast(msg)
+    window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => setToast(''), 2200)
+  }, [])
+
+  /** 恢复一组参数：先夹回合法范围，再强制重建实例（index 不变时靠 nonce 触发） */
+  const applyValues = useCallback((index, next) => {
+    const target = DEMOS[index]
+    if (!target) return
+    const vals = normalizeValues(target, next)
+    initialRef.current = vals
+    setActive(index)
+    setOpenGroup(GROUP_OF[index])
+    setValues(vals)
+    setNonce((n) => n + 1)
+    setPaused(false)
+    pausedRef.current = false
+  }, [])
+
+  const onShuffle = useCallback(() => {
+    applyValues(active, randomValues(demo))
+    notify('已随机一组新参数')
+  }, [active, demo, applyValues, notify])
+
+  const onShare = useCallback(async () => {
+    const url = shareUrl(DEMOS, active, values)
+    window.history.replaceState(null, '', url)
+    try {
+      await navigator.clipboard.writeText(url)
+      notify('链接已复制，打开即可还原画面')
+    } catch {
+      /* 非 HTTPS / 无剪贴板权限时，地址栏已经是完整链接 */
+      notify('链接已写入地址栏，可直接复制')
+    }
+  }, [active, values, notify])
+
+  const onExport = useCallback(() => {
+    const ok = downloadPng(canvasRef.current, demo.bg, `${demo.id}.png`)
+    notify(ok ? 'PNG 已导出' : '导出失败：画布尚未就绪')
+  }, [demo, notify])
+
+  const onSavePreset = useCallback(() => {
+    setPresets(savePreset(DEMOS, active, values, demo.title))
+    notify('已收藏当前构图')
+  }, [active, values, demo, notify])
+
+  const onLoadPreset = useCallback((preset) => {
+    const index = indexOfDemo(DEMOS, preset.demoId)
+    if (index < 0) {
+      notify('这个预设对应的 demo 已不存在')
+      return
+    }
+    applyValues(index, preset.values)
+    notify(`已载入「${preset.label}」`)
+  }, [applyValues, notify])
+
+  const onDeletePreset = useCallback((id) => {
+    setPresets(removePreset(id))
+    notify('已删除预设')
+  }, [notify])
 
   return (
     <div className="playground">
@@ -242,6 +322,15 @@ export default function Playground() {
             >
               重开
             </button>
+            <button type="button" className="pg-btn" data-pg="shuffle" onClick={onShuffle}>
+              随机构图
+            </button>
+            <button type="button" className="pg-btn" data-pg="share" onClick={onShare}>
+              分享链接
+            </button>
+            <button type="button" className="pg-btn" data-pg="export" onClick={onExport}>
+              导出 PNG
+            </button>
           </div>
 
           <div className="pg-canvas-wrap" style={{ background: demo.bg }}>
@@ -259,6 +348,7 @@ export default function Playground() {
               <span><i>指针</i><b data-live="ptr" data-pg="ptr">—</b></span>
             </div>
             {paused && <span className="pg-paused">已暂停</span>}
+            {toast && <span className="pg-toast" data-pg="toast" role="status">{toast}</span>}
           </div>
 
           <div className="pg-controls">
@@ -289,6 +379,34 @@ export default function Playground() {
               >
                 {a.label}
               </button>
+            ))}
+          </div>
+
+          {/* 作品台：本机收藏的参数组合，点一下就还原当时的构图 */}
+          <div className="pg-presets">
+            <span className="pg-presets__title">作品台</span>
+            <button type="button" className="pg-btn pg-btn--ghost" data-pg="preset-save" onClick={onSavePreset}>
+              收藏当前
+            </button>
+            {presets.length === 0 && (
+              <span className="pg-presets__empty">还没有收藏，调好参数后点「收藏当前」</span>
+            )}
+            {presets.map((preset) => (
+              <span className="pg-preset" key={preset.id} data-pg="preset-item" data-preset-id={preset.id}>
+                <button type="button" className="pg-preset__load" onClick={() => onLoadPreset(preset)} title={preset.label}>
+                  <b>{preset.label}</b>
+                  <em>{preset.demoId}</em>
+                </button>
+                <button
+                  type="button"
+                  className="pg-preset__del"
+                  data-pg="preset-del"
+                  aria-label="删除预设"
+                  onClick={() => onDeletePreset(preset.id)}
+                >
+                  ×
+                </button>
+              </span>
             ))}
           </div>
 

@@ -95,29 +95,33 @@ export function ChangelogDrawer() {
 
               {/* 自绘时间轴轨道：比 antd Timeline 更省横向空间，长描述可读 */}
               <div className="cl-changes">
-                {r.changes.map((c, i) => (
-                  <div className="cl-change-row" key={`${c.route || 'change'}-${i}`}>
-                    <div className="cl-change-rail" aria-hidden="true">
-                      <span className="cl-change-dot" />
-                      <span
-                        className="cl-change-time"
-                        title={t('changelog.changedAt', { date: c.changedAt })}
-                      >
-                        {shortDate(c.changedAt)}
-                      </span>
-                    </div>
-                    <div className="changelog-change">
-                      <div className="changelog-change__title">
-                        <span className="changelog-change__name">{pickText(c.title, lang)}</span>
-                        {typeof c.route === 'string' && c.route.startsWith('/') && (
-                          <PeriodTag route={c.route} showLabel={false} as="inline" />
-                        )}
+                {r.changes.map((c, i) => {
+                  /* 同一条改动的轨道 title 与卡片时间用同一份文案，翻译一次即可 */
+                  const changedAtText = t('changelog.changedAt', { date: c.changedAt })
+                  return (
+                    <div className="cl-change-row" key={`${c.route || 'change'}-${i}`}>
+                      <div className="cl-change-rail" aria-hidden="true">
+                        <span className="cl-change-dot" />
+                        <span
+                          className="cl-change-time"
+                          title={changedAtText}
+                        >
+                          {shortDate(c.changedAt)}
+                        </span>
                       </div>
-                      <div className="changelog-change__desc">{pickText(c.desc, lang)}</div>
-                      <div className="changelog-change__time">{t('changelog.changedAt', { date: c.changedAt })}</div>
+                      <div className="changelog-change">
+                        <div className="changelog-change__title">
+                          <span className="changelog-change__name">{pickText(c.title, lang)}</span>
+                          {typeof c.route === 'string' && c.route.startsWith('/') && (
+                            <PeriodTag route={c.route} showLabel={false} as="inline" />
+                          )}
+                        </div>
+                        <div className="changelog-change__desc">{pickText(c.desc, lang)}</div>
+                        <div className="changelog-change__time">{changedAtText}</div>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             </section>
           )

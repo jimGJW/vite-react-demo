@@ -199,7 +199,16 @@
     "table": "최근 7일 모니터링 데이터를 표로 표시",
     "chart": "온도 추세 선 그래프 그리기",
     "list": "리소스 목록을 주세요",
-    "task": "작업 목록을 나열하고 일괄 내보내기 지원"
+    "task": "작업 목록을 나열하고 일괄 내보내기 지원",
+    "refresh": "다른 추천 보기"
+  },
+  "feedback": {
+    "title": "어느 부분이 도움이 되지 않았나요?",
+    "optWrong": "내용이 부정확해요",
+    "optUnrelated": "문제가 해결되지 않았어요",
+    "optIncomplete": "답변이 불완전해요",
+    "optOther": "기타",
+    "close": "피드백 옵션 닫기"
   },
   "thinking": {
     "donePrefix": "Thought for ",

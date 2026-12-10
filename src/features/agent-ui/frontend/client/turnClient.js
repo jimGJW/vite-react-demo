@@ -49,9 +49,10 @@ export function createTurnClient({ url = TURN_ENDPOINT, fetchImpl, headers = {},
   /**
    * 发一次请求（两个接口共用同一套错误翻译）。
    * @param {object} body 请求体
-   * @returns {Promise<{ok: boolean, status: number, data: object|null, error: string|null}>} 结果
+   * @param {AbortSignal} [externalSignal] 外部取消信号（「停止生成」按钮用；与超时信号叠加）
+   * @returns {Promise<{ok: boolean, status: number, data: object|null, error: string|null, aborted?: boolean}>} 结果
    */
-  async function post(body) {
+  async function post(body, externalSignal) {
     const base = { ok: false, status: 0, data: null, error: null }
     /* url 可以是函数：每次请求前解析一次（back-AI 在线走真端点，离线回退 mock://）。
        fetch 实现也按实际 url 再定：mock:// 用注入的模拟 fetch，真地址走原生 fetch。 */
@@ -62,7 +63,16 @@ export function createTurnClient({ url = TURN_ENDPOINT, fetchImpl, headers = {},
     if (!doFetch2) return { ...base, error: '当前环境没有 fetch' }
     { const _t = traceLine('F', `③ [前端·组装请求体] POST ${targetUrl}（真实请求体如下，只含 input+会话标识，不含业务数据，FE-01）`, body); if (_t) console.log(..._t) }
     const controller = typeof AbortController === 'function' ? new AbortController() : null
-    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null
+    let timedOut = false
+    let cancelled = false
+    /* 超时与「用户点停止」共用一个 controller：两个来源谁先到谁生效。
+       外部 signal 只是转发 abort 动作，不进请求体（FE-01：请求体只含用户意图与会话标识）。 */
+    const onExternalAbort = () => { cancelled = true; controller?.abort() }
+    if (externalSignal) {
+      if (externalSignal.aborted) onExternalAbort()
+      else externalSignal.addEventListener('abort', onExternalAbort, { once: true })
+    }
+    const timer = controller ? setTimeout(() => { timedOut = true; controller.abort() }, timeoutMs) : null
     let res
     try {
       { const _t = traceLine('F', `③↘ [前端·真正发起 POST] await doFetch(${targetUrl}, { method:'POST', body:JSON } ) —— POST 调用的真正起点就在这里`); if (_t) console.log(..._t) }
@@ -74,9 +84,16 @@ export function createTurnClient({ url = TURN_ENDPOINT, fetchImpl, headers = {},
       })
     } catch (err) {
       if (timer) clearTimeout(timer)
-      const aborted = err?.name === 'AbortError'
-      return { ...base, error: aborted ? `推理超时（${timeoutMs}ms）` : `推理请求失败：${err?.message || err}` }
+      if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort)
+      const isAbort = err?.name === 'AbortError'
+      return {
+        ...base,
+        aborted: cancelled || timedOut,
+        error: cancelled ? '已停止生成' : isAbort ? `推理超时（${timeoutMs}ms）` : `推理请求失败：${err?.message || err}`,
+      }
     }
+    if (timer) clearTimeout(timer)
+    if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort)
     if (timer) clearTimeout(timer)
     if (!res.ok) return { ...base, status: res.status, error: `推理接口 HTTP ${res.status}` }
     try {
@@ -96,7 +113,8 @@ export function createTurnClient({ url = TURN_ENDPOINT, fetchImpl, headers = {},
      * @returns {Promise<{ok, status, data, error}>} data 含 answer / frames / messages / caseId / layer
      */
     ask(request) {
-      return post({ ...request, output: 'turn' })
+      const { signal, ...body } = request || {}
+      return post({ ...body, output: 'turn' }, signal)
     },
     /**
      * 交互落定：把「哪个动作、用户填的值」送回服务端，拿续跑回执。
@@ -105,7 +123,8 @@ export function createTurnClient({ url = TURN_ENDPOINT, fetchImpl, headers = {},
      * @returns {Promise<{ok, status, data, error}>} data 含 frames / messages / source / action
      */
     resume(request) {
-      return post({ ...request, output: 'resume' })
+      const { signal, ...body } = request || {}
+      return post({ ...body, output: 'resume' }, signal)
     },
   }
 }

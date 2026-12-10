@@ -381,3 +381,11 @@
 | SH-02 | 注水键名是共同约定 | `shared/hydration.js` |
 | SH-03 | 依赖注入而非依赖导入 | `shared/runtime.js` |
 | SH-04 | 唯一允许跨进程边界的文件 | `shared/bootstrap.js` |
+
+---
+
+## 增量补记（2026-12-04）
+
+- **<mark>12/03</mark> · Vue 侧协议页**：Vue 子应用新增 <mark>`/ai/ag-ui`、`/ai/ag-ui-cases`、`/ai/a2ui`、`/ai/a2ui-cases` 四页</mark>（`/ai/chat` 为旧入口别名）。前端注意点同样适用：<mark>Vue 端数据本地内置是有意为之</mark>，不要把「本地数据」当成可以回流的业务逻辑。
+- **<mark>12/04</mark> · 聊天体验升级**：<mark>`UpgradeTab` 为 `/ag-ui`、`/a2ui`、`/chatbot` 共用</mark>；<mark>A2UI 案例对话补流式吸底跟随</mark>；<mark>推荐问三池按 id 去重</mark>。三条都是视图层约定，未新增 FE/BE/SH 编号。
+- 完整六项能力见 `docs/CHATBOT-FEATURES-REUSE.md`。

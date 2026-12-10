@@ -67,9 +67,9 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/jimGJW/vite-react-demo.git",
+    "url": "https://github.com/demo-owner/vite-react-demo.git",
     "directory": "packages/@myorg/vue-admin-shell",
-    "homepage": "https://gitee.com/jim_gjw/vite-react-demo"
+    "homepage": "https://gitee.com/demo-owner/vite-react-demo"
   },
   "publishConfig": {
     "access": "public"

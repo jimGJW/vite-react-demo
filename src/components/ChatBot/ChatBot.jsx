@@ -39,6 +39,7 @@ import Conversation from './Message.jsx'
 import HistoryList from './HistoryList.jsx'
 import useMessage from './useMessage.js'
 import { createMockApi } from './mockBackend.js'
+import { pickBatch as pickPoolBatch } from './recommendPool.js'
 import './ChatBot.scss'
 
 const { Text } = Typography
@@ -52,6 +53,12 @@ export default function ChatBot({
   perm,
   placeholder: placeholderProp,
   recommend,
+  /**
+   * 推荐问三池（移植自 hc-apm-mobile-old）：{ query: [], action: [], knowledge: [] }。
+   * 传入后欢迎页推荐问改为「三池轮换」—— 每批三类各取一条，配「换一批」按钮；
+   * 不传则回落到 recommend / 内置默认四条。
+   */
+  recommendPools,
   height = 640,
   className = '',
   /** 是否显示气泡下方工具栏（复制 / 重新生成 / 赞踩） */
@@ -182,7 +189,36 @@ export default function ChatBot({
     ],
     [t],
   )
-  const recommends = liveRecommend.length ? liveRecommend : showWelcome ? recommend ?? defaultRecommend : []
+
+  /* 推荐问三池轮换：每批三类各取一条，走完一轮后按池各自重开（见 recommendPool.js）。
+     池子以「全部文案拼接串」为指纹；文案变化时用 React 认可的
+     「渲染期调整派生 state」模式（对比上一指纹）重开轮换，不在 effect 里 setState。 */
+  const poolKey = recommendPools
+    ? [
+        ...(recommendPools.query ?? []),
+        ...(recommendPools.action ?? []),
+        ...(recommendPools.knowledge ?? []),
+      ].join('\n')
+    : ''
+  const [poolData, setPoolData] = useState(() => (recommendPools ? pickPoolBatch(recommendPools) : null))
+  const [prevPoolKey, setPrevPoolKey] = useState(poolKey)
+  if (prevPoolKey !== poolKey) {
+    setPrevPoolKey(poolKey)
+    setPoolData(recommendPools ? pickPoolBatch(recommendPools) : null)
+  }
+
+  // 换一批：带着已展示累积继续抽（三池都走完一轮后自动重开）
+  const refreshPoolBatch = useCallback(() => {
+    setPoolData((prev) => (recommendPools ? pickPoolBatch(recommendPools, prev?.shown, prev?.last) : null))
+  }, [recommendPools])
+
+  const recommends = liveRecommend.length
+    ? liveRecommend
+    : showWelcome && poolData
+      ? poolData.texts
+      : showWelcome
+        ? recommend ?? defaultRecommend
+        : []
 
   return (
     <ChatProvider value={ctxValue}>
@@ -256,7 +292,7 @@ export default function ChatBot({
             />
           ) : null}
 
-          {/* 推荐问题（裸行分隔列表） */}
+          {/* 推荐问题（裸行分隔列表；三池模式下带「换一批」） */}
           {recommends.length > 0 && (
             <div className="cb-recommend">
               {recommends.map((q, i) => (
@@ -273,6 +309,12 @@ export default function ChatBot({
                   </span>
                 </button>
               ))}
+              {showWelcome && poolData && (
+                <button type="button" className="cb-recommend__refresh" onClick={refreshPoolBatch}>
+                  <span aria-hidden="true">⟳</span>
+                  {t('chatbot.recommend.refresh')}
+                </button>
+              )}
             </div>
           )}
 

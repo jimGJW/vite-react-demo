@@ -14,6 +14,8 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { TAU } from '../../utils/math.js'
+import { random, applySeed } from '../../utils/random.js'
+
 
 /**
  * Gielis 超公式的极径：r = (|cos(mθ/4)|^n2 + |sin(mθ/4)|^n3)^(-1/n1)。
@@ -39,6 +41,8 @@ const SUPER_PRESETS = [
   { label: '近立方', m: 8, n1: 4.2, n2: 4.2, n3: 4.2 },
 ]
 
+let demoSeed = 1089
+
 const supershape = {
   id: 'supershape',
   title: '超公式曲面',
@@ -46,6 +50,7 @@ const supershape = {
   desc: '一个公式 r = (|cos(mθ/4)|ⁿ² + |sin(mθ/4)|ⁿ³)^(-1/n¹) 就能同时画出圆、方、星、花、海星 —— 把 θ、φ 两个方向各套一次再相乘，就得到一整族三维曲面。改四个整数，形状在圆润和尖锐之间连续过渡。',
   bg: '#05060f',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'm', label: '对称数 m', min: 1, max: 14, step: 1, value: 6 },
     { key: 'n1', label: 'n1', min: 0.2, max: 6, step: 0.1, value: 0.8 },
     { key: 'n2', label: 'n2', min: 0.2, max: 6, step: 0.1, value: 1.4 },
@@ -61,6 +66,7 @@ const supershape = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let m = 6
@@ -143,6 +149,7 @@ const supershape = {
       pointer() {},
       // 参数变更：四个形状参数任一改变都要重新采样点云
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'm') { m = v; build() }
         if (key === 'n1') { n1 = v; build() }
         if (key === 'n2') { n2 = v; build() }
@@ -150,7 +157,7 @@ const supershape = {
       },
       // 动作：换朝向 / 换预设形状
       action(key) {
-        if (key === 'spin') ay = Math.random() * TAU
+        if (key === 'spin') ay = random() * TAU
         /* 预设：从「圆球」到「尖星」的几组典型参数 */
         if (key === 'preset') {
           presetIdx = (presetIdx + 1) % SUPER_PRESETS.length

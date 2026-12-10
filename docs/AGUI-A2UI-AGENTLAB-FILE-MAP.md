@@ -327,3 +327,11 @@ A2UI 侧专属数据（全部【真实可复用】）：
 1. **别在前端补业务词/数字**：`catalogAnswer.js` 只有一条通用正则；问卷命中规则来自后端。前端写「咖啡」「38」会被 `agent-boundary.test.mjs` 拦下。
 2. **别在 answer 规则里放函数**：规则要经 `GET /api/catalog` JSON 下发，函数无法序列化；派生逻辑写在后端模块里、产出纯值。
 3. **新增规则注意顺序**：`ANSWER_RULES` 里业务案例必须在 `overview(.*)` 兜底之前，否则永远命中不到；关键词也不要抢知识域（框架/MCP/RAG）。
+
+---
+
+## 增量补记（2026-12-04）
+
+- **<mark>12/03</mark> · Vue 侧协议页**：Vue 子应用新增 <mark>`/ai/ag-ui`、`/ai/ag-ui-cases`、`/ai/a2ui`、`/ai/a2ui-cases` 四页</mark>（`/ai/chat` 为旧入口别名），对应 <mark>`micro-apps/vue-app/src/ai/`</mark>，与本文五个 React 页面同构但数据本地内置。
+- **<mark>12/04</mark> · 聊天体验升级**：新增共享视图 <mark>`src/features/agent-ui/frontend/views/UpgradeTab.jsx`</mark>（`/ag-ui`、`/a2ui`、`/chatbot` 共用）；<mark>A2UI 案例对话补流式吸底自动跟随</mark>；<mark>推荐问三池轮换逻辑在 `frontend/views/chat/ChatSuggestions.jsx`</mark>。
+- 完整六项能力见 `docs/CHATBOT-FEATURES-REUSE.md`。

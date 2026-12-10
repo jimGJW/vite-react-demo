@@ -15,6 +15,9 @@
  */
 import { TAU, clamp, rand } from '../../utils/math.js'
 import { makeStepper } from '../../utils/canvas.js'
+import { applySeed } from '../../utils/random.js'
+
+let demoSeed = 1760
 
 const magneticPendulum = {
   id: 'magnetic-pendulum',
@@ -23,6 +26,7 @@ const magneticPendulum = {
   desc: '一个摆锤悬在三块磁铁上方：重力把它往下拉，磁铁把它往各自的中心吸。三个吸引子之间是分水岭，初始位置差一毫米，最终躺到的磁铁可能完全不同 —— 这就是混沌系统的「对初值敏感」。轨迹本身也很有意思：它会在两个磁铁之间来回犹豫好几次才定下来。',
   bg: '#04050d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'magnets', label: '磁铁数', min: 2, max: 4, step: 1, value: 3 },
     { key: 'strength', label: '磁力强度', min: 2, max: 26, step: 1, value: 12 },
     { key: 'damp', label: '阻尼', min: 0.02, max: 0.6, step: 0.02, value: 0.12 },
@@ -37,6 +41,7 @@ const magneticPendulum = {
    * @returns {{resize:Function, frame:Function, pointer:Function, setParam:Function, action:Function, destroy:Function}} 生命周期方法集合
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let nMag = 3
@@ -188,6 +193,7 @@ const magneticPendulum = {
       },
       // 参数变更：磁铁数会重排布局并重新投点，其余只改数值
       setParam(key, v2) {
+        if (key === 'seed') { demoSeed = v2; applySeed(v2) }
         if (key === 'magnets') { nMag = v2; layout(); drop() }
         if (key === 'strength') strength = v2
         if (key === 'damp') damp = v2

@@ -17,6 +17,9 @@
 import { TAU, clamp, rand } from '../../utils/math'
 import { makeFieldBuffer } from '../../utils/canvas'
 import { hsl2rgb, makeRgbLut } from '../../utils/color'
+import { random, applySeed } from '../../utils/random'
+
+let demoSeed = 1483
 
 const crystalGrowth = {
   id: 'crystal-growth',
@@ -25,6 +28,7 @@ const crystalGrowth = {
   desc: '和「扩散限制凝聚」同一个规则（随机行走的粒子贴住簇就停下），只加了一件事：附着概率跟方向有关。六个主方向的附着概率设为最高，粒子就优先长成六条主枝，再从主枝分出侧枝 —— 雪花的六角形不是画出来的，是晶格各向异性自己「选」出来的。',
   bg: '#04060d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'bias', label: '各向异性', min: 1, max: 12, step: 0.5, value: 5 },
     { key: 'walkers', label: '随机粒子', min: 20, max: 400, step: 10, value: 160 },
     { key: 'steps', label: '每帧步数', min: 1, max: 20, step: 1, value: 6 },
@@ -39,6 +43,7 @@ const crystalGrowth = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     const buf = makeFieldBuffer(3)
     const LUT = makeRgbLut(64, (v) => hsl2rgb(210 - v * 150, 0.75, 0.3 + v * 0.6))
     let w = 800
@@ -66,7 +71,7 @@ const crystalGrowth = {
 
     /** 在中心附近随机角度的环形位置生成第 i 个游走粒子 */
     const spawn = (i) => {
-      const a = Math.random() * TAU
+      const a = random() * TAU
       const r = Math.min(gw, gh) * rand(0.34, 0.5)
       wx[i] = gw / 2 + Math.cos(a) * r
       wy[i] = gh / 2 + Math.sin(a) * r
@@ -98,7 +103,7 @@ const crystalGrowth = {
         wy[i] += rand(-1, 1)
         if (wx[i] < 1 || wy[i] < 1 || wx[i] >= gw - 1 || wy[i] >= gh - 1) { spawn(i); return }
         if (attached(wx[i], wy[i])) {
-          if (Math.random() < stickProb(wx[i], wy[i])) {
+          if (random() < stickProb(wx[i], wy[i])) {
             grid[Math.floor(wy[i]) * gw + Math.floor(wx[i])] = 1
             spawn(i)
             return
@@ -153,6 +158,7 @@ const crystalGrowth = {
       pointer() {},
       /** 更新运行参数：各向异性、粒子数、每帧步数 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'bias') bias = v
         if (key === 'walkers') nWalkers = Math.min(MAXW, v)
         if (key === 'steps') stepsPer = v

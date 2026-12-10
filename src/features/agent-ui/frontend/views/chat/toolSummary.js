@@ -68,11 +68,13 @@ export function summarizeToolResult(raw) {
 
   if (parts.length) return parts.slice(0, 6).join(' · ')
 
+  /* 兜底键值对也别露协议痕迹（ok/status/source 是给过程看的，不是结果） */
+  const PROTOCOL_KEYS = new Set(['ok', 'status', 'source', 'fetchedAt', 'provider'])
   const pairs = Object.entries(data)
-    .filter(([, value]) => typeof value !== 'object')
+    .filter(([key, value]) => !PROTOCOL_KEYS.has(key) && typeof value !== 'object')
     .slice(0, 4)
     .map(([key, value]) => `${key}=${value}`)
-  return pairs.length ? pairs.join(' · ') : text
+  return pairs.length ? pairs.join(' · ') : ''
 }
 
 export default summarizeToolResult

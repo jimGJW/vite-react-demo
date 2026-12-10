@@ -17,6 +17,9 @@
 import { clamp, rand, fbm } from '../../utils/math'
 import { makeFieldBuffer } from '../../utils/canvas'
 import { hsl2rgb, makeRgbLut } from '../../utils/color'
+import { applySeed } from '../../utils/random'
+
+let demoSeed = 1331
 
 const sliceTerrain = {
   id: 'slice-terrain',
@@ -25,6 +28,7 @@ const sliceTerrain = {
   desc: '把 fbm 噪声当成高度场，俯视图里那条亮线就是「刀口」。沿刀口逐点采样高度，就得到下面那条剖面曲线 —— 地质剖面图、雷达回波图读的都是这种一维切片。关键在于：剖面只反映刀口经过的那一条线，角度一转，看到的地形可能完全换一副样子。所以「一条剖面代表整体」永远是个假设，不是事实。',
   bg: '#04060d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'angle', label: '刀口角度', min: 0, max: 360, step: 1, value: 32 },
     { key: 'scale', label: '地形尺度', min: 1, max: 9, step: 0.1, value: 4.2 },
     { key: 'oct', label: '噪声层数', min: 2, max: 6, step: 1, value: 5 },
@@ -37,6 +41,7 @@ const sliceTerrain = {
   ],
   // 创建演示实例：初始化地形场缓冲与刀口参数，返回生命周期方法
   create(ctx) {
+    applySeed(demoSeed)
     const buf = makeFieldBuffer(4)
     const NS = 220
     const prof = new Float32Array(NS)
@@ -200,6 +205,7 @@ const sliceTerrain = {
       },
       // 参数变更：更新刀口角度 / 地形尺度 / 层数 / 位置 / 自转
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'angle') angle = v
         if (key === 'scale') scale = v
         if (key === 'oct') oct = Math.round(v)

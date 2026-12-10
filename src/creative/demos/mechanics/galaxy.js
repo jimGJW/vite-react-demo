@@ -7,6 +7,9 @@
  */
 import { TAU, rand } from '../../utils/math.js'
 import { makePalette } from '../../utils/canvas.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 647
 
 const galaxy = {
   id: 'galaxy',
@@ -15,6 +18,7 @@ const galaxy = {
   desc: '旋臂不是固定的物质，而是「轨道拥挤处」。每颗星走一个椭圆，椭圆长轴随半径缓慢转动（本轮近似），再按 ω ∝ a^-1.5 的开普勒角速度运行 —— 拥挤图案稳定不动，物质却一直在穿过去。这就是密度波理论。',
   bg: '#05060f',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'arms', label: '旋臂数', min: 2, max: 6, step: 1, value: 2 },
     { key: 'count', label: '恒星数', min: 600, max: 5200, step: 200, value: 3000 },
   ],
@@ -27,6 +31,7 @@ const galaxy = {
    * @returns {{resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function}} 演示契约对象
    */
   create(ctx) {
+    applySeed(demoSeed)
     const MAX = 5200
     let w = 800
     let h = 360
@@ -51,7 +56,7 @@ const galaxy = {
           a,
           /* 偏心率随半径略增：内侧近圆、外侧更扁，正是真实旋涡星系的观感 */
           e: 0.18 + u * 0.22,
-          phase: Math.random() * TAU,
+          phase: random() * TAU,
           /* 开普勒角速度 ω ∝ a^-1.5 —— 内圈转得快 */
           omega: 520 / Math.pow(a, 1.5),
           size: rand(0.5, 1.5),
@@ -120,6 +125,7 @@ const galaxy = {
       pointer() {},
       // 设置旋臂数与恒星数
       setParam(k, v) {
+        if (k === 'seed') { demoSeed = v; applySeed(v) }
         if (k === 'arms') arms = v
         if (k === 'count') count = v
       },

@@ -7,11 +7,15 @@
  */
 import { TAU } from '../../utils/math.js'
 import { makeFieldBuffer } from '../../utils/canvas.js'
+import { random, applySeed } from '../../utils/random.js'
+
 
 const HSV6 = [
   [255, 62, 78], [255, 178, 48], [206, 232, 62],
   [62, 226, 152], [58, 172, 242], [152, 100, 236],
 ]
+
+let demoSeed = 781
 
 const voronoi = {
   id: 'voronoi',
@@ -20,6 +24,7 @@ const voronoi = {
   desc: '每个像素归属离它最近的那个站点 —— 这就是沃罗诺伊图。它默默出现在肥皂泡、蜻蜓翅膀、手机信号分区和晶体长大的形状里。站点一动，整张图立刻重排，是「局部规则决定全局形状」最直白的例子。',
   bg: '#05060e',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'sites', label: '站点数', min: 6, max: 60, step: 1, value: 26 },
     { key: 'speed', label: '漂移速度', min: 0, max: 70, step: 2, value: 24 },
     { key: 'edge', label: '描边宽度', min: 0, max: 12, step: 1, value: 5 },
@@ -31,6 +36,7 @@ const voronoi = {
    * @returns {{ resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function }} 演示契约对象
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let nSites = 26
@@ -50,12 +56,12 @@ const voronoi = {
      */
     const scatter = () => {
       for (let i = 0; i < MAXS; i += 1) {
-        sx[i] = Math.random()
-        sy[i] = Math.random()
-        const a = Math.random() * TAU
+        sx[i] = random()
+        sy[i] = random()
+        const a = random() * TAU
         vx[i] = Math.cos(a)
         vy[i] = Math.sin(a)
-        hue[i] = Math.random()
+        hue[i] = random()
       }
     }
     scatter()
@@ -137,6 +143,7 @@ const voronoi = {
       pointer() {},
       // 接收外部参数：站点数 / 漂移速度 / 描边宽度
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'sites') { nSites = v; scatter() }
         if (key === 'speed') speed = v
         if (key === 'edge') edge = v

@@ -15,6 +15,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { TAU, clamp } from '../../utils/math'
+import { random, applySeed } from '../../utils/random'
+
+let demoSeed = 1088
 
 const spirograph = {
   id: 'spirograph',
@@ -23,6 +26,7 @@ const spirograph = {
   desc: '小齿轮在大齿轮内圈（或外圈）滚动时，齿轮上某个孔画出的轨迹就是这些曲线。参数只有三个整数：大轮半径 R、小轮半径 r、笔孔偏心率 d。r 与 R 的比值决定了花瓣数，而 d 决定花瓣是胖是瘦 —— 三个数字就能生成一整个图案库。',
   bg: '#04060c',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'big', label: '大轮 R', min: 12, max: 60, step: 1, value: 31 },
     { key: 'small', label: '小轮 r', min: 3, max: 30, step: 1, value: 11 },
     { key: 'offset', label: '笔孔 d', min: 0.1, max: 1, step: 0.02, value: 0.62 },
@@ -38,6 +42,7 @@ const spirograph = {
    * @returns {{resize:Function, frame:Function, pointer:Function, setParam:Function, action:Function, destroy:Function}} 生命周期方法集合
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let big = 31
@@ -104,7 +109,7 @@ const spirograph = {
       frame(ts, dt) {
         if (hold > 0) {
           hold -= dt
-          if (hold <= 0) { clear(); t = 0; hue = Math.random() * 360 }
+          if (hold <= 0) { clear(); t = 0; hue = random() * 360 }
           return
         }
         const total = period()
@@ -137,6 +142,7 @@ const spirograph = {
        * @returns {void}
        */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'big') big = v
         if (key === 'small') { small = v; if (small >= big) small = big - 1 }
         if (key === 'offset') offset = v
@@ -152,9 +158,9 @@ const spirograph = {
        */
       action(key) {
         if (key === 'again') {
-          big = 12 + ((Math.random() * 49) | 0)
-          small = 3 + ((Math.random() * Math.min(28, big - 3)) | 0)
-          hue = Math.random() * 360
+          big = 12 + ((random() * 49) | 0)
+          small = 3 + ((random() * Math.min(28, big - 3)) | 0)
+          hue = random() * 360
           clear()
           t = 0
           hold = 0

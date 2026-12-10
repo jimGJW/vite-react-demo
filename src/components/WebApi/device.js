@@ -17,6 +17,11 @@ export const API_CATALOG = [
   { key: 'connection', name: 'Network Information', desc: '读取网络档位、下行带宽与往返时延', test: (env) => Boolean(env.connection) },
   { key: 'clipboard', name: 'Async Clipboard', desc: '异步读写剪贴板', test: (env) => Boolean(env.clipboard) },
   { key: 'vibrate', name: 'Vibration', desc: '设备震动，移动端为主', test: (env) => Boolean(env.vibrate) },
+  { key: 'online', name: 'Online / Offline', desc: '监听网络在线与离线事件', test: (env) => Boolean(env.online) },
+  { key: 'matchMedia', name: 'Match Media', desc: '按媒体查询条件响应式切换', test: (env) => Boolean(env.matchMedia) },
+  { key: 'speechSynthesis', name: 'Speech Synthesis', desc: '浏览器内置语音朗读，无需后端', test: (env) => Boolean(env.speechSynthesis) },
+  { key: 'broadcastChannel', name: 'Broadcast Channel', desc: '同源多标签页之间广播消息', test: (env) => Boolean(env.broadcastChannel) },
+  { key: 'storage', name: 'Web Storage', desc: 'localStorage 同步读写与删除', test: (env) => Boolean(env.storage) },
 ]
 
 /**

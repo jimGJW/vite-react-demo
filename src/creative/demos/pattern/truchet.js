@@ -6,6 +6,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { TAU } from '../../utils/math.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 768
 
 const truchet = {
   id: 'truchet',
@@ -14,6 +17,7 @@ const truchet = {
   desc: '只用一种瓷砖：一个方块里画两条四分之一圆弧，接缝处恰好能对上。把它随机旋转着铺满平面，就自动出现迷宫、波浪和打结的曲线 —— 因为每块砖的端口位置是固定的，随机旋转后「路」自然就接上了。这是最便宜的「用随机造秩序」。',
   bg: '#04070d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'cell', label: '格子边长', min: 14, max: 80, step: 2, value: 40 },
     { key: 'width', label: '线宽', min: 1, max: 10, step: 0.5, value: 3.5 },
     { key: 'flip', label: '换砖频率(秒)', min: 0.1, max: 4, step: 0.1, value: 0.7 },
@@ -29,6 +33,7 @@ const truchet = {
    * @returns {{resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function}} 演示契约对象
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let cell = 40
@@ -48,7 +53,7 @@ const truchet = {
       cols = Math.max(2, Math.ceil(w / cell))
       rows = Math.max(2, Math.ceil(h / cell))
       bits = new Uint8Array(cols * rows)
-      for (let i = 0; i < bits.length; i += 1) bits[i] = Math.random() < 0.5 ? 0 : 1
+      for (let i = 0; i < bits.length; i += 1) bits[i] = random() < 0.5 ? 0 : 1
     }
 
     /**
@@ -113,7 +118,7 @@ const truchet = {
         /* 每次只翻一小撮砖，所以看到的是「图案在缓慢重排」而不是整屏闪一下 */
         const n = Math.max(1, Math.floor(bits.length * 0.05))
         for (let i = 0; i < n; i += 1) {
-          const j = (Math.random() * bits.length) | 0
+          const j = (random() * bits.length) | 0
           bits[j] = bits[j] ? 0 : 1
         }
         paint()
@@ -141,6 +146,7 @@ const truchet = {
       },
       // 改格子边长需重新分配网格；线宽与换砖频率直接生效
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'cell') { cell = v; alloc(); paint() }
         if (key === 'width') { lineW = v; paint() }
         if (key === 'flip') flipRate = v
@@ -148,7 +154,7 @@ const truchet = {
       // 「重排一次」重掷所有朝向；「定住」切换是否冻结重排
       action(key) {
         if (key === 'shake') {
-          for (let i = 0; i < bits.length; i += 1) bits[i] = Math.random() < 0.5 ? 0 : 1
+          for (let i = 0; i < bits.length; i += 1) bits[i] = random() < 0.5 ? 0 : 1
           paint()
         }
         if (key === 'hold') frozen = !frozen

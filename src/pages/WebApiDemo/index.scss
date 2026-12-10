@@ -21,10 +21,10 @@
   &__grid {
     display: grid;
     > * { animation: m-fade-up calc(var(--m-dur) * var(--m-speed)) var(--m-ease-out) backwards; }
-    @for $i from 2 through 7 {
+    @for $i from 2 through 12 {
       > *:nth-child(#{$i}) { animation-delay: calc(#{$i - 1} * 0.05s * var(--m-speed)); }
     }
-    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 14px;
     align-items: start;
   }
@@ -108,6 +108,331 @@
       font-variant-numeric: tabular-nums;
     }
   }
+
+  /* —— 实验控制台：自检 / 总开关 / 逐项开关 —— */
+  &__console {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    border-radius: var(--r-lg, 8px);
+    background: var(--c-bg-soft, #fafafa);
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+  }
+
+  &__console-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  &__console-intro {
+    h3 { margin: 0 0 4px; font-size: 1rem; }
+    .ant-typography { margin: 0; font-size: 0.78rem; max-width: 680px; }
+  }
+
+  &__master {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--c-bg-elevated, #fff);
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    font-size: 0.78rem;
+  }
+
+  &__steps {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.74rem;
+    color: var(--c-text-2, #000000a6);
+  }
+
+  &__step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    b {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--c-primary-softer, #e6f4ff);
+      color: var(--c-primary, #1677ff);
+      font-size: 0.68rem;
+    }
+  }
+
+  &__arrow { color: var(--c-text-3, #00000073); }
+
+  &__console-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 10px;
+    border-top: 1px solid var(--c-border-soft, #f0f0f0);
+  }
+
+  &__check-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.76rem;
+  }
+
+  &__check-toggle { padding: 0 4px !important; height: auto !important; }
+
+  &__check-list {
+    font-size: 0.72rem;
+
+    &.is-alerts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    &.is-expanded {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 6px 12px;
+      max-height: 148px;
+      overflow-y: auto;
+    }
+  }
+
+  &__check-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    .ant-tag { margin: 0; flex: 0 0 auto; }
+    span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--c-text-2, #000000a6);
+    }
+  }
+
+  &__console-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__stats {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 0.74rem;
+    color: var(--c-text-2, #000000a6);
+    b { color: var(--c-primary, #1677ff); font-variant-numeric: tabular-nums; }
+  }
+
+  &__lab-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px;
+    border-radius: 999px;
+    background: var(--c-bg-elevated, #fff);
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+
+    .ant-tag {
+      margin: 0;
+      padding: 0 5px;
+      font-size: 0.66rem;
+      line-height: 18px;
+    }
+
+    &:hover { border-color: var(--c-primary-border, #91caff); }
+
+    &.is-selected {
+      border-color: var(--c-primary, #1677ff);
+      box-shadow: 0 0 0 1px var(--c-primary-ring, #91caff);
+    }
+  }
+
+  &__chip-name { font-weight: 600; white-space: nowrap; }
+
+  /* —— 左右分栏：左操作卡 / 右能力介绍 —— */
+  &__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  &__main { min-width: 0; }
+
+  &__side {
+    position: sticky;
+    top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+  }
+
+  &__side-card {
+    border-radius: var(--r-lg, 8px);
+    .ant-table-cell { font-size: 0.7rem; }
+  }
+
+  &__group-title {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 2px 0 0;
+    b { font-size: 0.82rem; color: var(--c-text-1, #000000d9); }
+    span { font-size: 0.72rem; color: var(--c-text-3, #00000073); }
+  }
+
+  /* —— 分区标题与实验卡片 —— */
+  &__section { margin: 20px 0 16px; }
+
+  &__section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 10px;
+    h3 { margin: 0; font-size: 1rem; }
+    .ant-typography { margin: 0; font-size: 0.78rem; }
+  }
+
+  &__card-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    .ant-tag { margin: 0; }
+  }
+
+  &__card-title.is-selectable { cursor: pointer; }
+
+  &__card.is-selected {
+    border-color: var(--c-primary, #1677ff);
+    box-shadow: 0 0 0 1px var(--c-primary-ring, #91caff);
+  }
+
+  &__card.is-off {
+    border-style: dashed;
+    .wad__stage { opacity: 0.72; }
+  }
+
+  &__locked {
+    display: block;
+    padding: 6px 8px;
+    border-radius: var(--r-sm, 4px);
+    background: var(--c-bg-soft, #fafafa);
+    font-size: 0.74rem;
+  }
+
+  /* —— 实验日志 —— */
+  &__log {
+    padding: 16px 18px;
+    border-radius: var(--r-lg, 8px);
+    background: var(--c-bg-soft, #fafafa);
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+  }
+
+  &__log-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    h3 { margin: 0 0 4px; font-size: 1rem; }
+    .ant-typography { margin: 0; font-size: 0.76rem; }
+  }
+
+  &__log-actions { display: flex; align-items: center; gap: 8px; }
+
+  &__log-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 280px;
+    overflow-y: auto;
+    border-radius: var(--r-md, 6px);
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    background: var(--c-bg-elevated, #fff);
+  }
+
+  &__log-row {
+    display: grid;
+    grid-template-columns: 76px 84px 52px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    font-size: 0.72rem;
+    border-bottom: 1px solid var(--c-border-soft, #f0f0f0);
+    &:last-child { border-bottom: 0; }
+    time { color: var(--c-text-3, #00000073); font-variant-numeric: tabular-nums; }
+    .ant-tag { margin: 0; }
+  }
+
+  &__log-source { font-weight: 600; color: var(--c-text-2, #000000a6); }
+
+  &__log-message {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--c-text-2, #000000a6);
+  }
+
+  &__log-empty { padding: 18px 0 !important; }
+}
+
+@media (max-width: 1180px) {
+  .wad__body { grid-template-columns: 1fr; }
+  .wad__side {
+    position: static;
+    order: -1;
+    max-height: none;
+    overflow: visible;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .wad__chip { font-size: 0.68rem; }
+  .wad__chip .ant-tag:nth-of-type(2) { display: none; }
+}
+
+@media (max-width: 640px) {
+  .wad { padding: 14px 14px 24px; }
+  .wad__grid { grid-template-columns: 1fr; }
+  .wad__lab-chips { gap: 4px; }
+  .wad__log-row { grid-template-columns: 64px minmax(0, 1fr); }
+  .wad__log-row .ant-tag, .wad__log-message { grid-column: 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {

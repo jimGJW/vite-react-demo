@@ -25,7 +25,7 @@ export const KNOWLEDGE = [
       { 'zh-CN': '一个事件的多行 data 按规范以 \\n 相连——实测一帧 content 被拆成 10 行 data，其中 5 行是空的 data:。', en: 'Multi-line data of one event joins with \\n per spec — a real content frame arrived as 10 data lines, 5 of them empty.' },
       { 'zh-CN': 'content / tool_call 的 data 是纯文本不是 JSON，不能无脑 JSON.parse；空 data 只有 done 帧例外（纯状态帧）。', en: 'content / tool_call data is plain text, not JSON; empty data is only meaningful for done (a pure status frame).' },
     ],
-    source: 'ai-assistant/apm-stream.js:80-116',
+    source: 'ai-assistant/sample-stream.js:80-116',
   },
   {
     id: 'thinking-content-invariant',
@@ -42,7 +42,7 @@ export const KNOWLEDGE = [
       { 'zh-CN': 'content 是整段累积的权威文本，经 accumulator 去重后覆盖：startsWith 判前缀取增量，重复帧返回空串。', en: 'content is cumulative authoritative text — dedupe via accumulator then overwrite: prefix check yields the delta, duplicate frames return empty.' },
       { 'zh-CN': 'accumulator 顺手挡掉拒答轮的 {"text":"…"} JSON 包裹；与已见内容无关的帧当整段新文本。', en: 'The accumulator also unwraps refusal-round {"text":"…"} JSON; unrelated frames are treated as whole new text.' },
     ],
-    source: 'acctChatbotDrawer.js:2626-2637 · apm-stream.js:123-146',
+    source: 'acctChatbotDrawer.js:2626-2637 · sample-stream.js:123-146',
   },
   {
     id: 'references-done-only',
@@ -74,7 +74,7 @@ export const KNOWLEDGE = [
       { 'zh-CN': '形状要过 SafeId：白名单 [A-Za-z0-9._@+-]{1,128} 且不含 ".."；UUID 合规，冒号/斜杠/空格都不合规。', en: 'Shape must pass SafeId: whitelist [A-Za-z0-9._@+-]{1,128}, no ".."; UUID complies, colons/slashes/spaces do not.' },
       { 'zh-CN': '"session-" + Date.now() 没有随机位会撞——它同时是数据库会话列的值，必须唯一。', en: '"session-" + Date.now() has no random bits and collides — it is also the DB session column value and must be unique.' },
     ],
-    source: 'ai-assistant/apm-stream.js:25-29,148-151',
+    source: 'ai-assistant/sample-stream.js:25-29,148-151',
   },
   {
     id: 'citation-numbering',
@@ -219,7 +219,7 @@ export const KNOWLEDGE = [
       { 'zh-CN': '同理 token 用量也要声明在 try 外：中止轮根本没有 done 帧，正常收尾与中止两条路都要读它。', en: 'Token usage likewise lives outside try: aborted rounds have no done frame, and both finalize paths read it.' },
       { 'zh-CN': 'error 帧两种形态：带码 JSON 与纯文本；1001/1003 是身份失效（重发令牌），其余是这一轮没成（稍后重试）。', en: 'Two error shapes: coded JSON and plain text; 1001/1003 mean identity failure (re-token), others mean round failure (retry later).' },
     ],
-    source: 'acctChatbotDrawer.js:2556-2562 · apm-stream.js:49-73',
+    source: 'acctChatbotDrawer.js:2556-2562 · sample-stream.js:49-73',
   },
   {
     id: 'cache-ttl-owner',
@@ -568,7 +568,7 @@ export const FRAMES = [
 
 export const PORT_MAP = [
   {
-    from: 'ai-assistant/apm-stream.js',
+    from: 'ai-assistant/sample-stream.js',
     to: 'KnowledgeQA/sse.js',
     note: {
       'zh-CN': 'readSse / contentAccumulator / parseError 原样移植；UUID 改 crypto.randomUUID，token 改 getToken 注入，去掉部署前缀耦合。',
@@ -643,7 +643,7 @@ const api = useMemo(() => createKbMockApi(), [])
 
 // 真实后端：同签名无缝替换
 // const api = useMemo(() => createKbHttpApi({
-//   url: '/apm-agent/api/apm/agent/chat/stream',
+//   url: '/apm-agent/api/sample/agent/chat/stream',
 //   getToken: () => localStorage.getItem('token'),
 // }), [])
 

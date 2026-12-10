@@ -15,6 +15,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { TAU, rand } from '../../utils/math'
+import { applySeed } from '../../utils/random'
+
+let demoSeed = 916
 
 const robotArm = {
   id: 'robot-arm',
@@ -23,6 +26,7 @@ const robotArm = {
   desc: '正运动学（给定各关节角算末端位置）是乘法，反过来（给定末端位置求角度）没有闭式解，只能迭代。FABRIK 的做法很直白：先假设整条臂能伸缩，把末端拉到目标点，再反过来把根节点拉回原位，往复几次，关节位置就收敛了。整个过程只用到「按比例缩放向量的长度」。',
   bg: '#04060e',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'segments', label: '节数', min: 2, max: 14, step: 1, value: 8 },
     { key: 'reach', label: '总长', min: 0.2, max: 0.95, step: 0.05, value: 0.62 },
     { key: 'iters', label: '迭代次数', min: 1, max: 12, step: 1, value: 6 },
@@ -37,6 +41,7 @@ const robotArm = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let nSeg = 8
@@ -177,6 +182,7 @@ const robotArm = {
       },
       // 参数变更：节数/总长改变需重建关节链，迭代次数直接生效
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'segments') { nSeg = v; reset() }
         if (key === 'reach') { reach = v; reset() }
         if (key === 'iters') iters = v

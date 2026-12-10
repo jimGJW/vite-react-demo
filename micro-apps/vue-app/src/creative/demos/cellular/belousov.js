@@ -15,6 +15,9 @@
  */
 import { makeFieldBuffer } from '../../utils/canvas.js'
 import { hsl2rgb, makeRgbLut } from '../../utils/color.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 880
 
 const belousov = {
   id: 'belousov',
@@ -23,6 +26,7 @@ const belousov = {
   desc: 'Belousov-Zhabotinsky 反应是真的会在培养皿里自己转出螺旋波的化学振荡。模型只要三个状态：静息、激发、不应期 —— 静息细胞被足够多「激发中」的邻居带进激发态，激发完进入一段不应期，期间谁也点不着它。就是这个「应期」让波只能前进不能倒退，于是从随机噪声里长出同心圆和螺旋。',
   bg: '#04060f',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'refractory', label: '不应期', min: 4, max: 40, step: 2, value: 16 },
     { key: 'rate', label: '推进/帧', min: 1, max: 12, step: 1, value: 5 },
     { key: 'noise', label: '自发激发', min: 0, max: 0.004, step: 0.0002, value: 0.0008 },
@@ -37,6 +41,7 @@ const belousov = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     const buf = makeFieldBuffer(3)
     /* 深蓝静息 → 青绿不应 → 橙红激发：三段色，一眼看出波在哪 */
     const LUT = makeRgbLut(64, (v) => {
@@ -66,7 +71,7 @@ const belousov = {
     const seedRandom = () => {
       cur.fill(0)
       for (let i = 0; i < cur.length; i += 1) {
-        if (Math.random() < 0.012) cur[i] = refractory
+        if (random() < 0.012) cur[i] = refractory
       }
       if (cur.length) cur[(gh >> 1) * gw + (gw >> 1)] = refractory
     }
@@ -91,7 +96,7 @@ const belousov = {
               if (cur[yy * gw + xx] >= fresh) hit += 1
             }
           }
-          nxt[i] = hit >= 2 || Math.random() < noise ? refractory : 0
+          nxt[i] = hit >= 2 || random() < noise ? refractory : 0
         }
       }
       const t = cur
@@ -148,6 +153,7 @@ const belousov = {
       },
       /** 更新运行参数：不应期变更会触发网格重建，速率/噪声直接赋值 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'refractory') { refractory = v; alloc() }
         if (key === 'rate') rate = v
         if (key === 'noise') noise = v

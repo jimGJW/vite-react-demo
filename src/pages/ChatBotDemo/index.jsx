@@ -8,13 +8,41 @@
  * 依赖/插件：antd（布局/排版）。
  */
 import { Alert, Card, Col, Row, Space, Tag, Typography } from 'antd'
+import { Link } from 'react-router-dom'
 import { ChatBot } from '@components/ChatBot/index.js'
 import { NewMark } from '@components/Changelog/NewMark.jsx'
+import { UpgradeTab } from '@/features/agent-ui/frontend/views/UpgradeTab.jsx'
 import { useI18n } from '@i18n/index.js'
 import { useCatalog } from '@/features/agent-ui/frontend/hooks/useCatalog.js'
 import './index.scss'
 
 const { Title, Paragraph, Text } = Typography
+
+/**
+ * 推荐问三池演示数据（移植自 hc-apm-mobile-old 的三池机制）：
+ * 查数（query）/ 操作（action）/ 知识（knowledge）三类，每批三类各取一条轮换。
+ * 文案是演示数据不走 i18n（i18n 的 t() 仅返回字符串，数组文案随组件内联维护）。
+ */
+const DEMO_POOLS = {
+  query: [
+    '用表格汇总最近 7 天的监测数据',
+    '统计一下本月异常次数最多的采集点',
+    '哪些资源离线超过 1 小时？',
+    '对比上周期温度均值的变化',
+  ],
+  action: [
+    '打开资源清单页',
+    '把监测数据导出成 CSV',
+    '批量导出待处理的任务',
+    '切换到图表视图看看趋势',
+  ],
+  knowledge: [
+    '折线图和柱状图分别适合什么场景？',
+    '导出的 CSV 里时间字段是什么格式？',
+    '批量导出打包的一般是什么格式？',
+    '表格视图里可以同时看几个数值列？',
+  ],
+}
 
 
 /**
@@ -50,12 +78,7 @@ export default function ChatBotDemo() {
             title={t('chatbot.header.title')}
             subtitle={t('chatbot.header.subtitle')}
             height={640}
-            recommend={[
-              t('chatbot.demo.recommendTable'),
-              t('chatbot.demo.recommendChart'),
-              t('chatbot.demo.recommendList'),
-              t('chatbot.demo.recommendTask'),
-            ]}
+            recommendPools={DEMO_POOLS}
           />
         </Col>
 
@@ -92,6 +115,16 @@ export default function ChatBotDemo() {
           </Space>
         </Col>
       </Row>
+
+      {/* 六项聊天体验升级的动机与落点：与 /ag-ui、/a2ui 文档页签共用同一份内容组件 */}
+      <Card
+        size="small"
+        style={{ marginTop: 16 }}
+        title="聊天体验升级（移植自 hc-apm-mobile-old）"
+        extra={<Link to="/ai-guide?doc=chatbot-features">完整移植说明</Link>}
+      >
+        <UpgradeTab source="chatbot" />
+      </Card>
     </div>
   )
 }

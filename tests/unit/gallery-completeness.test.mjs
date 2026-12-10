@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { ok, eq } from './harness.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
-const COMP = path.join(ROOT, 'src', 'bigscreen', 'gallery', 'components')
+const COMP = path.join(ROOT, 'screen-app', 'src', 'bigscreen', 'gallery', 'components')
 const VUE_PROTO = path.join(ROOT, 'micro-apps/vue-app/src/components/legacy-page-proto.vue')
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
 const srcOf = (name) => fs.readFileSync(path.join(COMP, name, 'index.jsx'), 'utf8')
@@ -28,7 +28,7 @@ export default [
       ['Screen05', 'Screen07', 'Screen11', 'Screen25', 'Screen27'].map(srcOf).join('\n'),
     ), '仍有大屏注释自称地图/画布不实现')
 
-    const mapMod = read('src/bigscreen/gallery/chinaMapOption.js')
+    const mapMod = read('screen-app/src/bigscreen/gallery/chinaMapOption.js')
     ok(mapMod.includes("from './components/Screen04/mapData.js'"), '地图模块未复用真实 geoJSON')
     ok(mapMod.includes("echarts.registerMap('china', chinaMap)"), '地图模块没有注册真实地图')
   }],
@@ -105,8 +105,8 @@ export default [
 
   ['滚动条宽度可拖曳（不再 1px/2px）', () => {
     for (const rel of [
-      'src/bigscreen/gallery/components/Screen09/index.scss',
-      'src/bigscreen/gallery/components/Screen06/index.scss',
+      'screen-app/src/bigscreen/gallery/components/Screen09/index.scss',
+      'screen-app/src/bigscreen/gallery/components/Screen06/index.scss',
     ]) {
       const s = read(rel)
       ok(!/scrollbar\s*\{[^}]*width:\s*[12]px/.test(s), `${rel} 仍有 1~2px 滚动条`)

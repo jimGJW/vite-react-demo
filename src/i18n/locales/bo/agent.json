@@ -77,6 +77,10 @@
     "iframeNotReady": "iframe གྲ་སྒྲིག་མ་བྱས",
     "timeout": "དུས་ཚོད་བརྒལ། (5s)"
   },
+  "return": {
+    "restored": "ཚོགས་ཐེངས་སྔོན་མའི་ནང་དོན་བསྐྱར་གསོ་བྱས་ཟིན། (ཤོག་ངོས་བརྗེ་སྐབས་ལོ་རྒྱུས་མི་བོར།)",
+    "backFromJump": "✅ ཤོག་ངོས་གཞན་ནས་ཕྱིར་ལོག ནང་དོན་བསྐྱར་གསོ་བྱས་ཟིན།"
+  },
   "title": "AI Agent Lab",
   "desc": "An agent knowledge center built on the ChatBot: the left pane chats with an agent-knowledge backend (showcasing tool cards and the thinking strip), while the right pane curates mainstream frontend / backend / protocol / framework knowledge, a framework comparison and ready-to-use prompt templates.",
   "kpiKnowledge": "Topics",

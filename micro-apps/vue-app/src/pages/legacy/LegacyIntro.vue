@@ -89,7 +89,7 @@
  */
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessageBox } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowRight, Collection, Document, FolderOpened } from '@element-plus/icons-vue'
 import LegacyPageNav from '../../components/legacy-page-nav.vue'
 import { LEGACY_PROJECTS } from './registry.js'
@@ -107,6 +107,13 @@ const current = computed(() => LEGACY_PROJECTS.find((p) => p.slug === activeSlug
 const handmadeCount = computed(() => LEGACY_PROJECTS.filter((p) => p.handmade).length)
 const generatedCount = computed(() => LEGACY_PROJECTS.filter((p) => !p.handmade).length)
 
+/**
+ * 数据文件真源：eager 模式在模块加载时一次性装配全部原始文本。
+ * 必须放在模块顶层而不是点击回调里 —— Vite 会把它编译成内联字面量对象，
+ * 放回调里每次点击都要重建包含全部文件内容的对象。
+ */
+const dataFiles = import.meta.glob('../../data/legacy/*.js', { eager: true, as: 'raw' })
+
 /** 进入对应项目的完整工作台 */
 const enter = () => {
   if (current.value) router.push(`/legacy/${current.value.route}`)
@@ -119,9 +126,7 @@ const enter = () => {
 const openSource = async () => {
   if (!current.value) return
   const slug = current.value.slug
-  // 读取所有数据文件的原始文本（获取完整 JavaScript 代码）
-  const dataFiles = import.meta.glob('../../data/legacy/*.js', { eager: true, as: 'raw' })
-  // 根据 slug 匹配文件
+  // 根据 slug 匹配文件（支持 slug.js、去 vue- 前缀、volks- 前缀等命名）
   let fileContent = null
   let foundFile = null
   const possibleNames = [
@@ -158,8 +163,10 @@ const openSource = async () => {
   // 提取文件中包含的项目信息（从注释中解析）
   const commentMatch = fileContent.match(/\/\*\*\s*\n\s*\*\s*data\/legacy\/[^.]+\.js\s*·\s*([^]+?)\s*\n\s*\*\s*[^\n]+/)
   const projectTitle = commentMatch ? commentMatch[1].trim() : current.value.title
-  // 计算行数和字符数
-  const lines = fileContent.split('\n').length
+  // 计算行数和字符数；前 30 行预览只切一次，弹窗渲染与「复制预览」共用
+  const allLines = fileContent.split('\n')
+  const lines = allLines.length
+  const previewLines = allLines.slice(0, 30)
   const chars = fileContent.length
   // 构建前端友好的展示页面
   const htmlContent = `
@@ -176,7 +183,7 @@ const openSource = async () => {
   <div style="background: #fff; border: 1px solid #f0f0f0; border-radius: 8px; padding: 12px; margin-bottom: 16px;">
     <div style="font-size: 12px; color: #8c8c8c; margin-bottom: 8px;">📋 文件内容（前 30 行）</div>
     <pre style="background: #2d2d2d; color: #f8f8f2; padding: 12px; border-radius: 4px; overflow-x: auto; font-size: 11px; font-family: 'JetBrains Mono', 'Fira Code', 'Source Code Pro', monospace; line-height: 1.5;">
-${fileContent.split('\n').slice(0, 30).map(l => l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')).join('\n')}
+${previewLines.map(l => l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')).join('\n')}
 ${lines > 30 ? '\n... 剩余 ' + (lines - 30) + ' 行已省略' : ''}
     </pre>
   </div>
@@ -192,9 +199,15 @@ ${lines > 30 ? '\n... 剩余 ' + (lines - 30) + ' 行已省略' : ''}
     showCancelButton: true,
     confirmButtonText: '关闭',
     cancelButtonText: '复制预览',
-    beforeClose: (action) => {
+    beforeClose: (action, done) => {
+      if (action === 'confirm') {
+        // 「关闭」按钮：必须显式调 done() —— element-plus 一旦提供 beforeClose，
+        // 关闭动作完全由本回调接管，不调 done() 弹窗就永远关不掉
+        done()
+        return
+      }
       if (action === 'cancel') {
-        const preview = fileContent.split('\n').slice(0, 30).join('\n')
+        const preview = previewLines.join('\n')
         navigator.clipboard.writeText(preview).then(() => {
           ElMessage.success('预览内容已复制到剪贴板')
         }).catch(() => {

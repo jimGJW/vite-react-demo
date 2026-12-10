@@ -4,9 +4,11 @@
 >
 > | 项 | 值 |
 > | --- | --- |
-> | 文档版本 | v1.0 |
-> | 生成日期 | 2026-10-30 |
+> | 文档版本 | <mark>v2.0（2026-12-04 全量复核）</mark> |
+> | 生成日期 | 2026-10-30 · <mark>最近更新 2026-12-04</mark> |
+> | 基线校验 | <mark>单测 1632 用例 / 84 文件</mark> · 生产构建 ✓ |
 > | 关联文档 | `docs/AI-PITFALLS.md`（坑病历） · `docs/AI-KNOWLEDGE-BASE.md`（知识手册） |
+> | 更新基准 | <mark>2026-12-04 · changelog r19</mark> |
 
 ---
 
@@ -38,6 +40,10 @@
 | 模型/OCR 加载 404 | 药剂科 | 查 ort-wasm 指向 | T12 |
 | 新键 audit 不报但页面不对 | 内科复诊 | 键在但值未译 | T13 |
 | create-react 组件丢样式/状态 | 康复科 | className 未透传 | T14 |
+| 弹窗关闭后又自己打开 | 弹窗科 | `beforeClose` 是否漏 `done()` | <mark>T15</mark> |
+| 侧栏点开子项父级反被收起 | 导航科 | `onOpenChange` 是否取末位 key | <mark>T16</mark> |
+| 流式输出时整段闪烁/失焦 | 渲染科 | Markdown 组件映射是否稳定引用 | <mark>T17</mark> |
+| 键盘弹起后消息被遮挡 | 移动端科 | 是否用 ResizeObserver 补偿高度 | <mark>T18</mark> |
 
 ---
 
@@ -61,7 +67,7 @@
 ### T4｜SSR 断言文案失败
 - **分诊检查**：是不是改了页面文案？
 - **处方**：同步改 `scripts/ssr-smoke.mjs` 的钉死文案，两者必须成对变更。
-- **预防**：改功能时把 SSR 断言当测试用例一起写。
+- **预防**：改功能时把 SSR 断言当测试用例一起写；引导卡三池轮换不许用 `Math.random()`，否则 SSR 与 hydrate 文案漂移（见 `docs/AI-PITFALLS.md` 病历 18 的 12/05 追加）。
 
 ### T5｜qiankun 子应用白屏
 - **分诊检查**：① 宿主页是否挂了多个子应用；② Angular 是否裸 @；③ Vue store 是否单例。
@@ -113,12 +119,32 @@
 - **处方**：组件根节点透传 `className` prop。
 - **预防**：重构时把「className 透传」列入 checklist，专盯彩色状态图标这类静默回归。
 
+### <mark>T15</mark>｜弹窗关闭后又自己打开
+- **分诊检查**：<mark>`beforeClose` 是否声明了 `done` 参数并在每条分支调用；是否在关闭流程里又改了 `visible`。</mark>
+- **处方**：确认/取消两条路径都显式 `done()`，取消直接 return，不要手动翻 `visible`。
+- **预防**：封装确认弹窗时把 `done()` 写进模板，见 `docs/AI-PITFALLS.md` 病历 14。
+
+### <mark>T16</mark>｜侧栏点开子项父级反被收起
+- **分诊检查**：<mark>`onOpenChange` 是否用 `keys[keys.length - 1]` 判断本次点击项。</mark>
+- **处方**：改成比较前后数组差异定位本次 key；嵌套分组用递归 `getGroupKeys` 收集。
+- **预防**：手风琴式导航只允许一个分组展开时，状态用受控数组统一管理。
+
+### <mark>T17</mark>｜流式输出时整段闪烁/失焦
+- **分诊检查**：<mark>`react-markdown` 的 `components` 映射是否写在渲染体内。</mark>
+- **处方**：映射提到模块级常量或 `useMemo(..., [])`，保持引用稳定。
+- **预防**：所有传给第三方渲染器的对象/函数都要检查引用稳定性。
+
+### <mark>T18</mark>｜键盘弹起后消息被遮挡
+- **分诊检查**：<mark>只监听 `resize` 是否够；软键盘改变的是可视区域高度。</mark>
+- **处方**：`ResizeObserver` 观察容器高度，变化后补偿滚动；卸载 `disconnect()`。
+- **预防**：移动端聊天容器统一走 `useAutoScroll`，不要在页面里各写一套。
+
 ---
 
 ## 3. 交付前总检清单（出院核验）
 
 ```text
-[ ] npm test           单测计数不回退（当前 584/584）
+[ ] npm test           单测计数不回退（当前 <mark>1632 用例 / 84 文件</mark>）
 [ ] npm run test:ssr   SSR 文案断言同步
 [ ] npm run test:browser  改过交互/文案必跑（先起 dev）
 [ ] npm run lint       react-hooks 零报错

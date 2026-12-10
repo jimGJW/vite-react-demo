@@ -1,10 +1,12 @@
 /**
  * 创意 demo 的公共数学工具 —— 纯函数、无状态、不碰 DOM。
  *
- * 为什么单独一层：82 个 demo 里钳位、随机、噪声用得极多，而「值噪声 + fbm」
+ * 为什么单独一层：88 个 demo 里钳位、随机、噪声用得极多，而「值噪声 + fbm」
  * 是烟雾、湍流、极光、地形、剖切这几个 demo 共同的地基。
  * 留在各自文件里迟早会演化成「几份略有出入的 fbm」，然后同一个噪声函数在不同 demo 里表现不一致。
  */
+
+import { randomBetween } from './random.js'
 
 export const TAU = Math.PI * 2
 
@@ -25,7 +27,7 @@ export const clamp = (n, min, max) => Math.min(Math.max(n, min), max)
  * @param {number} b 区间上界
  * @returns {number} 随机浮点数
  */
-export const rand = (a, b) => a + Math.random() * (b - a)
+export const rand = (a, b) => randomBetween(a, b)
 
 /**
  * 值噪声的哈希：把整数格点映射到 [0, 1)。

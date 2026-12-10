@@ -36,7 +36,9 @@ function Caret({ open }) {
 
 /**
  * @param {number} elapsedMs  端到端毫秒数（用户提交 → 答案落地）
- * @param {Array<{label:string, ms:number}>} [steps]  步骤流，>1 步才展开
+ * @param {Array<{label:string, ms:number, state?:'done'|'fail'|'run'>}} [steps]  步骤流，>1 步才展开
+ *   state 缺省视为 done；完成的步骤行尾加 ✓、失败加 ✗、进行中显示省略点
+ *   （移植自 hc-apm-mobile-old：完成的步骤行尾统一加勾，失败行不加）。
  * @param {string} [prefixDone]  多步时的前缀，如 "已完成思考 · 用时 "
  * @param {string} [prefixPlain] 单步/无步时的前缀，如 "用时 "
  * @param {string} [unit]  时间单位，如 "秒"
@@ -47,6 +49,8 @@ export default function ThinkingStrip({ elapsedMs, steps = [], prefixDone = '已
   if (elapsedMs == null) return null
   const expandable = steps.length > 1
   const prefix = expandable ? prefixDone : prefixPlain
+  // 全部步骤落定且无失败时，头部加 ✓（与折叠行「已完成」语义一致）
+  const allDone = expandable && steps.length > 0 && steps.every((s) => (s.state || 'done') === 'done')
 
   return (
     <div className="cb-thinking">
@@ -69,16 +73,29 @@ export default function ThinkingStrip({ elapsedMs, steps = [], prefixDone = '已
         }
       >
         <span>{`${prefix}${sec(elapsedMs)} ${unit}`}</span>
+        {allDone && <span className="cb-thinking__mark is-done" aria-hidden="true">✓</span>}
         {expandable && <Caret open={open} />}
       </span>
       {open && (
         <ul className="cb-thinking__steps">
-          {steps.map((s, i) => (
-            <li key={`${s.label}-${i}`}>
-              <span className="cb-thinking__step-label">{s.label}</span>
-              <em className="cb-thinking__step-ms">{`${sec(s.ms)} ${unit}`}</em>
-            </li>
-          ))}
+          {steps.map((s, i) => {
+            const state = s.state || 'done'
+            return (
+              <li key={`${s.label}-${i}`}>
+                <span className="cb-thinking__step-label">{s.label}</span>
+                {state === 'done' && (
+                  <span className="cb-thinking__mark is-done" aria-hidden="true">✓</span>
+                )}
+                {state === 'fail' && (
+                  <span className="cb-thinking__mark is-fail" aria-hidden="true">✗</span>
+                )}
+                {state === 'run' && (
+                  <span className="cb-thinking__mark is-run" aria-hidden="true">…</span>
+                )}
+                <em className="cb-thinking__step-ms">{`${sec(s.ms)} ${unit}`}</em>
+              </li>
+            )
+          })}
         </ul>
       )}
     </div>

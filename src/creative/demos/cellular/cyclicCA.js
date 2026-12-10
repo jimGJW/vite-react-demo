@@ -7,6 +7,9 @@
  */
 import { makeFieldBuffer } from '../../utils/canvas.js'
 import { hsl2rgb, makeRgbLut } from '../../utils/color.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 873
 
 const cyclicCA = {
   id: 'cyclic-ca',
@@ -15,6 +18,7 @@ const cyclicCA = {
   desc: '每个格子属于 N 个物种之一，规则只有一条：只要邻域里出现「我的猎食者」（编号加一），我就变成它。石头剪子布式的循环压制会自己转出螺旋波 —— 这不是设计出来的图案，是「谁都赢不了谁」这件事在二维网格上的必然结果。',
   bg: '#04050c',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'species', label: '物种数', min: 3, max: 24, step: 1, value: 12 },
     { key: 'radius', label: '邻域半径', min: 1, max: 3, step: 1, value: 1 },
     { key: 'rate', label: '推进/帧', min: 1, max: 10, step: 1, value: 3 },
@@ -29,6 +33,7 @@ const cyclicCA = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     const buf = makeFieldBuffer(3)
     let w = 800
     let h = 360
@@ -50,7 +55,7 @@ const cyclicCA = {
       gw = buf.width
       gh = buf.height
       cells = new Uint8Array(gw * gh)
-      for (let i = 0; i < cells.length; i += 1) cells[i] = (Math.random() * species) | 0
+      for (let i = 0; i < cells.length; i += 1) cells[i] = (random() * species) | 0
       rebuildLut()
     }
 
@@ -115,6 +120,7 @@ const cyclicCA = {
       },
       /** 更新运行参数：物种数变更触发重建，邻域半径/速率直接赋值 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'species') { species = v; alloc() }
         if (key === 'radius') radius = v
         if (key === 'rate') rate = v
@@ -122,7 +128,7 @@ const cyclicCA = {
       /** 执行动作：random 随机重铺，patch 铺成同心圆盘 */
       action(key) {
         if (key === 'random') {
-          for (let i = 0; i < cells.length; i += 1) cells[i] = (Math.random() * species) | 0
+          for (let i = 0; i < cells.length; i += 1) cells[i] = (random() * species) | 0
         }
         if (key === 'patch') {
           /* 同心圆盘：从中心往外一圈比一圈小的编号，会自己滚成螺旋 */

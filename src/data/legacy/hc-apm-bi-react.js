@@ -4461,11 +4461,11 @@ export const HCAPMBIREACT_DOMAINS = [
         }
       },
       {
-        "name": "apm-home",
-        "label": "apm home",
-        "dir": "src/views/apm-home",
+        "name": "sample-home",
+        "label": "sample home",
+        "dir": "src/views/sample-home",
         "type": "功能目录",
-        "file": "src/views/apm-home/components/ResponseTime/index.js",
+        "file": "src/views/sample-home/components/ResponseTime/index.js",
         "lines": 147,
         "fileCount": 6,
         "empty": "",
@@ -4526,51 +4526,51 @@ export const HCAPMBIREACT_DOMAINS = [
           "assets": [],
           "dirFiles": [
             {
-              "file": "src/views/apm-home/components/AssetOverview/img/tableHeader.png",
+              "file": "src/views/sample-home/components/AssetOverview/img/tableHeader.png",
               "lines": 228
             },
             {
-              "file": "src/views/apm-home/components/ResponseTime/index.js",
+              "file": "src/views/sample-home/components/ResponseTime/index.js",
               "lines": 147
             },
             {
-              "file": "src/views/apm-home/components/AssetOverview/index.js",
+              "file": "src/views/sample-home/components/AssetOverview/index.js",
               "lines": 103
             },
             {
-              "file": "src/views/apm-home/components/AssetsInMaintain/index.js",
+              "file": "src/views/sample-home/components/AssetsInMaintain/index.js",
               "lines": 101
             },
             {
-              "file": "src/views/apm-home/components/ResponseTime/chart.js",
+              "file": "src/views/sample-home/components/ResponseTime/chart.js",
               "lines": 53
             },
             {
-              "file": "src/views/apm-home/index.jsx",
+              "file": "src/views/sample-home/index.jsx",
               "lines": 44
             },
             {
-              "file": "src/views/apm-home/components/AssetOverview/AssetOverview.module.less",
+              "file": "src/views/sample-home/components/AssetOverview/AssetOverview.module.less",
               "lines": 22
             },
             {
-              "file": "src/views/apm-home/components/ResponseTime/index.scss",
+              "file": "src/views/sample-home/components/ResponseTime/index.scss",
               "lines": 20
             },
             {
-              "file": "src/views/apm-home/components/TitleCard/TitleCard.module.less",
+              "file": "src/views/sample-home/components/TitleCard/TitleCard.module.less",
               "lines": 14
             },
             {
-              "file": "src/views/apm-home/ApmHome.module.less",
+              "file": "src/views/sample-home/ApmHome.module.less",
               "lines": 13
             },
             {
-              "file": "src/views/apm-home/components/TitleCard/index.jsx",
+              "file": "src/views/sample-home/components/TitleCard/index.jsx",
               "lines": 10
             },
             {
-              "file": "src/views/apm-home/components/AssetsInMaintain/assetsInMaintain.less",
+              "file": "src/views/sample-home/components/AssetsInMaintain/assetsInMaintain.less",
               "lines": 5
             }
           ]
@@ -4960,51 +4960,51 @@ export const HCAPMBIREACT_DOMAINS = [
     },
     "files": [
       {
-        "file": "src/views/apm-home/components/AssetOverview/img/tableHeader.png",
+        "file": "src/views/sample-home/components/AssetOverview/img/tableHeader.png",
         "lines": 228
       },
       {
-        "file": "src/views/apm-home/components/ResponseTime/index.js",
+        "file": "src/views/sample-home/components/ResponseTime/index.js",
         "lines": 147
       },
       {
-        "file": "src/views/apm-home/components/AssetOverview/index.js",
+        "file": "src/views/sample-home/components/AssetOverview/index.js",
         "lines": 103
       },
       {
-        "file": "src/views/apm-home/components/AssetsInMaintain/index.js",
+        "file": "src/views/sample-home/components/AssetsInMaintain/index.js",
         "lines": 101
       },
       {
-        "file": "src/views/apm-home/components/ResponseTime/chart.js",
+        "file": "src/views/sample-home/components/ResponseTime/chart.js",
         "lines": 53
       },
       {
-        "file": "src/views/apm-home/index.jsx",
+        "file": "src/views/sample-home/index.jsx",
         "lines": 44
       },
       {
-        "file": "src/views/apm-home/components/AssetOverview/AssetOverview.module.less",
+        "file": "src/views/sample-home/components/AssetOverview/AssetOverview.module.less",
         "lines": 22
       },
       {
-        "file": "src/views/apm-home/components/ResponseTime/index.scss",
+        "file": "src/views/sample-home/components/ResponseTime/index.scss",
         "lines": 20
       },
       {
-        "file": "src/views/apm-home/components/TitleCard/TitleCard.module.less",
+        "file": "src/views/sample-home/components/TitleCard/TitleCard.module.less",
         "lines": 14
       },
       {
-        "file": "src/views/apm-home/ApmHome.module.less",
+        "file": "src/views/sample-home/ApmHome.module.less",
         "lines": 13
       },
       {
-        "file": "src/views/apm-home/components/TitleCard/index.jsx",
+        "file": "src/views/sample-home/components/TitleCard/index.jsx",
         "lines": 10
       },
       {
-        "file": "src/views/apm-home/components/AssetsInMaintain/assetsInMaintain.less",
+        "file": "src/views/sample-home/components/AssetsInMaintain/assetsInMaintain.less",
         "lines": 5
       },
       {
@@ -5195,11 +5195,11 @@ export const HCAPMBIREACT_DOMAINS = [
         "modules": 3
       },
       {
-        "key": "hc-apm-bi-react::src/views/apm-home",
-        "name": "src/views/apm-home",
+        "key": "hc-apm-bi-react::src/views/sample-home",
+        "name": "src/views/sample-home",
         "label": "ApmHome",
-        "path": "/apm-nurse-home",
-        "dir": "src/views/apm-home",
+        "path": "/sample-nurse-home",
+        "dir": "src/views/sample-home",
         "modules": 1
       },
       {

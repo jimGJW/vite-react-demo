@@ -15,6 +15,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { TAU } from '../../utils/math'
+import { random, applySeed } from '../../utils/random'
+
+let demoSeed = 637
 
 const magnet = {
   id: 'magnet',
@@ -23,6 +26,7 @@ const magnet = {
   desc: '把两根磁极的场线一步步积分出来，再让带电粒子沿着力线跑，速度按当地场强 B 缩放。两极之间场强最强、中间最弱，于是粒子会在两端被「弹」回来 —— 地球辐射带里的带电粒子正是这样被地磁场捕获的（磁镜效应）。',
   bg: '#040610',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'sep', label: '极间距', min: 0.16, max: 0.62, step: 0.01, value: 0.32 },
     { key: 'lines', label: '力线数', min: 8, max: 40, step: 2, value: 18 },
     { key: 'flow', label: '粒子流速', min: 0.15, max: 3, step: 0.05, value: 1 },
@@ -34,6 +38,7 @@ const magnet = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let sep = 0.32
@@ -183,6 +188,7 @@ const magnet = {
       pointer() {},
       /** 更新运行参数：极间距、力线数、粒子流速（前两者变更会重建） */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'sep') { sep = v; buildLines() }
         if (key === 'lines') { nLines = v; buildLines() }
         if (key === 'flow') flow = v
@@ -190,7 +196,7 @@ const magnet = {
       /** 执行动作：kick 随机打乱相位以凸显粒子独立性 */
       action(key) {
         /* 踢一脚：把相位随机打乱，看得更清楚粒子是各自独立跑的 */
-        if (key === 'kick') phase = Math.random() * TAU
+        if (key === 'kick') phase = random() * TAU
       },
       /** 清理资源（本 demo 无需额外释放） */
       destroy() {},

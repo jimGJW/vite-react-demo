@@ -8,6 +8,9 @@
 import { TAU, clamp, rand } from '../../utils/math.js'
 import { makeFieldBuffer } from '../../utils/canvas.js'
 import { hsl2rgb } from '../../utils/color.js'
+import { applySeed } from '../../utils/random.js'
+
+let demoSeed = 1446
 
 const newtonFractal = {
   id: 'newton-fractal',
@@ -16,6 +19,7 @@ const newtonFractal = {
   desc: '用牛顿法在复平面上解 `z³ − 1 = 0`：从每个点出发迭代 `z ← z − p(z)/p′(z)`，看它最后落在三个根中的哪一个 —— 按归属染色，就得到三片互相咬合的「盆域」。最反直觉的是：三片盆域的交界处是分形的，随便多小的一块区域里都同时存在三个根的点。',
   bg: '#04050c',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'power', label: '方程幂次', min: 2, max: 6, step: 1, value: 3 },
     { key: 'iters', label: '迭代上限', min: 6, max: 50, step: 2, value: 20 },
     { key: 'relax', label: '松弛系数', min: 0.4, max: 1, step: 0.02, value: 1 },
@@ -31,6 +35,7 @@ const newtonFractal = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     const buf = makeFieldBuffer(6)
     let w = 800
     let h = 360
@@ -123,6 +128,7 @@ const newtonFractal = {
       },
       /** 更新运行参数：方程幂次、迭代上限、松弛系数、缩放 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'power') power = v
         if (key === 'iters') iters = v
         if (key === 'relax') relax = v

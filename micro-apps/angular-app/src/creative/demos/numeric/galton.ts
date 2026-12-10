@@ -15,6 +15,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { TAU, clamp, rand } from '../../utils/math'
+import { random, applySeed } from '../../utils/random'
+
+let demoSeed = 646
 
 const galton = {
   id: 'galton',
@@ -23,6 +26,7 @@ const galton = {
   desc: '小球从顶上落下，每碰到一根钉子就随机往左或往右弹一格。单看一个小球毫无规律，但几千个球堆到底部之后，落点分布会精确地收敛成钟形曲线 —— 每颗钉子就是一次「+1 或 −1」，而大量独立随机量之和必然趋向正态，这是中心极限定理最直观的证据。',
   bg: '#04060d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'rows', label: '钉子层数', min: 4, max: 22, step: 1, value: 14 },
     { key: 'rate', label: '每帧投球', min: 1, max: 40, step: 1, value: 14 },
     { key: 'speed', label: '下落速度', min: 0.2, max: 3, step: 0.1, value: 1.2 },
@@ -33,6 +37,7 @@ const galton = {
   ],
   // 创建演示实例：初始化小球缓冲与直方图，返回生命周期方法
   create(ctx) {
+    applySeed(demoSeed)
     const MAXB = 900
     let w = 800
     let h = 360
@@ -61,7 +66,7 @@ const galton = {
       by[i] = boardTop() - rand(0, 12)
       bStep[i] = 0
       bOff[i] = 0
-      bBias[i] = Math.random()
+      bBias[i] = random()
     }
 
     return {
@@ -83,7 +88,7 @@ const galton = {
         /* 投球：从「当前没在用的」里循环取 */
         const n = Math.max(1, Math.round(rate * Math.min(dt * 60, 2)))
         for (let k = 0; k < n; k += 1) {
-          const i = (Math.random() * MAXB) | 0
+          const i = (random() * MAXB) | 0
           if (bStep[i] > rows) continue
           if (bStep[i] === rows && by[i] >= boardBot() - 2) {
             /* 落槽：记账后重生 */
@@ -102,7 +107,7 @@ const galton = {
           if (by[i] >= targetY && bStep[i] < rows) {
             bStep[i] += 1
             bOff[i] += bBias[i] < 0.5 ? -1 : 1
-            bBias[i] = Math.random()
+            bBias[i] = random()
           }
         }
 
@@ -166,6 +171,7 @@ const galton = {
       pointer() {},
       // 参数变更：更新层数 / 投球速率 / 下落速度
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'rows') { rows = v; slots = new Int32Array(rows + 1); total = 0 }
         if (key === 'rate') rate = v
         if (key === 'speed') speed = v
@@ -177,7 +183,7 @@ const galton = {
           /* 直接按二项分布灌一批，曲线立刻成形 */
           for (let k = 0; k < 3000; k += 1) {
             let o = 0
-            for (let r = 0; r < rows; r += 1) o += Math.random() < 0.5 ? -1 : 1
+            for (let r = 0; r < rows; r += 1) o += random() < 0.5 ? -1 : 1
             slots[clamp(o + (rows >> 1), 0, rows)] += 1
             total += 1
           }

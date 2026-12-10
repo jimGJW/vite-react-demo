@@ -14,6 +14,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { TAU, clamp, rand } from '../../utils/math.js'
+import { applySeed } from '../../utils/random.js'
+
+let demoSeed = 1020
 
 const splineFit = {
   id: 'spline-fit',
@@ -22,6 +25,7 @@ const splineFit = {
   desc: '同一组点，两种态度。Catmull-Rom 样条要「穿过每一个点」：每段三次曲线由相邻四个控制点夹出来，所以拖一个点只影响它附近的两三段，别处纹丝不动。最小二乘则宁可不穿过任何一个点，也要让误差平方和最小 —— 它解一个正规方程组，得到「平均意义上最贴」的那条曲线。把阶数调高，拟合线会开始追着噪声跑，两端还可能甩出去：这就是过拟合的直观样子。',
   bg: '#04060d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'n', label: '点数', min: 4, max: 14, step: 1, value: 8 },
     { key: 'deg', label: '拟合阶数', min: 1, max: 5, step: 1, value: 3 },
     { key: 'noise', label: '抖动', min: 0, max: 0.3, step: 0.01, value: 0.12 },
@@ -32,6 +36,7 @@ const splineFit = {
   ],
   // 创建演示实例：初始化控制点与拟合参数，返回生命周期方法
   create(ctx) {
+    applySeed(demoSeed)
     const MAXP = 14
     let w = 800
     let h = 360
@@ -237,6 +242,7 @@ const splineFit = {
       },
       // 参数变更：更新点数 / 拟合阶数 / 抖动
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'n') { nPts = Math.min(MAXP, Math.round(v)); seed() }
         if (key === 'deg') deg = Math.round(v)
         if (key === 'noise') noise = v

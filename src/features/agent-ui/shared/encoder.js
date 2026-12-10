@@ -136,7 +136,82 @@ export function toA2uiMessages(answer, options = {}) {
   const surfaceId = options.surfaceId || 'surface_unknown'
   if (ui.kind === 'form') return formMessages(ui, surfaceId)
   if (ui.kind === 'metric') return metricMessages(ui, surfaceId)
+  /* 路由清单走专用界面：落回 docMessages 会变成「海报 + 确认执行」，
+     用户点确认只拿到一条回执，整份可点路由就没了（与 back-AI 同口径）。 */
+  if (ui.kind === 'list' && Array.isArray(ui.modules)) return routeMessages(ui, surfaceId)
   return docMessages(ui, surfaceId)
+}
+
+/**
+ * 路由清单型界面：模块 List 套功能项 List，每项一个 navigate 按钮。
+ * 与后端 agui_encoder.route_messages 同构；组件只写一次，路由全由 dataModel 展开。
+ */
+function routeMessages(ui, surfaceId) {
+  const modules = ui.modules || []
+  const components = [
+    { id: 'root', component: { Column: { children: kids('headRow', 'summaryMd', 'moduleList'), gap: 10 } } },
+    { id: 'headRow', component: { Row: { children: kids('title', 'countTag'), gap: 8, justify: 'between', align: 'center' } } },
+    { id: 'title', component: { Text: { text: p('/project/title'), usageHint: 'h2' } } },
+    { id: 'countTag', component: { Tag: { text: p('/project/count'), tone: 'info' } } },
+    { id: 'summaryMd', component: { Markdown: { text: p('/project/summary'), maxHeight: 90 } } },
+    { id: 'moduleList', component: { List: { children: { template: { dataBinding: '/project/modules', componentId: 'moduleCard' } }, gap: 10 } } },
+    { id: 'moduleCard', component: { Card: { title: p('name'), child: 'routeList' } } },
+    { id: 'routeList', component: { List: { children: { template: { dataBinding: 'items', componentId: 'routeRow' } }, gap: 6 } } },
+    { id: 'routeRow', component: { Row: { children: kids('routeBtn', 'routeDesc'), gap: 8, align: 'center', justify: 'between' } } },
+    {
+      id: 'routeBtn',
+      component: {
+        Button: {
+          label: p('label'),
+          variant: 'text',
+          action: { name: 'navigate', context: [{ key: 'path', value: p('path') }, { key: 'label', value: p('label') }] },
+        },
+      },
+    },
+    { id: 'routeDesc', component: { Text: { text: p('desc'), usageHint: 'caption' } } },
+  ]
+  const contents = [
+    {
+      key: 'project',
+      valueMap: [
+        { key: 'title', valueString: ui.title || '' },
+        { key: 'count', valueString: ui.count || '' },
+        { key: 'summary', valueString: ui.body || ui.summary || '' },
+        {
+          key: 'modules',
+          valueList: modules.map((module) => ({
+            valueMap: [
+              { key: 'name', valueString: module.name || '' },
+              {
+                key: 'items',
+                valueList: (module.items || []).map((item) => ({
+                  valueMap: [
+                    { key: 'label', valueString: item.label || '' },
+                    { key: 'path', valueString: item.path || '' },
+                    { key: 'desc', valueString: item.desc || '' },
+                  ],
+                })),
+              },
+            ],
+          })),
+        },
+      ],
+    },
+  ]
+  return [
+    {
+      note: '建 surface：路由清单是文档目录，组件顺序就是阅读顺序',
+      msg: { beginRendering: { surfaceId, root: 'root' } },
+    },
+    {
+      note: '骨架：模块 List 里嵌功能项 List，两层 template 共用一份路由真源',
+      msg: { surfaceUpdate: { surfaceId, components } },
+    },
+    {
+      note: '写数据：模块与路由一次下发，按钮 context 带 path 供前端跳转',
+      msg: { dataModelUpdate: { surfaceId, contents } },
+    },
+  ]
 }
 
 /** 数据型界面：标题 + 结论文案 + 图表/表格可切换 + 结论行 */

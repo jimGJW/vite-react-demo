@@ -6,6 +6,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { makeFieldBuffer } from '../../utils/canvas.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 539
 
 const ising = {
   id: 'ising',
@@ -14,6 +17,7 @@ const ising = {
   desc: '每个格子只有上/下两个自旋，随机挑一个尝试翻转：能量变低就接受，变高就以 exp(-ΔE/T) 的概率接受。温度高于 2.27 时磁畴瞬间碎掉，低于它则慢慢长成大块 — 一个只有两行代码的规则，却做出了真实的相变。',
   bg: '#05060e',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'temp', label: '温度 T', min: 0.4, max: 4, step: 0.02, value: 2.1 },
     { key: 'tries', label: '尝试/帧', min: 500, max: 40000, step: 500, value: 12000 },
   ],
@@ -27,6 +31,7 @@ const ising = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let temp = 2.1
@@ -42,7 +47,7 @@ const ising = {
       gw = buf.width
       gh = buf.height
       spin = new Int8Array(gw * gh)
-      for (let i = 0; i < spin.length; i += 1) spin[i] = Math.random() < 0.5 ? 1 : -1
+      for (let i = 0; i < spin.length; i += 1) spin[i] = random() < 0.5 ? 1 : -1
     }
 
     return {
@@ -58,7 +63,7 @@ const ising = {
       frame() {
         /* Metropolis：温度越低越倾向「跟邻居一致」，于是就长出大磁畴 */
         for (let k = 0; k < tries; k += 1) {
-          const i = (Math.random() * spin.length) | 0
+          const i = (random() * spin.length) | 0
           const x = i % gw
           const y = (i / gw) | 0
           const s = spin[i]
@@ -69,7 +74,7 @@ const ising = {
           if (y < gh - 1) sum += spin[i + gw]
           /* ΔE = 2·s·Σ邻居；ΔE ≤ 0 直接接受 */
           const dE = 2 * s * sum
-          if (dE <= 0 || Math.random() < Math.exp(-dE / temp)) spin[i] = -s
+          if (dE <= 0 || random() < Math.exp(-dE / temp)) spin[i] = -s
         }
 
         const d = buf.data
@@ -102,13 +107,14 @@ const ising = {
       pointer() {},
       /** 更新运行参数：温度与每帧尝试翻转次数 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'temp') temp = v
         if (key === 'tries') tries = v
       },
       /** 执行动作：reset 随机重排，quench 急冷到 1.2 */
       action(key) {
         if (key === 'reset') {
-          for (let i = 0; i < spin.length; i += 1) spin[i] = Math.random() < 0.5 ? 1 : -1
+          for (let i = 0; i < spin.length; i += 1) spin[i] = random() < 0.5 ? 1 : -1
         }
         if (key === 'quench') temp = 1.2
       },

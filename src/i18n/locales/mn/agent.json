@@ -77,6 +77,10 @@
     "iframeNotReady": "iframe бэлэн биш",
     "timeout": "Хугацаа хэтэрсэн (5 секунд)"
   },
+  "return": {
+    "restored": "Өмнөх сешнкийн контекстийг сэргээлээ (хуудас шилжихэд түүх алга болохгүй)",
+    "backFromJump": "✅ Үсрэх хуудаснаас бууллаа, контекст сэргээгдлээ"
+  },
   "title": "AI Agent Lab",
   "desc": "An agent knowledge center built on the ChatBot: the left pane chats with an agent-knowledge backend (showcasing tool cards and the thinking strip), while the right pane curates mainstream frontend / backend / protocol / framework knowledge, a framework comparison and ready-to-use prompt templates.",
   "kpiKnowledge": "Topics",

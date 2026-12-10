@@ -44,15 +44,30 @@ export const REAL_PATHS = Object.freeze({
 })
 
 const PROBE_TTL = 10_000
+
+/**
+ * 探测超时（12/08 从 1500ms 提到 6000ms）。
+ *
+ * 【为什么不能太短】
+ * 后端刚重启时第一次请求要热 SQLite 连接、加载 1.2 万会话索引，
+ * 实测经 Vite 代理的会话列表要 **1.675s** —— 旧值 1.5s 会把它 abort，
+ * 浏览器 Network 里表现为请求 `(canceled)`，探测误判「后端不可用」，
+ * 整条链路降级到 mock，历史列表自然还是空的。
+ * 热状态只要 180ms，但探测必须给冷启动留余量：
+ * 6s 仍远小于业务请求的 8s 超时，不会让页面长时间卡住。
+ */
+const PROBE_TIMEOUT_MS = 6_000
+
 let probePromise = null
 let lastProbeAt = 0
 let lastResult = false
 /* 会话中心能力的探测缓存（与上面同一套 TTL） */
+let probeCenterPromise = null
 let lastCenterAt = 0
 let lastCenterResult = false
 
 /**
- * 探测 back-AI 是否在线（带 1.5s 超时；结果缓存 10s）。
+ * 探测 back-AI 是否在线（带 PROBE_TIMEOUT_MS 超时；结果缓存 10s）。
  * @param {boolean} [force=false] 强制重新探测
  * @returns {Promise<boolean>}
  */
@@ -64,7 +79,7 @@ export async function probeBackend(force = false) {
   probePromise = (async () => {
     try {
       const controller = typeof AbortController === 'function' ? new AbortController() : null
-      const timer = controller ? setTimeout(() => controller.abort(), 1500) : null
+      const timer = controller ? setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS) : null
       const res = await fetch(BACKEND_BASE + REAL_PATHS.health, {
         method: 'GET',
         headers: { Accept: 'application/json' },
@@ -109,9 +124,20 @@ export async function probeBackend(force = false) {
 export async function probeSessionCenter(force = false) {
   const now = Date.now()
   if (!force && now - lastCenterAt < PROBE_TTL) return lastCenterResult
-  lastCenterResult = await detectSessionCenter()
-  lastCenterAt = Date.now()
-  return lastCenterResult
+  /* 并发去重：AG-UI / A2UI 两个面板可能同时挂载，别让它们各打一遍探测 */
+  if (!force && probeCenterPromise) return probeCenterPromise
+
+  probeCenterPromise = (async () => {
+    lastCenterResult = await detectSessionCenter()
+    lastCenterAt = Date.now()
+    return lastCenterResult
+  })()
+
+  try {
+    return await probeCenterPromise
+  } finally {
+    probeCenterPromise = null
+  }
 }
 
 /**
@@ -121,10 +147,14 @@ export async function probeSessionCenter(force = false) {
 async function detectSessionCenter() {
   /* ① 先看端点清单：清单里都没有就别去问了（省掉一个 404） */
   try {
+    const controller = typeof AbortController === 'function' ? new AbortController() : null
+    const timer = controller ? setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS) : null
     const res = await fetch(BACKEND_BASE + REAL_PATHS.catalog, {
       method: 'GET',
       headers: { Accept: 'application/json' },
+      signal: controller?.signal,
     })
+    if (timer) clearTimeout(timer)
     if (res.ok) {
       const data = await res.json().catch(() => null)
       const list = Array.isArray(data?.endpoints) ? data.endpoints : []
@@ -136,22 +166,28 @@ async function detectSessionCenter() {
   }
 
   /* ② 清单说有 → 实测确认（清单可能过期） */
+  let timer = null
   try {
     const controller = typeof AbortController === 'function' ? new AbortController() : null
-    const timer = controller ? setTimeout(() => controller.abort(), 1500) : null
+    timer = controller ? setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS) : null
     const res = await fetch(BACKEND_BASE + REAL_PATHS.sessions, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ action: 'list', scope: 'agui' }),
+      /* limit=1：探测只需确认「能列出来」，不必拉全量（1.2 万会话拉全量要 0.5s） */
+      body: JSON.stringify({ action: 'list', scope: 'agui', limit: 1 }),
       signal: controller?.signal,
     })
     if (timer) clearTimeout(timer)
+    timer = null
     if (!res.ok) return false
     /* 结构也要对：得真的返回会话数组，而不是随便一个 200 */
     const data = await res.json().catch(() => null)
     return Array.isArray(data?.sessions)
   } catch {
     return false
+  } finally {
+    /* 超时/异常路径也要清掉 timer，否则探测失败后还会有一次迟到的 abort */
+    if (timer) clearTimeout(timer)
   }
 }
 

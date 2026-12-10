@@ -15,6 +15,10 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 
+import { random, applySeed } from '../../utils/random'
+
+let demoSeed = 1103
+
 const latticeGas = {
   id: 'lattice-gas',
   title: '格子气自动机',
@@ -22,6 +26,7 @@ const latticeGas = {
   desc: '在算出 Navier-Stokes 之前，人们试过更朴素的办法：把流体当成一堆在方格上走来走去的粒子，每步只做两件事 —— 走到邻格、以及在格点按固定规则碰撞（两个粒子正面相遇就各自转 90°）。就这么几条规则，宏观上能还原出流动。这是「简单微观规则 → 复杂宏观行为」最直白的例子。',
   bg: '#03040b',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'density', label: '粒子密度', min: 0.08, max: 0.7, step: 0.02, value: 0.34 },
     { key: 'rate', label: '推进/帧', min: 0.5, max: 8, step: 0.5, value: 2 },
     { key: 'size', label: '格子边长', min: 6, max: 22, step: 2, value: 12 },
@@ -36,6 +41,7 @@ const latticeGas = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let density = 0.34
@@ -57,10 +63,10 @@ const latticeGas = {
       nxt = new Uint8Array(gw * gh)
       for (let i = 0; i < cur.length; i += 1) {
         let m = 0
-        if (Math.random() < density) m |= 1
-        if (Math.random() < density) m |= 2
-        if (Math.random() < density) m |= 4
-        if (Math.random() < density) m |= 8
+        if (random() < density) m |= 1
+        if (random() < density) m |= 2
+        if (random() < density) m |= 4
+        if (random() < density) m |= 8
         cur[i] = m
       }
     }
@@ -98,7 +104,7 @@ const latticeGas = {
       if (jetPower > 0) {
         jetPower -= 1
         for (let y = 1; y < gh - 1; y += 1) {
-          if (Math.random() < 0.6) cur[y * gw + 1] |= 1
+          if (random() < 0.6) cur[y * gw + 1] |= 1
         }
       }
     }
@@ -154,6 +160,7 @@ const latticeGas = {
       },
       /** 更新运行参数：密度、速率、格子边长（后两者变更会重排） */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'density') { density = v; alloc() }
         if (key === 'rate') rate = v
         if (key === 'size') { cell = v; alloc() }

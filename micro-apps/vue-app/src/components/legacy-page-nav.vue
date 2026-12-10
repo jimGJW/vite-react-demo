@@ -2,11 +2,12 @@
   <!--
     存量工作台的业务域顶部 tabbar。
     与 React 主站 src/components/PageNav/index.jsx 同口径：
-    横滑轨道 + 选中项实色高亮 + sticky 吸顶，不用 el-tabs 的左侧竖排。
+    横滑轨道 + 选中项实色高亮 + sticky 吸顶 + 一键展开全部项，不用 el-tabs 的左侧竖排。
   -->
   <nav
+    ref="rootRef"
     class="pg-navbar"
-    :class="{ 'is-sticky': sticky }"
+    :class="{ 'is-sticky': sticky, 'is-expanded': expanded }"
     role="tablist"
     :aria-label="label || 'navigation'"
   >
@@ -28,7 +29,41 @@
         <em v-if="o.count">{{ o.count }}</em>
       </button>
     </div>
+
+    <button
+      v-if="expandable && options.length"
+      type="button"
+      class="pg-navbar__expand"
+      :class="{ 'is-open': expanded }"
+      aria-label="展开全部导航项"
+      :aria-expanded="expanded"
+      @click="toggleExpanded"
+    >
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+        <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+
   </nav>
+
+  <!-- 面板 teleport 到 body：避开祖先层叠上下文与 overflow 裁切，否则正文会盖住面板 -->
+  <Teleport to="body">
+    <div v-if="expanded" ref="panelRef" class="pg-navbar__panel" role="group" aria-label="全部导航项">
+      <button
+        v-for="o in options"
+        :key="o.value"
+        type="button"
+        role="tab"
+        :aria-selected="modelValue === o.value"
+        class="pg-navbar__panel-item"
+        :class="{ 'is-active': modelValue === o.value }"
+        @click="selectFromPanel(o.value)"
+      >
+        <span>{{ o.label }}</span>
+        <em v-if="o.count">{{ o.count }}</em>
+      </button>
+    </div>
+  </Teleport>
 </template>
 
 <script setup>
@@ -42,8 +77,10 @@
  *   4. 选中项变化时只改轨道 scrollLeft 滚进视野，不调 scrollIntoView
  *      （后者会连带滚动整页，尤其是 qiankun 宿主里的唯一滚动容器）；
  *   5. sticky 吸顶，长列表往下滚时仍能换域。
+ *
+ * 一键展开是第 6 项便捷入口：滑动逻辑一字不动，面板选完自动收起。
  */
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 const props = defineProps({
   label: { type: String, default: '' },
@@ -51,10 +88,53 @@ const props = defineProps({
   modelValue: { type: [String, Number], default: null },
   sticky: { type: Boolean, default: false },
   wheelScroll: { type: Boolean, default: false },
+  expandable: { type: Boolean, default: true },
 })
-defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue'])
 
 const trackRef = ref(null)
+const rootRef = ref(null)
+const panelRef = ref(null)
+const expanded = ref(false)
+
+/* 面板 teleport 到 body 后同步坐标与强调色：
+   祖先的 transform / opacity / will-change 会创建层叠上下文，
+   留在原 DOM 树里 z-index 再高也会被后面绘制的正文盖住。
+   scroll 用 capture 捕获（scroll 事件本身不冒泡）。 */
+function syncPanelPosition() {
+  const root = rootRef.value
+  const panel = panelRef.value
+  if (!root || !panel) return
+  const rect = root.getBoundingClientRect()
+  panel.style.top = `${Math.round(rect.bottom + 8)}px`
+  panel.style.left = `${Math.round(rect.left)}px`
+  panel.style.width = `${Math.round(rect.width)}px`
+  const accent = getComputedStyle(root).getPropertyValue('--pg-accent').trim()
+  if (accent) panel.style.setProperty('--pg-accent', accent)
+  panel.style.visibility = 'visible'
+}
+
+function toggleExpanded() {
+  expanded.value = !expanded.value
+  if (expanded.value) nextTick(syncPanelPosition)
+}
+
+function selectFromPanel(value) {
+  emit('update:modelValue', value)
+  expanded.value = false
+}
+
+function onPointerDown(event) {
+  if (!expanded.value) return
+  /* 面板已 teleport 到 body，点它不算外部 */
+  const inRoot = rootRef.value?.contains(event.target)
+  const inPanel = panelRef.value?.contains(event.target)
+  if (!inRoot && !inPanel) expanded.value = false
+}
+
+function onKeyDown(event) {
+  if (event.key === 'Escape') expanded.value = false
+}
 
 /** 纵向滚轮横滑；到两端把滚动交还给页面，不困住鼠标。 */
 function onWheel(event) {
@@ -88,7 +168,18 @@ function scrollActiveIntoView() {
 }
 
 onMounted(() => {
+  document.addEventListener('mousedown', onPointerDown)
+  document.addEventListener('keydown', onKeyDown)
+  document.addEventListener('scroll', syncPanelPosition, true)
+  window.addEventListener('resize', syncPanelPosition)
   nextTick(scrollActiveIntoView)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('mousedown', onPointerDown)
+  document.removeEventListener('keydown', onKeyDown)
+  document.removeEventListener('scroll', syncPanelPosition, true)
+  window.removeEventListener('resize', syncPanelPosition)
 })
 
 watch(
@@ -104,6 +195,8 @@ watch(
   gap: 12px;
   max-width: 100%;
   min-width: 0;
+  /* 浮层定位上下文。面板走 absolute，不占 flex 空间，展开前后原布局不变 */
+  position: relative;
   padding: 8px 12px;
   border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.4));
   border-radius: 12px;
@@ -118,6 +211,13 @@ watch(
   position: sticky;
   top: 0;
   z-index: 5;
+}
+
+/* 展开态取消吸顶并抬高层级：面板能盖住下方内容，又不会固定在视口挡住下方项 */
+.pg-navbar.is-expanded {
+  position: relative;
+  top: auto;
+  z-index: 50;
 }
 
 .pg-navbar__label {
@@ -137,6 +237,8 @@ watch(
   flex: 1 1 auto;
   /* 关键：默认 auto = 内容宽度 → 不收缩 → overflow-x 不触发 → 内容被裁且无滚动条 */
   min-width: 0;
+  /* 右侧给悬浮展开按钮留位，避免盖住最后一项 */
+  padding-right: 34px;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: thin;
@@ -208,6 +310,96 @@ watch(
 .pg-navbar__item:not(.is-active) em {
   color: var(--c-primary, #409eff);
   background: var(--c-primary-soft, #e6f4ff);
+}
+
+/* 一键展开：滑动照旧，这里是「懒得滑」时的快捷入口 */
+.pg-navbar__expand {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.4));
+  border-radius: 8px;
+  color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+  background: var(--c-bg-soft, #f6f7f9);
+  cursor: pointer;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+.pg-navbar__expand svg {
+  transition: transform 0.16s ease;
+}
+.pg-navbar__expand.is-open svg {
+  transform: rotate(180deg);
+}
+.pg-navbar__expand:hover {
+  color: var(--pg-accent, var(--c-primary, #1677ff));
+  background: color-mix(in srgb, var(--pg-accent, #1677ff) 8%, transparent);
+}
+.pg-navbar__expand:focus-visible {
+  outline: 2px solid var(--pg-accent, var(--c-primary, #1677ff));
+  outline-offset: 2px;
+}
+
+/* 面板 teleport 到 body：fixed + JS 同步坐标，避开祖先层叠上下文，
+   否则后面绘制的正文会盖住面板，z-index 抬多高都出不去。 */
+.pg-navbar__panel {
+  position: fixed;
+  visibility: hidden;
+  z-index: 120;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.4));
+  border-radius: 12px;
+  background: var(--c-card, #fff);
+  /* 不设内层 overflow：滚动链交还给唯一滚动容器 */
+  box-shadow: 0 12px 32px -12px rgba(var(--sh-color), 0.3);
+}
+
+.pg-navbar__panel-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+  background: var(--c-bg-soft, #f6f7f9);
+  cursor: pointer;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+.pg-navbar__panel-item:hover {
+  color: var(--pg-accent, var(--c-primary, #1677ff));
+  background: color-mix(in srgb, var(--pg-accent, #1677ff) 8%, transparent);
+}
+.pg-navbar__panel-item.is-active {
+  color: #fff;
+  background: var(--pg-accent, var(--c-primary, #1677ff));
+  border-color: var(--pg-accent, var(--c-primary, #1677ff));
+}
+.pg-navbar__panel-item:focus-visible {
+  outline: 2px solid var(--pg-accent, var(--c-primary, #1677ff));
+  outline-offset: 2px;
+}
+.pg-navbar__panel-item em {
+  font-style: normal;
+  padding: 0 5px;
+  border-radius: 8px;
+  font-size: 11px;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.24);
 }
 
 @media (max-width: 640px) {

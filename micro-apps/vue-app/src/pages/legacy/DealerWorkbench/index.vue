@@ -334,7 +334,7 @@
       >
         <el-button type="primary" plain>选择 CSV 文件</el-button>
         <template #tip>
-          <div class="el-upload__tip">仅本地读取解析，不会上传到服务器</div>
+          <div class="dw-file__tip">仅本地读取解析，不会上传到服务器</div>
         </template>
       </el-upload>
       <div v-if="uploadResult" class="dw-upload">

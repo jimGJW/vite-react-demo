@@ -394,16 +394,18 @@ export function useMessage({
   /**
    * 赞 / 踩：更新该条助手消息的 messageState，并同步到服务端。
    * @param {string} detailId 目标消息的 sessionDetailId
-   * @param {string} state 目标状态（如 'like' / 'dislike'）
+   * @param {string} state 目标状态（'1' 赞 / '0' 踩 / '' 取消）
+   * @param {string} [comments=''] 反馈备注（点踩原因的选项 key，移植自 hc-apm-mobile-old
+   *   的「反馈增加选项」：空串表示只表态不选原因）
    */
   const updateMessageState = useCallback(
-    async (detailId, state) => {
+    async (detailId, state, comments = '') => {
       setRounds((prev) =>
         prev.map((round) => ({
           ...round,
           conversation: round.conversation.map((m) =>
             m.type === 1 && (m.sessionDetailId === detailId || (!m.sessionDetailId && !detailId))
-              ? { ...m, messageState: state }
+              ? { ...m, messageState: state, feedbackNote: comments || '' }
               : m,
           ),
         })),
@@ -412,7 +414,7 @@ export function useMessage({
         await api?.post?.(api.endpoints.commentStatus, {
           messageState: state,
           sessionDetailId: detailId,
-          comments: '',
+          comments,
         })
       } catch {
         /* 忽略 */

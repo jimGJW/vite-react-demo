@@ -227,7 +227,7 @@ export class KitView {
   readonly longText = '这是一段用来演示多行省略的长文本。组件用 viewChild 拿到真实 DOM，先量截断态高度、再临时放开量完整高度，只有确实溢出才渲染「展开」按钮——避免「文字本来就不长却显示展开」的假交互。'
 
   readonly tlNodes: TimelineNode[] = [
-    { title: '提交申请', time: formatDate(Date.now() - 86400000 * 2, 'MM-DD HH:mm'), desc: '由 gujiawei 发起', tone: 'ok' },
+    { title: '提交申请', time: formatDate(Date.now() - 86400000 * 2, 'MM-DD HH:mm'), desc: '由 demo-user 发起', tone: 'ok' },
     { title: '部门审批', time: formatDate(Date.now() - 86400000, 'MM-DD HH:mm'), desc: '审批通过，进入风控复核', tone: 'ok' },
     { title: '风控复核', time: formatDate(Date.now() - 3600000, 'MM-DD HH:mm'), desc: '发现 1 项资料缺失，已退回补充', tone: 'warn' },
     { title: '待处理', desc: '等待申请人重新提交', tone: 'danger' },

@@ -304,10 +304,11 @@ export function createMockApi({ endpoints = {}, latency = 60, answers } = {}) {
       const t2 = Date.now()
 
       // ② 思考过程步骤流：收口前一次性下发，供 ThinkingStrip 展开查看
+      // state: done=完成（行尾 ✓）/ fail=失败（行尾 ✗）/ run=进行中（…）
       onFrame?.({
         steps: answer.steps || [
-          { label: '理解你的问题', ms: t1 - t0 },
-          { label: '检索相关数据', ms: t2 - t1 },
+          { label: '理解你的问题', ms: t1 - t0, state: 'done' },
+          { label: '检索相关数据', ms: t2 - t1, state: 'done' },
         ],
       })
 

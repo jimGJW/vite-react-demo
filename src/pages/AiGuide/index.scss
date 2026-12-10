@@ -52,6 +52,20 @@ nav.ai-guide__group-nav {
   line-height: 1.75;
   color: var(--c-text-1, rgba(0, 0, 0, 0.88));
 
+  /* 文档里的 <mark> 用于标注「本次更新」：浅琥珀底 + 不改变文字颜色，暗色自动加深 */
+  mark {
+    padding: 0 3px;
+    border-radius: 3px;
+    color: inherit;
+    background: rgba(250, 173, 20, 0.3);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  [data-theme='dark'] & mark {
+    background: rgba(250, 173, 20, 0.26);
+  }
+
   h1, h2, h3, h4 {
     margin: 14px 0 6px;
     color: var(--c-text-1, rgba(0, 0, 0, 0.88));

@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 import { ok, eq } from './harness.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
-const GALLERY = path.join(ROOT, 'src', 'bigscreen', 'gallery')
+const GALLERY = path.join(ROOT, 'screen-app', 'src', 'bigscreen', 'gallery')
 const COMPONENTS = path.join(GALLERY, 'components')
 
 const files = fs.readdirSync(COMPONENTS, { withFileTypes: true })

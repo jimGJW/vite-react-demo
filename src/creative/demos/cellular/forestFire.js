@@ -7,6 +7,9 @@
  */
 import { makeFieldBuffer } from '../../utils/canvas.js'
 import { makeRgbLut } from '../../utils/color.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 1127
 
 const forestFire = {
   id: 'forest-fire',
@@ -15,6 +18,7 @@ const forestFire = {
   desc: '三种状态就够：空地、树、火。空地上按概率长出树，树被闪电劈中就燃，火把相邻的树点着然后自己变成空地。树长得越密，一场火能连着烧越远 —— 系统自己爬到「一点就着」的临界状态，所以火灾规模的分布是幂律而不是正态：小火烧不完就灭了，大火能烧掉半片林子。',
   bg: '#050704',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'growth', label: '生长概率', min: 0.001, max: 0.03, step: 0.001, value: 0.008 },
     { key: 'strike', label: '雷击概率', min: 0, max: 200, step: 5, value: 40 },
     { key: 'rate', label: '推进/帧', min: 1, max: 12, step: 1, value: 5 },
@@ -29,6 +33,7 @@ const forestFire = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     const buf = makeFieldBuffer(3)
     const LUT = makeRgbLut(3, (v) => {
       if (v < 0.34) return [14, 18, 12]
@@ -50,7 +55,7 @@ const forestFire = {
       gw = buf.width
       gh = buf.height
       cells = new Uint8Array(gw * gh)
-      for (let i = 0; i < cells.length; i += 1) cells[i] = Math.random() < 0.4 ? 1 : 0
+      for (let i = 0; i < cells.length; i += 1) cells[i] = random() < 0.4 ? 1 : 0
       burned = 0
     }
 
@@ -68,17 +73,17 @@ const forestFire = {
             if ((x > 0 && cells[i - 1] === 2) || (x < gw - 1 && cells[i + 1] === 2)
               || (y > 0 && cells[i - gw] === 2) || (y < gh - 1 && cells[i + gw] === 2)) {
               cells[i] = 2
-            } else if (Math.random() < strike / 1e6) {
+            } else if (random() < strike / 1e6) {
               cells[i] = 2
             }
-          } else if (Math.random() < growth) {
+          } else if (random() < growth) {
             cells[i] = 1
           }
         }
       }
       /* 树烧光了就自动补一把火，不然动画会彻底停住 */
       if (alive === 0) {
-        const k = (Math.random() * cells.length) | 0
+        const k = (random() * cells.length) | 0
         cells[k] = 2
       }
     }
@@ -130,6 +135,7 @@ const forestFire = {
       },
       /** 更新运行参数：生长概率、雷击概率、推进速率 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'growth') growth = v
         if (key === 'rate') rate = v
         /* strike 用 0~200 的滑杆，内部换算成「每格每步的雷击概率」 */
@@ -138,7 +144,7 @@ const forestFire = {
       /** 执行动作：ignite 点一把火，reset 重新造林 */
       action(key) {
         if (key === 'ignite') {
-          for (let k = 0; k < 6; k += 1) cells[(Math.random() * cells.length) | 0] = 2
+          for (let k = 0; k < 6; k += 1) cells[(random() * cells.length) | 0] = 2
         }
         if (key === 'reset') alloc()
       },

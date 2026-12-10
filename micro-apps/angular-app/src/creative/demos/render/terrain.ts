@@ -15,6 +15,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { TAU } from '../../utils/math'
+import { random, applySeed } from '../../utils/random'
+
+let demoSeed = 758
 
 const terrain = {
   id: 'terrain',
@@ -23,6 +26,7 @@ const terrain = {
   desc: '中点位移法：反复把区间对半砍、把中点抬高或压低一个随机量，幅度每次按固定比例衰减。一次生成的剖面自带「大结构套小结构」的分形特征，首尾接上就能无缝循环；叠几层以不同速度滚动，就是视差。',
   bg: '#0a0f1e',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'rough', label: '粗糙度', min: 0.36, max: 0.74, step: 0.01, value: 0.52 },
     { key: 'layers', label: '层数', min: 2, max: 6, step: 1, value: 4 },
     { key: 'speed', label: '视差速度', min: 0, max: 120, step: 4, value: 34 },
@@ -35,6 +39,7 @@ const terrain = {
    * @returns {{resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function}} 演示契约对象
    */
   create(ctx) {
+    applySeed(demoSeed)
     const N = 256
     const MAXL = 6
     let w = 800
@@ -44,10 +49,10 @@ const terrain = {
     let speed = 34
     let hs = []
     const stars = Array.from({ length: 130 }, () => ({
-      nx: Math.random(),
-      ny: Math.random() * 0.55,
-      r: Math.random() * 1.5 + 0.4,
-      a: Math.random() * 0.6 + 0.25,
+      nx: random(),
+      ny: random() * 0.55,
+      r: random() * 1.5 + 0.4,
+      a: random() * 0.6 + 0.25,
     }))
 
     /**
@@ -59,14 +64,14 @@ const terrain = {
       hs = []
       for (let L = 0; L < MAXL; L += 1) {
         const arr = new Float32Array(N + 1)
-        arr[0] = Math.random()
+        arr[0] = random()
         arr[N] = arr[0] // 首尾同值 → 左右无缝接上
         let stepN = N
         let scale = 1
         while (stepN > 1) {
           const half = stepN >> 1
           for (let i = half; i < N; i += stepN) {
-            arr[i] = (arr[i - half] + arr[i + half]) / 2 + (Math.random() - 0.5) * scale
+            arr[i] = (arr[i - half] + arr[i + half]) / 2 + (random() - 0.5) * scale
           }
           stepN = half
           scale *= rough
@@ -162,6 +167,7 @@ const terrain = {
       pointer() {},
       // 改粗糙度需重建剖面；层数与视差速度直接生效
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'rough') { rough = v; build() }
         if (key === 'layers') nLayers = v
         if (key === 'speed') speed = v

@@ -23,6 +23,7 @@ import { patternDemos } from './demos/pattern/index'
 import { renderDemos } from './demos/render/index'
 import { fractalDemos } from './demos/fractal/index'
 import { numericDemos } from './demos/numeric/index'
+import { signalDemos } from './demos/signal/index'
 
 export const SECTIONS = [
   {
@@ -66,5 +67,11 @@ export const SECTIONS = [
     label: '数值与优化',
     hint: '逼近、迭代与取舍',
     demos: numericDemos,
+  },
+  {
+    dir: 'signal',
+    label: '信号与波形',
+    hint: '时域、频域与滤波',
+    demos: signalDemos,
   },
 ]

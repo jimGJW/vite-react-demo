@@ -6,6 +6,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { clamp, rand } from '../../utils/math.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 1458
 
 const linreg = {
   id: 'lin-regression',
@@ -14,6 +17,7 @@ const linreg = {
   desc: '散点背后藏了一条真直线，但拟合时不许用解析解，只许沿着「损失对参数的负梯度」一点点挪。损失取均方误差，它对斜率和截距的偏导都很干净，每步更新一次。学习率是最要命的旋钮：太小则慢得像原地踏步，太大会在极小值两侧来回弹甚至直接飞出去 —— 右边那条损失曲线就是判决书，它应该在稳稳地往下掉。',
   bg: '#04060d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'lr', label: '学习率 ×100', min: 1, max: 120, step: 1, value: 18 },
     { key: 'noise', label: '噪声', min: 0.02, max: 0.45, step: 0.01, value: 0.16 },
     { key: 'points', label: '点数', min: 20, max: 400, step: 10, value: 140 },
@@ -26,6 +30,7 @@ const linreg = {
   ],
   // 创建演示实例：初始化散点与拟合参数，返回生命周期方法
   create(ctx) {
+    applySeed(demoSeed)
     const MAXN = 400
     let w = 800
     let h = 360
@@ -67,7 +72,7 @@ const linreg = {
       trueA = rand(0.25, 0.85)
       trueB = rand(-0.05, 0.45)
       for (let i = 0; i < MAXN; i += 1) {
-        const u = Math.random()
+        const u = random()
         sx[i] = u
         sy[i] = clamp(trueA * u + trueB + rand(-noise, noise) * 0.5, -0.2, 1.2)
       }
@@ -210,6 +215,7 @@ const linreg = {
       pointer() {},
       // 参数变更：更新学习率 / 噪声 / 点数 / 每帧步数
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'lr') lr = v / 100
         if (key === 'noise') { noise = v; seed() }
         if (key === 'points') nPts = Math.min(MAXN, Math.round(v))

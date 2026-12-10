@@ -6448,7 +6448,7 @@ export const HCMVSFRONTENDPC_DOMAINS = [
         "label": "首页 / 工作台",
         "dir": "src/pages/Home",
         "type": "功能目录",
-        "file": "src/pages/Home/components/apm-home/components/ResponseTime/index.js",
+        "file": "src/pages/Home/components/sample-home/components/ResponseTime/index.js",
         "lines": 139,
         "fileCount": 7,
         "empty": "",
@@ -6515,11 +6515,11 @@ export const HCMVSFRONTENDPC_DOMAINS = [
               "lines": 72
             },
             {
-              "file": "src/pages/Home/components/apm-home/index.jsx",
+              "file": "src/pages/Home/components/sample-home/index.jsx",
               "lines": 69
             },
             {
-              "file": "src/pages/Home/components/apm-home/ApmHome.module.less",
+              "file": "src/pages/Home/components/sample-home/ApmHome.module.less",
               "lines": 14
             },
             {
@@ -6860,11 +6860,11 @@ export const HCMVSFRONTENDPC_DOMAINS = [
         "lines": 72
       },
       {
-        "file": "src/pages/Home/components/apm-home/index.jsx",
+        "file": "src/pages/Home/components/sample-home/index.jsx",
         "lines": 69
       },
       {
-        "file": "src/pages/Home/components/apm-home/ApmHome.module.less",
+        "file": "src/pages/Home/components/sample-home/ApmHome.module.less",
         "lines": 14
       },
       {

@@ -77,6 +77,10 @@
     "iframeNotReady": "iframe이 준비되지 않았습니다",
     "timeout": "시간 초과(5초)"
   },
+  "return": {
+    "restored": "이전 세션 컨텍스트를 복원했습니다(페이지 이동에도 기록이 유지됩니다)",
+    "backFromJump": "✅ 이동한 페이지에서 돌아왔습니다. 컨텍스트가 복원되었습니다"
+  },
   "title": "AI Agent Lab",
   "desc": "An agent knowledge center built on the ChatBot: the left pane chats with an agent-knowledge backend (showcasing tool cards and the thinking strip), while the right pane curates mainstream frontend / backend / protocol / framework knowledge, a framework comparison and ready-to-use prompt templates.",
   "kpiKnowledge": "Topics",

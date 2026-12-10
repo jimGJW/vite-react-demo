@@ -1,0 +1,35 @@
+# 本地 AI 编码工具的读取边界
+# 与 .gitignore 分工：.gitignore 管版本库，本文件管 Cursor / Claude Code / Windsurf
+# 等工具建索引时喂给模型的内容。这是工具主动遵守的约定，不是访问控制。
+
+# 环境变量与凭据（最高优先级，可能含 token / 密钥）
+.env
+.env.*
+*.env
+.envrc
+.npmrc
+.npmrc.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+
+# 本机工具缓存与临时产物
+.workbuddy/
+.trae/
+.trae-cn/
+.playwright-cli/
+.screenshots/
+.tmptest/
+scripts/.cache/
+tmp/
+temp/
+
+# 构建产物（不是源码，读了只占上下文）
+node_modules/
+dist/
+dist-screen/
+dist-local/
+build/
+coverage/

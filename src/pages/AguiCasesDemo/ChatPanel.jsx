@@ -12,7 +12,7 @@
  * 本文件里没有任何关键词表、业务数字、案例脚本或文案模板。
  *
  * 【三段式工作台布局】
- *   左侧：会话侧栏（历史会话列表 / 新建 / 切换 / 重命名 / 删除 / 查看完整记录）
+ *   顶部：历史会话弹框入口（列表 / 新建 / 切换 / 重命名 / 删除 / 查看完整记录）
  *   右侧：聊天窗口（头部 + 可滚动消息流 + 底部固定输入区）
  *   切换会话时，对话区会清空 —— 旧对话属于旧会话，不该留在新会话上方。
  *
@@ -20,31 +20,46 @@
  * 事件流的技术细节（帧序、工具参数、命中层）不该占据主视觉：
  * 它们收进气泡里的内嵌卡片，界面层面只保留「我说了一句 → 它答了一段」的对话感。
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Button, Drawer, Empty, Popover, Space, Switch, Tag, Tooltip, Typography, message,
 } from 'antd'
 import {
-  DeleteOutlined, EyeInvisibleOutlined, EyeOutlined, PauseCircleOutlined,
-  PlayCircleOutlined, SettingOutlined, SlidersOutlined,
+  AppstoreOutlined, DeleteOutlined, DownloadOutlined, EyeInvisibleOutlined, EyeOutlined,
+  HistoryOutlined, PauseCircleOutlined, PlayCircleOutlined, PlusOutlined, SettingOutlined,
+  SlidersOutlined, StarFilled, StarOutlined,
 } from '@ant-design/icons'
+import BackendToolsButton from '@components/BackendToolsButton/index.jsx'
 import { ArtifactView } from '@/features/agent-ui/frontend/views/ArtifactView.jsx'
 import { TraceControl } from '@/features/agent-ui/frontend/views/TraceControl.jsx'
-import { ConversationSidebar } from '@/features/agent-ui/frontend/views/ConversationSidebar.jsx'
+import { HistoryModal } from '@/features/agent-ui/frontend/views/HistoryModal.jsx'
 import { ChatShell } from '@/features/agent-ui/frontend/views/chat/ChatShell.jsx'
 import { ChatBubble } from '@/features/agent-ui/frontend/views/chat/ChatBubble.jsx'
 import { ChatComposer } from '@/features/agent-ui/frontend/views/chat/ChatComposer.jsx'
 import { ChatSuggestions } from '@/features/agent-ui/frontend/views/chat/ChatSuggestions.jsx'
 import { ChatDevPanel } from '@/features/agent-ui/frontend/views/chat/ChatDevPanel.jsx'
+import QuickToolsPanel from '@/features/agent-ui/frontend/views/chat/QuickToolsPanel.jsx'
+import DigestButton from '@/features/agent-ui/frontend/views/chat/DigestButton.jsx'
 import { ChatHistoryTurn } from '@/features/agent-ui/frontend/views/chat/ChatHistoryTurn.jsx'
+import { pickRouteArtifact } from '@/features/agent-ui/frontend/views/chat/projectTurn.js'
 import { CopyableText } from '@/features/agent-ui/frontend/views/chat/CopyableText.jsx'
 import { ToolResultCard } from '@/features/agent-ui/frontend/views/chat/ToolResultCard.jsx'
+import { MessageActions } from '@/features/agent-ui/frontend/views/chat/MessageActions.jsx'
+import { ScenarioPresets } from '@/features/agent-ui/frontend/views/chat/ScenarioPresets.jsx'
+import { CommandPalette } from '@/features/agent-ui/frontend/views/chat/CommandPalette.jsx'
+import { buildScenarioGroups } from '@/features/agent-ui/frontend/views/chat/scenarioPresets.js'
 import { buildTimelineBlocks } from '@/features/agent-ui/frontend/protocol/aguiTimeline.js'
 import { describeFormat } from '@/features/agent-ui/frontend/client/agentClient.js'
+import { toggleFeedback, readAllFeedback } from '@/features/agent-ui/frontend/client/messageFeedback.js'
 import { useCatalog } from '@/features/agent-ui/frontend/hooks/useCatalog.js'
 import { useConversations } from '@/features/agent-ui/frontend/hooks/useConversations.js'
+import { useQuickTools } from '@/features/agent-ui/frontend/hooks/useQuickTools.js'
 import { useAgUiChat } from '@/features/agent-ui/frontend/hooks/useAgUiChat.js'
+import { useSessionMeta } from '@/features/agent-ui/frontend/hooks/useSessionMeta.js'
+import { buildDigest } from '@/features/agent-ui/frontend/views/chat/conversationDigest.js'
+import { downloadBlob } from '@components/Utils/download.js'
 import { useAgentTrace } from '@/features/agent-ui/frontend/hooks/useAgentTrace.js'
+import { useAutoScroll } from '@/components/ChatBot/useAutoScroll.js'
 
 /**
  * 说清 Agent「正在做什么」。
@@ -83,7 +98,10 @@ const { Text, Paragraph } = Typography
  * @param {boolean} [props.showSurface=false] 是否显示界面单元标识
  * @returns {JSX.Element} 轮次
  */
-function TurnView({ turn, onResolve, showProcess = false, showExplanations = false, showSurface = false }) {
+function TurnView({
+  turn, onResolve, onReask, onRegenerate, onEdit, onRate, feedback = null,
+  showProcess = false, showExplanations = false, showSurface = false,
+}) {
   const blocks = useMemo(() => buildTimelineBlocks(turn.log), [turn.log])
   /* 本地轮次看「帧播完了没」；远程轮次看「请求回来了没」—— 两者都没有帧表可数 */
   const finished = turn.remote
@@ -125,6 +143,12 @@ function TurnView({ turn, onResolve, showProcess = false, showExplanations = fal
               ? `上一轮问的是「${turn.answer.context.prevQuestion}」`
               : '这一轮沿用了上一轮的话题'}
           </Text>
+          {/* 可点追问：重发上一轮那个问题，省得用户自己再打一遍 */}
+          {turn.answer.context.prevQuestion && onReask ? (
+            <Button size="small" type="link" onClick={() => onReask(turn.answer.context.prevQuestion)}>
+              再问一次
+            </Button>
+          ) : null}
         </div>
       ) : null}
 
@@ -157,14 +181,18 @@ function TurnView({ turn, onResolve, showProcess = false, showExplanations = fal
             ) : null}
             {showSurface && turn.surfaceId ? <Tag color="cyan">{`surface · ${turn.surfaceId}`}</Tag> : null}
             <Text
-              type={turn.status === 'error' ? 'danger' : 'secondary'}
+              type={turn.status === 'error' || turn.error ? 'danger' : 'secondary'}
               className="agui-demo__hint"
             >
-              {turn.status === 'error'
-                ? turn.error
-                : finished
-                  ? (showProcess ? `${turn.log.length} 个事件` : '已完成')
-                  : '正在生成事件流…'}
+              {turn.status === 'stopped'
+                ? '已停止'
+                : turn.status === 'error' || turn.error
+                  ? (turn.error || '处理失败')
+                  : finished
+                    ? (showProcess
+                      ? `${turn.log.length} 个事件${turn.elapsedMs != null ? ` · ${(turn.elapsedMs / 1000).toFixed(1)}s` : ''}`
+                      : turn.elapsedMs != null ? `${(turn.elapsedMs / 1000).toFixed(1)}s` : '已完成')
+                    : '正在生成事件流…'}
             </Text>
           </>
         )}
@@ -275,6 +303,20 @@ function TurnView({ turn, onResolve, showProcess = false, showExplanations = fal
           </Paragraph>
         ) : null}
       </ChatBubble>
+
+      {/* 消息级操作：只给「已落定」的轮次，生成中 / 已停止的轮次不给重生成入口 */}
+      {(onRegenerate || onRate || onEdit) && finished && turn.status !== 'stopped' ? (
+        <MessageActions
+          text={textBlocks.map((b) => {
+            const msg = turn.run.messages.find((m) => m.id === b.id)
+            return msg?.content || ''
+          }).filter(Boolean).join('\n')}
+          feedback={feedback}
+          onRate={onRate ? (value) => onRate(turn.id, value) : undefined}
+          onRegenerate={onRegenerate ? () => onRegenerate(turn.id) : undefined}
+          onEdit={onEdit ? (text) => onEdit(turn.id, text) : undefined}
+        />
+      ) : null}
     </div>
   )
 }
@@ -290,22 +332,38 @@ export default function ChatPanel({ chatRequest }) {
   /* 'local' = 本地规则；其余值是 mock 端点（换成真地址就是真后端，逻辑一样） */
   const [endpoint, setEndpoint] = useState('local')
   const {
-    turns, active, busy, ask, resolve, pause, play, reset, switchThread, threadId,
+    turns, active, busy, ask, resolve, pause, play, stop, reask, reset, switchThread, threadId,
   } = useAgUiChat()
+  /* 消息赞踩：本地存储，轮次 id 作 key（纯函数 client，视图层只吃回调）。
+     lazy state 初始化读一次已存反馈：既不在 effect 里同步 setState（hooks v7），
+     readAllFeedback 内部也有 window 判空，SSR 安全。 */
+  const [feedbacks, setFeedbacks] = useState(() => readAllFeedback('agui'))
+  /* 命令面板：Cmd/Ctrl+Shift+K 唤起（Cmd/Ctrl+K 已被会话侧栏占用做搜索聚焦） */
+  const [commandOpen, setCommandOpen] = useState(false)
+  const rateMessage = useCallback((turnId, value) => {
+    const next = toggleFeedback('agui', turnId, value)
+    setFeedbacks((prev) => ({ ...prev, [turnId]: next }))
+  }, [])
   /* 目录数据（示例问题 / 案例库 / 端点清单）全部来自接口；
      业务数字由后端 Agent 自己查库，前端既不取数也不算数 */
   const { catalog, endpoints } = useCatalog('agui')
   /* 会话列表：历史会话、新建、切换、重命名、删除（数据全部来自会话中心接口） */
   const conversations = useConversations({ scope: 'agui' })
+  /* 会话元数据（置顶 / 标签）：本地存储，与 sessions 正文互不覆盖 */
+  const sessionMeta = useSessionMeta('agui')
+  /* 常用工具目录：hook 拉后端注册表，面板只吃 props（守卫 agent-boundary） */
+  const quickTools = useQuickTools()
   /* 单独取出 markDirty：它是稳定的 useCallback，直接用不会引起多余的重渲染 */
   const { markDirty } = conversations
   /* console 开关的状态在容器 hook 里，视图只负责画两个 Switch */
   const trace = useAgentTrace()
   const streamRef = useRef(null)
-  /* 是否跟随到底部：用户往上翻看历史时别把他拽回来 */
-  const stickRef = useRef(true)
   /* 用户是否离开了底部：离开才显示「回到底部」按钮 */
   const [atBottom, setAtBottom] = useState(true)
+  /* 智能吸底（useAutoScroll，移植自 hc-apm-mobile-old）：
+     内容变化时吸底跟随、用户上翻不拽回，外加容器高度变化（软键盘/窗口）按差值
+     补偿滚动 —— 原来自制的「新事件到达滚到底」effect 与 stickRef 由本 hook 接管 */
+  const { pinToBottom } = useAutoScroll(streamRef, turns)
   /* 显示选项：真实产品默认只给结果，三类技术信息各自可开。
      · 过程 —— 走了哪几步、调了哪个工具、事件计数；
      · 解释 —— 上下文继承提示、协议不匹配说明；
@@ -316,9 +374,13 @@ export default function ChatPanel({ chatRequest }) {
   const [showSurface, setShowSurface] = useState(false)
   /* 已消费过的外部请求 id：同一条请求不能重复触发 */
   const reqRef = useRef(0)
-  /* 完整历史记录的抽屉：点侧栏的「查看完整记录」打开 */
+  /* 会话列表弹框：顶部图标点开，和工具清单同一逻辑（不再常驻左侧栏） */
+  const [historyModalOpen, setHistoryModalOpen] = useState(false)
+  /* 完整历史记录的抽屉：点弹框里的「查看完整记录」打开 */
   const [historyOpen, setHistoryOpen] = useState(false)
   const [historyData, setHistoryData] = useState(null)
+  /* 抽屉里正在看哪段会话：收藏按钮靠它切换，不依赖历史详情里有没有 threadId 字段 */
+  const [historyThreadId, setHistoryThreadId] = useState(null)
   /* 回填的历史轮次：切回历史会话时把那场对话渲染出来（不是空白） */
   const [historyTurns, setHistoryTurns] = useState([])
 
@@ -328,13 +390,6 @@ export default function ChatPanel({ chatRequest }) {
   /* 当前会话的标题：取侧栏列表里那条（服务端算的），没有就退回页面主题 */
   const currentSession = conversations.sessions.find((s) => s.threadId === activeId) || null
   const currentTitle = currentSession?.title || '对话式问答'
-
-  /* 新事件到达时把对话区滚到底 —— 流式输出的基本体感 */
-  useEffect(() => {
-    if (!stickRef.current) return
-    const el = streamRef.current
-    if (el) el.scrollTop = el.scrollHeight
-  }, [turns])
 
   /* 案例库点「在对话中提问」：把这句话当成一次真实输入，并把本卡滚到视野里。
      reqRef 保证同一条请求只消费一次。 */
@@ -355,21 +410,16 @@ export default function ChatPanel({ chatRequest }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [historyOpen])
 
-  /** 滚动时判断用户是否仍在底部附近（离开则停止跟随） */
+  /** 滚动时更新「回到底部」按钮的可见性（吸底判定由 useAutoScroll 内部维护） */
   const handleScroll = () => {
     const el = streamRef.current
     if (!el) return
-    const near = el.scrollHeight - el.scrollTop - el.clientHeight < 120
-    stickRef.current = near
-    setAtBottom(near)
+    setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 120)
   }
 
-  /** 回到底部：把消息区滚到最新，并恢复自动跟随 */
+  /** 回到底部：恢复吸底跟随并滚到最新 */
   const jumpToEnd = () => {
-    const el = streamRef.current
-    if (!el) return
-    el.scrollTop = el.scrollHeight
-    stickRef.current = true
+    pinToBottom('instant')
     setAtBottom(true)
   }
 
@@ -388,16 +438,17 @@ export default function ChatPanel({ chatRequest }) {
   }
 
   /** 新建对话：向后端要一段新会话，旧对话从界面上清掉 */
-  const handleCreate = async () => {
+  const handleCreate = useCallback(async () => {
     /* 等后端真发下新 id 再刷列表：新会话在服务端登记好之前，列表里看不到它 */
     await reset()
     setHistoryTurns([])
     markDirty()
     message.success('已新建对话')
-  }
+  }, [reset, markDirty])
 
   /** 切换到某段历史会话：换 id + 把当时的对话回填出来 */
   const handleSelect = async (threadId) => {
+    setHistoryModalOpen(false)
     switchThread(threadId)
     /* 回填历史：真实产品切回会话看到的是当时那场对话，不是空白 */
     const data = await conversations.loadHistory(threadId)
@@ -426,7 +477,27 @@ export default function ChatPanel({ chatRequest }) {
       return
     }
     setHistoryData(data)
+    setHistoryThreadId(threadId)
     setHistoryOpen(true)
+  }
+
+  /** 单会话导出：把历史轮次聚成 Markdown 下载（与「会话纪要」同一套 buildDigest，口径一致） */
+  const handleExportSession = async (threadId) => {
+    const data = await conversations.loadHistory(threadId)
+    if (!data) {
+      message.warning('这段会话的记录已不可用')
+      return
+    }
+    const turnsForDigest = (data.history || []).map((item) => ({
+      text: item.question || item.userText || item.text || '',
+      answer: {
+        text: Array.isArray(item.answerText) ? item.answerText.join('\n') : (item.answerText || item.answer || ''),
+        tool: item.answer?.tool,
+      },
+    }))
+    const digest = buildDigest(turnsForDigest)
+    downloadBlob(new Blob([digest], { type: 'text/markdown;charset=utf-8' }), `会话-${threadId}.md`)
+    message.success('会话已导出为 Markdown')
   }
 
   /* 预置问题分组：**空状态引导卡与开发者选项共用同一份**。
@@ -438,6 +509,48 @@ export default function ChatPanel({ chatRequest }) {
     { label: '实战案例（点一句直接问）', items: catalog.workCases },
     { label: '随便问（基础应答）', items: catalog.generalExamples },
   ]
+
+  /* 场景预设：分组与问句都来自后端 catalog（caseEntries / intentExamples），前端不内置业务问句。
+     点选只回填输入框（用户可再改），不直接发 —— 建议不是命令。 */
+  const scenarioGroups = useMemo(() => buildScenarioGroups(catalog, [
+    { label: '业务场景', field: 'caseEntries' },
+    { label: '分析能力', field: 'intentExamples' },
+    { label: '日常问答', field: 'generalExamples' },
+  ]), [catalog])
+
+  /* 命令清单：页面层构造（视图层不认识页面结构），Cmd/Ctrl+Shift+K 唤起 */
+  const commands = useMemo(() => [
+    { key: 'new', label: '新建对话', hint: '开始一段新会话', icon: <PlusOutlined />, run: handleCreate },
+    { key: 'history', label: '打开历史会话', hint: '搜索 / 置顶 / 导出', icon: <HistoryOutlined />, run: () => setHistoryModalOpen(true) },
+    {
+      key: 'digest',
+      label: '导出当前会话纪要',
+      hint: '把这一轮对话存成 Markdown',
+      icon: <DownloadOutlined />,
+      run: () => {
+        if (!turns.length) {
+          message.info('还没有可以导出的对话')
+          return
+        }
+        const digest = buildDigest(turns)
+        downloadBlob(new Blob([digest], { type: 'text/markdown;charset=utf-8' }), '会话纪要.md')
+        message.success('纪要已导出')
+      },
+    },
+    { key: 'scenario', label: '浏览场景预设', hint: '从后端目录挑一句来问', icon: <AppstoreOutlined />, run: () => message.info('点页头的场景图标挑选问法') },
+  ], [handleCreate, turns])
+
+  /* 全局快捷键：Cmd/Ctrl+Shift+K 开命令面板。与侧栏 Cmd/Ctrl+K 搜索聚焦互不冲突。 */
+  useEffect(() => {
+    const onKey = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setCommandOpen((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   /* 开发者面板：端点选择与 console 开关都收在这里，不占主视觉 */
   const devPanel = (
@@ -483,15 +596,24 @@ export default function ChatPanel({ chatRequest }) {
 
   return (
     <div className="agent-workbench">
-      <ConversationSidebar
+      <HistoryModal
+        open={historyModalOpen}
+        onClose={() => setHistoryModalOpen(false)}
         sessions={conversations.sessions}
         activeId={activeId}
         loading={conversations.loading}
+        error={conversations.error}
+        onRetry={conversations.markDirty}
         onSelect={handleSelect}
         onCreate={handleCreate}
         onRename={handleRename}
         onRemove={handleRemove}
         onOpenHistory={handleOpenHistory}
+        favorites={conversations.favorites}
+        onToggleFavorite={conversations.toggleFavorite}
+        meta={sessionMeta.meta}
+        onTogglePin={sessionMeta.togglePin}
+        onExport={handleExportSession}
       />
 
       <div className="agent-workbench__main">
@@ -512,6 +634,17 @@ export default function ChatPanel({ chatRequest }) {
           )}
           actions={(
             <>
+              {/* 场景预设：问法来自后端 catalog，点选带入输入框（不直接发） */}
+              <ScenarioPresets groups={scenarioGroups} onPick={setDraft} disabled={busy} />
+              {/* 命令面板：Cmd/Ctrl+Shift+K，快捷操作不用在页头找 */}
+              <Tooltip title={'命令面板（⌘⇧K）'}>
+                <button
+                  type="button"
+                  className="chat-iconbtn"
+                  onClick={() => setCommandOpen(true)}
+                  aria-label={'打开命令面板'}
+                ><SettingOutlined /></button>
+              </Tooltip>
               {/* 关键数据 / 处理过程 快捷切换：真实产品默认只给结果 */}
               <Tooltip title={showProcess ? '只看关键结果' : '显示处理过程'}>
                 <Button
@@ -579,6 +712,36 @@ export default function ChatPanel({ chatRequest }) {
                   <Button size="small" type="text" icon={<SettingOutlined />} />
                 </Tooltip>
               </Popover>
+              {/* 会话列表弹框：与工具清单并列的图标入口，点开一张清单 */}
+              <Tooltip title={'历史会话'}>
+                <Button
+                  size="small"
+                  type="text"
+                  icon={<HistoryOutlined />}
+                  aria-label="历史会话"
+                  onClick={() => setHistoryModalOpen(true)}
+                />
+              </Tooltip>
+              {/* 会话纪要：把当前对话压成一段可复制的纪要 */}
+              <DigestButton turns={[...historyTurns, ...turns]} />
+              {/* 实用工具：普通用户点一下就能按示例问法发问 */}
+              <QuickToolsPanel
+                rows={quickTools.rows}
+                tabs={quickTools.tabs}
+                tab={quickTools.tab}
+                onTabChange={quickTools.setTab}
+                keyword={quickTools.keyword}
+                onKeywordChange={quickTools.setKeyword}
+                loading={quickTools.loading}
+                error={quickTools.error}
+                onReload={quickTools.reload}
+                onPick={send}
+                disabled={busy}
+              />
+              {/* 独立入口：点一下直接开工具清单，不再套在开发者选项里 */}
+              <Tooltip title={'AI 工具清单'}>
+                <BackendToolsButton variant="icon" />
+              </Tooltip>
             </>
           )}
           footer={(
@@ -586,6 +749,7 @@ export default function ChatPanel({ chatRequest }) {
               value={draft}
               onChange={setDraft}
               onSend={send}
+              onStop={stop}
               disabled={busy}
               loading={busy}
               placeholder={catalog.inputPlaceholder ? `试着问：${catalog.inputPlaceholder}` : '输入你的问题'}
@@ -611,6 +775,7 @@ export default function ChatPanel({ chatRequest }) {
                 showProcess={showProcess}
                 showExplanations={showExplanations}
                 showSurface={showSurface}
+                routeModules={catalog.projectFeatures}
               />
             ))}
 
@@ -622,13 +787,14 @@ export default function ChatPanel({ chatRequest }) {
                       <div className="chat-empty__icon"><RobotGlyph /></div>
                       <div className="chat-empty__title">{'开始一个新对话'}</div>
                       <div className="chat-empty__desc">
-                        {'在下面输入一句话，Agent 会现场生成一轮事件流。左侧可以随时切回历史会话继续。'}
+                        {'在下面输入一句话，Agent 会现场生成一轮事件流。右上角「历史会话」可以随时切回之前的对话。'}
                       </div>
                     </div>
                     <ChatSuggestions
                       groups={suggestionGroups}
                       onPick={send}
                       disabled={busy}
+                      rotate
                     />
                   </>
                 ) : null}
@@ -639,6 +805,11 @@ export default function ChatPanel({ chatRequest }) {
                   key={turn.id}
                   turn={turn}
                   onResolve={resolve}
+                  onReask={send}
+                  onRegenerate={(id) => reask(id, { onSettled: markDirty })}
+                  onEdit={(id, text) => reask(id, { text, onSettled: markDirty })}
+                  onRate={rateMessage}
+                  feedback={feedbacks[turn.id] || null}
                   showProcess={showProcess}
                   showExplanations={showExplanations}
                   showSurface={showSurface}
@@ -655,18 +826,34 @@ export default function ChatPanel({ chatRequest }) {
         width={480}
         open={historyOpen}
         onClose={() => setHistoryOpen(false)}
+        /* 从会话弹框里打开，层级必须高于 Modal（1200），否则被盖住 */
+        zIndex={1300}
       >
         {historyData ? (
           <Space direction="vertical" size={10} style={{ width: '100%' }}>
             <Space size={6} wrap>
               <Tag color="blue">{historyData.title || '会话'}</Tag>
               <Tag>{`${historyData.history?.length || 0} 轮`}</Tag>
+              {/* 收藏入口就放在历史记录里：回看到哪段，直接给这段打星 */}
+              <Button
+                size="small"
+                icon={conversations.favorites.includes(historyThreadId) ? <StarFilled /> : <StarOutlined />}
+                style={conversations.favorites.includes(historyThreadId)
+                  ? { color: '#faad14', borderColor: '#faad14' }
+                  : undefined}
+                onClick={() => conversations.toggleFavorite(historyThreadId)}
+              >
+                {conversations.favorites.includes(historyThreadId) ? '已收藏' : '收藏这段会话'}
+              </Button>
             </Space>
             {historyData.history?.length ? historyData.history.map((item, i) => {
               /* 历史正文可能是分段数组；抽屉里拼成一段，便于整段复制 */
               const answerText = Array.isArray(item.answerText) && item.answerText.length
                 ? item.answerText.join('\n')
                 : (item.answer || '')
+              /* 导览轮次：优先显示历史自带的完整产物，老数据回退到目录真源 */
+              const routeArtifact = pickRouteArtifact(item, catalog.projectFeatures)
+              const hasRoutes = Boolean(routeArtifact)
               return (
                 <div key={i} className="agui-chat__historyrow">
                   <div className="agui-chat__historyq">
@@ -677,6 +864,7 @@ export default function ChatPanel({ chatRequest }) {
                     <Tag color="cyan">{'答'}</Tag>
                     <CopyableText text={answerText} type="secondary" label="复制当时的答复" />
                   </div>
+                  {hasRoutes ? <ArtifactView artifact={{ ...routeArtifact, kind: 'routes' }} /> : null}
                   {showProcess && item.layer ? (
                     <Space size={4} wrap>
                       <Tag>{`layer · ${item.layer}`}</Tag>
@@ -700,6 +888,13 @@ export default function ChatPanel({ chatRequest }) {
           />
         )}
       </Drawer>
+
+      {/* 命令面板：与历史弹框同级挂根容器，zIndex 高于弹框 */}
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        commands={commands}
+      />
     </div>
   )
 }

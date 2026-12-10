@@ -199,7 +199,16 @@
     "table": "Überwachungsdaten der letzten 7 Tage in Tabelle anzeigen",
     "chart": "Ein Liniendiagramm des Temperaturtrends zeichnen",
     "list": "Gib mir eine Ressourcenliste",
-    "task": "Aufgabenliste erstellen und Batch-Export unterstützen"
+    "task": "Aufgabenliste erstellen und Batch-Export unterstützen",
+    "refresh": "Weitere Vorschläge"
+  },
+  "feedback": {
+    "title": "Was war nicht hilfreich?",
+    "optWrong": "Inhalt ungenau",
+    "optUnrelated": "Hat mein Problem nicht gelöst",
+    "optIncomplete": "Unvollständige Antwort",
+    "optOther": "Sonstiges",
+    "close": "Feedback-Optionen schließen"
   },
   "thinking": {
     "donePrefix": "Thought for ",

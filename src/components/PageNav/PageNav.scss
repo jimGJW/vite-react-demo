@@ -13,6 +13,8 @@
      一旦横向溢出就是「内容被裁掉且没有滚动条」。 */
   max-width: 100%;
   min-width: 0;
+  /* 浮层定位上下文。面板走 absolute，不占 flex 空间，展开前后原布局不变 */
+  position: relative;
   border: 1px solid var(--c-border-soft, #f0f0f0);
   border-radius: var(--r-lg, 12px);
   background: var(--glass-bg, rgba(255, 255, 255, 0.86));
@@ -25,6 +27,14 @@
     position: sticky;
     top: 0;
     z-index: 5;
+  }
+
+  /* 展开态取消吸顶并抬高层级：面板能盖住下方内容，
+     同时不会固定在视口导致下方项看不到（表现为「卡住」） */
+  &.is-expanded {
+    position: relative;
+    top: auto;
+    z-index: 50;
   }
 
   &__label {
@@ -47,6 +57,8 @@
        内容直接溢出 nav，被主容器（overflow-x: hidden）裁掉且没有滚动条。
        这正是「技术栈模块无法滑动」的根因。 */
     min-width: 0;
+    /* 右侧给悬浮展开按钮留位，避免盖住最后一项 */
+    padding-right: 34px;
     overflow-x: auto;
     overflow-y: hidden;
     /* 滚动条保持可见（细）：隐藏掉用户就不知道右边还有内容 */
@@ -99,6 +111,87 @@
     }
 
     /* 键盘可达性：聚焦环 */
+    &:focus-visible {
+      outline: 2px solid var(--pg-accent, var(--c-primary, #1677ff));
+      outline-offset: 2px;
+    }
+  }
+
+  /* 一键展开：滑动照旧，这里是「懒得滑」时的快捷入口 */
+  &__expand {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    border-radius: var(--r-md, 8px);
+    color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+    background: var(--c-bg-soft, #f6f7f9);
+    cursor: pointer;
+    transition: color 0.16s ease, background 0.16s ease;
+
+    svg { transition: transform 0.16s ease; }
+    &.is-open svg { transform: rotate(180deg); }
+
+    &:hover {
+      color: var(--pg-accent, var(--c-primary, #1677ff));
+      background: color-mix(in srgb, var(--pg-accent, #1677ff) 8%, transparent);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--pg-accent, var(--c-primary, #1677ff));
+      outline-offset: 2px;
+    }
+  }
+
+  /* 面板 portal 到 body：fixed 定位 + JS 实时同步坐标。
+     绝不能用 absolute 留在原 DOM 树里 —— <Reveal> / .page-transition 的
+     transform / opacity / will-change 会创建层叠上下文，后面绘制的正文会盖住面板，
+     无论面板 z-index 抬到多少都出不去。body 直挂才能压住整页内容。 */
+  &__panel {
+    position: fixed;
+    /* 首帧先隐藏，等 useEffect 写入真实坐标再显示，避免闪到左上角 */
+    visibility: hidden;
+    z-index: 120;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px;
+    padding: 12px;
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    border-radius: var(--r-lg, 12px);
+    background: var(--c-card, #fff);
+    /* 不设内层 overflow：滚动链交还给唯一滚动容器 .app-main-scroll */
+    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 24%);
+  }
+
+  &__panel-item {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: var(--r-md, 8px);
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-align: left;
+    color: var(--c-text-2, rgba(0, 0, 0, 0.65));
+    background: var(--c-bg-soft, #f6f7f9);
+    cursor: pointer;
+    transition: color 0.16s ease, background 0.16s ease;
+
+    &:hover {
+      color: var(--pg-accent, var(--c-primary, #1677ff));
+      background: color-mix(in srgb, var(--pg-accent, #1677ff) 8%, transparent);
+    }
+    &.is-active {
+      color: #fff;
+      background: var(--pg-accent, var(--c-primary, #1677ff));
+      border-color: var(--pg-accent, var(--c-primary, #1677ff));
+    }
     &:focus-visible {
       outline: 2px solid var(--pg-accent, var(--c-primary, #1677ff));
       outline-offset: 2px;

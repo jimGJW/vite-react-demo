@@ -6,6 +6,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { TAU, rand } from '../../utils/math.js'
+import { applySeed } from '../../utils/random.js'
+
+let demoSeed = 1013
 
 const slimeMaze = {
   id: 'slime-maze',
@@ -14,6 +17,7 @@ const slimeMaze = {
   desc: '把一群智能体放进迷宫里，它们只做两件事：朝气味最浓的方向偏一点点、走过的路留下痕迹，同时躲避墙壁。气味从出口向外扩散，于是「跟着味道走」自然会挤出不撞墙的路线。真黏菌找迷宫出口用的就是这套：没有地图，只有局部浓度差。',
   bg: '#04060c',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'agents', label: '智能体', min: 40, max: 600, step: 20, value: 240 },
     { key: 'sense', label: '转向幅度', min: 0.05, max: 0.9, step: 0.05, value: 0.35 },
     { key: 'speed', label: '速度', min: 20, max: 150, step: 5, value: 62 },
@@ -28,6 +32,7 @@ const slimeMaze = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     const MAXA = 600
     let w = 800
     let h = 360
@@ -184,6 +189,7 @@ const slimeMaze = {
       pointer() {},
       /** 更新运行参数：智能体数、转向幅度、速度 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'agents') nAgents = Math.min(MAXA, v)
         if (key === 'sense') sense = v
         if (key === 'speed') speed = v

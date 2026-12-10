@@ -14,6 +14,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { TAU, clamp, rand } from '../../utils/math.js'
+import { applySeed } from '../../utils/random.js'
+
+let demoSeed = 1405
 
 const circlePacking = {
   id: 'circle-packing',
@@ -22,6 +25,7 @@ const circlePacking = {
   desc: '每次随机撒几个候选点，算出每个点能放下的最大圆（到已有圆和边界的最短距离），只留最大的那个。就这么「取局部最好」的贪心，几十步之后圆会自动密铺成相切的结构，大小分布还呈现出幂律。这和真实啤酒气泡、细胞堆积的形态很像 —— 它们也是被「不能重叠」这一个约束逼出来的。',
   bg: '#04060d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'tries', label: '每轮候选数', min: 4, max: 80, step: 2, value: 26 },
     { key: 'rate', label: '每帧放几个', min: 1, max: 16, step: 1, value: 3 },
     { key: 'maxR', label: '半径上限', min: 6, max: 60, step: 2, value: 26 },
@@ -38,6 +42,7 @@ const circlePacking = {
    * @returns {object} 契约接口对象
    */
   create(ctx) {
+    applySeed(demoSeed)
     const MAXC = 1400
     let w = 800
     let h = 360
@@ -144,6 +149,7 @@ const circlePacking = {
       },
       // 面板参数变更：每轮候选数、每帧放置数与半径上限
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'tries') tries = v
         if (key === 'rate') rate = v
         if (key === 'maxR') maxR = v

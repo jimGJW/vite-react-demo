@@ -6,6 +6,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { TAU, clamp } from '../../utils/math.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 1353
 
 const depthOfField = {
   id: 'depth-of-field',
@@ -14,6 +17,7 @@ const depthOfField = {
   desc: '真实相机只能在一个距离上完全合焦，离这个距离越远就越模糊；而模糊的亮光不会变成灰点，会变成一个小圆盘 —— 这就是散景光斑（bokeh）。这里给每个光点按「离焦程度」撒一圈采样点再加色叠加，于是合焦的灯是尖的、离焦的灯是圆的，缩光圈（减小采样圆）就能让所有灯都变清晰。',
   bg: '#04050c',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'focus', label: '对焦距离', min: 0, max: 1, step: 0.02, value: 0.5 },
     { key: 'aperture', label: '光圈大小', min: 0, max: 26, step: 1, value: 12 },
     { key: 'count', label: '光点数', min: 20, max: 200, step: 10, value: 90 },
@@ -28,6 +32,7 @@ const depthOfField = {
    * @returns {{resize:Function,frame:Function,pointer:Function,setParam:Function,action:Function,destroy:Function}} 演示生命周期方法集合
    */
   create(ctx) {
+    applySeed(demoSeed)
     const MAXL = 200
     let w = 800
     let h = 360
@@ -46,10 +51,10 @@ const depthOfField = {
      */
     const arrange = () => {
       for (let i = 0; i < MAXL; i += 1) {
-        lx[i] = Math.random()
-        ly[i] = Math.random()
-        ld[i] = Math.random()
-        lh[i] = 20 + Math.random() * 300
+        lx[i] = random()
+        ly[i] = random()
+        ld[i] = random()
+        lh[i] = 20 + random() * 300
       }
     }
     arrange()
@@ -82,8 +87,8 @@ const depthOfField = {
           ctx.fillStyle = `hsla(${hue}, 92%, 66%, ${clamp(bright / samples * 2.4, 0.02, 0.95)})`
           for (let s = 0; s < samples; s += 1) {
             /* 在弥散圆里均匀撒点：sqrt 让点在圆面积上均匀而不是挤在圆心 */
-            const a = Math.random() * TAU
-            const r = Math.sqrt(Math.random()) * coc
+            const a = random() * TAU
+            const r = Math.sqrt(random()) * coc
             const x = cx + Math.cos(a) * r
             const y = cy + Math.sin(a) * r
             const sz = 1.1 + Math.abs(ld[i] - focus) * 2.2
@@ -108,6 +113,7 @@ const depthOfField = {
       },
       // 参数变更：设置对焦距离 / 光圈大小 / 灯的数量
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'focus') focus = v
         if (key === 'aperture') aperture = v
         if (key === 'count') count = Math.min(MAXL, v)

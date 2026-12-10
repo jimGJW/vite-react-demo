@@ -7,6 +7,8 @@
  */
 import { rand } from '../../utils/math.js'
 import { makeFieldBuffer } from '../../utils/canvas.js'
+import { applySeed } from '../../utils/random.js'
+
 
 /** 预计算 256 级反应扩散结果的颜色渐变查找表 */
 const RD_RAMP = (() => {
@@ -24,6 +26,8 @@ const RD_RAMP = (() => {
   return { r, g, b }
 })()
 
+let demoSeed = 1038
+
 const grayScott = {
   id: 'gray-scott',
   title: '反应扩散图灵斑图',
@@ -31,6 +35,7 @@ const grayScott = {
   desc: '两种虚拟化学物质一边扩散一边反应：A + 2B → 3B，B 同时以 k 的速率衰变。参数落在特定区间时，本来均匀的状态会自己裂成斑点、条纹和迷宫 —— 图灵 1952 年预言的「化学怎么长出图案」，豹纹与热带鱼的条纹就是这个机制。',
   bg: '#05060d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'feed', label: '供给率 f', min: 0.014, max: 0.084, step: 0.001, value: 0.037 },
     { key: 'kill', label: '衰变率 k', min: 0.045, max: 0.068, step: 0.001, value: 0.062 },
     { key: 'speed', label: '迭代/帧', min: 2, max: 16, step: 1, value: 8 },
@@ -45,6 +50,7 @@ const grayScott = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let f = 0.037
@@ -168,6 +174,7 @@ const grayScott = {
       pointer() {},
       /** 更新运行参数：供给率、衰变率、每帧迭代次数 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'feed') f = v
         if (key === 'kill') k = v
         if (key === 'speed') iters = v

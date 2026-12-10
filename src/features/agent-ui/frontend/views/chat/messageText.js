@@ -160,4 +160,17 @@ export function parseMessageText(raw) {
   return blocks
 }
 
+/**
+ * 把后端可能给的「字符串 / 字符串数组 / 带 text 字段的对象」归一成纯文本。
+ * 消息操作条的「复制回答」用它：不认识业务，只做形状归一（与 parseMessageText 同源口径）。
+ * @param {*} raw 原始答案文本
+ * @returns {string} 可复制的纯文本
+ */
+export function plainText(raw) {
+  if (raw == null) return ''
+  if (Array.isArray(raw)) return raw.map(plainText).filter(Boolean).join('\n')
+  if (typeof raw === 'object') return plainText(raw.text ?? raw.content ?? '')
+  return String(raw)
+}
+
 export default parseMessageText

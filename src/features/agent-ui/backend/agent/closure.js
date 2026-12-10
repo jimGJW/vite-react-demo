@@ -40,7 +40,7 @@ const DEFAULT_LABELS = Object.freeze({
 
 /** 动作类别 → 阶段文案 / 视觉色调（流程语言，不是业务数据） */
 const KIND_STAGE = Object.freeze({
-  submit: '已受理',
+  submit: '已完成',
   save: '草稿已保存',
   cancel: '已取消',
   revise: '已换一版',
@@ -59,17 +59,11 @@ const KIND_TONE = Object.freeze({
 })
 
 /*
- * 归类规则：动作名（可能带大小写 / 下划线 / 中英混排）→ 有限类别。
- * 顺序有意义 —— 先匹配具体词，再匹配通用词。
+ * 归类规则 / 终态锁定与前端共用一份（shared/a2uiLock.js）：
+ * 后端决定回执与锁定，协议回放页也要判断「是不是终态」，不能各写一套。
  */
-const RULES = Object.freeze([
-  ['save', /(^|_)(save|draft)(_|$)|存草稿|暂存|保存草稿/i],
-  ['cancel', /(^|_)(cancel|reject|discard|abandon)(_|$)|取消|驳回|放弃|不做了/i],
-  ['revise', /(^|_)(regenerate|retry|revise|change|edit|redo)(_|$)|换一[版个]|重新|修改|重试/i],
-  ['detail', /(^|_)(more_detail|detail|expand|view|explain)(_|$)|查看详情|看完整|展开|详情/i],
-  ['copy', /(^|_)(copy|copy_text)(_|$)|复制/i],
-  ['submit', /(^|_)(submit|confirm|approve|place_order|pay|send|publish|order)(_|$)|下单|提交|确认|批准|发送|发布/i],
-])
+export { buildLockPatch, classifyAction, TERMINAL_KINDS } from '@/features/agent-ui/shared/a2uiLock.js'
+import { buildLockPatch } from '@/features/agent-ui/shared/a2uiLock.js'
 
 /** 表单字段名 → 可读标签（仅用于回执里回显用户输入，通用字典） */
 const FIELD_LABELS = Object.freeze({
@@ -80,31 +74,22 @@ const FIELD_LABELS = Object.freeze({
 })
 
 /**
- * 动作名 → 类别。未识别的动作归一到 ack —— 保证「任何动作都有回响」。
- * @param {string} action 动作名
- * @returns {string} 类别（submit/save/cancel/revise/detail/copy/ack）
- */
-export function classifyAction(action) {
-  const name = String(action || '').trim()
-  if (!name) return 'ack'
-  for (const [kind, re] of RULES) if (re.test(name)) return kind
-  return 'ack'
-}
-
-/**
- * 从消息脚本里取首轮 root 组件（用于续跑时「原样重挂 + 追加回执卡」）。
+ * 从消息脚本里取**最近一次**的 root 组件（用于续跑时「原样重挂 + 追加回执卡」）。
+ * 取最后一次而不是第一次：回执卡挂上后会重挂一次 root，第二次动作若仍拿首轮 root，
+ * children 里看不到已挂的 flowCard，回执卡会被再挂一遍（界面出现两张一样的卡）。
  * 只读数据结构，不 import 前端归约器（backend 不许 import frontend）。
  * @param {Array} messages 首轮消息脚本
  * @returns {object|null} root 组件（component 对象）
  */
 export function findRootComponent(messages) {
+  let root = null
   for (const item of messages || []) {
     const su = item?.msg?.surfaceUpdate || item?.surfaceUpdate
     for (const c of su?.components || []) {
-      if (c.id === 'root' && c.component) return c.component
+      if (c.id === 'root' && c.component) root = c.component
     }
   }
-  return null
+  return root
 }
 
 /**
@@ -124,7 +109,8 @@ export function closureCopy(kind = 'ack', context = {}, turnCtx = {}) {
   const price = ui.priceText ? `${ui.priceText}，` : ''
   let summary
   if (k === 'submit') {
-    summary = `已按你的选择提交${intentZh ? `「${intentZh}」` : ''}：${ctxText || '默认选项'}。${item}${price}后续进度会在这里更新。`
+    /* 面向用户的回执：先说结果（商品 / 金额 / 用户的选择），再说下一步 */
+    summary = `${item}${price}已收到你的选择：${ctxText || '默认选项'}。后续进度会在这里更新。`
   } else if (k === 'save') {
     summary = `草稿已保存：${ctxText || '当前选项'}。下次可接着修改。`
   } else if (k === 'cancel') {
@@ -203,33 +189,17 @@ export function buildFollowups(answer = {}, options = {}) {
 
 /**
  * 通用闭环 → A2UI 增量消息。
- * 一条 dataModelUpdate 写回执数据；首次追加一条 surfaceUpdate 挂回执卡。
+ * 一条 dataModelUpdate 写回执数据；首次追加一条 surfaceUpdate 挂回执卡；
+ * 终态动作再补一条只读锁定补丁（按钮置灰 + 表单不可编辑）。
  * 重挂 root 时用首轮记录的 root 组件「原样复制 + 换 children」，不破坏样式。
- * @param {object} options { kind, context, turnCtx, surfaceId }
+ * @param {object} options { kind, context, turnCtx, surfaceId, actionName }
  * @returns {Array<{note: string, msg: object}>} 增量消息
  */
-export function buildClosureA2ui({ kind = 'ack', context = {}, turnCtx = {}, surfaceId } = {}) {
+export function buildClosureA2ui({ kind = 'ack', context = {}, turnCtx = {}, surfaceId, actionName = '' } = {}) {
   const sid = surfaceId || turnCtx.surfaceId || 'surface_unknown'
   const copy = closureCopy(kind, context, turnCtx)
   const echo = Object.entries(context || {}).filter(([, v]) => v !== '' && v != null)
     .map(([key, v]) => ({ key, valueString: String(v) }))
-
-  /* detail 动作：返回「原语数据视图」，只含当前表单的原语字段（item/desc/priceText/size/sweetness/note…），
-     不包含 stage/summary/action 等回执封装字段。前端渲染时直接当原始表单数据展示，不做回执卡。 */
-  if (kind === 'detail') {
-    const rawFields = echo.length ? echo : Object.entries(turnCtx.context || {}).filter(([, v]) => v !== '' && v != null)
-      .map(([key, v]) => ({ key, valueString: String(v) }))
-    const ui = turnCtx.answer?.ui || {}
-    const fromUi = []
-    for (const [key] of [['item'], ['desc'], ['priceText'], ['size'], ['sweetness'], ['note']]) {
-      if (ui[key] && !rawFields.some((f) => f.key === key)) fromUi.push({ key, valueString: String(ui[key]) })
-    }
-    const contents = [...rawFields, ...fromUi].map((f) => ({ key: f.key, valueString: f.valueString }))
-    return [{
-      note: '原语数据视图：返回当前表单的原始字段，供前端直接展示',
-      msg: { dataModelUpdate: { surfaceId: sid, contents: [{ key: 'order', valueMap: contents }] } },
-    }]
-  }
 
   const values = [
     { key: 'stage', valueString: copy.stage },
@@ -244,27 +214,36 @@ export function buildClosureA2ui({ kind = 'ack', context = {}, turnCtx = {}, sur
   }]
 
   const root = turnCtx.rootComponent || findRootComponent(turnCtx.messages) || null
-  if (!root) return messages
-  const raw = root.Column?.children
+  const raw = root?.Column?.children
   const children = Array.isArray(raw) ? raw.slice() : Array.isArray(raw?.explicitList) ? raw.explicitList.slice() : []
-  if (children.includes('flowCard')) return messages
-  const nextChildren = [...children, 'flowCard']
-  const updatedRoot = { ...root, Column: { ...(root.Column || {}), children: { explicitList: nextChildren } } }
-  messages.push({
-    note: '追加回执卡并重挂 root.children（不重建已有界面）',
-    msg: {
-      surfaceUpdate: {
-        surfaceId: sid,
-        components: [
-          { id: 'flowCard', component: { Card: { child: 'flowCol' } } },
-          { id: 'flowCol', component: { Column: { children: { explicitList: ['flowTag', 'flowMd'] }, gap: 6 } } },
-          { id: 'flowTag', component: { Tag: { text: p('/flow/stage'), tone: p('/flow/tone') } } },
-          { id: 'flowMd', component: { Markdown: { text: p('/flow/summary'), maxHeight: 160 } } },
-          { id: 'root', component: updatedRoot },
-        ],
+  if (root?.Column && !children.includes('flowCard')) {
+    const nextChildren = [...children, 'flowCard']
+    const updatedRoot = { ...root, Column: { ...(root.Column || {}), children: { explicitList: nextChildren } } }
+    messages.push({
+      note: '追加回执卡并重挂 root.children（不重建已有界面）',
+      msg: {
+        surfaceUpdate: {
+          surfaceId: sid,
+          components: [
+            { id: 'flowCard', component: { Card: { child: 'flowCol' } } },
+            { id: 'flowCol', component: { Column: { children: { explicitList: ['flowTag', 'flowMd'] }, gap: 6 } } },
+            { id: 'flowTag', component: { Tag: { text: p('/flow/stage'), tone: p('/flow/tone') } } },
+            { id: 'flowMd', component: { Markdown: { text: p('/flow/summary'), maxHeight: 160 } } },
+            { id: 'root', component: updatedRoot },
+          ],
+        },
       },
-    },
-  })
+    })
+  }
+
+  /* 终态锁定：把提交按钮改成「已提交」并置灰、表单只读，杜绝重复提交 */
+  const lock = buildLockPatch(turnCtx, copy.kind, actionName)
+  if (lock.length) {
+    messages.push({
+      note: '终态锁定：按钮置灰并改成完成态文案，表单控件只读',
+      msg: { surfaceUpdate: { surfaceId: sid, components: lock } },
+    })
+  }
   return messages
 }
 

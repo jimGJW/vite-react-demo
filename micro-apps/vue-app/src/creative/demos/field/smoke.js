@@ -14,6 +14,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { clamp, rand, fbm } from '../../utils/math.js'
+import { applySeed } from '../../utils/random.js'
+
+let demoSeed = 544
 
 const smoke = {
   id: 'smoke',
@@ -22,6 +25,7 @@ const smoke = {
   desc: '每一粒烟只做两件事：被一个缓慢变化的扰动速度场推着走，同时因为「热」而持续上升。速度场用 fbm 噪声现算，没有任何网格和求解器 —— 这类「粒子被场驮着跑」的写法就是最廉价的流体近似，代价是只能看不能量（不守恒）。',
   bg: '#04060d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'count', label: '烟量', min: 120, max: 1400, step: 40, value: 560 },
     { key: 'rise', label: '上升力', min: 4, max: 70, step: 2, value: 26 },
     { key: 'swirl', label: '扰动强度', min: 0, max: 120, step: 5, value: 46 },
@@ -36,6 +40,7 @@ const smoke = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     const MAXC = 1400
     let w = 800
     let h = 360
@@ -124,6 +129,7 @@ const smoke = {
       },
       /** 更新运行参数：烟量、上升力、扰动强度 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'count') count = Math.min(MAXC, v)
         if (key === 'rise') rise = v
         if (key === 'swirl') swirl = v

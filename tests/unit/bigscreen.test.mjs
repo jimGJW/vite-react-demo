@@ -1,109 +1,108 @@
 /**
- * bigscreen.test.mjs · 大屏模式隔离守卫
+ * bigscreen.test.mjs · 大屏「独立子项目」隔离守卫
  * ===============================================================
- * 钉死「大屏默认不随正常启动出现」这套约定，防止回归：
- *  1. 三块大屏源码归拢在 src/bigscreen/ 独立目录，旧 src/pages/DataViz* 不再残留；
- *  2. config.js 单一开关真源存在，默认（无 VITE_ENABLE_SCREEN）为关闭；
- *  3. App.jsx 的四个大屏路由与预热都挂在 SCREEN_ENABLED 条件里，不是无条件注册；
- *  4. Layout.jsx 的「数据大屏」分组同样走条件展开；
- *  5. package.json 提供 dev:screen / build:screen 两个独立启动命令；
- *  6. 所有受控路由路径在 pageMeta 注册表里仍有对应项（开关打开时不至于白屏/无 meta）。
+ * 钉死以下契约，防止大屏代码回流主站：
+ *  1. 主站 src/ 无 bigscreen 目录，App / Layout / pageMeta / SSR 目标零大屏引用；
+ *  2. screen-app/ 是完整独立 Vite 应用（package.json / index.html / 入口 / 路由）；
+ *  3. 三块大屏源码与四条路由完整迁移；
+ *  4. 子项目不反向引用主站源码，只依赖 npm 包与自身目录；
+ *  5. 78MB 素材留在主站 public/，子项目用插件映射而非复制；
+ *  6. 根脚本 dev:screen / build:screen 转发到子项目，默认 dev/build 不带任何开关。
  */
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { ok, eq, length } from './harness.mjs'
-import { SCREEN_ENABLED, SCREEN_FLAG, SCREEN_ROUTE_PATHS } from '../../src/bigscreen/config.js'
-import { PAGE_META } from '../../src/lib/pageMeta.js'
+import { ok, eq } from './harness.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
 const exists = (rel) => fs.existsSync(path.join(ROOT, rel))
 
+const APP = 'screen-app'
+const SRC = `${APP}/src/bigscreen`
+const ROUTES = ['/data-viz-gallery', '/data-viz-gallery/:id', '/data-viz-editor', '/data-viz-preview']
+
 export default [
-  ['三块大屏源码归拢到 src/bigscreen 独立目录', () => {
-    ok(exists('src/bigscreen/gallery/index.jsx'), '展厅入口应在 src/bigscreen/gallery')
-    ok(exists('src/bigscreen/editor/index.jsx'), '编辑器入口应在 src/bigscreen/editor')
-    ok(exists('src/bigscreen/preview/index.jsx'), '预览入口应在 src/bigscreen/preview')
-    ok(exists('src/bigscreen/gallery/components/screenRegistry.js'), '大屏注册表应随展厅一并归拢')
-    ok(exists('src/bigscreen/config.js'), '开关真源 config.js 缺失')
+  ['主站源码彻底没有大屏目录与开关', () => {
+    ok(!exists('src/bigscreen'), '主站 src/bigscreen 应已整体迁出')
+    const targets = [
+      ['src/App.jsx', read('src/App.jsx')],
+      ['src/layouts/Layout.jsx', read('src/layouts/Layout.jsx')],
+      ['src/lib/pageMeta.js', read('src/lib/pageMeta.js')],
+      ['scripts/ssr-smoke.mjs', read('scripts/ssr-smoke.mjs')],
+    ]
+    for (const [name, text] of targets) {
+      ok(!/SCREEN_ENABLED|VITE_ENABLE_SCREEN/.test(text), `${name} 仍有旧开关残留`)
+      ok(!/bigscreen\/|data-viz-gallery|data-viz-editor|data-viz-preview/.test(text),
+        `${name} 仍引用大屏源码或路由`)
+    }
   }],
 
-  ['旧 src/pages/DataViz* 目录不再残留', () => {
-    ok(!exists('src/pages/DataVizGallery'), '旧展厅目录应已迁走')
-    ok(!exists('src/pages/DataVizEditor'), '旧编辑器目录应已迁走')
-    ok(!exists('src/pages/DataVizPreview'), '旧预览目录应已迁走')
+  ['子项目骨架齐全且入口独立', () => {
+    for (const rel of [
+      'package.json', 'index.html', 'vite.config.js',
+      'src/main.jsx', 'src/App.jsx', 'src/index.scss', 'src/lib/echarts.js',
+    ]) {
+      ok(exists(`${APP}/${rel}`), `子项目缺少 ${rel}`)
+    }
+    ok(read(`${APP}/index.html`).includes('/src/main.jsx'), '独立 HTML 未指向子项目入口')
+    const main = read(`${APP}/src/main.jsx`)
+    ok(main.includes('BrowserRouter') && main.includes('createRoot'), '子项目缺少独立挂载/路由')
+    ok(!/from\s+['"][^'"]*(I18nProvider|AuthProvider|StyleModeProvider|layouts\/Layout)/.test(main),
+      '子项目仍 import 主站 Provider/Layout')
   }],
 
-  ['源码与脚本中无残留的旧大屏 import 路径', () => {
-    const stale = /pages\/DataViz(Gallery|Editor|Preview)\//
-    const app = read('src/App.jsx')
-    const layout = read('src/layouts/Layout.jsx')
-    const ssr = read('scripts/ssr-smoke.mjs')
-    ok(!stale.test(app), 'App.jsx 仍有旧大屏 import 路径')
-    ok(!stale.test(layout), 'Layout.jsx 仍有旧大屏 import 路径')
-    ok(!stale.test(ssr), 'ssr-smoke.mjs 仍有旧大屏路径')
-    const bigscreenSrc = fs.readdirSync(path.join(ROOT, 'src/bigscreen'))
-    for (const sub of ['gallery', 'editor', 'preview']) {
-      const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-        const p = path.join(dir, e.name)
-        return e.isDirectory() ? walk(p) : [p]
-      })
-      for (const file of walk(path.join(ROOT, 'src/bigscreen', sub))) {
-        ok(!stale.test(fs.readFileSync(file, 'utf8')), `bigscreen/${sub} 内残留旧路径：${file}`)
+  ['三块大屏源码与四条路由完整迁移', () => {
+    for (const rel of [
+      'gallery/index.jsx', 'gallery/galleryData.js', 'gallery/components/screenRegistry.js',
+      'gallery/components/ScreenShell.jsx', 'editor/index.jsx', 'preview/index.jsx',
+    ]) {
+      ok(exists(`${SRC}/${rel}`), `缺少 ${rel}`)
+    }
+    const app = read(`${APP}/src/App.jsx`)
+    for (const p of ROUTES) {
+      ok(app.includes(`path="${p}"`), `子项目路由缺少 ${p}`)
+    }
+  }],
+
+  ['子项目不反向引用主站源码', () => {
+    const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const p = path.join(dir, e.name)
+      return e.isDirectory() ? walk(p) : [p]
+    })
+    const files = walk(path.join(ROOT, APP, 'src')).filter((f) => /\.(js|jsx)$/.test(f))
+    ok(files.length > 50, '子项目源码文件数异常，迁移可能不完整')
+    for (const file of files) {
+      const src = fs.readFileSync(file, 'utf8')
+      ok(!/\.\.\/\.\.\/(src|components|lib)\//.test(src), `${path.basename(file)} 反向引用了主站源码`)
+      for (const m of src.matchAll(/from\s+['"]@\/([^'"]+)['"]/g)) {
+        const target = m[1]
+        ok(target.startsWith('bigscreen/') || target === 'lib/echarts.js',
+          `${path.basename(file)} 引用了子项目外模块 @/${target}`)
       }
     }
-    eq(bigscreenSrc.includes('gallery') && bigscreenSrc.includes('editor') && bigscreenSrc.includes('preview'), true)
   }],
 
-  ['开关真源：默认关闭、标志名与受控路由齐全', () => {
-    eq(SCREEN_FLAG, 'VITE_ENABLE_SCREEN', '开关环境变量名不得随意改动')
-    eq(SCREEN_ENABLED, false, '默认（无环境变量）必须是关闭态')
-    length(SCREEN_ROUTE_PATHS, 4, '受控路由应为 4 条')
-    for (const p of ['/data-viz-gallery', '/data-viz-gallery/:id', '/data-viz-editor', '/data-viz-preview']) {
-      ok(SCREEN_ROUTE_PATHS.includes(p), `受控路由缺少 ${p}`)
-    }
+  ['大屏素材留主站 public，子项目不复制源文件', () => {
+    ok(exists('public/data-viz-gallery'), '主站公共素材目录应保留')
+    ok(!exists(`${APP}/public/data-viz-gallery`), '子项目不应复制 78MB 素材')
+    const cfg = read(`${APP}/vite.config.js`)
+    ok(cfg.includes('data-viz-gallery') && cfg.includes('closeBundle'), 'vite 配置缺少素材映射插件')
+    ok(cfg.includes('port: 7103'), '子项目应使用独立端口 7103')
   }],
 
-  ['App.jsx：大屏路由与预热都挂在 SCREEN_ENABLED 条件里', () => {
-    const app = read('src/App.jsx')
-    ok(/import\s*\{\s*SCREEN_ENABLED\s*\}\s*from\s*'[^']*bigscreen\/config\.js'/.test(app),
-      'App.jsx 应从 bigscreen/config.js 引入开关')
-    /* 四个大屏 <Route> 必须出现在 SCREEN_ENABLED && [ ... ] 条件块内 */
-    const guarded = app.match(/SCREEN_ENABLED\s*&&\s*\[([\s\S]*?)\]\s*\}/)
-    ok(guarded, 'App.jsx 未找到大屏路由的条件块')
-    for (const p of ['data-viz-gallery', 'data-viz-editor', 'data-viz-preview']) {
-      ok(guarded[1].includes(`path="${p}"`), `条件块内缺少路由 ${p}`)
-    }
-    /* 预热数组里同样条件展开，默认不下载大屏 chunk */
-    ok(/SCREEN_ENABLED[\s\S]{0,80}loadDataVizGallery/.test(app), '大屏 loader 未挂到开关条件里')
-    /* 大屏 lazy import 指向新目录 */
-    ok(app.includes("import('./bigscreen/gallery/index.jsx')"), '展厅 lazy 路径应指向 bigscreen')
-    ok(app.includes("import('./bigscreen/editor/index.jsx')"), '编辑器 lazy 路径应指向 bigscreen')
-    ok(app.includes("import('./bigscreen/preview/index.jsx')"), '预览 lazy 路径应指向 bigscreen')
-  }],
-
-  ['Layout.jsx：数据大屏分组随开关显隐', () => {
-    const layout = read('src/layouts/Layout.jsx')
-    ok(/import\s*\{\s*SCREEN_ENABLED\s*\}\s*from\s*'[^']*bigscreen\/config\.js'/.test(layout),
-      'Layout.jsx 应从 bigscreen/config.js 引入开关')
-    const guarded = layout.match(/SCREEN_ENABLED\s*\?\s*\[\{([\s\S]*?)\}\]\s*:\s*\[\]/)
-    ok(guarded, 'Layout.jsx 未找到数据大屏分组的条件块')
-    ok(guarded[1].includes('group-dataviz'), '条件块内应含 group-dataviz 分组')
-    ok(guarded[1].includes('/data-viz-gallery'), '条件块内应含大屏展厅入口')
-  }],
-
-  ['package.json 提供 dev:screen / build:screen 独立命令', () => {
+  ['根命令转发到子项目，默认启动不带任何开关', () => {
     const pkg = JSON.parse(read('package.json'))
-    ok(/VITE_ENABLE_SCREEN=1/.test(pkg.scripts['dev:screen'] || ''), 'dev:screen 应带 VITE_ENABLE_SCREEN=1')
-    ok(/VITE_ENABLE_SCREEN=1/.test(pkg.scripts['build:screen'] || ''), 'build:screen 应带 VITE_ENABLE_SCREEN=1')
+    ok(pkg.scripts['dev:screen'].includes('screen-app/vite.config.js'), 'dev:screen 未指向子项目')
+    ok(pkg.scripts['build:screen'].includes('screen-app/vite.config.js'), 'build:screen 未指向子项目')
+    ok(!/VITE_ENABLE_SCREEN/.test(JSON.stringify(pkg.scripts)), '根脚本仍有旧开关')
     eq(pkg.scripts.dev, 'vite', '默认 dev 不应带大屏开关')
     eq(pkg.scripts.build, 'vite build', '默认 build 不应带大屏开关')
   }],
 
-  ['受控路由在 pageMeta 注册表里均有对应项', () => {
-    for (const p of SCREEN_ROUTE_PATHS) {
-      ok(p in PAGE_META, `大屏路由 ${p} 缺少 pageMeta 登记`)
-    }
+  ['pageMeta 不再登记大屏路由，实验室仍在', () => {
+    const meta = read('src/lib/pageMeta.js')
+    for (const p of ROUTES) ok(!meta.includes(`'${p}'`), `pageMeta 仍登记 ${p}`)
+    ok(meta.includes("'/data-viz'"), '主站数据可视化实验室应保留')
   }],
 ]

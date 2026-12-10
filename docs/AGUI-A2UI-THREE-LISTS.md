@@ -232,3 +232,11 @@
 26 事件  = 生命周期5 + 文本4 + 工具5 + 状态3 + 活动2 + 推理5 + 特殊2
 20 原语  = 布局5 + 展示9 + 动作1 + 输入5（其中 6 个自定义扩展）
 ```
+
+---
+
+## 增量补记（2026-12-04）
+
+- **<mark>12/03</mark> · Vue 侧协议页**：Vue 子应用新增 <mark>`/ai/ag-ui`、`/ai/ag-ui-cases`、`/ai/a2ui`、`/ai/a2ui-cases` 四页</mark>（`/ai/chat` 为旧入口别名）；<mark>三组数字（13 能力 / 26 事件 / 20 原语）在 Vue 端口径一致</mark>。
+- **<mark>12/04</mark> · 聊天体验升级**：<mark>`/ag-ui`、`/a2ui` 文档区末尾新增共享 `UpgradeTab`</mark>；<mark>A2UI 案例对话补流式吸底自动跟随</mark>；<mark>推荐问三池轮换按 id 去重</mark>。三张清单本身未变。
+- 完整六项能力见 `docs/CHATBOT-FEATURES-REUSE.md`。

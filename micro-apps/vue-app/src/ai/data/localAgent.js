@@ -17,6 +17,12 @@ import { analyzePair } from './datasets.js'
 const sum = (arr) => arr.reduce((a, b) => a + b, 0)
 const round1 = (n) => Math.round(n * 10) / 10
 
+/* 本地 Agent 就是这台「假后端」，id 必须由它生成，前端组件不许自造。
+   时间戳只在模块加载时取一次，同一毫秒连问两次也靠单调序号区分 run/message。 */
+const LOCAL_EPOCH = Date.now()
+let localSeq = 0
+const nextLocalId = (prefix) => `${prefix}_${LOCAL_EPOCH}_${(localSeq += 1).toString(36)}`
+
 /** 用数据集算一句话营收结论，数字只来自数据集真源 */
 function revenueAnswer() {
   const [cur, prev] = REVENUE_DATASET.series
@@ -78,18 +84,20 @@ function fallbackA2uiMessages(question) {
 
 /** 用本地事实构造 AG-UI 基础应答事件（合法类型 + 扁平字段） */
 function fallbackAguiEvents(question) {
-  const mid = `msg_${Date.now()}`
+  const runId = nextLocalId('run')
+  const mid = nextLocalId('msg')
   const text = `你问的是「${question}」。这是一条本地基础应答：前端把问题送到本地 Agent，Agent 用数据集真源算出结论，再以 AG-UI 事件逐条回传。${revenueAnswer()}`
   const chunks = text.match(/[\s\S]{1,16}/g) || [text]
   return [
-    { type: 'RUN_STARTED', threadId: 'thr_local', runId: `run_${Date.now()}` },
+    { type: 'RUN_STARTED', threadId: 'thr_local', runId },
     { type: 'STEP_STARTED', stepName: '理解问题' },
     { type: 'STEP_FINISHED', stepName: '理解问题' },
     { type: 'TEXT_MESSAGE_START', messageId: mid, role: 'assistant' },
     ...chunks.map((delta) => ({ type: 'TEXT_MESSAGE_CONTENT', messageId: mid, delta })),
     { type: 'TEXT_MESSAGE_END', messageId: mid },
     { type: 'STATE_SNAPSHOT', snapshot: { lastQuestion: question, source: 'local-agent' } },
-    { type: 'RUN_FINISHED' },
+    /* 与 React encoder 同口径：收尾帧带同一个 threadId / runId，归约器才能对上号 */
+    { type: 'RUN_FINISHED', threadId: 'thr_local', runId },
   ]
 }
 
@@ -178,12 +186,92 @@ export function askAgent(input, scope) {
  * @param {string} scope scope
  * @returns {object} { ok, data: { messages } }
  */
+/** 表单控件类型（终态时一并置灰） */
+const LOCK_INPUT_TYPES = ['TextField', 'CheckBox', 'Slider', 'MultipleChoice', 'DateTimeInput']
+
+/**
+ * 动作名 → 类别（与主应用闭环引擎同构：规则只在「后端」，前端不认识这些词）。
+ * 这里只关心「是不是终态动作」。
+ * @param {string} name 动作名
+ * @returns {string} submit / cancel / ack
+ */
+function classifyAction(name) {
+  const v = String(name || '')
+  if (/(^|_)(cancel|reject|discard|abandon)(_|$)|取消|驳回|放弃/i.test(v)) return 'cancel'
+  if (/(^|_)(submit|confirm|approve|place_order|pay|send|publish|order)(_|$)|下单|提交|确认|批准|发送|发布/i.test(v)) return 'submit'
+  return 'ack'
+}
+
+/**
+ * 终态锁定补丁：提交 / 取消之后按钮置灰、表单只读。
+ * 不这么做的话，回执卡出来了但「提交订单」还能再点 —— 不符合真实产品。
+ * @param {object} hit 命中的案例 / 场景
+ * @param {Array} messages 预录增量
+ * @param {string} kind 动作类别
+ * @param {string} actionName 被点的动作名
+ * @returns {Array<{id: string, component: object}>} 组件补丁
+ */
+function buildLockPatch(hit, messages, kind, actionName) {
+  if (kind !== 'submit' && kind !== 'cancel') return []
+  const comps = new Map()
+  for (const f of [...(hit?.messages || []), ...(messages || [])]) {
+    const su = f?.msg?.surfaceUpdate || f?.surfaceUpdate
+    for (const c of su?.components || []) if (c?.id && c?.component) comps.set(c.id, c.component)
+  }
+  const out = []
+  for (const [id, comp] of comps) {
+    const type = Object.keys(comp)[0]
+    const props = { ...(comp[type] || {}) }
+    if (type === 'Button') {
+      const next = { ...props, disabled: true }
+      if (props.action?.name === actionName) {
+        next.label = { literalString: kind === 'submit' ? '已提交' : '已取消' }
+        next.variant = 'secondary'
+      }
+      out.push({ id, component: { [type]: next } })
+    } else if (LOCK_INPUT_TYPES.includes(type)) {
+      out.push({ id, component: { [type]: { ...props, disabled: true } } })
+    }
+  }
+  return out
+}
+
+/** 从预录增量里取 surfaceId（场景的界面 id 是固定的） */
+function pickSurfaceId(messages) {
+  for (const f of messages || []) {
+    const msg = f?.msg || f || {}
+    const sid = msg.surfaceUpdate?.surfaceId
+      || msg.dataModelUpdate?.surfaceId
+      || msg.updateDataModel?.surfaceId
+      || msg.beginRendering?.surfaceId
+      || msg.updateComponents?.surfaceId
+    if (sid) return sid
+  }
+  return ''
+}
+
+/**
+ * 动作回执：A2UI 按钮动作 → 该案例预录的增量消息（终态动作再补一条只读锁定）。
+ * @param {string} caseId 案例 id
+ * @param {string} name 动作名
+ * @param {string} scope scope
+ * @returns {object} { ok, data: { messages } }
+ */
 export function resumeAgent(caseId, name, scope) {
   const hit = findCaseLocal(scope, caseId)
   const reply = hit?.replies?.[name]
   if (!reply) return { ok: false, error: '这次动作没有生成回执，请重试' }
   const messages = (Array.isArray(reply) ? reply : [reply]).map((f) => ({ msg: f.msg || f }))
-  return { ok: true, data: { messages } }
+  const kind = classifyAction(name)
+  const lock = buildLockPatch(hit, messages, kind, name)
+  const sid = pickSurfaceId(messages)
+  if (lock.length && sid) {
+    messages.push({
+      note: '终态锁定：按钮置灰并改成完成态文案，表单控件只读',
+      msg: { surfaceUpdate: { surfaceId: sid, components: lock } },
+    })
+  }
+  return { ok: true, data: { messages, action: kind } }
 }
 
 /** AG-UI 决策回执：人工确认 approve/reject → 对应续跑帧表 */
@@ -196,6 +284,10 @@ export function resolveAgent(caseId, decision, scope) {
 
 function findCaseLocal(scope, id) {
   const catalog = getCatalog(scope)
-  return [...catalog.businessCases, ...catalog.workCases, ...(catalog.primitiveCases || []), ...catalog.scenarios]
-    .find((item) => item.id === id) || null
+  /* 逐组 find：动作回执是高频调用，别为一次查找复制四份案例数组 */
+  for (const list of [catalog.businessCases, catalog.workCases, catalog.primitiveCases, catalog.scenarios]) {
+    const hit = (list || []).find((item) => item.id === id)
+    if (hit) return hit
+  }
+  return null
 }

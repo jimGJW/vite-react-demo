@@ -206,6 +206,77 @@
   }
 }
 
+/* ------------------------------------------------------- 点踩原因选项条 */
+.cb-feedback {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border: 1px dashed var(--c-border-soft, #f0f0f0);
+  border-radius: 8px;
+  font-size: 0.76rem;
+  animation: cb-feedback-in 0.2s ease both;
+
+  &__title {
+    color: var(--c-text-2, #000000a6);
+  }
+
+  &__opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__opt {
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    border-radius: 999px;
+    padding: 2px 10px;
+    background: transparent;
+    color: var(--c-text-2, #000000a6);
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+
+    &:hover {
+      color: var(--c-primary, #1677ff);
+      border-color: var(--c-primary, #1677ff);
+    }
+
+    &.is-active {
+      color: var(--c-primary, #1677ff);
+      border-color: var(--c-primary, #1677ff);
+      background: var(--c-primary-softer, rgba(22, 119, 255, 0.06));
+    }
+  }
+
+  &__close {
+    margin-left: auto;
+    border: none;
+    background: transparent;
+    color: var(--c-text-3, #00000073);
+    font-size: 0.9rem;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--c-text-2, #000000a6);
+    }
+  }
+}
+
+@keyframes cb-feedback-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* ---------------------------------------------------------------- Markdown */
 .cb-md {
   :first-child {
@@ -289,6 +360,21 @@
 
   a {
     color: var(--c-primary, #1677ff);
+  }
+
+  /* 稳定组件映射的自定义渲染：图片圆角 + 宽表横向滚动（见 AnswerWidget.jsx） */
+  &__img {
+    max-width: 100%;
+    border-radius: 8px;
+  }
+
+  &__table-wrap {
+    margin: 8px 0;
+    overflow-x: auto;
+
+    table {
+      margin: 0;
+    }
   }
 
   &__tips {

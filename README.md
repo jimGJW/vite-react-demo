@@ -8,7 +8,7 @@
 
 > 项目已启用 [React Compiler](https://react.dev/learn/react-compiler)，构建时自动优化组件渲染。
 
-> 📖 **全功能说明（权威索引）**：[docs/FEATURES.md](docs/FEATURES.md) —— 覆盖当前全部 9 大分组路由、四块数据看板、i18n、动效系统、五层验证体系与版本时间轴（更新至 changelog r12）。本 README 保留版本演进史与架构沿革，**页面与能力的最新清单以 FEATURES.md 为准**。
+> 📖 **全功能说明（权威索引）**：[docs/FEATURES.md](docs/FEATURES.md) —— 覆盖当前全部 <mark>15 大分组 96 条路由</mark>、四块数据看板、i18n、动效系统、五层验证体系与版本时间轴（更新至 <mark>changelog r19</mark>）。本 README 保留版本演进史与架构沿革，**页面与能力的最新清单以 FEATURES.md 为准**。
 
 ***
 
@@ -1174,15 +1174,15 @@ vite-react-demo/
 
 | 平台 | 仓库地址 | 安装方式 |
 | ---- | ---- | ---- |
-| GitHub | `https://github.com/jimGJW/vite-react-demo` | `gitpkg` 一键安装（推荐，可直达子目录） |
-| Gitee  | `https://gitee.com/jim_gjw/vite-react-demo` | 先 clone 主项目，再用 `npm pack` / `npm i file:` 本地安装 |
+| GitHub | `https://github.com/demo-owner/vite-react-demo` | `gitpkg` 一键安装（推荐，可直达子目录） |
+| Gitee  | `https://gitee.com/demo-owner/vite-react-demo` | 先 clone 主项目，再用 `npm pack` / `npm i file:` 本地安装 |
 
 #### 方案 A：GitHub（gitpkg 一键安装）
 
 ```bash
 npm install react react-dom
 for PKG in react-styles-reset react-core-hooks react-ui-basic react-media-tools react-admin-shell react-svg-charts; do
-  npm install @myorg/$PKG@"https://gitpkg.vercel.app/jimGJW/vite-react-demo/packages/@myorg/$PKG?main"
+  npm install @myorg/$PKG@"https://gitpkg.vercel.app/demo-owner/vite-react-demo/packages/@myorg/$PKG?main"
 done
 ```
 
@@ -1201,7 +1201,7 @@ import { LineChart, BarChart, SwitchableChart } from '@myorg/react-svg-charts'
 
 ```bash
 # 1) 从 Gitee 克隆主项目
-git clone https://gitee.com/jim_gjw/vite-react-demo.git
+git clone https://gitee.com/demo-owner/vite-react-demo.git
 cd vite-react-demo
 nvm use 24   # 必须 Node ≥21
 npm install
@@ -1228,14 +1228,14 @@ npm run pkg:all:pack
 ```bash
 npm install vue vue-router
 for PKG in vue-styles-reset vue-core-composables vue-ui-basic vue-media-tools vue-admin-shell vue-svg-charts; do
-  npm install @myorg/$PKG@"https://gitpkg.vercel.app/jimGJW/vite-react-demo/packages/@myorg/$PKG?main"
+  npm install @myorg/$PKG@"https://gitpkg.vercel.app/demo-owner/vite-react-demo/packages/@myorg/$PKG?main"
 done
 ```
 
 #### 方案 B：Gitee（本地构建 tarball 安装）
 
 ```bash
-git clone https://gitee.com/jim_gjw/vite-react-demo.git
+git clone https://gitee.com/demo-owner/vite-react-demo.git
 cd vite-react-demo
 nvm use 24 && npm install
 npm run pkg:all:build-vue     # 构建全部 6 个 Vue 包

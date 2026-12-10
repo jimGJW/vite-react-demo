@@ -1175,3 +1175,11 @@ A2UI 那边同理：把 `surfaceId` 换成语义名（`expense` / `approval` / `
 
 一句话记法：**`backend/data`（数据）→ `backend/agent`（业务）→ `backend/transport`（传输）→ `shared`（契约/装配）→ `frontend`（协议/client/hooks/views）→ 页面 → 测试**，
 越靠上的越稳定、越靠下的越常改。改哪里不确定时，先看这张表，再打开对应文件头部的注释 —— 那里写了「为什么这么设计」。
+
+---
+
+## 增量补记（2026-12-04）
+
+- **<mark>12/03</mark> · Vue 侧协议页**：Vue 子应用新增 <mark>`/ai/ag-ui`、`/ai/ag-ui-cases`、`/ai/a2ui`、`/ai/a2ui-cases` 四页</mark>（`/ai/chat` 为旧入口别名），<mark>协议层用组合式函数重写、场景数据本地内置</mark>，不复用 React 的 catalog 接口。
+- **<mark>12/04</mark> · 聊天体验升级**：<mark>`/ag-ui`、`/a2ui` 文档页签组末尾新增「体验升级」（共享 `UpgradeTab`）</mark>；<mark>A2UI 案例对话改为流式吸底自动跟随</mark>（此前只有手动「回到底部」）；<mark>推荐问改为三池轮换并按 id 去重</mark>。
+- 本文协议正文未改，仅记录页面侧增量；完整六项能力见 `docs/CHATBOT-FEATURES-REUSE.md`。

@@ -19,7 +19,7 @@
 import { getMockFetch } from '@/features/agent-ui/shared/runtime.js'
 import { traceLine } from '@/features/agent-ui/shared/trace.js'
 import { isMockUrl } from './mockUrl.js'
-import { resolveEndpoint } from './backendStatus.js'
+import { probeAgentChain, resolveEndpoint } from './backendStatus.js'
 
 /** 默认会话端点：真项目换成 /api/agent/session 即可 */
 export const SESSION_ENDPOINT = 'mock://agent/session'
@@ -195,6 +195,7 @@ export function createSessionClient({
 
   return {
     open,
+    send,
     /**
      * 列出某个归属域下的历史会话（侧栏的数据源）。
      * @param {object} [options] { scope }
@@ -238,4 +239,79 @@ export function createDefaultSessionClient(options = {}) {
     sessionsUrl: () => resolveEndpoint(SESSIONS_ENDPOINT, REAL_SESSIONS_PATH),
     ...options,
   })
+}
+
+/**
+ * 项目内 mock 后端写历史的 localStorage 键（与 backend/agent/sessionStore.js 一致）。
+ * 前端读它只为「一次性迁移」，读完不删、不覆盖，mock 模式下历史照常用。
+ */
+const MOCK_SESSIONS_PREFIX = 'agent-ui-sessions:'
+/** 迁移完成标记：避免每次挂载都重发导入请求（后端本身也幂等） */
+const MIGRATED_PREFIX = 'agent-ui-migrated:'
+
+/**
+ * 同一次迁移的 in-flight Promise（按 scope 隔离）。
+ *
+ * 【为什么需要它】
+ * AG-UI / A2UI 两个面板可能同时挂载，或同一页因为 scope 切换重复触发 effect；
+ * localStorage 的完成标记要等 import 返回才写入，这中间存在竞态窗口 ——
+ * 两个请求都读到「没迁移过」，把同一份历史 POST 两遍，后端并发 INSERT 就撞
+ * UNIQUE 约束（500）。后端已改原子幂等，这里再加一层前端去重，把重复请求
+ * 掐在发出去之前。
+ */
+const migrationInFlight = new Map()
+
+/**
+ * 把浏览器里的 mock 历史一次性迁移到真后端（仅在真后端可用时生效）。
+ *
+ * 【为什么需要它】
+ * 整条链路切到真后端后，侧栏只读服务端会话表，浏览器里那份
+ * `agent-ui-sessions:<scope>` 就不再被展示 —— 用户看起来像「历史没了」。
+ * 这里在探测到真后端后把那份历史 POST 过去，让两处历史合流。
+ *
+ * 幂等两层：前端打迁移标记；后端按 threadId 跳过已存在的会话。
+ * 迁移失败不抛错、不打标记，下次挂载会重试。
+ *
+ * @param {string} [scope='agui'] 会话归属域
+ * @returns {Promise<{migrated: boolean, imported: number, skipped: number, turns: number}>}
+ */
+export async function migrateLocalSessions(scope = 'agui') {
+  const wanted = scope === 'a2ui' ? 'a2ui' : 'agui'
+  /* 已有同域迁移在飞：复用它，不再发第二个 import */
+  if (migrationInFlight.has(wanted)) return migrationInFlight.get(wanted)
+
+  const task = (async () => {
+    const result = { migrated: false, imported: 0, skipped: 0, turns: 0 }
+    try {
+      if (typeof window === 'undefined' || typeof localStorage === 'undefined') return result
+      /* 只有真后端能当会话中心时才迁移；否则保持 mock 模式，本地历史照常用 */
+      if (!(await probeAgentChain())) return result
+      if (localStorage.getItem(MIGRATED_PREFIX + wanted)) return result
+      const raw = localStorage.getItem(MOCK_SESSIONS_PREFIX + wanted)
+      if (!raw) return result
+      const sessions = JSON.parse(raw)
+      if (!Array.isArray(sessions) || sessions.length === 0) return result
+
+      const res = await createDefaultSessionClient().send({
+        action: 'import', scope: wanted, sessions,
+      })
+      if (!res.ok) return result
+      result.migrated = true
+      result.imported = Number(res.data?.imported) || 0
+      result.skipped = Number(res.data?.skipped) || 0
+      result.turns = Number(res.data?.turns) || 0
+      localStorage.setItem(MIGRATED_PREFIX + wanted, String(Date.now()))
+    } catch {
+      /* 迁移是增益，不是主链路：失败就沉默，下次再试 */
+    }
+    return result
+  })()
+
+  migrationInFlight.set(wanted, task)
+  try {
+    return await task
+  } finally {
+    /* 只在自己结束且表里仍是自己时清理，避免误删后到的同域任务 */
+    if (migrationInFlight.get(wanted) === task) migrationInFlight.delete(wanted)
+  }
 }

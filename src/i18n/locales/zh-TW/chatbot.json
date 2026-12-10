@@ -199,7 +199,16 @@
     "table": "用表格展示最近 7 天的監測數據",
     "chart": "畫一張溫度趨勢折線圖",
     "list": "給我一份資源清單",
-    "task": "列一個任務列表並支援批次匯出"
+    "task": "列一個任務列表並支援批次匯出",
+    "refresh": "換一批"
+  },
+  "feedback": {
+    "title": "覺得哪裡沒幫助？",
+    "optWrong": "內容不準確",
+    "optUnrelated": "沒解決我的問題",
+    "optIncomplete": "回答不完整",
+    "optOther": "其它",
+    "close": "關閉反饋選項"
   },
   "thinking": {
     "donePrefix": "已完成思考 · 用時 ",

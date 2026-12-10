@@ -15,6 +15,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { rand } from '../../utils/math'
+import { applySeed } from '../../utils/random'
+
+let demoSeed = 667
 
 const lorenz = {
   id: 'lorenz',
@@ -23,6 +26,7 @@ const lorenz = {
   desc: '三个耦合的非线性方程，轨迹却永远落回同一只「蝴蝶」。相邻两条轨迹以指数速度分开，所以吸引子的形状完全确定、具体走到哪一步却不可预测 —— 这就是混沌。换个初值，蝴蝶一模一样，走位完全不同。',
   bg: '#04060f',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'sigma', label: 'σ', min: 4, max: 18, step: 0.5, value: 10 },
     { key: 'rho', label: 'ρ', min: 12, max: 42, step: 0.5, value: 28 },
     { key: 'beta', label: 'β', min: 1.4, max: 4, step: 0.05, value: 2.67 },
@@ -37,6 +41,7 @@ const lorenz = {
    * @returns {object} 契约接口对象
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let sigma = 10
@@ -168,6 +173,7 @@ const lorenz = {
       pointer() {},
       // 面板参数变更：改动力学参数等于换了一个系统，轨迹不可比，需重新起跑
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'sigma') sigma = v
         if (key === 'rho') rho = v
         if (key === 'beta') beta = v

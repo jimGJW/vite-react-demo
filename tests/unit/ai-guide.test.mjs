@@ -75,22 +75,25 @@ export default [
        处理逻辑与流程规则 / 会话全链路案例 / 切换器分两组 / 一级分组标签 / 协议 vs 传统形式对照 */
     length(base, 41)
   }],
-  ['文档中心：14 份 docs 由后端下发清单、前端静态资源层按路径读正文', () => {
+  ['文档中心：18 份 docs 由后端下发清单、前端按路径按需加载正文', () => {
     const page = fs.readFileSync(path.join(ROOT, 'src', 'pages', 'AiGuide', 'index.jsx'), 'utf8')
+    const globDecl = page.slice(page.indexOf('import.meta.glob'), page.indexOf('import.meta.glob') + 120)
     const registry = fs.readFileSync(path.join(ROOT, 'src/features/agent-ui/backend/data/aiContent/aiGuide.js'), 'utf8')
     const DOC_FILES = [
       'FRONTEND-AI-GUIDE.md', 'FEATURES.md', 'AI-KNOWLEDGE-BASE.md', 'AI-PITFALLS.md', 'AI-FAQ-TRIAGE.md',
       'AG-UI-A2UI-GUIDE.md', 'AG-UI-A2UI-CASES.md', 'AG-UI-A2UI-LAYERS.md', 'AG-UI-A2UI-LEARNING.md',
       'A2UI-AGUI-PIPELINE.md', 'AG-UI-A2UI-SESSION-CASE.md', 'AGUI-A2UI-VS-LEGACY-COMPARE.md',
       'AGUI-A2UI-AGENTLAB-FILE-MAP.md', 'AGUI-A2UI-THREE-LISTS.md',
+      'A2UI-FRONTEND-DATA-FLOW.md', 'KB-QA-KNOWLEDGE-FROM-OLD-REPO.md', 'CHATBOT-FEATURES-REUSE.md',
+      'AI-FRONTEND-PATTERNS-FULL-COMPARE.md',
     ]
     for (const f of DOC_FILES) {
       ok(fs.existsSync(path.join(ROOT, 'docs', f)), `docs/${f} 不存在`)
       ok(registry.includes(`docs/${f}`), `后端清单未登记 docs/${f}`)
-      ok(page.includes(`@root/docs/${f}?raw`), `静态资源层未注册 docs/${f}`)
+      ok(globDecl.includes('@root/docs/*.md'), `glob 未覆盖 docs/${f}（应整目录按需加载）`)
     }
     ok(page.includes("useCatalog('ai-guide')"), '页面没走目录接口')
-    ok(page.includes('RAW_DOCS[doc.path]'), '页面没有按后端路径读正文')
+    ok(page.includes('getDocLoader(doc.path)'), '页面没有按后端路径加载正文')
   }],
 
   ['侧边栏「AI 助手 / AI Agent 实验场 / Agent 框架接入」：AI 相关分组排前面，齐全且不重号', () => {
@@ -104,9 +107,14 @@ export default [
     ok(agentlabIdx > aiIdx, 'group-agentlab 应在 group-ai 之后')
     ok(agentscopeIdx > agentlabIdx, 'group-agentscope 应在 group-agentlab 之后')
 
-    /* NAV_GROUP_KEYS 顺序与页面一致 */
+    /* NAV_GROUP_KEYS 顺序与页面一致；二级子菜单不能混进顶层手风琴 key */
     ok(layout.includes("'group-ai', 'group-agentlab'"), 'NAV_GROUP_KEYS 里 group-agentlab 应紧跟 group-ai')
-    ok(layout.includes("'group-agentlab', 'group-agentlab-docs'"), 'NAV_GROUP_KEYS 里分组顺序应一致')
+    const navGroupBlock = layout.slice(
+      layout.indexOf('const NAV_GROUP_KEYS'),
+      layout.indexOf(']', layout.indexOf('const NAV_GROUP_KEYS')),
+    )
+    ok(!navGroupBlock.includes('group-agentlab-docs'), '二级子菜单 group-agentlab-docs 不应混进 NAV_GROUP_KEYS')
+    ok(!navGroupBlock.includes('group-agentlab-split'), '二级子菜单 group-agentlab-split 不应混进 NAV_GROUP_KEYS')
     ok(layout.includes("'group-agentscope', 'group-learn'"), 'NAV_GROUP_KEYS 里 group-learn 应紧跟 group-agentscope 之后')
 
     /* group-ai：四个 AI 助手页面 */
@@ -159,6 +167,7 @@ export default [
     ok(page.includes("searchParams.get('doc')"), '页面应以 ?doc= 作为文档定位真源')
     ok(layout.includes('${pathname}${search}'), '侧边栏选中态需按「路径 + 查询串」比对（否则进文档后不高亮）')
     ok(layout.includes('collectKeys(navItems)'), '选中态需递归收集嵌套子菜单的 key')
-    ok(layout.includes("'group-agentlab-docs'"), '新子菜单需登记进 NAV_GROUP_KEYS 才会自动展开')
+    ok(layout.includes("key: 'group-agentlab-docs'"), '协议文档子菜单必须存在')
+    ok(layout.includes('NESTED_GROUP_PARENT'), '二级子菜单需登记父级，切换顶层分组时才不会残留')
   }],
 ]

@@ -31,16 +31,21 @@
  *       页面不许针对其中一种写分支。
  * 真项目等价物：Next.js 的 getServerSideProps + SWR revalidateOnMount。
  * 关联守卫：agent-boundary.test.mjs「浏览器与 SSR 冒烟都在挂载前完成运行时装配」。
+ *
+ * 【FE-06 · revalidate 之后把结果写回注水槽】
+ * 校验过的最新目录（`hydrateCatalog(data)`）会替换启动时的旧快照，下一页 mount
+ * 先看到的是最新内容；失败时保留旧快照。槽里始终只有接口原文，Hook 不加工字段。
+ * scope 变化时同步切到新 scope 的快照，避免从 ag-ui 跳到 a2ui 时短暂显示上一页目录。
  */
 import { useEffect, useState } from 'react'
 import {
-  createDefaultCatalogClient, readHydration,
+  createDefaultCatalogClient, hydrateCatalog, readHydration,
 } from '@/features/agent-ui/frontend/client/catalogClient.js'
 
 /** 空目录：结构齐全，页面渲染时不必到处写可选链 */
 const EMPTY_CATALOG = Object.freeze({
   scope: 'agui',
-  intentExamples: [], generalExamples: [], scenarios: [], workCases: [], sseExample: '',
+  intentExamples: [], generalExamples: [], scenarios: [], workCases: [], caseEntries: [], sseExample: '',
   jsonlExample: '', datasetExample: '{}',
   /* AgentLab */
   cats: [], knowledge: [], frameworks: [], prompts: [], streamText: {},
@@ -77,8 +82,14 @@ function fromHydration(scope) {
  */
 export function useCatalog(scope = 'agui') {
   const [state, setState] = useState(() => ({
-    ...fromHydration(scope), loading: true, error: null, source: 'hydration',
+    scope, ...fromHydration(scope), loading: true, error: null, source: 'hydration',
   }))
+
+  /* scope 变了先同步切到新 scope 的注水快照：否则导航到另一页时会短暂显示上一页目录。
+     沿用项目里「渲染期调整派生 state」的既有模式，不在 effect 里再 setState。 */
+  if (state.scope !== scope) {
+    setState({ scope, ...fromHydration(scope), loading: true, error: null, source: 'hydration' })
+  }
 
   useEffect(() => {
     let alive = true
@@ -89,7 +100,11 @@ export function useCatalog(scope = 'agui') {
         return
       }
       const data = res.payload
+      /* revalidate 的结果写回注水槽：下一页 mount 时先看到的是刚才校验过的最新目录，
+         而不是过期快照；仍不做任何字段加工，槽里存的永远是接口原文。 */
+      hydrateCatalog(data)
       setState({
+        scope,
         catalog: data.catalogs?.[scope] || EMPTY_CATALOG,
         endpoints: data.endpoints || [],
         intents: data.intents || [],

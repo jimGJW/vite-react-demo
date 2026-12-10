@@ -580,6 +580,11 @@ export default [
       } else if (answer.ui.kind === 'form') {
         eq(surface.dataModel.form.size, 'L', `${it.id} 表单默认值应来自偏好`)
         ok(surface.dataModel.order.priceText.includes('¥'), `${it.id} 应回填价格`)
+      } else if (answer.ui.kind === 'list' && Array.isArray(answer.ui.modules)) {
+        /* 路由清单型：数据落在 /project/modules，而不是通用 poster */
+        const modules = surface.dataModel.project?.modules
+        ok(Array.isArray(modules), `${it.id} 路由清单应写进数据模型`)
+        eq(modules.length, answer.ui.modules.length, `${it.id} 界面模块数应一致`)
       } else {
         ok(surface.dataModel.poster.body.length > 20, `${it.id} 正文应写进数据模型`)
         ok(surface.dataModel.poster.tags.length > 0, `${it.id} 标签应写进数据模型`)

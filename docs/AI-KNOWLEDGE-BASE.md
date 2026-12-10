@@ -4,11 +4,12 @@
 >
 > | 项 | 值 |
 > | --- | --- |
-> | 文档版本 | v1.0 |
-> | 生成日期 | 2026-10-30 |
-> | 基线校验 | 单测 584/584 通过 · 40 个单测文件 |
+> | 文档版本 | <mark>v2.0（2026-12-04 全量复核）</mark> |
+> | 生成日期 | 2026-10-30 · <mark>最近更新 2026-12-04</mark> |
+> | 基线校验 | <mark>单测 1632 用例 / 84 个单测文件通过</mark> · 生产构建 ✓ |
 > | 姊妹文档 | 易错点档案 `docs/AI-PITFALLS.md` · 问题分诊手册 `docs/AI-FAQ-TRIAGE.md` |
-> | 权威索引 | 全功能说明见 `docs/FEATURES.md`（8 大分组 51 条路由） |
+> | 权威索引 | 全功能说明见 `docs/FEATURES.md`（<mark>15 大导航分组 96 条路由</mark>） |
+> | 更新基准 | <mark>2026-12-04 · changelog r19</mark> |
 
 ---
 
@@ -16,18 +17,18 @@
 
 | 指标 | 数值 | 说明 |
 | --- | --- | --- |
-| 页面（src/pages） | **46** | 覆盖 51 条路由，lazy 加载于 `src/App.jsx` |
-| 组件目录（src/components） | **33** | 含 ChatBot / Kit / Templates / Studio 等 |
-| Utils 子模块 | **29** | `src/components/Utils/`，通用工具唯一真源 |
+| 页面（src/pages） | **<mark>87</mark>** | 覆盖 <mark>96 条路由</mark>，lazy 加载于 `src/App.jsx` |
+| 组件目录（src/components） | **<mark>44</mark>** | 含 ChatBot / Kit / Templates / Studio 等 |
+| Utils 子模块 | **<mark>28</mark>** | `src/components/Utils/`，通用工具唯一真源 |
 | i18n 语种 | **10** | zh-CN + en/de/fr/th/mn/bo/ja/ko/zh-TW |
 | 独立 npm 包 | **12** | `packages/@myorg/`（React 6 + Vue 6） |
-| 构建脚本 | **21** | `scripts/*.mjs`（含 smoke / audit / sync） |
-| 单测文件 | **31** | `tests/unit/*.test.mjs`，零依赖 node 直跑 |
-| src 源文件 | **531** | jsx/js/ts 合计 |
-| src 代码行数 | **≈96,000** | jsx/js/scss 合计 |
+| 构建脚本 | **<mark>36</mark>** | `scripts/*.mjs`（含 smoke / audit / sync） |
+| 单测文件 | **<mark>84</mark>** | `tests/unit/*.test.mjs`，零依赖 node 直跑，<mark>1632 用例</mark> |
+| src 源文件 | **<mark>1009</mark>** | jsx/js/ts 合计 |
+| src 代码行数 | **<mark>≈50 万</mark>** | jsx/js/scss 合计（含数据真源） |
 | 数据看板 | **3 大块** | /astro 11tab · /geo 9tab · /ocean 10tab（含台风） |
 | 跨看板关联 | **124 条引用** | `src/lib/boards/relations.js` |
-| Changelog | **12 个批次** | `src/components/Changelog/releases.js`（r1–r12） |
+| Changelog | **<mark>19 个批次</mark>** | `src/components/Changelog/releases.js`（<mark>r1–r19，含补登 r18</mark>） |
 | 微前端子应用 | **2** | vue :7101 · angular :7102，qiankun 编排 |
 
 ---
@@ -63,7 +64,7 @@
 ### 2.6 检验科——五层验证体系
 | 层 | 命令 | 作用 |
 | --- | --- | --- |
-| 1 单测 | `npm test` | i18n 单测真入口，584 用例 |
+| 1 单测 | `npm test` | i18n 单测真入口，<mark>1632 用例</mark> |
 | 2 SSR | `npm run test:ssr` | 钉页面文案，改功能同步改断言 |
 | 3 浏览器 | `npm run test:browser` | CDP 冒烟，需先起 dev；唯一能暴露 `t` 遮蔽运行期炸弹 |
 | 4 astro | `npm run test:astro` | 星空看板冒烟 |
@@ -86,6 +87,19 @@
 - 别名唯一真源 `scripts/aliases.mjs`；加别名只改 aliases.mjs + tsconfig 两处。
 - 保持相对路径：单层 `'../'` 兄弟访问、SCSS @use、`new URL(..., import.meta.url)`。
 - 所有 npm build/dev 都要 `env -u NODE_OPTIONS CODEBUDDY_SAFE_DELETE_ENABLED=0 <cmd>`。
+
+---
+
+### <mark>2.11 新科室——AI 产品化与存量整合（r13–r19）</mark>
+- **AG-UI / A2UI 分层**：实现按 `src/features/agent-ui/{frontend,backend,shared}` 三层拆分，页面只留功能，内容数据走接口；协议知识页 `/ag-ui`、`/a2ui`，案例页 `/ag-ui-cases`、`/a2ui-cases`；<mark>9 份专题文档在 `/ai-guide` 文档中心</mark>。
+- **三框架接入**：`/agent-scope`（AgentScope）、`/haeness-agent`（HaenessAgent）、`/react-agent`（ReActAgent），统一体验升级说明入口。
+- **Microsoft IQ**：`/msiq` 30 屏大屏组件化 + 编辑器 + 全屏预览（<mark>r14</mark>）。
+- **官网六页**：ChatBot / Agent / AG-UI / A2UI / 知识库问答 / 分享，每页含定义 / 原理 / 注释代码 / 使用规则 / 避坑（<mark>r16</mark>）。
+- **Vue 侧 AI 四页**：<mark>`/ai/ag-ui`、`/ai/ag-ui-cases`、`/ai/a2ui`、`/ai/a2ui-cases`</mark>（`/ai/chat` 为旧入口别名，复用案例页）；<mark>Vue 端协议层用组合式函数重写、场景数据本地内置</mark>，不走 React 的 catalog 接口。
+- **Galaxy 专题**：`/galaxy` 科普长页（<mark>r17</mark>）。
+- **聊天体验 6 项**（<mark>r19</mark>）：<mark>推荐问三池、思考步骤标记、Markdown 稳定映射、滚动高度补偿、点踩原因、Agent 上下文恢复</mark>。
+- **遮天三部曲**：独立谱系页（<mark>r18</mark> 按真实提交日补登）。
+- 详细口径统一见 `docs/FEATURES.md` §3.6 / §3.7 / §3.8 与 `/ai-guide` 文档中心。
 
 ---
 

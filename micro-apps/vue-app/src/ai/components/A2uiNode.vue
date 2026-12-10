@@ -280,6 +280,7 @@ const mdText = computed(() => toText(resolveValue(p.value.text, ctx.value)))
     v-else-if="type === 'Button'"
     class="a2ui-button"
     :type="p.variant === 'primary' ? 'primary' : 'default'"
+    :disabled="Boolean(p.disabled)"
     @click="onAction && onAction({
       name: p.action?.name || 'unknown',
       context: resolveActionContext(p.action?.context, ctx),
@@ -296,6 +297,7 @@ const mdText = computed(() => toText(resolveValue(p.value.text, ctx.value)))
       v-if="p.variant === 'longText'"
       type="textarea"
       :rows="3"
+      :disabled="Boolean(p.disabled)"
       :model-value="toText(resolveValue(p.value, ctx))"
       :placeholder="toText(resolveValue(p.placeholder, ctx))"
       @update:model-value="onFieldChange && onFieldChange(bindPath(p.value), $event)"
@@ -303,6 +305,7 @@ const mdText = computed(() => toText(resolveValue(p.value.text, ctx.value)))
     <el-input
       v-else
       :type="p.variant === 'number' ? 'number' : p.variant === 'obscured' ? 'password' : 'text'"
+      :disabled="Boolean(p.disabled)"
       :model-value="toText(resolveValue(p.value, ctx))"
       :placeholder="toText(resolveValue(p.placeholder, ctx))"
       @update:model-value="onFieldChange && onFieldChange(bindPath(p.value), p.variant === 'number' ? Number($event) : $event)"
@@ -315,6 +318,7 @@ const mdText = computed(() => toText(resolveValue(p.value.text, ctx.value)))
     <el-date-picker
       type="date"
       value-format="YYYY-MM-DD"
+      :disabled="Boolean(p.disabled)"
       :model-value="toText(resolveValue(p.value, ctx))"
       style="width: 100%"
       @update:model-value="onFieldChange && onFieldChange(bindPath(p.value), $event)"
@@ -325,6 +329,7 @@ const mdText = computed(() => toText(resolveValue(p.value.text, ctx.value)))
   <el-checkbox
     v-else-if="type === 'CheckBox'"
     class="a2ui-checkbox"
+    :disabled="Boolean(p.disabled)"
     :model-value="Boolean(resolveValue(p.value, ctx))"
     @update:model-value="onFieldChange && onFieldChange(bindPath(p.value), $event)"
   >
@@ -338,6 +343,7 @@ const mdText = computed(() => toText(resolveValue(p.value.text, ctx.value)))
       :min="Number(p.minValue) || 0"
       :max="Number(p.maxValue) || 100"
       :step="Number(p.steps) || 1"
+      :disabled="Boolean(p.disabled)"
       :model-value="Number(resolveValue(p.value, ctx)) || 0"
       @update:model-value="onFieldChange && onFieldChange(bindPath(p.value), $event)"
     />
@@ -347,6 +353,7 @@ const mdText = computed(() => toText(resolveValue(p.value.text, ctx.value)))
   <div v-else-if="type === 'MultipleChoice'" class="a2ui-field">
     <span class="a2ui-field__label">{{ toText(resolveValue(p.label, ctx)) }}</span>
     <el-radio-group
+      :disabled="Boolean(p.disabled)"
       :model-value="(() => { const s = resolveValue(p.selections, ctx); return Array.isArray(s) ? s[0] : s })()"
       @update:model-value="onFieldChange && onFieldChange(bindPath(p.selections), $event)"
     >

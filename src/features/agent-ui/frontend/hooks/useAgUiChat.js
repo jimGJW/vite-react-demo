@@ -62,6 +62,9 @@ export function useAgUiChat() {
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
   const seqRef = useRef(0)
+  /* 「停止生成」：每个流式轮次一个 AbortController。只放 ref，不进返回值（react-hooks v7）。
+     落定 / 停止后立刻移除，避免长会话累积。 */
+  const controllersRef = useRef(new Map())
   /* resolve() 要读「当前轮次」，但 ask 必须保持引用稳定（案例库投递口的 effect 依赖它）。
      用 ref 存最新 turns，避免把 turns 塞进 useCallback 依赖导致回调每次都变。 */
   const turnsRef = useRef([])
@@ -88,6 +91,19 @@ export function useAgUiChat() {
     seqRef.current += 1
     const n = seqRef.current
     const id = `turn_${n}`
+    /* 本轮的发送选项留一份在轮次上：重生成时按同样的来源/输出重发，不重新猜。
+       只留协议相关的键（remote/output），不复制回调，避免闭包与循环引用。 */
+    const askOptions = { remote: options.remote || '', output: options.output || '' }
+    const startedAt = Date.now()
+    const controller = typeof AbortController === 'function' ? new AbortController() : null
+    if (controller) controllersRef.current.set(id, controller)
+    /** 落定统一收尾：移除控制器、记耗时（真实产品的「耗时」显示就是这两个时间戳之差） */
+    const settle = (status) => {
+      controllersRef.current.delete(id)
+      setTurns((prev) => prev.map((t) => (t.id === id
+        ? { ...t, status, elapsedMs: Date.now() - startedAt }
+        : t)))
+    }
 
     /* 路径 A：真后端。轮次先建出来（帧表为空），事件到了再往里折 —— 界面看到的是流式 */
     const remote = options.remote
@@ -107,6 +123,9 @@ export function useAgUiChat() {
         status: 'streaming',
         format: null,
         error: null,
+        askOptions,
+        startedAt,
+        elapsedMs: null,
       }])
       setActiveId(id)
       /* mock:// 不是真协议，浏览器 fetch 会直接拒；换真后端时这个分支自动不生效 */
@@ -120,6 +139,7 @@ export function useAgUiChat() {
         threadId,
         /* runId 由服务端分配（RUN_STARTED 会回传），前端不自己造 */
         runId: '',
+        signal: controller?.signal,
         onFormat: (format) => setTurns((prev) => prev.map((t) => (t.id === id ? { ...t, format } : t))),
         onEvent: (event) => setTurns((prev) => prev.map((t) => (t.id !== id ? t : {
           ...t,
@@ -130,24 +150,31 @@ export function useAgUiChat() {
         /* AG-UI 的 RUN_STARTED 帧自带 threadId（协议自带），与服务端回传的一致就收下 */
         const started = (res.eventList || []).find((e) => e?.type === 'RUN_STARTED')
         if (started?.threadId) adoptThread(started.threadId)
+        /* 用户中途点了停止：保留已收到的部分，不覆盖成「失败」，也不把取消当成功落库 */
+        const stopped = controller?.signal.aborted
         setTurns((prev) => prev.map((t) => (t.id !== id ? t : {
           ...t,
-          status: res.ok ? 'done' : 'error',
+          status: stopped ? 'stopped' : res.ok ? 'done' : 'error',
           format: res.format,
-          error: res.error,
+          error: stopped ? '已停止生成' : res.error,
           answer: res.answer || t.answer,
           /* 这两个计数用来在「协议不匹配」时说实话：
              比如后端回的是 A2UI 界面消息，本页只渲染事件流，一条也显示不出来 */
           messages: res.messages,
           unknown: res.unknown,
         })))
-        /* 本轮落定：服务端已记进会话历史，页面据此刷新侧栏 */
-        options.onSettled?.(id, res.ok ? 'done' : 'error')
+        settle(stopped ? 'stopped' : res.ok ? 'done' : 'error')
+        /* 本轮落定：服务端已记进会话历史，页面据此刷新侧栏（停止的不算落定） */
+        if (!stopped) options.onSettled?.(id, res.ok ? 'done' : 'error')
       }).catch((err) => {
+        const stopped = controller?.signal.aborted
         setTurns((prev) => prev.map((t) => (t.id !== id ? t : {
-          ...t, status: 'error', error: err?.message || String(err),
+          ...t,
+          status: stopped ? 'stopped' : 'error',
+          error: stopped ? '已停止生成' : err?.message || String(err),
         })))
-        options.onSettled?.(id, 'error')
+        controllersRef.current.delete(id)
+        if (!stopped) options.onSettled?.(id, 'error')
       })
       return id
     }
@@ -159,6 +186,7 @@ export function useAgUiChat() {
       /* 权威 threadId 随响应里的 RUN_STARTED 帧到达，这里先留空位 */
       run: createRunState(), cursor: 0,
       caseId: null, decision: null, status: 'streaming', error: null,
+      askOptions, startedAt, elapsedMs: null,
     }])
     setActiveId(id)
     ensureThread().then((threadId) => createDefaultTurnClient().ask({
@@ -168,11 +196,14 @@ export function useAgUiChat() {
       /* runId（一次运行）/ surfaceId（界面单元）都由服务端分配，前端只收不造 */
       runId: '',
       surfaceId: '',
+      signal: controller?.signal,
     })).then((res) => {
       /* 服务端回传的是权威 id（客户端带来的可能已过期），以它为准 */
       if (res.ok && res.data?.threadId) adoptThread(res.data.threadId)
+      const stopped = controller?.signal.aborted
       setTurns((prev) => prev.map((t) => {
         if (t.id !== id) return t
+        if (stopped) return { ...t, status: 'stopped', error: '已停止生成' }
         if (!res.ok) return { ...t, status: 'error', error: res.error }
         const turn = res.data
         return {
@@ -189,14 +220,18 @@ export function useAgUiChat() {
           error: null,
         }
       }))
-      if (res.ok) setPlaying(true)
-      /* 本轮落定：服务端已记进会话历史，页面据此刷新侧栏 */
-      options.onSettled?.(id, res.ok ? 'done' : 'error')
+      if (res.ok && !stopped) setPlaying(true)
+      settle(stopped ? 'stopped' : res.ok ? 'done' : 'error')
+      if (!stopped) options.onSettled?.(id, res.ok ? 'done' : 'error')
     }).catch((err) => {
+      const stopped = controller?.signal.aborted
       setTurns((prev) => prev.map((t) => (t.id !== id ? t : {
-        ...t, status: 'error', error: err?.message || String(err),
+        ...t,
+        status: stopped ? 'stopped' : 'error',
+        error: stopped ? '已停止生成' : err?.message || String(err),
       })))
-      options.onSettled?.(id, 'error')
+      controllersRef.current.delete(id)
+      if (!stopped) options.onSettled?.(id, 'error')
     })
     return id
   }, [ensureThread, adoptThread])
@@ -229,15 +264,36 @@ export function useAgUiChat() {
       offset: lastAt,
       context,
     })).then((res) => {
-      if (!res.ok) return
+      if (!res.ok) {
+        /* 失败就回滚刚才乐观写进去的 decision：界面不能显示「已处理」却什么都没发生。
+           错误挂到轮次上，气泡会显示红色原因，用户能看懂并重试。 */
+        setTurns((prev) => prev.map((t) => (t.id !== turnId ? t : {
+          ...t,
+          decision: null,
+          decisions: (t.decisions || []).filter((d) => d !== decision),
+          error: res.error || '确认动作失败，请重试',
+        })))
+        return
+      }
       if (res.data?.threadId) adoptThread(res.data.threadId)
       const extra = res.data?.frames || []
       if (extra.length === 0) return
+      /* 终态动作（提交 / 取消）后没有「下一步」了：清掉后续动作候选，
+         否则气泡底部还挂着「确认执行 / 暂存草稿」，像没提交成功一样。 */
+      const closed = ['submit', 'cancel'].includes(res.data?.action)
       setTurns((prev) => prev.map((t) => (t.id !== turnId ? t : {
-        ...t, frames: [...t.frames, ...extra],
+        ...t, frames: [...t.frames, ...extra], followups: closed ? [] : t.followups, error: null,
       })))
       setActiveId(turnId)
       setPlaying(true)
+    }).catch((err) => {
+      /* 网络 / 会话申请抛错同样回滚，杜绝未捕获 Promise 与「假成功」 */
+      setTurns((prev) => prev.map((t) => (t.id !== turnId ? t : {
+        ...t,
+        decision: null,
+        decisions: (t.decisions || []).filter((d) => d !== decision),
+        error: err?.message || String(err),
+      })))
     })
   }, [ensureThread, adoptThread])
 
@@ -270,6 +326,45 @@ export function useAgUiChat() {
   }, [])
 
   /**
+   * 停止生成：取消当前所有在途请求，把「streaming」轮次落定为 stopped。
+   * 已收到的部分保留在界面上（真实产品点停止也是保留半句，不是清空）。
+   */
+  const stop = useCallback(() => {
+    for (const controller of controllersRef.current.values()) controller.abort()
+    controllersRef.current.clear()
+    setTurns((prev) => prev.map((t) => (t.status === 'streaming'
+      ? { ...t, status: 'stopped', error: '已停止生成', elapsedMs: t.startedAt ? Date.now() - t.startedAt : null }
+      : t)))
+    setPlaying(false)
+  }, [])
+
+  /**
+   * 重生成 / 改问重发：截掉该轮及其后所有轮次，用原问句（或改后的问句）按同样来源重发。
+   * 不重新造 threadId —— 多轮上下文仍在同一段会话里，服务端会把旧的那轮覆盖/续上。
+   *
+   * @param {string} turnId 目标轮次
+   * @param {object} [options] { text?: string, onSettled?: Function }
+   * @returns {string|null} 新一轮 id
+   */
+  const reask = useCallback((turnId, options = {}) => {
+    const index = turnsRef.current.findIndex((t) => t.id === turnId)
+    if (index < 0) return null
+    const target = turnsRef.current[index]
+    const nextText = String(options.text ?? target.text ?? '').trim()
+    if (!nextText) return null
+    /* 先取消在途（重发就该丢掉旧的），再截断：停止的那轮不算落库 */
+    const controller = controllersRef.current.get(turnId)
+    if (controller) controller.abort()
+    controllersRef.current.delete(turnId)
+    setTurns((prev) => prev.slice(0, index))
+    setPlaying(false)
+    return ask(nextText, {
+      ...(target.askOptions || {}),
+      onSettled: options.onSettled,
+    })
+  }, [ask])
+
+  /**
    * 清空整个会话（线程 id 也重置：向后端新开一段对话，服务端会发新的 threadId）。
    *
    * 返回后端发下新 id 的 Promise —— 调用方要等它落地才能刷新会话列表
@@ -278,6 +373,8 @@ export function useAgUiChat() {
    * @returns {Promise<string>} 新的 threadId
    */
   const reset = useCallback(() => {
+    for (const controller of controllersRef.current.values()) controller.abort()
+    controllersRef.current.clear()
     seqRef.current = 0
     setTurns([])
     setActiveId(null)
@@ -295,6 +392,8 @@ export function useAgUiChat() {
    * @returns {void}
    */
   const switchThread = useCallback((threadId) => {
+    for (const controller of controllersRef.current.values()) controller.abort()
+    controllersRef.current.clear()
     seqRef.current = 0
     setTurns([])
     setActiveId(null)
@@ -308,7 +407,7 @@ export function useAgUiChat() {
     || Boolean(playing && active && active.cursor < active.frames.length)
 
   return {
-    turns, activeId, active, playing, busy, speed, setSpeed, ask, resolve, pause, play, reset, switchThread,
-    threadId,
+    turns, activeId, active, playing, busy, speed, setSpeed, ask, resolve, pause, play, stop, reask,
+    reset, switchThread, threadId,
   }
 }

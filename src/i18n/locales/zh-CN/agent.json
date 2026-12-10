@@ -77,6 +77,10 @@
     "iframeNotReady": "iframe 未就绪",
     "timeout": "超时（5s）"
   },
+  "return": {
+    "restored": "已恢复上次会话上下文（页面跳转不丢历史）",
+    "backFromJump": "✅ 已从跳转页返回，上下文已恢复，可继续下指令"
+  },
   "title": "AI Agent 实验室",
   "desc": "基于对话助手 ChatBot 打造的 Agent 知识中心：左侧是与 Agent 知识库联动的对话（演示工具卡片与思考链），右侧汇总当前市场主流的前端 / 后端 / 协议 / 框架知识点、框架横向对比与常用提示词模板。",
   "kpiKnowledge": "知识点",

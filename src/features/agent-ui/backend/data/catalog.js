@@ -31,6 +31,8 @@ import { AGUI_WORK_CASES } from './workCases/aguiWorkCases.js'
 import { A2UI_WORK_CASES } from './workCases/a2uiWorkCases.js'
 import { A2UI_PRIMITIVE_CASES } from './workCases/a2uiPrimitiveCases.js'
 import { AGUI_BUSINESS_CASES, A2UI_BUSINESS_CASES } from './businessCases.js'
+import { AGUI_PROJECT_CASES, A2UI_PROJECT_CASES } from './projectCases.js'
+import { PROJECT_FEATURE_MODULES } from './projectFeatures.js'
 import { AGENT_INTENTS, AGENT_EXAMPLES } from '../agent/intents.js'
 import { GENERAL_EXAMPLES, GENERAL_SKILLS } from '../agent/generalAnswer.js'
 import { MOCK_ENDPOINTS } from '../transport/endpoints.js'
@@ -109,6 +111,10 @@ const DEMO_CATALOGS = Object.freeze({
     workCases: AGUI_WORK_CASES,
     /* 公司项目的两类业务演示：知识库 / 问数（两个协议页各自都有一套） */
     businessCases: AGUI_BUSINESS_CASES,
+    /* 项目导览：问「有哪些功能 / 给我路由」，产物卡片可点击跳转 */
+    projectCases: AGUI_PROJECT_CASES,
+    /* 跳转白名单：页面只认这里下发的站内路由，字段必须放在 scope 目录里 */
+    projectFeatures: PROJECT_FEATURE_MODULES,
     /* 文档页里的真实 SSE 响应示例 */
     sseExample: SSE_RESPONSE_EXAMPLE,
     jsonlExample: A2UI_JSONL_EXAMPLE,
@@ -125,6 +131,10 @@ const DEMO_CATALOGS = Object.freeze({
     workCases: A2UI_WORK_CASES,
     /* 公司项目的两类业务演示：知识库 / 问数（与 AG-UI 页一一对应） */
     businessCases: A2UI_BUSINESS_CASES,
+    /* 项目导览：与 AG-UI 同一份路由真源，界面按钮点击即跳转 */
+    projectCases: A2UI_PROJECT_CASES,
+    /* 跳转白名单：与 AG-UI 同一份，两个 scope 各自带一份 */
+    projectFeatures: PROJECT_FEATURE_MODULES,
     /* 原语图谱：20 种原语各一份聚焦案例 + 3 份混合拼装，教学用途，与业务案例分开 */
     primitiveCases: A2UI_PRIMITIVE_CASES,
     sseExample: '',
@@ -166,5 +176,7 @@ export function buildCatalogPayload() {
     /* 业务域清单：文档页展示「数据集 → 案例 → 接口」的对应关系。
        它也是内容配置，所以同样由接口下发，不在页面里写死一张表。 */
     domains: BUSINESS_DOMAINS,
+    /* 项目功能清单：导览案例与后端意图共用这份模块 → 路由映射 */
+    projectFeatures: PROJECT_FEATURE_MODULES,
   }
 }

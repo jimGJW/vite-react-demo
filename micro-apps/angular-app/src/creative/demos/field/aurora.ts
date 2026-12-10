@@ -15,6 +15,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { rand, fbm } from '../../utils/math'
+import { random, applySeed } from '../../utils/random'
+
+let demoSeed = 651
 
 const aurora = {
   id: 'aurora',
@@ -23,6 +26,7 @@ const aurora = {
   desc: '把极光理解成几层「竖直的幕帘」：每一层的上边界由 fbm 噪声决定，向下延伸成一个渐变透明的填充，再用加色混合叠起来。两层不同速度的幕帘错开飘动，就会看到极光特有的那种「波纹掠过」的错觉 —— 其实只是噪声在平移。',
   bg: '#02040a',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'bands', label: '幕帘层数', min: 1, max: 5, step: 1, value: 3 },
     { key: 'speed', label: '飘动速度', min: 0.05, max: 1.2, step: 0.05, value: 0.35 },
     { key: 'height', label: '幕帘高度', min: 0.15, max: 0.95, step: 0.05, value: 0.55 },
@@ -38,6 +42,7 @@ const aurora = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let bands = 3
@@ -48,7 +53,7 @@ const aurora = {
     let seedPhase = 0
     let showStars = true
     const stars = Array.from({ length: 150 }, () => ({
-      x: Math.random(), y: Math.random(), r: rand(0.5, 1.4), a: rand(0.25, 0.9),
+      x: random(), y: random(), r: rand(0.5, 1.4), a: rand(0.25, 0.9),
     }))
 
     /** 取 x 处幕帘上边界（0..1 归一化高度，越大越高） */
@@ -115,6 +120,7 @@ const aurora = {
       pointer() {},
       /** 更新运行参数：幕帘层数、飘速、高度、辉光 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'bands') bands = v
         if (key === 'speed') speed = v
         if (key === 'height') bandH = v

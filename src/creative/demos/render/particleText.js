@@ -6,6 +6,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { rand } from '../../utils/math.js'
+import { applySeed } from '../../utils/random.js'
+
+let demoSeed = 1351
 
 const particleText = {
   id: 'particle-text',
@@ -14,6 +17,7 @@ const particleText = {
   desc: '把文字画到离屏 canvas 上取样，得到一堆目标点；粒子用弹簧飞向自己的目标，鼠标经过时被推开、离开后自己找回去。「换个词」会在两套目标点之间来回收敛。',
   bg: '#080a14',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'stiff', label: '弹力', min: 1, max: 22, step: 1, value: 7 },
     { key: 'push', label: '排斥半径', min: 20, max: 160, step: 5, value: 70 },
   ],
@@ -24,6 +28,7 @@ const particleText = {
    * @returns {{resize:Function, frame:Function, pointer:Function, setParam:Function, action:Function, destroy:Function}} 生命周期方法集合
    */
   create(ctx) {
+    applySeed(demoSeed)
     const WORDS = ['创意', 'DEMO', '星系', 'Flux']
     let wordIdx = 0
     let w = 800
@@ -152,6 +157,7 @@ const particleText = {
       },
       // 参数变更：更新弹簧刚度与鼠标排斥半径
       setParam(k, v) {
+        if (k === 'seed') { demoSeed = v; applySeed(v) }
         if (k === 'stiff') stiff = v
         if (k === 'push') pushR = v
       },

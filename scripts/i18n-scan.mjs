@@ -28,6 +28,10 @@ const GENERATED_FILES = new Set([
   'src/lib/legacy/projects.js',
   'src/lib/legacy/projectsExtra.js',
   'src/lib/legacy/manifest.js',
+  /* 浏览器侧 React 子集是从上面三份生成物派生的，同样含旧项目源码片段 */
+  'src/lib/legacy/subset/projects.js',
+  'src/lib/legacy/subset/projectsExtra.js',
+  'src/lib/legacy/subset/manifest.js',
 ])
 
 function walk(dir) {

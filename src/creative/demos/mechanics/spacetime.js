@@ -6,6 +6,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { TAU } from '../../utils/math.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 956
 
 const spacetime = {
   id: 'spacetime',
@@ -14,6 +17,7 @@ const spacetime = {
   desc: '把时空画成一张网格，质量让网格下陷（下陷深度正比于 m/r）。天体在凹陷处绕着中心走，网格被它们拽着一起晃。这不是广义相对论的严格解，但「质量告诉时空怎么弯，时空告诉物质怎么走」这层意思一目了然。',
   bg: '#03040b',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'mass', label: '中心质量', min: 0, max: 3, step: 0.05, value: 1.4 },
     { key: 'wells', label: '伴星数', min: 0, max: 4, step: 1, value: 2 },
     { key: 'depth', label: '下陷深度', min: 10, max: 220, step: 5, value: 90 },
@@ -27,6 +31,7 @@ const spacetime = {
    * @returns {{resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function}} 演示契约对象
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let mass = 1.4
@@ -54,7 +59,7 @@ const spacetime = {
         const v = Math.sqrt(mass * 0.32 / r)
         wvx[i] = -Math.sin(a) * v
         wvy[i] = Math.cos(a) * v
-        wm[i] = 0.35 + Math.random() * 0.3
+        wm[i] = 0.35 + random() * 0.3
       }
     }
     reset()
@@ -176,6 +181,7 @@ const spacetime = {
       pointer() {},
       // 设置中心质量、伴星数与下陷深度；伴星数变化需重置轨道
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'mass') mass = v
         if (key === 'wells') { nWells = v; reset() }
         if (key === 'depth') depth = v

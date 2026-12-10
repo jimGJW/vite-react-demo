@@ -14,6 +14,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { clamp, rand } from '../../utils/math.js'
+import { applySeed } from '../../utils/random.js'
+
+let demoSeed = 1578
 
 const powerIter = {
   id: 'power-iteration',
@@ -22,6 +25,7 @@ const powerIter = {
   desc: '随便拿一个向量反复左乘矩阵 A，每乘一次，各个特征方向上的分量就各自被乘以对应的特征值。绝对值最大的那个特征值分量占的份额越来越重，其它分量按 (λᵢ/λ₁)ⁿ 衰减 —— 于是向量方向会自己对齐到主特征向量上。特征值用瑞利商 λ = xᵀAx / xᵀx 读回来。真正难缠的情况是 |λ₁| ≈ |λ₂|：两个分量衰减得一样慢，收敛会慢到你怀疑程序没在跑，这时得换反幂法或位移技巧。',
   bg: '#04060d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'n', label: '维数 N', min: 4, max: 16, step: 1, value: 10 },
     { key: 'gap', label: '特征值间距', min: 1.02, max: 1.6, step: 0.02, value: 1.22 },
     { key: 'speed', label: '迭代步/秒', min: 1, max: 30, step: 1, value: 6 },
@@ -32,6 +36,7 @@ const powerIter = {
   ],
   // 创建演示实例：初始化矩阵与迭代向量，返回生命周期方法
   create(ctx) {
+    applySeed(demoSeed)
     const MAXN = 16
     let w = 800
     let h = 360
@@ -261,6 +266,7 @@ const powerIter = {
       pointer() {},
       // 参数变更：更新维数 / 特征值间距 / 迭代速度
       setParam(key, v2) {
+        if (key === 'seed') { demoSeed = v2; applySeed(v2) }
         if (key === 'n') { N = Math.min(MAXN, Math.round(v2)); newMatrix() }
         if (key === 'gap') { gap = v2; newMatrix() }
         if (key === 'speed') speed = Math.round(v2)

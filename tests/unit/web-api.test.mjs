@@ -11,10 +11,12 @@ import { eq, ok, length as len } from './harness.mjs'
 const ALL_ON = {
   fullscreenEnabled: true, wakeLock: true, geolocation: true, Notification: true,
   share: true, connection: true, clipboard: true, vibrate: true,
+  online: true, matchMedia: true, speechSynthesis: true, broadcastChannel: true, storage: true,
 }
 const ALL_OFF = {
   fullscreenEnabled: false, wakeLock: false, geolocation: false, Notification: false,
   share: false, connection: false, clipboard: false, vibrate: false,
+  online: false, matchMedia: false, speechSynthesis: false, broadcastChannel: false, storage: false,
 }
 
 export default [

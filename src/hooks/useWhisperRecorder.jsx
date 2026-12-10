@@ -75,10 +75,10 @@ const resample = (input, inputRate, outputRate) => {
 
 /**
  * 语音录制与识别 Hook：返回录音状态、模型加载进度与 start/stop 控制方法。
- * @param {{onResult?: Function, onError?: Function}} options 识别成功/失败回调（经 ref 转发，无需稳定引用）
+ * @param {{onResult?: Function, onError?: Function, language?: string}} options 识别成功/失败回调（经 ref 转发，无需稳定引用）；language 传 Whisper 语言名，默认 chinese
  * @returns {{supported: boolean, recording: boolean, recognizing: boolean, modelState: string, modelProgress: number|null, error: string|null, start: Function, stop: Function}} 状态与控制方法
  */
-export default function useWhisperRecorder({ onResult, onError }) {
+export default function useWhisperRecorder({ onResult, onError, language = 'chinese' }) {
   const [recording, setRecording] = useState(false)
   const [recognizing, setRecognizing] = useState(false)
   const [modelState, setModelState] = useState('idle') // idle | loading | ready | error
@@ -90,6 +90,8 @@ export default function useWhisperRecorder({ onResult, onError }) {
   const streamRef = useRef(null)
   const onResultRef = useRef(onResult)
   const onErrorRef = useRef(onError)
+  /* 语言用 ref 透给推理：切换中/英不需要重建 pipeline，也不影响已挂载的录音流程 */
+  const languageRef = useRef(language)
 
   useEffect(() => {
     onResultRef.current = onResult
@@ -98,6 +100,10 @@ export default function useWhisperRecorder({ onResult, onError }) {
   useEffect(() => {
     onErrorRef.current = onError
   }, [onError])
+
+  useEffect(() => {
+    languageRef.current = language
+  }, [language])
 
   const supported =
     typeof navigator !== 'undefined' &&
@@ -134,7 +140,7 @@ export default function useWhisperRecorder({ onResult, onError }) {
 
       // 本地推理
       const output = await asr(pcm, {
-        language: 'chinese',
+        language: languageRef.current,
         task: 'transcribe',
         sampling_rate: TARGET_SAMPLE_RATE,
       })

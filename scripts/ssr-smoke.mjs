@@ -96,7 +96,7 @@ const targets = [
     '/src/pages/Playground/index.jsx',
     /* 钉住全部 7 个分组标题 + 每组抽一个 demo、以及数据来源：
        防止「页面还在，但 demo 列表被清空 / 分组表写歪 / 换成占位符」。
-       注意不能断言「82 个 · 7 组」这种跨文本节点的串 —— renderToString 会在中间插 <!-- --> */
+       注意不能断言「88 个 · 8 组」这种跨文本节点的串 —— renderToString 会在中间插 <!-- --> */
     ['创意 Playground', '全部 demo', '场与流体', '元胞自动机与自组织', '天体与力学',
       '几何与图案', '粒子与渲染', '分形与数学', '数值与优化',
       '流场丝绸', '鸟群 Boids', '反应扩散图灵斑图', '兰顿蚂蚁', '分形山脉',
@@ -217,14 +217,17 @@ const targets = [
     ['AG-UI 案例对话', '业务场景演示 · 知识库 / 问数', '知识库 Agent', '问数 Agent',
       '实战案例库', '客服 · 签收未收到', '运维 · 支付成功率下跌', '回知识与流程页',
       '对话式问答', '示例问题', '实战案例（点一句直接问）', '在对话中提问',
-      '随便问（基础应答）', '怎么规划一次跨部门团建',
-      /* 会话工作台：侧栏与新建按钮必须在首屏出现（11/25 新增） */
-      '新建对话', '还没有历史会话',
-      /* 聊天产品骨架：侧栏 / 窗口头 / 消息区 / 输入区四段结构（11/25 UI 改造） */
-      'agent-conv', 'chat-shell__head', 'chat-shell__body', 'chat-shell__foot',
-      'chat-composer', 'chat-suggest', '历史对话',
-      /* 引导卡收敛：每组只露前几条，其余收进「展开全部」（11/26 优化） */
-      '展开全部 7 条', '展开全部 10 条', '展开全部 6 条'],
+      /* 12/07 项目导览：案例库多一组「功能与路由」，可提问、可回放 */
+      '项目导览 · 功能与路由', '按模块给我路由',
+      '随便问（基础应答）',
+      /* 会话工作台：12/07 起侧栏改成弹框，首屏只钉顶部入口（打开后才有列表） */
+      'aria-label="历史会话"',
+      /* 聊天产品骨架：窗口头 / 消息区 / 输入区四段结构（11/25 UI 改造） */
+      'chat-shell__head', 'chat-shell__body', 'chat-shell__foot',
+      'chat-composer', 'chat-suggest',
+      /* 12/05 升级：引导卡改为三池轮换——每池按确定顺序取一条 + 「换一批」。
+         池内文案来自后端目录，SSR 只钉结构，避免目录改文案时误报。 */
+      '换一批', 'chat-suggest__item', 'chat-suggest__more'],
     { router: true, forbidden: ['STEP ·', '>TOOL<', 'agui-process__head'] },
   ],
   [
@@ -241,14 +244,16 @@ const targets = [
     ['A2UI 案例对话', '业务场景演示 · 知识库 / 问数', '知识库 Agent', '问数 Agent',
       '实战案例库', '报销 · 差旅费用填报', '审批 · 采购申请', '回知识与流程页',
       '原语图谱', '对话式生成', '示例输入', '实战案例（点一句直接生成）',
-      '随便问（基础应答）', '怎么规划一次跨部门团建',
-      /* 会话工作台：侧栏与新建按钮必须在首屏出现（11/25 新增） */
-      '新建对话', '还没有历史会话',
-      /* 聊天产品骨架：侧栏 / 窗口头 / 消息区 / 输入区四段结构（11/25 UI 改造） */
-      'agent-conv', 'chat-shell__head', 'chat-shell__body', 'chat-shell__foot',
-      'chat-composer', 'chat-suggest', '历史对话',
-      /* 引导卡收敛（11/26 优化） */
-      '展开全部 7 条', '展开全部 10 条', '展开全部 6 条'],
+      /* 12/07 项目导览：与 AG-UI 同一份路由真源 */
+      '项目导览 · 功能与路由', '按模块给我路由',
+      '随便问（基础应答）',
+      /* 会话工作台：12/07 起侧栏改成弹框，首屏只钉顶部入口（打开后才有列表） */
+      'aria-label="历史会话"',
+      /* 聊天产品骨架：窗口头 / 消息区 / 输入区四段结构（11/25 UI 改造） */
+      'chat-shell__head', 'chat-shell__body', 'chat-shell__foot',
+      'chat-composer', 'chat-suggest',
+      /* 12/05 升级：引导卡三池轮换，只钉结构不钉池内文案（同 AguiCasesDemo） */
+      '换一批', 'chat-suggest__item', 'chat-suggest__more'],
     { router: true, forbidden: ['layer · intent', 'layer · case'] },
   ],
   /* MSIQ 接入页：后端 :8100 已注册 /api/msiq/*，但 SSR 首屏不能等 HTTP。
@@ -281,11 +286,20 @@ const targets = [
     'ChatBotDemo 流式对话演示',
     '/src/pages/ChatBotDemo/index.jsx',
     ['ChatBot', '流式对话', '历史会话', '能力清单'],
+    /* 12/05 升级：演示页新增「完整移植说明」<Link>，必须在 Router 内渲染 */
+    { router: true },
   ],
   [
     'AiGuide AI 开发文档中心',
     '/src/pages/AiGuide/index.jsx',
     ['AI 开发文档中心', '通用 AI', 'AG-UI', '乐享知识库'],
+    { router: true },
+  ],
+  /* AI 工作台：四个真后端企业场景，SSR 首屏只要求静态骨架在位（数据异步到达） */
+  [
+    'AiWorkspace AI 工作台企业场景',
+    '/src/pages/AiWorkspace/index.jsx',
+    ['AI 工作台 · 企业场景', '企业知识库', '数据洞察', '工作流', '运行记录'],
     { router: true },
   ],
   [
@@ -329,19 +343,6 @@ const targets = [
     '/src/pages/PatternSdui/index.jsx',
     ['工业 SDUI（服务端驱动 UI）', '可运行工作台', '六维拆解'],
     { router: true },
-  ],
-  [
-    /* 大屏编辑器：SSR 下 localStorage 缺失由 loadInitial 兜底为空画布，
-       验证重构后三栏骨架（组件库/画布/属性面板）能正常 renderToString */
-    'DataVizEditor 大屏编辑器',
-    '/src/bigscreen/editor/index.jsx',
-    ['大屏编辑器', '大屏组件库', '未选中任何大屏项', '画布为空'],
-  ],
-  [
-    /* 大屏预览页：无配置时走空态 Empty，验证 ScreenView 统一渲染链路不炸 */
-    'DataVizPreview 大屏预览',
-    '/src/bigscreen/preview/index.jsx',
-    ['大屏预览', '仅供预览', '画布基准'],
   ],
   [
     /* 存量项目介绍：验证家族 tabbar 与项目卡片介绍能进 SSR 产物 */

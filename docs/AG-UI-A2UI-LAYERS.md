@@ -167,6 +167,7 @@ src/features/agent-ui/
 | `/api/agent/run` | `mock://agent/run` | POST | `{ input, output, scope, threadId, runId, surfaceId }` | 按 `output` 见下；三个 id 由服务端分配后回传 |
 | `/api/agent/resume` | 同上 `output:'resume'` | POST | `{ caseId, decision, scope, surfaceId, offset }` | `{ ok, frames, messages, threadId, runId, surfaceId }` |
 | `/api/agent/session` | `mock://agent/session` | POST | `{ resume, scope }` | `{ ok, threadId, createdAt, turns, created }` |
+| `/api/agent/sessions` | `mock://agent/sessions` | POST | `{ action, scope, threadId?, title?, sessions? }` | `action=list/history/import/rename/delete`；`import` 回 `{ ok, imported, skipped, turns }` |
 | `/api/metrics` | `mock://data/metrics` | GET | — | `{ datasets, stamp }`（数据接口演示） |
 | `/api/metrics/revenue` | `mock://data/revenue` | GET | — | `{ dataset, stamp }` |
 | 协议演示端点 | `mock://agui` / `a2ui` / `answer` / `plain` / `flood` / `timeout` / `cut` … | POST | `{ input, output }` | SSE / NDJSON / JSON / 文本 / 错误码 |
@@ -346,3 +347,11 @@ BE 不在 frontend/、条目四要素齐全**。想加一条注意点，必须�
 前端 `frontend/client/catalogAnswer.js` 只是规则执行器（`new RegExp(rule.pattern, rule.flags)`），
 `KnowledgeQA` 的模拟后端只做「服务端下发的脚本 → SSE 字节」的通用传输，不再内置文档。
 页面侧旧文件 `agentData.js` / `agentAnswers.js` / `kbData.js` / `chatbotConsts.js` 已删除。
+
+---
+
+## 增量补记（2026-12-04）
+
+- **<mark>12/03</mark> · Vue 侧协议页**：Vue 子应用新增 <mark>`/ai/ag-ui`、`/ai/ag-ui-cases`、`/ai/a2ui`、`/ai/a2ui-cases` 四页</mark>（`/ai/chat` 为旧入口别名）。Vue 端只照搬分层思想，<mark>协议层用组合式函数重写、数据本地内置</mark>，**不接** React 的 `GET /api/catalog`。
+- **<mark>12/04</mark> · 聊天体验升级**：<mark>`/ag-ui`、`/a2ui` 文档区末尾新增共享 `UpgradeTab`</mark>；<mark>A2UI 案例对话补上流式吸底自动跟随</mark>；<mark>推荐问三池轮换按 id 去重</mark>，均属前端视图层改动，未动分层边界。
+- 本文分层正文未改，仅记录增量；完整六项能力见 `docs/CHATBOT-FEATURES-REUSE.md`。

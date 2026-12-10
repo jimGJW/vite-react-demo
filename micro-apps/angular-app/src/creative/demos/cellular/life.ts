@@ -15,6 +15,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { BG } from '../../utils/canvas'
+import { random, applySeed } from '../../utils/random'
+
+let demoSeed = 417
 
 const life = {
   id: 'life',
@@ -23,6 +26,7 @@ const life = {
   desc: '四条规则（存活 2/3 个邻居、新生 3 个邻居）就能长出滑翔机、振荡子和脉冲星。这里用半透明覆写背景，死掉的细胞会留下一个渐隐的残影，一眼能看出「哪里正在塌」。',
   bg: BG,
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'interval', label: '步进间隔(ms)', min: 20, max: 400, step: 10, value: 80 },
   ],
   actions: [
@@ -36,6 +40,7 @@ const life = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     const CELL = 7
     let w = 800
     let h = 360
@@ -56,7 +61,7 @@ const life = {
     }
     /** 把网格随机填充为活/死细胞，并清空下一代缓冲 */
     const randomize = () => {
-      for (let i = 0; i < grid.length; i += 1) grid[i] = Math.random() < 0.26 ? 1 : 0
+      for (let i = 0; i < grid.length; i += 1) grid[i] = random() < 0.26 ? 1 : 0
       next.fill(0)
     }
     /** 按康威规则推进一代：统计八邻域活细胞数并更新状态 */
@@ -124,7 +129,10 @@ const life = {
         }
       },
       /** 更新运行参数：步进间隔 */
-      setParam(k, v) { if (k === 'interval') intervalMs = v },
+      setParam(k, v) {
+        if (k === 'seed') { demoSeed = v; applySeed(v) }
+        if (k === 'interval') intervalMs = v
+      },
       /** 执行动作：random 随机、clear 清空、step 单步推进 */
       action(key) {
         if (key === 'random') randomize()

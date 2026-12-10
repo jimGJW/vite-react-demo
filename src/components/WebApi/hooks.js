@@ -100,25 +100,36 @@ export function useWakeLock() {
   return { active, error, supported, request, release }
 }
 
-/** 地理定位：一次性获取当前坐标 */
-export function useGeolocation() {
+/**
+ * 地理定位：一次性获取当前坐标。
+ * @param {Function} [onResult] 可选结果回调 (level, message)，供实验室写日志
+ */
+export function useGeolocation(onResult) {
   const [state, setState] = useState({ loading: false, coords: null, error: '' })
 
   const supported = typeof navigator !== 'undefined' && 'geolocation' in navigator
 
-  /** 发起一次定位请求，结果写入 state（loading/coords/error） */
+  /** 发起一次定位请求，结果写入 state（loading/coords/error），同时回流日志 */
   const locate = useCallback(() => {
     if (!supported) {
       setState({ loading: false, coords: null, error: '当前环境不支持地理定位' })
+      if (typeof onResult === 'function') onResult('error', '当前环境不支持地理定位')
       return
     }
     setState((prev) => ({ ...prev, loading: true, error: '' }))
     navigator.geolocation.getCurrentPosition(
-      (pos) => setState({ loading: false, coords: pos.coords, error: '' }),
-      (err) => setState({ loading: false, coords: null, error: err.message || '定位失败或被拒绝' }),
+      (pos) => {
+        setState({ loading: false, coords: pos.coords, error: '' })
+        if (typeof onResult === 'function') onResult('success', '定位成功，已取到坐标')
+      },
+      (err) => {
+        const message = err.message || '定位失败或被拒绝'
+        setState({ loading: false, coords: null, error: message })
+        if (typeof onResult === 'function') onResult('error', message)
+      },
       { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 },
     )
-  }, [supported])
+  }, [supported, onResult])
 
   return { ...state, supported, locate }
 }
@@ -187,14 +198,15 @@ function readConnection() {
  * 网络信息（Network Information API）：连接类型/下行速率/往返时延/省流模式。
  * 初值在 useState 惰性初始化里读取，effect 只挂监听——
  * 避免在 effect 里同步 setState 触发 React Compiler 告警。
+ * @param {boolean} [enabled=true] 关闭时解绑监听，供实验室「开启/关闭」使用
  * @returns {{effectiveType:string,downlink:number,rtt:number,saveData:boolean}|null}
  *   浏览器不支持时返回 null
  */
-export function useNetworkInfo() {
+export function useNetworkInfo(enabled = true) {
   const [info, setInfo] = useState(readConnection)
 
   useEffect(() => {
-    if (typeof navigator === 'undefined') return undefined
+    if (!enabled || typeof navigator === 'undefined') return undefined
     const conn = navigator.connection
     if (!conn || typeof conn.addEventListener !== 'function') return undefined
 
@@ -202,7 +214,7 @@ export function useNetworkInfo() {
     const sync = () => setInfo(readConnection())
     conn.addEventListener('change', sync)
     return () => conn.removeEventListener('change', sync)
-  }, [])
+  }, [enabled])
 
   return info
 }

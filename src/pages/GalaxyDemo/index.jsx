@@ -32,6 +32,11 @@ const CATEGORY_ICON = {
 /** 展品表：srcDoc 预生成一次，避免每次筛选都重拼 12 份 HTML 字符串 */
 const EXHIBITS = GALAXY_SAMPLES.map((sample) => ({ ...sample, srcDoc: buildSrcDoc(sample) }))
 
+/** 分类 → 展品数：模块级算一次，筛选条渲染时直接查表，不再每次输入都重扫展品表 */
+const CATEGORY_COUNTS = Object.fromEntries(
+  GALAXY_REPO.categories.map((item) => [item.dir, EXHIBITS.filter((s) => s.category === item.dir).length]),
+)
+
 /** 单张展品卡：iframe 舞台 + 源码抽屉 */
 function ExhibitCard({ sample, replayKey, expanded, onToggle }) {
   const [copied, setCopied] = useState(false)
@@ -176,7 +181,7 @@ export default function GalaxyDemo() {
               onClick={() => setCategory(item.dir)}
             >
               <ColorIcon name={CATEGORY_ICON[item.dir] || 'Appstore'} />
-              {item.label} <span>{EXHIBITS.filter((s) => s.category === item.dir).length}</span>
+              {item.label} <span>{CATEGORY_COUNTS[item.dir]}</span>
             </button>
           ))}
         </div>

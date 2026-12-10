@@ -18,7 +18,9 @@ import { ArrowLeftOutlined } from '@ant-design/icons'
 import { Link, useNavigate } from 'react-router-dom'
 import { NewMark } from '@components/Changelog/NewMark.jsx'
 import { useCatalog } from '@/features/agent-ui/frontend/hooks/useCatalog.js'
+import { useProductionCases } from '@/features/agent-ui/frontend/hooks/useProductionCases.js'
 import { BusinessDemos } from '@/features/agent-ui/frontend/views/BusinessDemos.jsx'
+import ProductionCaseGallery from '@/features/agent-ui/frontend/views/ProductionCaseGallery.jsx'
 import { WorkCaseGallery } from '@/features/agent-ui/frontend/views/WorkCaseGallery.jsx'
 import { Reveal } from '@/motion/index.jsx'
 import ChatPanel from './ChatPanel.jsx'
@@ -36,7 +38,10 @@ export default function A2uiCasesDemo() {
   const { catalog } = useCatalog('a2ui')
   const businessCases = catalog.businessCases || []
   const workCases = catalog.workCases || []
+  const projectCases = catalog.projectCases || []
   const primitiveCases = catalog.primitiveCases || []
+  /* 生产案例：与 AG-UI 同一份真后端工具目录，离线时如实提示 */
+  const production = useProductionCases()
   /* 案例卡「在对话中提问」的投递口：id 递增保证同一条请求只被消费一次 */
   const [chatRequest, setChatRequest] = useState(null)
   const seqRef = useRef(0)
@@ -88,9 +93,35 @@ export default function A2uiCasesDemo() {
         </Card>
       </Reveal>
 
+      {/* 生产案例：真工具、真数据；与预录的实战案例库定位不同 */}
+      <Reveal type="fade-up" delay={0.03}>
+        <Card size="small" className="a2ui-demo__card">
+          <ProductionCaseGallery
+            cases={production.cases}
+            groups={production.groups}
+            loading={production.loading}
+            error={production.error}
+            onReload={production.reload}
+            onAsk={handleAsk}
+          />
+        </Card>
+      </Reveal>
+
       <Reveal type="fade-up" delay={0.03}>
         <Card size="small" className="a2ui-demo__card">
           <WorkCaseGallery cases={workCases} onAsk={handleAsk} onPick={handleReplay} />
+        </Card>
+      </Reveal>
+
+      {/* 项目导览：与 AG-UI 同一份路由真源，问一句拿到可点击的功能地图 */}
+      <Reveal type="fade-up" delay={0.04}>
+        <Card size="small" className="a2ui-demo__card">
+          <WorkCaseGallery
+            cases={projectCases}
+            onAsk={handleAsk}
+            onPick={handleReplay}
+            visibleCount={0}
+          />
         </Card>
       </Reveal>
 

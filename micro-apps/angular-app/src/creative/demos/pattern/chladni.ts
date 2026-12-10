@@ -15,6 +15,8 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { makeFieldBuffer } from '../../utils/canvas'
+import { random, applySeed } from '../../utils/random'
+
 
 /**
  * 克拉尼模式的位移场：两组余弦驻波相减后取绝对值。
@@ -31,6 +33,8 @@ const plateMode = (u, v, n, m) => {
   return Math.abs(a - b)
 }
 
+let demoSeed = 724
+
 const chladni = {
   id: 'chladni',
   title: '克拉尼图形',
@@ -38,6 +42,7 @@ const chladni = {
   desc: '方形薄板被某个频率驱动时形成驻波，波节线上的振幅恒为零。撒在上面的沙粒被振到波节线上就停住，于是「看不见的振动模式」被沙子画了出来 —— 这就是克拉尼 1787 年做的实验。亮线是板子不动的地方。',
   bg: '#07070c',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'n', label: '模式 n', min: 1, max: 12, step: 1, value: 3 },
     { key: 'm', label: '模式 m', min: 1, max: 12, step: 1, value: 5 },
     { key: 'sand', label: '沙粒数', min: 300, max: 2600, step: 100, value: 1400 },
@@ -49,6 +54,7 @@ const chladni = {
    * @returns {{ resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function }} 演示契约对象
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let n = 3
@@ -65,8 +71,8 @@ const chladni = {
      */
     const scatter = () => {
       for (let i = 0; i < MAXS; i += 1) {
-        sx[i] = Math.random() * w
-        sy[i] = Math.random() * h
+        sx[i] = random() * w
+        sy[i] = random() * h
       }
     }
 
@@ -128,8 +134,8 @@ const chladni = {
           ) / (2 * e)
           const gl = Math.hypot(gx, gy) || 1
           const k = (lr * step * 60) / gl
-          let nx = px - gx * k + (Math.random() - 0.5) * 1.6
-          let ny = py - gy * k + (Math.random() - 0.5) * 1.6
+          let nx = px - gx * k + (random() - 0.5) * 1.6
+          let ny = py - gy * k + (random() - 0.5) * 1.6
           if (nx < 0) nx = 0
           else if (nx > w) nx = w
           if (ny < 0) ny = 0
@@ -143,6 +149,7 @@ const chladni = {
       pointer() {},
       // 接收外部参数：模式 n / 模式 m / 沙粒数
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'n') { n = v; scatter() }
         if (key === 'm') { m = v; scatter() }
         if (key === 'sand') count = v

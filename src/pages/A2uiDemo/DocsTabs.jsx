@@ -7,6 +7,7 @@
 import { useMemo } from 'react'
 import { Alert, Table, Tabs, Tag, Typography } from 'antd'
 import { CodeBlock } from '@/features/agent-ui/frontend/views/CodeBlock.jsx'
+import { UpgradeTab } from '@/features/agent-ui/frontend/views/UpgradeTab.jsx'
 import { useCatalog } from '@/features/agent-ui/frontend/hooks/useCatalog.js'
 import { useI18n } from '@i18n/index.js'
 
@@ -569,8 +570,8 @@ function CasesTab({ catalog }) {
 /**
  * A2UI 文档页签组。
  * 官网详解已提升为页面顶部独立模块（见 A2uiDemo/index.jsx 的「官网详解」Card），
- * 与 AGUI 保持一致；此处只保留七份操作型文档。
- * @returns {JSX.Element} 七页签
+ * 与 AGUI 保持一致；此处只保留七份操作型文档 + 一份「体验升级」（安全边界之后）。
+ * @returns {JSX.Element} 八页签
  */
 export default function A2uiDocs() {
   const { t } = useI18n()
@@ -587,6 +588,7 @@ export default function A2uiDocs() {
         { key: 'cases', label: t('agentUi.a2ui.tabCases'), children: <CasesTab catalog={catalog} /> },
         { key: 'reuse', label: t('agentUi.a2ui.tabReuse'), children: <ReuseTab /> },
         { key: 'security', label: t('agentUi.a2ui.tabSecurity'), children: <SecurityTab /> },
+        { key: 'upgrade', label: '体验升级', children: <UpgradeTab /> },
       ]}
     />
   )

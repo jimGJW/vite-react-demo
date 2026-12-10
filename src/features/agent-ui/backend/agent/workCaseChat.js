@@ -40,12 +40,15 @@ import { A2UI_WORK_CASES, getA2uiWorkCase } from '../data/workCases/a2uiWorkCase
 import {
   AGUI_BUSINESS_CASES, A2UI_BUSINESS_CASES, getAguiBusinessCase, getA2uiBusinessCase,
 } from '../data/businessCases.js'
+import {
+  AGUI_PROJECT_CASES, A2UI_PROJECT_CASES, getAguiProjectCase, getA2uiProjectCase,
+} from '../data/projectCases.js'
 import { isGeneralRequest } from './generalAnswer.js'
 
 /* 路由集合 = 原实战案例 + 公司业务场景（知识库 / 问数）；
    拆成两份数组是为了让目录接口能单独下发「业务演示区」，但对话路由必须都能找到。 */
-const AGUI_ROUTE_CASES = [...AGUI_WORK_CASES, ...AGUI_BUSINESS_CASES]
-const A2UI_ROUTE_CASES = [...A2UI_WORK_CASES, ...A2UI_BUSINESS_CASES]
+const AGUI_ROUTE_CASES = [...AGUI_WORK_CASES, ...AGUI_BUSINESS_CASES, ...AGUI_PROJECT_CASES]
+const A2UI_ROUTE_CASES = [...A2UI_WORK_CASES, ...A2UI_BUSINESS_CASES, ...A2UI_PROJECT_CASES]
 
 /** 标点与空白：匹配前统一剔掉，「报销单。」和「报销单」算同一句 */
 const PUNCT = /[\s，。！？、；：,.!?;:'"“”‘’（）()【】[\]<>《》…—－-]/g
@@ -311,7 +314,7 @@ export function extractCaseTextFromMessages(messages) {
  * @returns {Array} 增量消息（没有则空数组）
  */
 export function continueA2uiCase(caseId, actionName, surfaceId) {
-  const c = getA2uiBusinessCase(caseId) || getA2uiWorkCase(caseId)
+  const c = getA2uiBusinessCase(caseId) || getA2uiWorkCase(caseId) || getA2uiProjectCase(caseId)
   if (!c || !c.replies) return []
   const list = c.replies[actionName]
   if (!Array.isArray(list) || list.length === 0) return []
@@ -325,5 +328,5 @@ export function continueA2uiCase(caseId, actionName, surfaceId) {
  * @returns {object|undefined} 案例
  */
 export function findAguiCase(id) {
-  return getAguiBusinessCase(id) || getAguiWorkCase(id)
+  return getAguiBusinessCase(id) || getAguiWorkCase(id) || getAguiProjectCase(id)
 }

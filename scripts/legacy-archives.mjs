@@ -15,7 +15,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { PROJECTS, MANIFEST } from '../src/lib/legacy/index.js'
+import { PROJECTS, MANIFEST } from '../src/lib/legacy/full.js'
 import { extractSpec } from '../src/lib/legacy/spec.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))

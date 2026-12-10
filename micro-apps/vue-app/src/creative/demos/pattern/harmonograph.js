@@ -14,6 +14,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { clamp } from '../../utils/math.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 1287
 
 const harmonograph = {
   id: 'harmonograph',
@@ -22,6 +25,7 @@ const harmonograph = {
   desc: '十九世纪有人把两支摆固定在纸上、各自带一支笔，让两个方向的振动互相正交 —— 画出来的就是这种花。数学上它只是两个方向的阻尼简谐振动：`x = Σ sin(f t + φ)·e^(−d t)`，`y` 同理。频率之比是有理数就闭合，是无理数就永远不闭合；阻尼让线条一层层往里收。',
   bg: '#05040c',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'ratio', label: '频率比', min: 1, max: 9, step: 0.01, value: 3.01 },
     { key: 'damp', label: '阻尼', min: 0.01, max: 0.2, step: 0.005, value: 0.045 },
     { key: 'phase', label: '相位差', min: 0, max: 3.14, step: 0.02, value: 1.22 },
@@ -37,6 +41,7 @@ const harmonograph = {
    * @returns {{resize:Function, frame:Function, pointer:Function, setParam:Function, action:Function, destroy:Function}} 生命周期方法集合
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let ratio = 3.01
@@ -97,7 +102,7 @@ const harmonograph = {
           if (Math.hypot(cur2[0], cur2[1]) < 0.004) {
             clear()
             t = 0
-            lastHue = Math.random() * 360
+            lastHue = random() * 360
             break
           }
         }
@@ -106,6 +111,7 @@ const harmonograph = {
       pointer() {},
       // 参数变更：更新频率比 / 阻尼 / 相位 / 速度后清屏重画
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'ratio') ratio = v
         if (key === 'damp') damp = v
         if (key === 'phase') phase = v
@@ -115,7 +121,7 @@ const harmonograph = {
       },
       // 动作按钮：换一张 / 定住画面（暂停落笔）
       action(key) {
-        if (key === 'again') { clear(); t = 0; lastHue = Math.random() * 360 }
+        if (key === 'again') { clear(); t = 0; lastHue = random() * 360 }
         if (key === 'fix') drifting = !drifting
       },
       // 无需清理资源

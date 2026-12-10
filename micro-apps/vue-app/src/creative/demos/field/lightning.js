@@ -14,6 +14,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { rand } from '../../utils/math.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 965
 
 const lightning = {
   id: 'lightning',
@@ -22,6 +25,7 @@ const lightning = {
   desc: '两点之间反复取中点、再垂直偏移一点点，重复六七次就得到一条自然的折线 —— 分形布朗运动的一维版本。在较浅的层上给一个很低的「分叉概率」，枝杈就自己长出来了，不需要任何「画出闪电」的规则。',
   bg: '#05060d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'detail', label: '细分次数', min: 4, max: 9, step: 1, value: 7 },
     { key: 'branch', label: '分叉概率', min: 0, max: 0.5, step: 0.02, value: 0.16 },
     { key: 'rate', label: '间隔(ms)', min: 200, max: 2400, step: 100, value: 900 },
@@ -33,6 +37,7 @@ const lightning = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let detail = 7
@@ -51,7 +56,7 @@ const lightning = {
       const mx = (x0 + x1) / 2 + (y1 - y0) * rand(-0.17, 0.17)
       const my = (y0 + y1) / 2 + (x1 - x0) * rand(-0.17, 0.17)
       /* 只在中间几层分叉：顶层分叉会变成两棵一样大的树，看着很假 */
-      if (allowBranch && depth >= 2 && depth <= 4 && Math.random() < branch) {
+      if (allowBranch && depth >= 2 && depth <= 4 && random() < branch) {
         const bx = mx + rand(-0.16, 0.16)
         const by = my + rand(0.12, 0.34)
         grow(mx, my, bx, by, Math.min(depth, 5), out, false)
@@ -130,6 +135,7 @@ const lightning = {
       pointer() {},
       /** 更新运行参数：细分次数、分叉概率、间隔 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'detail') detail = v
         if (key === 'branch') branch = v
         if (key === 'rate') { rate = v; since = v }

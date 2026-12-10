@@ -13,9 +13,12 @@
  * ⚠ 不做 i18n（用户 11/17 约定）：本页文案一律中文直给，不新增 locales 键。
  */
 
-import { LEGACY_PROJECTS, LEGACY_TOTALS, LEGACY_SKIPPED } from './projects.js'
-import { LEGACY_MANIFEST } from './manifest.js'
-import { LEGACY_EXTRA } from './projectsExtra.js'
+/* 浏览器侧只加载 React 47 项目的派生子集（由 scripts/legacy-react-subset.mjs 生成）。
+   全量 63 项目真源与 Node 侧入口在 ./full.js 与上游 projects.js / projectsExtra.js。
+   ⚠ 本文件的函数体与 full.js 必须逐字一致，改动请同步两处。 */
+import { LEGACY_PROJECTS, LEGACY_TOTALS, LEGACY_SKIPPED } from './subset/projects.js'
+import { LEGACY_MANIFEST } from './subset/manifest.js'
+import { LEGACY_EXTRA } from './subset/projectsExtra.js'
 import { extractSpec, setExtraTable } from './spec.js'
 
 /* 规格片段正文表注入抽取器（projects.js 里的 { file, ref } 指向它） */

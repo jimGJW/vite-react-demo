@@ -15,6 +15,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { clamp, rand } from '../../utils/math'
+import { applySeed } from '../../utils/random'
+
+let demoSeed = 981
 
 const attractor = {
   id: 'attractor',
@@ -23,6 +26,7 @@ const attractor = {
   desc: '两个正弦余弦拼出来的迭代式 `x′=sin(ay)+c·cos(ax)`、`y′=sin(bx)+d·cos(by)`，看起来简单得不像能出东西 —— 但把同一个点迭代几十万次、每次都画下来，轨迹会填出一整片有分形结构的图案。吸引子不是曲线，是「点集」：它的维数不是整数。慢慢调那四个系数，图案会连续地变形。',
   bg: '#03040c',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'a', label: 'a', min: -3.2, max: 3.2, step: 0.02, value: -1.7 },
     { key: 'b', label: 'b', min: -3.2, max: 3.2, step: 0.02, value: 1.8 },
     { key: 'c', label: 'c', min: -3.2, max: 3.2, step: 0.02, value: -1.9 },
@@ -39,6 +43,7 @@ const attractor = {
    * @returns {{resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function}} 演示契约对象
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let a = -1.7
@@ -107,6 +112,7 @@ const attractor = {
       },
       // 更新 a/b/c/d 四个映射系数，每次改动后复位迭代点
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'a') a = v
         if (key === 'b') b = v
         if (key === 'c') c = v

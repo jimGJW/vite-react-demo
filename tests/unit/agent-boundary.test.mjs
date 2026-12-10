@@ -278,6 +278,9 @@ export default [
     ok(/bootstrapRuntime\(\)/.test(ssr), 'SSR 冒烟没接上同一套装配')
     ok(/installMockFetch\(createMockFetch\)/.test(boot), '装配层没有注入 fetch 工厂')
     ok(/hydrateCatalog\(payload\)/.test(boot), '装配层没有做首屏注水')
+    const hook = fs.readFileSync(path.join(FEATURE, 'frontend/hooks/useCatalog.js'), 'utf8')
+    ok(/hydrateCatalog\(data\)/.test(hook), 'revalidate 结果没写回注水槽，下一页仍读旧快照')
+    ok(/state\.scope !== scope/.test(hook), 'scope 切换没有同步换快照，跨页会短暂显示上一页目录')
   }],
 
   ['动态证明：目录接口真返回两份目录与端点清单', async () => {

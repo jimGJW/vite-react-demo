@@ -16,6 +16,7 @@
  * 边界：只吃 props.artifact 并按 kind 分发；安全校验用同层 protocol/a2uiCatalog 的纯函数。
  */
 import { WarningFilled } from '@ant-design/icons'
+import { Link } from 'react-router-dom'
 import { DataView } from './DataView.jsx'
 import { DataTable } from './DataTable.jsx'
 import { MarkdownText } from './MarkdownText.jsx'
@@ -48,6 +49,30 @@ export function ArtifactView({ artifact, height = 200 }) {
 
     case 'markdown':
       return <MarkdownText text={a.text} maxHeight={a.maxHeight} />
+
+    /* 项目路由清单：服务端只给 path，前端用站内 Link 跳转（不整页刷新）。
+       只接受以 / 开头的站内路径，绝不把外部地址交给 Link —— 产物内容不可信。 */
+    case 'routes':
+      return (
+        <div className="agentui-routes">
+          {(Array.isArray(a.modules) ? a.modules : []).map((module) => (
+            <div key={module.name} className="agentui-routes__group">
+              <div className="agentui-routes__title">{module.name}</div>
+              {module.desc ? <div className="agentui-routes__desc">{module.desc}</div> : null}
+              <div className="agentui-routes__items">
+                {(Array.isArray(module.items) ? module.items : []).map((item) => (
+                  typeof item.path === 'string' && item.path.startsWith('/') ? (
+                    <Link key={item.path} to={item.path} className="agentui-routes__link" title={item.desc}>
+                      <span className="agentui-routes__label">{item.label || item.path}</span>
+                      <code className="agentui-routes__path">{item.path}</code>
+                    </Link>
+                  ) : null
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )
 
     case 'image':
       if (!isSafeUrl(a.url)) {

@@ -128,7 +128,7 @@ export const PROJECT_SOURCES = [
     "name": "Home",
     "label": "首页 / 工作台",
     "dir": "src/pages/Home",
-    "file": "src/pages/Home/components/apm-home/components/ResponseTime/index.js",
+    "file": "src/pages/Home/components/sample-home/components/ResponseTime/index.js",
     "lang": "js",
     "lines": 139,
     "code": "import React, { useState, useEffect } from 'react';\nimport { Empty } from 'antd';\nimport Chart from './chart';\nimport { getNurseAvgResponseTime } from '@/services/nurseHome';\n\nconst getOption = (data) => {\n  let labels = [],\n    values = [];\n  data.forEach((d) => {\n    labels.push(d.assetGroupName);\n    values.push(d.avgResponseTime);\n  });\n  let showDataZoom = data.length > 20;\n  return {\n    toolbox: {\n      feature: {\n        dataZoom: {\n          yAxisIndex: false,\n          show: showDataZoom,\n        },\n      },\n    },\n    tooltip: {\n      trigger: 'axis',\n      axisPointer: {\n        type: 'shadow',\n      },\n    },\n    dataZoom: [\n      {\n        type: 'slider',\n        show: showDataZoom,\n      },\n    ],\n    grid: {\n      left: '8%',\n      right: '8%',\n      bottom: '3%',\n      top: '10%',\n      containLabel: true,\n    },\n    xAxis: {\n      type: 'category',\n      data: labels,\n      axisTick: {\n        alignWithLabel: true,\n      },\n      axisLabel: {\n        textStyle: {\n          color: '#999',\n        },\n        rotate: 45,\n      },\n    },\n    yAxis: {\n      name: '分钟',\n      nameGap: 15,\n      nameTextStyle: {\n        color: '#999',\n        fontSize: 15,"

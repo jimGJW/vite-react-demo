@@ -6,6 +6,10 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 1162
+
 const sortVisual = {
   id: 'sort-visual',
   title: '排序算法可视化',
@@ -13,6 +17,7 @@ const sortVisual = {
   desc: '同一组乱序的柱子，换个算法看它怎么收拾：冒泡相邻比对、一路把大的顶到右边；快排选一个基准，把小的扔左边大的扔右边，然后递归；插入排序则像理牌，把每张牌插到前面已经有序的位置。柱子高度就是值，染色标出「正在比较」「已经归位」的位置。',
   bg: '#04060d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'n', label: '柱子数量', min: 12, max: 160, step: 4, value: 60 },
     { key: 'steps', label: '每帧步数', min: 1, max: 200, step: 1, value: 10 },
     { key: 'algo', label: '算法(0冒泡1插入2快排)', min: 0, max: 2, step: 1, value: 2 },
@@ -23,6 +28,7 @@ const sortVisual = {
   ],
   // 创建演示实例：初始化柱子数组与算法状态机，返回生命周期方法
   create(ctx) {
+    applySeed(demoSeed)
     const MAXN = 160
     let w = 800
     let h = 360
@@ -39,7 +45,7 @@ const sortVisual = {
     const shuffle = () => {
       for (let i = 0; i < n; i += 1) arr[i] = (i + 1) / n
       for (let i = n - 1; i > 0; i -= 1) {
-        const j = (Math.random() * (i + 1)) | 0
+        const j = (random() * (i + 1)) | 0
         const t = arr[i]
         arr[i] = arr[j]
         arr[j] = t
@@ -180,6 +186,7 @@ const sortVisual = {
       pointer() {},
       // 参数变更：更新柱子数 / 每帧步数 / 算法
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'n') { n = Math.min(MAXN, v); shuffle() }
         if (key === 'steps') stepsPer = v
         if (key === 'algo') { algo = v; shuffle() }

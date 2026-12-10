@@ -12,6 +12,7 @@ import VirtualScrollCase from './VirtualScrollCase.jsx'
 import FpsCase from './FpsCase.jsx'
 import WorkerCase from './WorkerCase.jsx'
 import RerenderCase from './RerenderCase.jsx'
+import SliceCase from './SliceCase.jsx'
 import { useI18n } from '@i18n/index.js'
 import './index.scss'
 
@@ -30,6 +31,7 @@ export default function PerfLabDemo() {
     { key: 'fps', label: t('perf.tab.fps'), children: <FpsCase /> },
     { key: 'worker', label: t('perf.tab.worker'), children: <WorkerCase /> },
     { key: 'rerender', label: t('perf.tab.rerender'), children: <RerenderCase /> },
+    { key: 'slice', label: '时间切片', children: <SliceCase /> },
   ]
 
   return (

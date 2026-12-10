@@ -176,7 +176,7 @@ const PAGES = [
 
   const layout = read(LAYOUT)
   ok(layout.includes("key: 'group-agentlab-split'"), 'Layout 须有「分离模式」子菜单')
-  ok(layout.includes("'group-agentlab-split'"), '新子菜单 key 须登记进 NAV_GROUP_KEYS')
+  ok(layout.includes("'group-agentlab-split': 'group-agentlab'"), '二级子菜单需登记所属顶层分组')
   ok(layout.includes("key: '/backend-patterns'"), 'Layout 须有集中比较页导航项')
 
   for (const p of PAGES) {

@@ -189,6 +189,7 @@ const chat = useMessage({ api: createHttpApi({ baseURL }) })
 | `perm` | `{ canChat(), onDenied?() }` | — | 发言权限门禁 |
 | `placeholder` | string | `DEFAULT_PLACEHOLDER` | 输入框占位文案 |
 | `recommend` | string[] | `DEFAULT_RECOMMEND` | 欢迎页推荐问题 |
+| `recommendPools` | `{ query?: string[], action?: string[], knowledge?: string[] }` | — | 三池轮换：每批三类各取一条 + 「换一批」；传入后优先于 `recommend`（12/04 新增） |
 | `height` | number \| string | `640` | 容器高度 |
 | `className` | string | `''` | 追加到根节点的类名 |
 | `toolBox` | boolean | `true` | 是否显示气泡工具栏（复制 / 重生成 / 赞踩） |
@@ -218,7 +219,7 @@ const chat = useMessage({ api: createHttpApi({ baseURL }) })
 | `postMessage(text, opts)` | 发消息；`opts.regenerate` 为重新生成 |
 | `stopFetch()` / `reloadConversation()` / `creatNewChat()` / `clearScreen()` | 停止 / 重生成 / 新对话 / 清空屏幕 |
 | `recommend` / `sessionId` | 推荐问题 / 当前会话 ID |
-| `updateMessageState(detailId, state)` | 赞踩（`'1'` 赞 / `'0'` 踩 / `''` 取消） |
+| `updateMessageState(detailId, state, comments?)` | 赞踩（`'1'` 赞 / `'0'` 踩 / `''` 取消）；`comments` 为点踩原因 key（12/04 新增） |
 | `history` / `historyTotal` / `historyLoading` | 历史会话 |
 | `loadHistory(page, { append })` / `loadDetail(id)` / `deleteHistory(id)` / `clearHistory()` | 历史操作 |
 | `scrollToBottom(behavior)` / `pinToBottom(behavior)` | 滚动控制 |
@@ -303,7 +304,7 @@ const api = {
 
 **4. 智能吸底**
 
-`useAutoScroll` 监听滚动位置，只在用户停留底部（80px 内）时跟随新内容，且跟随使用 `behavior: 'instant'`——若用 `smooth`，流式期间每帧都会重启动画，反而更卡。用户向上翻看历史时不会被拽回底部。
+`useAutoScroll` 监听滚动位置，只在用户停留底部（80px 内）时跟随新内容，且跟随使用 `behavior: 'instant'`——若用 `smooth`，流式期间每帧都会重启动画，反而更卡。用户向上翻看历史时不会被拽回底部。12/04 增加 ResizeObserver 高度差值补偿：容器高度变化（移动端软键盘 / 窗口调整）且仍吸底时按差值平移 `scrollTop`，键盘收起不跳底。
 
 ***
 

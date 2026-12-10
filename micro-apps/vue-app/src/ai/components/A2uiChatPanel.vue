@@ -89,6 +89,7 @@ async function ask(text) {
   const turn = reactive({
     id, text: input, answer: null, messages: [], caseId: null, layer: null,
     followups: [], status: 'streaming', error: null, format: null, remote: false,
+    receipt: null,
   })
   turns.value.push(turn)
   activeId.value = id
@@ -120,6 +121,41 @@ async function ask(text) {
   await wb.followBottom()
 }
 
+/** 回执增量里是否带了「界面上看得见」的结构消息（建 surface / 下发组件） */
+function hasVisibleChange(messages) {
+  return (messages || []).some((item) => {
+    const msg = item?.msg || item || {}
+    return Boolean(msg.surfaceUpdate || msg.updateComponents || msg.beginRendering || msg.createSurface)
+  })
+}
+
+/** 从 dataModelUpdate.flow 里读出「阶段 + 摘要」（后端只回数据层回执时兜底展示） */
+function readReceipt(messages) {
+  for (const item of messages || []) {
+    const contents = (item?.msg || item)?.dataModelUpdate?.contents
+    if (!Array.isArray(contents)) continue
+    for (const entry of contents) {
+      if (entry?.key !== 'flow' || !Array.isArray(entry.valueMap)) continue
+      const map = {}
+      for (const cell of entry.valueMap) {
+        if (cell?.key && typeof cell.valueString === 'string') map[cell.key] = cell.valueString
+      }
+      if (map.summary || map.stage) return { stage: map.stage || '已处理', summary: map.summary || '' }
+    }
+  }
+  return null
+}
+
+/** 增量里是否带了「终态锁定」补丁（组件被置灰）—— 收口后不再展示后续动作 */
+function hasLockPatch(messages) {
+  return (messages || []).some((item) => (
+    ((item?.msg || item)?.surfaceUpdate?.components || []).some((c) => {
+      const type = c?.component ? Object.keys(c.component)[0] : ''
+      return Boolean(type && c.component[type]?.disabled)
+    })
+  ))
+}
+
 /** 按钮动作：动作名 + 用户输入值回传，本地 Agent 找该案例的预录回执 */
 async function handleAction(turn, payload) {
   const { name, context } = payload || {}
@@ -139,9 +175,17 @@ async function handleAction(turn, payload) {
     ElMessage.warning(res.error)
     return
   }
-  turn.messages.push(...res.data.messages)
+  const extra = res.data.messages || []
+  turn.messages.push(...extra)
+  /* 回执只写了数据、没有新增可见组件时，补一条可见回执 —— 否则点了按钮界面一动不动 */
+  turn.receipt = hasVisibleChange(extra) ? null : (readReceipt(extra) || {
+    stage: '已处理',
+    summary: '已处理本次操作。',
+  })
+  /* 终态动作后界面已锁定：清掉「提交订单 / 暂存草稿 / 取消本次」等后续动作候选 */
+  if (hasLockPatch(extra)) turn.followups = []
   handledByTurn.value = { ...handledByTurn.value, [turn.id]: [...(handledByTurn.value[turn.id] || []), name] }
-  ElMessage.success(`已收到「${name}」回执`)
+  ElMessage.success(turn.receipt ? `${turn.receipt.stage} · ${turn.receipt.summary}`.slice(0, 60) : '动作已处理')
 }
 
 function handleFieldChange(turn, path, value) {
@@ -294,6 +338,11 @@ async function copyJsonl(turn) {
                     empty-hint="等待 Agent 下发 surface…"
                   />
 
+                  <div v-if="turn.receipt" class="a2ui-turn__receipt">
+                    <el-tag size="small" type="success" effect="plain">{{ turn.receipt.stage }}</el-tag>
+                    <span>{{ turn.receipt.summary }}</span>
+                  </div>
+
                   <div v-if="turn.followups?.length && turn.status === 'done'" class="a2ui-turn__followups">
                     <span>接下来可以做</span>
                     <el-button
@@ -401,6 +450,7 @@ async function copyJsonl(turn) {
 .a2ui-turn__q .a2ui-turn__bubble { background: var(--el-color-primary-light-9); border-color: var(--el-color-primary-light-8); }
 .a2ui-turn__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 11px; color: var(--c-text-3, #909399); }
 .a2ui-turn__followups { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--c-border-soft, #f0f0f0); font-size: 11px; color: var(--c-text-3, #909399); }
+.a2ui-turn__receipt { display: flex; align-items: flex-start; gap: 6px; margin-top: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--c-border-soft, #f0f0f0); background: var(--c-fill-weak, #fafafa); font-size: 12px; line-height: 1.55; color: var(--c-text-2, #606266); }
 .a2ui-turn__error { margin: 8px 0 0; color: var(--el-color-danger); font-size: 12px; }
 .a2ui-turn__hint { margin-left: 8px; font-size: 11px; color: var(--c-text-3, #909399); }
 .a2ui-turn__code-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--c-text-3, #909399); }

@@ -288,7 +288,7 @@ const noticeList = [
 ]
 const longText = '这是一段用来演示多行省略的长文本。组件会真实测量截断高度与完整高度，只有确实被省略时才会渲染「展开」按钮——避免出现「文字本来就不长却显示展开」的假交互，这也是很多列表组件容易忽略的细节。'
 const tlNodes = [
-  { title: '提交申请', time: '09-28 10:12', desc: '由 gujiawei 发起', tone: 'ok' },
+  { title: '提交申请', time: '09-28 10:12', desc: '由 demo-user 发起', tone: 'ok' },
   { title: '部门审批', time: '09-29 14:03', desc: '审批通过，进入风控复核', tone: 'ok' },
   { title: '风控复核', time: '09-30 09:41', desc: '发现 1 项资料缺失，已退回补充', tone: 'warn' },
   { title: '待处理', time: '', desc: '等待申请人重新提交', tone: 'danger' },

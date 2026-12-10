@@ -109,7 +109,7 @@ GET mock://catalog
     },
     "a2ui": { "scope": "a2ui", "…同上…" }
   },
-  "intents": [ /* 7 个意图 */ ],
+  "intents": [ /* 8 个意图：营收 / 趋势 / 协议 / 点单 / 周报 / 退款 / 项目导览 / 发布检查 */ ],
   "skills": [ /* 6 项能力 */ ],
   "endpoints": [ /* 24 个端点 */ ],
   "domains": [
@@ -1034,8 +1034,10 @@ node .tmptest/e2e.mjs
 5. AG-UI 的 `RUN_STARTED` 帧里带 `threadId` / `runId`；A2UI 的 `beginRendering` 里带 `surfaceId`；
 6. 续跑（`output: 'resume'`）的 `surfaceId` 与原轮一致；
 7. **会话中心**（可选，但建议）：`POST /api/agent/sessions` 支持
-   `action: 'list' | 'history' | 'rename' | 'delete'`，
+   `action: 'list' | 'history' | 'import' | 'rename' | 'delete'`，
    返回的 `threadId` 必须是前端能原样带回去的那个。
+   `import` 接收 `{ sessions }`（浏览器里 mock 历史的原样数组），按 `threadId` 幂等跳过，
+   回 `{ ok, imported, skipped, turns }`；前端探测到真后端后只迁移一次。
 
 > 第 7 条没实现也能跑，但**行为有别**（11/25 改）：
 > 现在不是「会话管理请求降级到 mock」，
@@ -1047,8 +1049,11 @@ node .tmptest/e2e.mjs
 > 真后端把会话中心补齐（`probeSessionCenter()` 能拿到会话数组）后，
 > 三项会**自动**整体切到真后端，前端代码一行不用改。
 > **11/26 实测已切**：`back-AI/app/routers/agent.py` 注册 `POST /agent/sessions`，
-> `catalog` 声明该端点，`app/db.py` 用 SQLite 提供 list / history / rename / delete；
+> `catalog` 声明该端点，`app/db.py` 用 SQLite 提供 list / history / import / rename / delete；
 > AG-UI 与 A2UI 的提问都会打到真实 `POST /api/back-ai/agent/run`。
+> **12/07 补**：后端新增 `action=import`，前端在 `useConversations` 挂载时先把浏览器
+> `agent-ui-sessions:<scope>` 里的旧历史导入 SQLite（成功打一次性标记，失败下次再试），
+> 再拉列表 —— 切真后端后侧栏不会突然变空。
 
 ---
 
@@ -1087,3 +1092,126 @@ node .tmptest/e2e.mjs
 | `docs/AG-UI-A2UI-LEARNING.md` | 编号化注意点（FE/BE/SH-xx），可反查源码注释 |
 | `docs/AG-UI-A2UI-CASES.md` | 20 个业务案例手册（业务侧） |
 | `docs/FEATURES.md` | 全站功能权威说明 |
+
+---
+
+## 增量补记（2026-12-04）
+
+- **<mark>12/03</mark> · Vue 侧协议页**：Vue 子应用新增 <mark>`/ai/ag-ui`、`/ai/ag-ui-cases`、`/ai/a2ui`、`/ai/a2ui-cases` 四页</mark>（`/ai/chat` 为旧入口别名），<mark>会话链路同构但数据本地内置</mark>。
+- **<mark>12/04</mark> · 聊天体验升级**：<mark>`/ag-ui`、`/a2ui` 文档区末尾新增共享 `UpgradeTab`</mark>；<mark>A2UI 案例对话补流式吸底自动跟随</mark>；<mark>推荐问三池轮换按 id 去重（上下文池随当前会话变化）</mark>。
+- 本文会话链路正文未改；完整六项能力见 `docs/CHATBOT-FEATURES-REUSE.md`。
+
+---
+
+## 增量补记（2026-12-09）· AI 部分「实际产品使用功能」
+
+对话页从「协议演示」往「真能用的产品」迈一步，四项能力两端（`/ag-ui-cases`、`/a2ui-cases`）一致：
+
+| 能力 | 落点 | 数据来源 |
+| --- | --- | --- |
+| 工具结果可视化 | `views/chat/toolVisual.js` 按返回字段形状识别天气 / 汇率 / 二维码 / 行情 / 房贷 / 通用；`ToolResultCard.jsx` 渲染结构化卡片，二维码 data URL 直接显示且可下载 | 后端 `answer.tool.result` 真实返回，前端零造数 |
+| 常用工具快捷面板 | `hooks/useQuickTools.js` 拉目录 + 筛选；`views/chat/QuickToolsPanel.jsx` 纯视图，按「常用 / 全部 / 联网 / 本地」点选即带入示例问句发送 | `GET /api/tools`（经 `client/toolsClient.js`），与开发者「工具清单」弹框共用一份名单 |
+| AI 直达项目操作 | A2UI 实时轮次补 `routes` 产物卡（此前只有历史有），按 `a.kind === 'routes'` 识别，不依赖 caseId；两端 `Link` 站内跳转 | `catalog.projectFeatures` 白名单 |
+| 多轮对话增强 | `conversationDigest.js` 把当前会话（含历史回填）聚合成可复制 / 下载的 Markdown 纪要；「承接上一轮」的「再问一次」按钮可重发上一轮问题 | 界面已有轮次，不发请求 |
+
+**分层铁律**：视图层（含 QuickToolsPanel / DigestButton / ToolResultCard）只吃 props，不 import `client/`、`hooks/`、`shared/`，不发 `fetch`——守卫 `agent-boundary` 静态卡死；拉数据与筛选状态归 `useQuickTools` hook。
+**边界坑**：`projectTurn.js` 的导览 caseId 白名单不能放宽到 `ctx_projectFeatures_*`——真后端写历史时 db.py 已规范化成纯 `projectFeatures`，放宽会把普通轮次误判成导览（单测 `agent-project-map` 钉死）。
+**回归**：单测 1755/1755、SSR 全过、ESLint 过、生产构建过；真后端联调天气 / 汇率 / 二维码 / 行情四类工具均识别为对应卡片。新增单测 `tests/unit/agent-product-features.test.mjs` 9 例。
+
+---
+
+## 增量补记（2026-12-09 第二轮）· 生产案例 + 健壮性 + 真仿一致性
+
+在第一轮四项能力之上，按「真实可跑的生产案例」方向再优化，两端一致：
+
+| 能力 | 落点 | 数据来源 |
+| --- | --- | --- |
+| 生产案例库 | `views/chat/productionCases.js` 纯函数把工具注册表派生为案例卡（只留有 demo 的、按后端 `calls` 降序）；`hooks/useProductionCases.js` 拉数据；`views/ProductionCaseGallery.jsx` 展示，点「直接问」把 demo 原文送进对话真调工具。默认露 6 张，其余「展开更多」 | `GET /api/tools` 真后端注册表，**前端零硬编码案例**，后端加工具下次打开自动多一张卡 |
+| 工具结果健壮性 | `toolVisual.js` 补：纯 base64 图片（无 `data:` 前缀）识别并补 data URL；错误态 `ok:false/status:error` 出错误卡、不露协议痕迹；空结果不给白卡；超长字段截断；`asObject` 用花括号边界兜 JSONL 片段 | 工具真实返回 |
+| 对话体验 | 快捷面板有搜索词时跨全部分组搜（不再局限于当前 tab），搜索加 `group` 字段 | 后端目录 |
+| 真仿一致性 | 仿后端 `analyze_input`（输入解析，非真实查询）的工具卡明确标「离线演示」，不显示暗示查到真数据的绿色状态；真工具卡不受影响 | 工具名识别，两端共用同一张卡 |
+| 性能与可观测 | `client/toolsClient.js` 加并发去重 + 10 秒短 TTL 缓存（一页三个消费方只发一次请求），手动重试 `fetchTools(true)` 绕过缓存 | 请求合并 |
+
+**为什么生产案例不放 `backend/data` 当静态脚本**：静态案例再逼真也是手写帧表 + 写死数字。生产案例的数据 100% 来自真后端注册表——后端没在跑就如实显示错误 + 重试，绝不编一个假工具凑数；下方「实战案例库」仍可离线回放，两条入口定位分开。
+
+**真仿差异结论（探针实测）**：真后端对 `北京天气 / 100美元换人民币 / 生成二维码 / 算 128*37 / 茅台股价` 分别命中 `weather / exchange_rate / qr / calculator / stock` 真工具，`projectFeatures` 导览两端一致；仿后端这些问句走 `general`（无真实数据源，设计如此）。因此一致性不靠「让仿后端假装查到天气」，而靠**如实标注离线**，避免用户误把输入解析当成真数据。
+
+**边界坑**：`isBareBase64` 不要强制「长度 % 4 === 0」——真后端省略 padding 的 base64 会被漏掉；同时图片识别要限定在 `image_*` 字段键，否则普通长文本会被误判成图片（单测 `agent-product-features` 钉死）。
+
+**回归**：单测 **1760/1760**（产品功能测试扩到 14 例）、SSR 全过、ESLint 过、生产构建过；真后端 59 个工具全部派生为生产案例（联网 34 / 本地 25），计算器与字符统计 demo 真跑通。DNS 工具自身请求超时（服务端网络问题），前端 15s 超时兜底 + 两端错误态展示，不会静默卡住。未新增 i18n，本地未提交未推送。
+
+---
+
+### 第三轮：对外产品标配交互（工具以外）
+
+前两轮补的是「工具能力」，这一轮补的是**真实助手产品都离不开的交互层**——消息能操作、生成能中止、会话能整理、操作有快捷键。两端（`/ag-ui-cases`、`/a2ui-cases`）同构。
+
+| 能力 | 落地 | 真源与边界 |
+| --- | --- | --- |
+| 消息级操作 | `views/chat/MessageActions.jsx` 轻量操作条：重新生成、改问重发、赞/踩、复制。`useAgUiChat.reask(id, {text})` 截断该轮及之后按原来源重发；`client/messageFeedback.js` 本地存赞踩（按 scope + 轮次隔离） | 纯前端态度，不进请求体（FE-01）；视图层只吃 props 回调 |
+| 停止生成 | `client/turnClient.js` 的 `post(body, externalSignal)` 把外部取消与超时叠加；`agentClient.send` 的 `request.signal` 透传；`stop()` 取消在途、把 streaming 轮次落定 `stopped`（保留已收部分，不算落库、不刷会话表）。`ChatComposer` 生成中按钮变「停止」 | 实测真后端慢请求 1.3s 中断返回 `AbortError`；超时与取消错误文案分开 |
+| 耗时显示 | 轮次记 `startedAt` / `elapsedMs`，气泡 meta 显示 `x.xs`；不编数字 | 两端时间戳之差 |
+| 会话管理增强 | `ConversationSidebar` 加置顶筛选 + 置顶优先排序 + 单会话导出 Markdown；`client/sessionMetaClient.js` + `hooks/useSessionMeta.js` 本地存置顶/标签（按 scope） | 会话正文仍来自会话中心接口；本地只存「我的整理习惯」 |
+| 场景预设 | `views/chat/ScenarioPresets.jsx` 页头入口，问句从 catalog 的 `caseEntries` / `intentExamples` / `generalExamples` 派生；点选**只回填输入框**（建议不是命令） | 前端零业务问句；真后端 catalog 只有后两组（16 条），仿后端多 `caseEntries`，差异来自目录真源，不补造 |
+| 命令面板 | `views/chat/CommandPalette.jsx`，Cmd/Ctrl+Shift+K 唤起，搜索过滤 + 上下键 + 回车。命令清单由页面层构造（新建/历史/纪要导出/场景） | 侧栏 Cmd/Ctrl+K 仍归会话搜索，两者不冲突；视图层不认识页面结构 |
+
+**边界坑（新增）**：
+- react-hooks v7 禁止 effect 里同步 setState——反馈/元数据的 localStorage 读取一律用 lazy state 初始化；命令面板的「打开时清空搜索」走 Modal `afterOpenChange` 回调。
+- 视图层不许 import `client/` / `hooks/` / 直接 `fetch`——新组件的存储/请求全在 client 层，视图只吃 props（守卫 `agent-boundary` 20/20）。
+- `agent-history-modal` 守卫的 `<HistoryModal ... />` 匹配窗口从 600 放宽到 900（新增置顶/导出两个透传 props），仍限定在紧邻一次 JSX 调用内。
+- `handleCreate` 必须 `useCallback` 包住，否则命令清单的 `useMemo` 依赖每次渲染都变。
+
+**回归**：单测 **1768/1768**（新增 `agent-product-interactions.test.mjs` 8 例）、SSR 全过、ESLint 过、生产构建过。真后端联调：场景预设 16 条问法从 catalog 派生成功；停止机制 1.3s 中断慢请求。未新增 i18n，本地未提交未推送。
+
+### 会话纪要入口修复（同日稍后）
+
+用户反馈「纪要暂时无法点击」。查下来是两个问题叠在一起：
+
+1. **入口按 `!digest` 禁用**——空对话时纪要为空串，按钮灰掉；而组件里写好的空态弹框因此永远打不开，用户只看到一个没有解释的灰按钮。改为**入口始终可点**：无内容时只降低视觉权重（`.digest-entry.is-empty`），Tooltip 提示「还没有可汇总的对话，先问一句试试」，点开后弹框给出明确引导。复制 / 下载按钮在无纪要时仍禁用（合理）。
+2. **历史回填字段漏洞**——`conversationDigest.js` 原来只认实时轮的 `text`，历史条目用的是 `question`。切回旧会话后，纪要里的问句是空的；只有问句、没有答复的轮次还会被整个过滤掉。新增 `questionText()` 兼容 `question` / `userText` / `text`，历史问答正确进纪要。
+
+**回归**：单测 1768/1768、SSR 全过、ESLint 过、生产构建过。未新增 i18n，本地未提交未推送。
+
+### 第四轮：对标市场同类产品 → AI 工作台（同日稍后）
+
+**调研结论**（WebSearch + domain_search）：2026 年 AI 助手的竞争主线已从「谁更会聊天」切到「谁能在真实工作流里把活干完」。四条可验证主线：① 长上下文 × 私有数据接入（Claude Projects / ChatGPT 记忆与自定义指令）；② 工具调用与系统集成（Agentic Workflow，工作单元从「补全一行」变成「交付一个任务」）；③ 数据洞察（Code Interpreter / Deep Research 先出计划再执行）；④ 可靠性与问责（逐句引用、工具调用留痕）。反面教训同样明确：把需要深度语境判断又没护栏的决策交给 Agent，比模型能力不足更危险。
+
+**关键发现**：真后端早就有这四类能力，前端一个都没接。挖出来的真接口：
+
+| 市场趋势 | 真后端接口 | 前端状态（本轮之前） |
+|---|---|---|
+| 项目知识库 | `GET /api/kb/documents`（12 篇）+ `GET /api/kb/search?keyword=` | 未接，只有 catalog 下发的静态场景介绍卡 |
+| Agentic Workflow | `GET /api/workflows`（3 套 + 3 在途）+ `POST /api/workflows/{id}/run` | 未接 |
+| 数据洞察 | `GET /api/data/metrics`（4 指标）+ `POST /api/data/query` | 未接；注意参数是 **`question` 自然语言**，不是 metric/dimension |
+| 可靠性与问责 | `GET /api/observability/tools/list` | 未接 |
+
+**新增 `/ai-workspace`（AI 工作台）**：一个独立页、四个 tab，全部走真接口，前端零业务数据、零 i18n 键。
+
+- `client/workspaceClient.js` — 四个场景接口唯一入口，dev 代理 / 直连双地址回退，8s 超时，后端不可用时如实报错不编造。
+- `views/workspace/workspaceData.js` — 纯函数归一：知识库按 category 分组、指标选项从 `/api/data/metrics` 派生、趋势转 SVG 点串（等值不除零）、流程与调用记录字段重命名不改值。
+- 四个纯视图：`KnowledgePanel`（搜文档 / 点「据此提问」）、`DataInsightPanel`（指标切换 + SVG 趋势 + 后端结论，涨红跌绿）、`WorkflowPanel`（节点链 + 在途实例 + 发起流程）、`ObservabilityPanel`（调用留痕可展开）。
+- `hooks/useWorkspace.js` — 装配层；所有 setState 在 Promise 回调里（react-hooks v7）。
+- 跨页闭环：工作台点「据此提问」→ `/ag-ui-cases?ask=<问句>` → 案例页 lazy state 挂载即消费，自动发问。
+
+**未做的（诚实边界）**：真后端没有联网搜索 / 图片理解工具，所以没有做「Deep Research 自动爬网页」和「图片上传分析」——做了就是假的。市场趋势里这两项的后端前提不成立。
+
+**回归**：单测 **1775/1775**（新增 `agent-workspace.test.mjs` 7 例）、SSR 全过（含新页 5 项断言）、ESLint 过、生产构建过。真后端联调：知识库 8 类 12 篇、检索命中、问数 11 点趋势、工作流 3 套 + 3 在途、记录 10 条。未新增 i18n，本地未提交未推送。
+
+**配套学习手册**：`docs/AI-WORKSPACE.md`（`/ai-guide?doc=aiworkspace`）——四个场景的接口契约、分层责任、五条坑与扩展流程。工作台页头「学习文档」按钮直达，侧边栏「AI Agent 实验场 → 协议文档」也有入口；工作台本体与 `/ag-ui-cases` 放在同一菜单层，共享 `ask` 问句闭环。
+
+---
+
+### 第五轮：项目治理与全站导航（12/09—12/10，对应时间轴 r20）
+
+工作台落地后，接着处理的是「项目能不能放心给人看、文档找不找得到、长 tabbar 好不好用」这三件事，全部登记在 `src/components/Changelog/releases.js` 的 **r20（2026-12-10，12 条改动）**。
+
+| 主题 | 落地 | 边界与坑 |
+|---|---|---|
+| 工作台与文档闭环 | 菜单收进「AI Agent 实验场」紧贴 AG-UI 案例；`UNDATED_ROUTES` 临时兜底完成后清空，r20 正式登记路由；`docs/AI-WORKSPACE.md`、`docs/PROJECT-CRAWLER-GUARD.md` 入库 | 版本筛选从 `ROUTE_RELEASES` 派生，漏登记的路由会被菜单抹掉——已写进手册和守卫 |
+| 散落文档整合 | 新增「项目文档」分组收 33 份 README / 设计 / 测试报告，与 `docs/` 原有 20 份合计 53 份；加载 glob 扩到 8 个路径模式 | 仍按需加载，正文不进首屏包；文档计数守卫 18→19→20 |
+| 全项目脱敏 | `scripts/desensitize-project.mjs` 幂等可重跑（带 `--dry-run`），身份 / 本机路径 / `hc-apm` 缩写换中性占位；规则原文用拼接构造，脚本自身零残留 | 保留 `hc-apm-*` 项目 id 与工程源根路径；全量与子集必须同源脱敏，否则逐字一致守卫红 |
+| 防抓取 | `public/robots.txt` 拒绝主流 AI 爬虫 + `X-Robots-Tag` / meta robots + 三个 AI 工具 ignore；canary token 工作台可复制并精确搜索 | 右键拦截按要求**全撤**，点击行为回归原样；token 只做事后溯源，不阻断抓取 |
+| 全站 tabbar 展开 | React `PageNav` 与 Vue `legacy-page-nav.vue` 同步加展开入口，覆盖文档中心、legacy 工作台、47 个存量详情页 | 横滑 / 滚轮转 `scrollLeft` / 选中滚进视野的契约一行未动 |
+| 展开面板遮挡修复 | 面板 portal/teleport 到 body + `position: fixed`（z-index 120），坐标与 `--pg-accent` 从 nav 实例同步，滚动用 document capture 跟随 | `<Reveal>` 的 opacity/transform/will-change 与 `.page-transition` 动画会建层叠上下文，面板留在原 DOM 树里 z-index 再高也会被正文盖住；点面板不能算「点外部」 |
+
+**回归**：单测 **1791/1791**、SSR 全过、ESLint 过、生产构建过。新增 `project-desensitize`、`project-crawler-guard`、`page-nav-expand` 三组守卫，时间轴守卫同步到 20 批 / 148 条。未新增 i18n，本批次已本地提交（未推送）。

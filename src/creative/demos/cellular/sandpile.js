@@ -6,6 +6,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { makeFieldBuffer } from '../../utils/canvas.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 849
 
 const sandpile = {
   id: 'sandpile',
@@ -14,6 +17,7 @@ const sandpile = {
   desc: '一格超过 3 粒沙就向四邻各散 1 粒，连锁反应就是一次「雪崩」。系统会自己爬到临界状态：此后雪崩大小的分布严格服从幂律 —— 小崩塌极多、大崩塌罕见但一定会发生。地震、股市闪崩、森林火灾都被认为属于这一类系统。',
   bg: '#0a0806',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'rate', label: '落沙/帧', min: 1, max: 60, step: 1, value: 12 },
     { key: 'cap', label: '崩塌上限', min: 200, max: 12000, step: 200, value: 4200 },
   ],
@@ -27,6 +31,7 @@ const sandpile = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let rate = 12
@@ -99,7 +104,7 @@ const sandpile = {
         const d = buf.data
         /* 落沙：随机位置加 1 粒 */
         for (let k = 0; k < rate; k += 1) {
-          const i = (Math.random() * gw * gh) | 0
+          const i = (random() * gw * gh) | 0
           grid[i] += 1
           if (grid[i] >= 4) push(i)
         }
@@ -129,6 +134,7 @@ const sandpile = {
       pointer() {},
       /** 更新运行参数：落沙速率与单次崩塌上限 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'rate') rate = v
         if (key === 'cap') cap = v
       },
@@ -137,7 +143,7 @@ const sandpile = {
         if (key === 'dump') {
           /* 倒一大把：必然引发一次大崩塌，是看幂律最直观的方式 */
           for (let k = 0; k < gw * gh / 6; k += 1) {
-            const i = (Math.random() * gw * gh) | 0
+            const i = (random() * gw * gh) | 0
             grid[i] += 1
             if (grid[i] >= 4) push(i)
           }

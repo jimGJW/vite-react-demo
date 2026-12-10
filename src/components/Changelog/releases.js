@@ -3,10 +3,12 @@
  * 把"新功能"按上线批次（时间段）归类，每个 release 对应一次集中改动。
  * changes 列出该批次改动的具体页面与说明，changedAt 为改动日期。
  *
- * 字段 schema（18 批已统一，新增批次必须齐备，单测钉死）：
+ * 字段 schema（19 批已统一，新增批次必须齐备，单测钉死）：
  *   id / short('M/D') / label('YYYY-MM-DD') / date / color / title / commit / changes[]
  *   · 同一天的多批改动合并为一个 release（date 唯一，配色才一一对应）
- *   · color 用 antd 调色板，8 批之间明显区分；r9/r10 等历史 id 已按日期重排
+ *   · color 手工编排（antd 调色板），导出前经 withDistinctColors 筛选：
+ *     全序列无重复、上下相邻两批 RGB 距离 ≥ 100（明显区分），撞色自动从备选池替补
+ *   · r9/r10 等历史 id 已按日期重排
  *   · commit 为该批次的 git 短 hash（跨多提交用 ' + ' 连接），仅资料展示
  *
  * 数据以仓库真实 git 提交批次为依据：
@@ -28,6 +30,7 @@
  *   r15 2026-11-23  待提交（本地）       MSIQ 知识点按培训幻灯片丰满 + 三框架页知识点增补
  *   r16 2026-11-24  待提交（本地）       六页官网级详解：定义/原理/注释代码/使用规则/避坑
  *   r17 2026-12-03  5d6388e             存量整合 63 项目 + Vue 协议页 + 彩色图标 + Galaxy 专题（同日合并）
+ *   r19 2026-12-04  待提交（本地）       聊天体验升级移植（6 项）+ 页面文档补全 + 存量缺陷修复
  *
  * 注：r13 原被误标为虚构的「11/12」（git 历史里 11/12 无任何提交）；AGUI/A2UI、三框架页面与
  * 三张清单速查文档实际均由 8716f11 / 2f89fd5 于 11-19 提交，按「同日合并、date 唯一」归为一批。
@@ -48,7 +51,7 @@
  * 走 changelog.json 命名空间，分工见 i18n 约定。
  */
 
-export const RELEASES = [
+const RAW_RELEASES = [
   {
     id: 'r1',
     short: '9/14',
@@ -427,7 +430,224 @@ export const RELEASES = [
       },
     ],
   },
+  {
+    id: 'r19',
+    short: '12/4',
+    label: '2026-12-04',
+    date: '2026-12-04',
+    color: '#fa541c',
+    title: { 'zh-CN': '聊天体验升级移植 · 页面文档补全 · 存量缺陷修复', en: 'Chat UX Port, Page Docs Refresh & Legacy Fixes' },
+    commit: '待提交（本地）',
+    changes: [
+      {
+        route: '/chatbot',
+        title: { 'zh-CN': '推荐问三池轮换 + 换一批', en: 'Three-pool suggestion rotation with refresh' },
+        desc: { 'zh-CN': '首屏推荐问按查数 / 操作 / 知识三类组织，每批三类各取一条，三池各自独立轮换、按 id 去重，走完一轮才重开；「换一批」带着已展示累积继续抽，不会原地打转。ChatBot 新增 recommendPools prop，演示页改用 DEMO_POOLS 三池数据。', en: 'Welcome suggestions are grouped into query, action and knowledge pools. Each batch takes one from every pool, each pool rotates independently and dedupes by id, restarting only after a full round; refresh keeps the accumulated state so it never repeats in place. ChatBot gains a recommendPools prop and the demo page now feeds three demo pools.' },
+        changedAt: '2026-12-04',
+      },
+      {
+        route: '/chatbot',
+        title: { 'zh-CN': '思考步骤 ✓ / ✗ 状态标记', en: 'Thinking-step done and fail marks' },
+        desc: { 'zh-CN': 'ThinkingStrip 的步骤流支持 state（done / fail / run）：完成行尾标 ✓、失败标 ✗、进行中标 …，全部落定且无失败时折叠头也加 ✓；state 缺省视为完成，旧数据零改动。', en: 'ThinkingStrip steps accept a state field (done, fail or run): finished rows get a check mark, failed rows a cross, running rows an ellipsis, and the collapsed header gets a check when every step is done without failures. Missing state defaults to done, so existing data needs no change.' },
+        changedAt: '2026-12-04',
+      },
+      {
+        route: '/chatbot',
+        title: { 'zh-CN': 'Markdown 组件映射稳定引用', en: 'Stable Markdown component mapping' },
+        desc: { 'zh-CN': 'AnswerWidget 把 img / table / a 的渲染函数提到模块级并固定引用，流式打字时图片与表格子树只做 props 级更新，不再整体卸载重挂；宽表补横向滚动容器，图片补圆角与懒加载。', en: 'AnswerWidget moves the img, table and link renderers to module scope with stable references. During streaming, image and table subtrees now receive prop-level updates instead of being unmounted and remounted; wide tables get a horizontal scroll container and images get rounded corners with lazy loading.' },
+        changedAt: '2026-12-04',
+      },
+      {
+        route: '/chatbot',
+        title: { 'zh-CN': '滚动吸底 + 高度差值补偿', en: 'Sticky-bottom scrolling with height compensation' },
+        desc: { 'zh-CN': 'useAutoScroll 新增 ResizeObserver：容器高度变化（移动端软键盘 / 窗口调整）且仍处于吸底状态时，按高度差平移 scrollTop，键盘收起不跳底。AG-UI / A2UI 案例面板同时改用该 hook，A2UI 面板因此首次拥有自动跟随。', en: 'useAutoScroll gains a ResizeObserver: when the container height changes (mobile keyboard or window resize) and the view is still stuck to the bottom, scrollTop shifts by the height delta so the anchor does not jump when the keyboard closes. Both case chat panels now use the hook, giving the A2UI panel automatic follow for the first time.' },
+        changedAt: '2026-12-04',
+      },
+      {
+        route: '/chatbot',
+        title: { 'zh-CN': '点踩展开原因选项', en: 'Dislike reasons with feedback reporting' },
+        desc: { 'zh-CN': '点踩后展开「内容不准确 / 没解决我的问题 / 回答不完整 / 其它」选项条，所选 key 作为 comments 随赞踩一并上报；再点踩取消，选项条只在已踩且展开时出现，不打断主流程。', en: 'Disliking a message opens reason chips (inaccurate, unresolved, incomplete, other) and the selected key is reported as comments together with the rating. Clicking dislike again cancels; the chips only appear while the message is disliked and expanded, so the main flow is not interrupted.' },
+        changedAt: '2026-12-04',
+      },
+      {
+        route: '/agent',
+        title: { 'zh-CN': '跳页标记与重挂上下文恢复', en: 'Jump marker and remount context restore' },
+        desc: { 'zh-CN': '新增 sessionPersistence：sessionStorage 落盘 history / mode / inputValue，跳走再回来原样恢复；navigate 动作只记一次标记、回到本页即消费并提示「上下文已恢复」，用户自己进入不会误弹。切换模式与清空历史会同步清理会话。', en: 'A new sessionPersistence module stores history, mode and input value in sessionStorage so leaving and returning restores the console exactly. A navigate action sets a one-shot marker that is consumed on return with a context-restored notice, while a normal visit stays silent. Switching mode or clearing history clears the stored session.' },
+        changedAt: '2026-12-04',
+      },
+      {
+        route: '/ag-ui',
+        title: { 'zh-CN': '文档区新增「体验升级」页签', en: 'New upgrade tab in the docs area' },
+        desc: { 'zh-CN': 'AG-UI 文档页签组末尾追加「体验升级」，用与 A2UI 共用的 UpgradeTab 讲清六项聊天能力的真实动机与本仓库落点；页签排在操作型文档之后，不打断原有协议阅读顺序。', en: 'The AG-UI docs tab group gains an upgrade tab at the end. A shared UpgradeTab explains why each of the six chat capabilities exists and where it lands in this repository, placed after the operational docs so the protocol reading order stays intact.' },
+        changedAt: '2026-12-04',
+      },
+      {
+        route: '/a2ui',
+        title: { 'zh-CN': '文档区新增「体验升级」页签', en: 'New upgrade tab in the docs area' },
+        desc: { 'zh-CN': 'A2UI 文档页签组同步追加「体验升级」，与 AG-UI 共用同一份内容组件，避免两页介绍走样；前三项（三池轮换 / Markdown 稳定映射 / 滚动吸底）已直接接入案例对话面板。', en: 'The A2UI docs tab group adds the same upgrade tab, sharing one content component with AG-UI so the two pages cannot drift. The first three capabilities (pool rotation, stable Markdown mapping and sticky scrolling) are already wired into the case chat panel.' },
+        changedAt: '2026-12-04',
+      },
+      {
+        route: '/galaxy-demo',
+        title: { 'zh-CN': '展厅分类计数改为模块级查表', en: 'Gallery category counts become a module lookup' },
+        desc: { 'zh-CN': '11 个分类的展品数从「每次渲染都 filter 一遍展品表」改为模块级 CATEGORY_COUNTS 查表，筛选与搜索输入时不再重复扫描 12 份展品数据。', en: 'Category exhibit counts move from filtering the exhibit list on every render to a module-level CATEGORY_COUNTS lookup, so typing in search or switching categories no longer rescans all twelve exhibits.' },
+        changedAt: '2026-12-04',
+      },
+      {
+        route: '__infra__',
+        title: { 'zh-CN': '侧栏手风琴改为只收顶层分组', en: 'Accordion now collapses top-level groups only' },
+        desc: { 'zh-CN': 'antd onOpenChange 全量回传展开 key，旧实现取末位会把嵌套子分组的父级一并收掉，导致内层菜单展不开、深层条目定位失败。新 accordionKeys 只保留一个顶层分组，嵌套 key 原样保留；nav-locate 单测同步更新钉桩。', en: 'antd returns every open key, and the old last-key approach also collapsed nested submenu parents, so inner menus could not open and deep entries failed to locate. The new accordionKeys keeps one top-level group while preserving nested keys, with nav-locate tests updated to pin the behavior.' },
+        changedAt: '2026-12-04',
+      },
+      {
+        route: '__infra__',
+        title: { 'zh-CN': 'Vue 存量工作台数据来源弹窗可关闭', en: 'Vue legacy source dialog can now close' },
+        desc: { 'zh-CN': 'Element Plus 一旦提供 beforeClose 就完全接管关闭动作：原先确认分支未调 done()，点「关闭」永远关不掉。补 done() 并区分 confirm / cancel；同时把 eager glob 提到模块顶层、前 30 行预览只切一次，避免每次点击重建包含全部文件内容的字面量对象。', en: 'Once Element Plus receives beforeClose it fully owns closing: the confirm branch never called done(), so the close button did nothing. The fix calls done() and separates confirm from cancel. The eager glob also moves to module scope and the first-30-line preview is sliced once, so each click no longer rebuilds an object holding every file.' },
+        changedAt: '2026-12-04',
+      },
+      {
+        route: '/ai-guide',
+        title: { 'zh-CN': '聊天能力移植说明接入文档中心', en: 'Chat capability port guide joins the docs hub' },
+        desc: { 'zh-CN': 'docs/CHATBOT-FEATURES-REUSE.md 接入 /ai-guide 通用文档组，逐项说明 8 项移植能力、AG-UI / A2UI 适配评估与验证基线；ChatBot 演示页与 Agent 控制台均给出直达链接，功能文档不再只存在仓库目录里。', en: 'docs/CHATBOT-FEATURES-REUSE.md joins the general group of /ai-guide, covering all eight ported capabilities, the AG-UI and A2UI reuse assessment and the verification baseline. Both the ChatBot demo and the Agent console link straight to it, so the feature docs no longer live only in the repository folder.' },
+        changedAt: '2026-12-04',
+      },
+    ],
+  },
+  {
+    id: 'r20',
+    short: '12/10',
+    label: '2026-12-10',
+    date: '2026-12-10',
+    color: '#096dd9',
+    title: { 'zh-CN': 'AI 工作台与文档整合 · 全项目脱敏与防抓取 · 全站导航展开', en: 'AI Workspace & Docs Consolidation, Project Sanitization & Crawler Guard, Site-wide Nav Expansion' },
+    commit: '本地待提交',
+    changes: [
+      {
+        route: '/ai-workspace',
+        title: { 'zh-CN': 'AI 工作台接入四类真后端能力', en: 'AI workspace wires four real backend capabilities' },
+        desc: { 'zh-CN': '新增 /ai-workspace，知识库、问数、工作流、运行记录分别对接真实接口（含问数参数 question）；client 层封装请求、hooks 层管状态、views 层纯渲染，页面零业务数字。', en: 'Added /ai-workspace with knowledge base, data query, workflow and runtime records wired to real endpoints (including the question parameter). The client layer wraps requests, hooks own state, views only render, and the page holds no business numbers.' },
+        changedAt: '2026-12-09',
+      },
+      {
+        route: '/ai-workspace',
+        title: { 'zh-CN': '工作台菜单归位与版本筛选兜底', en: 'Workspace menu placement and release filter fallback' },
+        desc: { 'zh-CN': '工作台收进「AI Agent 实验场」，紧跟 AG-UI 案例共用 ask 问句闭环；ROUTE_RELEASES 漏登记会被版本筛选抹掉菜单，本批次已正式登记路由，UNDATED_ROUTES 兜底清空。', en: 'The workspace now sits in the AI Agent Lab group next to the AG-UI cases and shares the ask handoff. Missing entries in ROUTE_RELEASES used to erase the menu under release filtering; the route is now formally registered and the UNDATED_ROUTES fallback is empty.' },
+        changedAt: '2026-12-09',
+      },
+      {
+        route: '/ai-workspace',
+        title: { 'zh-CN': 'Canary token 溯源卡片', en: 'Canary token provenance card' },
+        desc: { 'zh-CN': '新增 src/lib/crawlerGuard/canary.js 固定唯一标识，工作台底部可复制并精确搜索外泄痕迹；token 故意公开，只用于事后确认内容是否被抓走，不阻断抓取。', en: 'Added a fixed unique marker in src/lib/crawlerGuard/canary.js with a copyable workspace card and an exact search for leaks. The token is intentionally public: it confirms after the fact whether content was scraped and never blocks crawlers.' },
+        changedAt: '2026-12-09',
+      },
+      {
+        route: '/ai-guide',
+        title: { 'zh-CN': '工作台与防抓取手册入库', en: 'Workspace and crawler-guard manuals join the docs hub' },
+        desc: { 'zh-CN': 'docs/AI-WORKSPACE.md 与 docs/PROJECT-CRAWLER-GUARD.md 注册进 AGENT_DOCS，侧边栏协议文档、工作台页头和 SESSION-CASE 三处互链，文档计数守卫同步到 20。', en: 'docs/AI-WORKSPACE.md and docs/PROJECT-CRAWLER-GUARD.md are registered in AGENT_DOCS with cross-links from the sidebar docs menu, the workspace header and SESSION-CASE; the docs count guard moves to 20.' },
+        changedAt: '2026-12-09',
+      },
+      {
+        route: '/ai-guide',
+        title: { 'zh-CN': '散落文档整合为 53 份中心', en: 'Scattered documents consolidated into a 53-item hub' },
+        desc: { 'zh-CN': '新增「项目文档」分组，收拢 33 份 README、设计说明与测试报告，连同 docs/ 原有 20 份共 53 份；加载 glob 扩到 8 个路径模式，仍按需加载不进首屏包。', en: 'A new project docs group collects 33 READMEs, design notes and test reports, bringing the hub to 53 local documents together with the original 20. The loading glob covers eight path patterns and stays lazy so no body text enters the first-screen bundle.' },
+        changedAt: '2026-12-10',
+      },
+      {
+        route: '/chatbot',
+        title: { 'zh-CN': '语音中英文与历史收藏', en: 'Bilingual voice input and history favorites' },
+        desc: { 'zh-CN': '语音输入支持 zh-CN / en-US 识别并回灌 AG-UI / A2UI；历史支持收藏单个会话、链接可点击、纯新对话不入库，纪要兼容 question 字段且空态可打开。', en: 'Voice input recognizes zh-CN and en-US and feeds both AG-UI and A2UI. History supports favoriting individual sessions, clickable links and excludes untouched conversations; digests accept the question field and open even when empty.' },
+        changedAt: '2026-12-09',
+      },
+      {
+        route: '/chatbot',
+        title: { 'zh-CN': '工具结果卡片与生产案例画廊', en: 'Tool result cards and production case gallery' },
+        desc: { 'zh-CN': '接真后端 59 个工具，结果按成功 / 空 / 超长分别渲染，图片 base64 自动转 data URL；补快捷工具面板与真实可跑的生产案例，不造示例数据。', en: 'All 59 real backend tools are connected with separate rendering for success, empty and oversized results, and image base64 is converted to data URLs. A quick tools panel and genuinely runnable production cases were added without inventing sample data.' },
+        changedAt: '2026-12-09',
+      },
+      {
+        route: '/chatbot',
+        title: { 'zh-CN': '消息操作、停止生成与会话管理', en: 'Message actions, stop generation and session management' },
+        desc: { 'zh-CN': '消息级重试 / 复制 / 反馈、停止生成（1.3s 中断）、重问与再生成，会话置顶 / 导出，场景预设与命令面板（Ctrl/Cmd+Shift+K），形成对外产品的完整交互闭环。', en: 'Message-level retry, copy and feedback, stop generation with a 1.3s interrupt, re-ask and regenerate, pinned and exported sessions, scenario presets and a command palette (Ctrl/Cmd+Shift+K) complete the product interaction loop.' },
+        changedAt: '2026-12-09',
+      },
+      {
+        route: '__infra__',
+        title: { 'zh-CN': '全项目脱敏与可重跑脚本', en: 'Project-wide sanitization and a repeatable script' },
+        desc: { 'zh-CN': '个人身份、本机路径与 hc-apm 缩写统一换成中性占位，保留 hc-apm-* 项目 id 与工程源根路径；新增 scripts/desensitize-project.mjs（幂等、带 dry-run）与三例展示层零残留守卫。', en: 'Personal identities, local paths and the hc-apm abbreviation are replaced with neutral placeholders while project ids and engineering source roots stay intact. Added an idempotent scripts/desensitize-project.mjs with dry-run and three guards for zero display-layer residue.' },
+        changedAt: '2026-12-10',
+      },
+      {
+        route: '__infra__',
+        title: { 'zh-CN': '爬虫声明与 AI 工具忽略配置', en: 'Crawler directives and AI tool ignore files' },
+        desc: { 'zh-CN': '新增 robots.txt 显式拒绝主流 AI 爬虫、Vite 插件注入 X-Robots-Tag 与 meta robots，并补 .cursorignore / .claudeignore / .windsurferignore；右键拦截按要求全撤，点击行为回归原样。', en: 'Added a robots.txt disallowing major AI crawlers, a Vite plugin emitting X-Robots-Tag and meta robots, and three AI tool ignore files. Context-menu blocking was fully removed as requested, restoring all click behavior.' },
+        changedAt: '2026-12-10',
+      },
+      {
+        route: '__infra__',
+        title: { 'zh-CN': '全站 tabbar 一键展开', en: 'One-click expansion for site-wide tabbars' },
+        desc: { 'zh-CN': 'React PageNav 与 Vue legacy-page-nav 同时加展开入口，覆盖文档中心、legacy 工作台、47 个存量详情页与模板页；横滑、滚轮转 scrollLeft、选中滚进视野的契约一行未动。', en: 'React PageNav and the Vue legacy page nav both gain an expansion entry covering the docs hub, legacy workbench, 47 detail pages and template pages. Horizontal drag, wheel-to-scrollLeft and active-into-view contracts are untouched.' },
+        changedAt: '2026-12-10',
+      },
+      {
+        route: '__infra__',
+        title: { 'zh-CN': '展开面板 portal 修复层叠遮挡', en: 'Portal-based panel fixes stacking overlap' },
+        desc: { 'zh-CN': '面板原来留在 Reveal / page-transition 建出的层叠上下文里，被后续正文盖住；改为 portal/teleport 到 body 用 fixed 定位，坐标与 --pg-accent 实时同步，滚动用 document capture 跟随。', en: 'The panel used to stay inside stacking contexts created by Reveal and page-transition so later content covered it. It now portals or teleports to body with fixed positioning, live coordinates and accent color, following scroll via document capture.' },
+        changedAt: '2026-12-10',
+      },
+    ],
+  },
 ]
+
+/* ================================================================ 批次色板筛选 */
+/**
+ * 两色 RGB 欧氏距离，近似感知差异：
+ * #1890ff vs #0958d9（同为蓝）≈ 69 —— 肉眼难分；≥ 100 视为明显区分。
+ */
+const colorDistance = (a, b) => {
+  const pa = parseInt(a.slice(1), 16)
+  const pb = parseInt(b.slice(1), 16)
+  const dr = ((pa >> 16) & 255) - ((pb >> 16) & 255)
+  const dg = ((pa >> 8) & 255) - ((pb >> 8) & 255)
+  const db = (pa & 255) - (pb & 255)
+  return Math.sqrt(dr * dr + dg * dg + db * db)
+}
+
+/** 时间轴上下相邻两批视为「明显区分」的最小 RGB 距离 */
+const MIN_ADJACENT_DISTANCE = 100
+
+/** 备选色池：色相环取样、深浅交错，撞色 / 重复时按序取第一个满足条件的替补 */
+const COLOR_SPARES = [
+  '#d46b08', '#237804', '#531dab', '#096dd9', '#a8071a', '#08979c', '#c41d7f', '#ad6800',
+]
+
+/**
+ * 批次色板重复性筛选 + 相邻区分度保证（入参数组顺序 = 时间轴上下顺序）：
+ * ① 重复性筛选：同一色值全序列只允许出现一次，重复者从备选池替补；
+ * ② 相邻区分：与上一批色的 RGB 距离 < MIN_ADJACENT_DISTANCE 视为撞色，
+ *    从备选池挑第一个「未使用且与上一色距离达标」的替补；池里没有就保留原色放行。
+ * 不修改入参，返回新数组（color 字段可能被替换）。
+ * @param {Array<{color: string}>} list 原始批次列表
+ * @returns {Array} 色板筛选后的批次列表
+ */
+function withDistinctColors(list) {
+  const used = new Set()
+  let prev = null
+  return list.map((r) => {
+    let { color } = r
+    if (used.has(color) || (prev && colorDistance(color, prev) < MIN_ADJACENT_DISTANCE)) {
+      const spare = COLOR_SPARES.find(
+        (c) => !used.has(c) && (!prev || colorDistance(c, prev) >= MIN_ADJACENT_DISTANCE),
+      )
+      if (spare) color = spare
+    }
+    used.add(color)
+    prev = color
+    return { ...r, color }
+  })
+}
+
+/** 对外暴露的批次列表：色板经筛选，保证无重复、上下相邻明显区分 */
+export const RELEASES = withDistinctColors(RAW_RELEASES)
 
 /** 「新功能」标红窗口：最近 N 天内有改动的批次/路由按「新」红标展示（PeriodTag / NewMark / 时间轴抽屉共用） */
 export const FRESH_DAYS = 7
@@ -450,6 +670,15 @@ export const isFreshRelease = (id) => FRESH_RELEASE_IDS.includes(id)
 // 按批次 id 取 release，找不到返回 null
 export const getRelease = (id) => RELEASES.find((r) => r.id === id) || null
 
+/**
+ * 尚未排进时间轴批次的新路由：显式挂到最新批次。
+ * ROUTE_RELEASES 完全由 changes[].route 派生，漏登记的路由会被 filterByRelease
+ * 从侧边栏抹掉（表现为「菜单里没有」，但路由其实在）。新增页面还没来得及写进
+ * changelog 时，先加到这里，等正式进批次后再从数组里移除。
+ */
+const UNDATED_ROUTES = []
+const NEWEST_RELEASE_ID = RELEASES[RELEASES.length - 1].id
+
 /** 路由 → 最近一次改动所属 release（用于侧边栏下标 icon，取最新批次） */
 export const ROUTE_LATEST = (() => {
   const map = {}
@@ -458,6 +687,7 @@ export const ROUTE_LATEST = (() => {
       if (typeof c.route === 'string' && c.route.startsWith('/')) map[c.route] = r.id
     }
   }
+  for (const route of UNDATED_ROUTES) map[route] = NEWEST_RELEASE_ID
   return map
 })()
 
@@ -470,6 +700,9 @@ export const ROUTE_RELEASES = (() => {
         (map[c.route] ||= []).push(r.id)
       }
     }
+  }
+  for (const route of UNDATED_ROUTES) {
+    if (!map[route]) map[route] = [NEWEST_RELEASE_ID]
   }
   return map
 })()

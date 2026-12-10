@@ -16,6 +16,9 @@
  */
 import { TAU, clamp, rand } from '../../utils/math'
 import { makeStepper } from '../../utils/canvas'
+import { random, applySeed } from '../../utils/random'
+
+let demoSeed = 872
 
 const idealGas = {
   id: 'ideal-gas',
@@ -24,6 +27,7 @@ const idealGas = {
   desc: '一盒分子各飞各的，撞墙反弹、互相弹性碰撞。单个分子完全不可预测，但速率的分布会自己收敛到麦克斯韦-玻尔兹曼分布那条曲线 —— 这就是「温度」的微观含义：它就是分布宽度的量度。右侧那根可拖动的活塞压缩体积时，分子撞得更频繁、平均动能上升，温度自己就升高了。',
   bg: '#03050d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'count', label: '分子数', min: 40, max: 420, step: 20, value: 180 },
     { key: 'temp', label: '温度', min: 0.2, max: 3, step: 0.1, value: 1 },
     { key: 'piston', label: '活塞位置', min: 0.35, max: 0.98, step: 0.01, value: 0.98 },
@@ -38,6 +42,7 @@ const idealGas = {
    * @returns {{ resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function }} 演示契约对象
    */
   create(ctx) {
+    applySeed(demoSeed)
     const MAXP = 420
     const BINS = 26
     let w = 800
@@ -69,7 +74,7 @@ const idealGas = {
       for (let i = 0; i < MAXP; i += 1) {
         px[i] = rand(boxL(), boxR())
         py[i] = rand(boxT(), boxB())
-        const a = Math.random() * TAU
+        const a = random() * TAU
         const sp = base * rand(0.4, 1.7)
         vx[i] = Math.cos(a) * sp
         vy[i] = Math.sin(a) * sp
@@ -187,6 +192,7 @@ const idealGas = {
       },
       // 接收外部参数：分子数 / 温度 / 活塞位置
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'count') count = Math.min(MAXP, v)
         if (key === 'temp') { temp = v; reset() }
         if (key === 'piston') piston = v

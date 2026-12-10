@@ -1,7 +1,7 @@
 /**
  * 创意 demo 合集测试（纯 node，无需浏览器）
  *
- * demos.js 是零依赖的纯 canvas 模块 —— 所以可以用一个假 2D context 直接把全部 82 个 demo
+ * demos.js 是零依赖的纯 canvas 模块 —— 所以可以用一个假 2D context 直接把全部 88 个 demo
  * 真的跑起来几十帧，抓「一跑就抛」这类只有运行时才暴露的问题。
  * 这类断言的价值在于：这些 demo 全是逐帧数值循环，写错一个下标在 tsc / lint 阶段完全看不出来。
  */
@@ -120,8 +120,8 @@ function exercise(demo) {
 }
 
 const CASES = [
-  ['demo 数量恰为 82 个且 id 唯一', () => {
-    eq(DEMOS.length, 82, `demo 数量应为 82，实际 ${DEMOS.length} 个`)
+  ['demo 数量恰为 88 个且 id 唯一', () => {
+    eq(DEMOS.length, 88, `demo 数量应为 88，实际 ${DEMOS.length} 个`)
     const ids = DEMOS.map((d) => d.id)
     eq(new Set(ids).size, ids.length, 'demo id 有重复')
   }],
@@ -208,8 +208,8 @@ CASES.push(['同一 demo 可创建互相独立的多个实例', () => {
   b.destroy()
 }])
 
-CASES.push(['demo 列表长度与「82 个创意 demo」的要求一致', () => {
-  eq(DEMOS.length, 82, `当前只有 ${DEMOS.length} 个`)
+CASES.push(['demo 列表长度与「88 个创意 demo」的要求一致', () => {
+  eq(DEMOS.length, 88, `当前只有 ${DEMOS.length} 个`)
   length(DEMOS.filter((d) => d.params.length > 0), DEMOS.length, '有 demo 完全没有可调参数')
 }])
 

@@ -1,8 +1,8 @@
 # vite-react-demo 全功能说明
 
-> 本文档是项目**全部功能的权威索引**，覆盖 9 大分组（含阵法 / 智学馆）、可复用模块、四块数据看板、微前端、独立 npm 包、i18n、动效系统与五层验证体系。各模块的深入文档见对应目录下的 `README.md`（本文末尾有清单）。
+> 本文档是项目**全部功能的权威索引**，覆盖 <mark>15 大导航分组（96 条路由</mark>，含阵法 / 智学馆 / AI Agent 实验场 / Agent 框架）、可复用模块、四块数据看板、微前端、独立 npm 包、i18n、动效系统与五层验证体系。各模块的深入文档见对应目录下的 `README.md`（本文末尾有清单）。
 >
-> 更新基准：changelog r12（2026-11-03）；11/04 工作更新——阵法档案卡 + 配置规范化（zhenList 单一真源）+ 总览页单一数据源 + 清理构建缓存；11/05 洪荒战场升级为「双空间拖拽」（同空间融合 / 跨空间对比）+ 法宝适配三档（共鸣×1.5 / 适配×1 / 不合×0.4）+ 合阵战力保证 ≥ 最强单体；11/05（二）压阵之物扩充至 39 件并按先天至宝 / 极品·上品·中品·下品先天灵宝 / 先天灵根 / 先天生灵分级 + 全量标注战力数值 + 对比区透明展示「自身战力 → 推演加权」，并补入可成阵灵宝（定海神珠 / 葫芦藤 / 芭蕉扇等）；11/05（三）阵法增至 21 座（新增洪荒名阵十座，战场专用）、压阵之物增至 70 件、合成契十式（含开天三宝＋十二都天大阵合成盘古斧）、互斥共融按传统洪荒规则判定、每件素材全局只用一次（跨空间为移动）、素材库改为上方全宽可收起；11/05（四）压阵之物增至 88 件、合成契 22 式、本源归元三系（盘古 / 青莲 / 开天一源）——十二品造化青莲一分为三成三清证道三宝（太乙拂尘 / 三宝玉如意 / 青萍剑）、弑神枪为青莲花径、混沌青莲须四莲（花）＋五方旗（叶）方成、开天诸宝本出一源开天后碎裂化生无数灵宝故跨阵营不作互斥，新增 `zhen-war.test.mjs` 钉住归元阶梯与豁免边界；11/05（五）全体系配置审计与页面逻辑优化——**功德量天尺 / 天地玄黄玲珑宝塔正名为「后天功德至宝」**（原量天尺误列上品灵宝·战 11）、中央戊己杏黄旗定为五旗之首；21 阵补齐五行与阵营（六座数术阵原缺 `element` 致生克失效）、「全」五行改为与任一单五行相合；补「开天定衡量」功德双器契、开天一源扩至 29 件、合成契 24 式 / 预设 18 局；素材库类目下沉降到数据层 `MATERIAL_GROUPS`（11 组，修好「海外仙岛配齐却在页面上看不到」）、新增搜索与「可成阵 / 参与合成契」角标、双空间状态合并为单一原子 state、合成契净修正改为整笔计入最终实体（不再按阵数摊薄）。单测 601/601；11/06（三）引入 `realm.js` 境界位阶真源与位阶压制（天道 ＞ 十二都天＋完整盘古斧 ＞ 都天阵基 ＞ 周天星斗 ＞ 其余），并**移除「先天生灵」整个类目**：素材库收敛为 **68 件 / 10 组**（只收法宝 / 灵根 / 洞天），删「道祖」档、25 件生灵素材及其在合成契 / 18 局预设 / 归元体系 / 共融规则中的引用，单测钉住「不含生灵」。
+> 更新基准：changelog r19（2026-12-04）；12/04 聊天体验升级移植（推荐问三池 / 思考步骤标记 / Markdown 稳定映射 / 滚动高度补偿 / 点踩原因 / Agent 上下文恢复）+ 功能文档接入 /ai-guide 与各页面模块；11/04 工作更新——阵法档案卡 + 配置规范化（zhenList 单一真源）+ 总览页单一数据源 + 清理构建缓存；11/05 洪荒战场升级为「双空间拖拽」（同空间融合 / 跨空间对比）+ 法宝适配三档（共鸣×1.5 / 适配×1 / 不合×0.4）+ 合阵战力保证 ≥ 最强单体；11/05（二）压阵之物扩充至 39 件并按先天至宝 / 极品·上品·中品·下品先天灵宝 / 先天灵根 / 先天生灵分级 + 全量标注战力数值 + 对比区透明展示「自身战力 → 推演加权」，并补入可成阵灵宝（定海神珠 / 葫芦藤 / 芭蕉扇等）；11/05（三）阵法增至 21 座（新增洪荒名阵十座，战场专用）、压阵之物增至 70 件、合成契十式（含开天三宝＋十二都天大阵合成盘古斧）、互斥共融按传统洪荒规则判定、每件素材全局只用一次（跨空间为移动）、素材库改为上方全宽可收起；11/05（四）压阵之物增至 88 件、合成契 22 式、本源归元三系（盘古 / 青莲 / 开天一源）——十二品造化青莲一分为三成三清证道三宝（太乙拂尘 / 三宝玉如意 / 青萍剑）、弑神枪为青莲花径、混沌青莲须四莲（花）＋五方旗（叶）方成、开天诸宝本出一源开天后碎裂化生无数灵宝故跨阵营不作互斥，新增 `zhen-war.test.mjs` 钉住归元阶梯与豁免边界；11/05（五）全体系配置审计与页面逻辑优化——**功德量天尺 / 天地玄黄玲珑宝塔正名为「后天功德至宝」**（原量天尺误列上品灵宝·战 11）、中央戊己杏黄旗定为五旗之首；21 阵补齐五行与阵营（六座数术阵原缺 `element` 致生克失效）、「全」五行改为与任一单五行相合；补「开天定衡量」功德双器契、开天一源扩至 29 件、合成契 24 式 / 预设 18 局；素材库类目下沉降到数据层 `MATERIAL_GROUPS`（11 组，修好「海外仙岛配齐却在页面上看不到」）、新增搜索与「可成阵 / 参与合成契」角标、双空间状态合并为单一原子 state、合成契净修正改为整笔计入最终实体（不再按阵数摊薄）。单测 601/601；11/06（三）引入 `realm.js` 境界位阶真源与位阶压制（天道 ＞ 十二都天＋完整盘古斧 ＞ 都天阵基 ＞ 周天星斗 ＞ 其余），并**移除「先天生灵」整个类目**：素材库收敛为 **68 件 / 10 组**（只收法宝 / 灵根 / 洞天），删「道祖」档、25 件生灵素材及其在合成契 / 18 局预设 / 归元体系 / 共融规则中的引用，单测钉住「不含生灵」。
 
 > 11/06（四）按现有模式补充整个洪荒系列阵法灵宝：新增 11 件压阵之物——轩辕剑 / 九州鼎 / 六道轮回盘 / 昊天塔（极品先天灵宝）、九龙神火罩 / 三尖两刃刀 / 九齿钉耙 / 降妖宝杖 / 紫金铃（上品先天灵宝）、菩提树（先天灵根）、昆仑山（先天洞天）；素材库扩至 **79 件 / 10 组**。新增洪荒名阵「混元河洛大阵」（`/zhen-heluo`，战场专用、无独立页，战力 76、位阶混元圣人），阵法扩至 **22 座**。全量单测 606/606 通过，构建通过。
 >
@@ -142,7 +142,7 @@
 
 | 路由 | 内容 |
 | --- | --- |
-| `/ai-guide` | AI 开发文档中心：12 份 docs（AI 开发指南 / 全功能说明 / 知识点手册 / 易错点档案 / 问题分诊手册 / AG-UI 与 A2UI 指南 / 案例手册 / 前后端分层说明 / 分层学习手册 / 处理逻辑与流程规则 / 会话全链路案例 / 协议 vs 传统形式对照）一站式阅读，`?raw` 直读为唯一真源，按二级标题自动分章 + 块级检索；顶部为吸顶玻璃导航条切换文档（`src/components/PageNav`） |
+| `/ai-guide` | AI 开发文档中心：<mark>18 份 docs</mark>（通用 AI 9 份：AI 开发指南 / 全功能说明 / 知识点手册 / 易错点档案 / 问题分诊手册 / A2UI 数据流 / 旧仓库知识库问答 / 聊天能力移植 / <mark>前端 AI 六范式对照</mark>；AG-UI 与 A2UI 9 份：指南 / 案例 / 分层 / 学习 / 流水线 / 会话案例 / 协议对照 / 文件地图 / 三张清单）一站式阅读，`?raw` 直读为唯一真源，按二级标题自动分章 + 块级检索；顶部为吸顶玻璃导航条切换文档（`src/components/PageNav`） |
 | `/agent-lab` | AI Agent 实验室：左侧注入 Agent 主题 mock 后端的 ChatBot，右侧 22 个知识点 / 6 大框架对比 / 5 套提示词模板 + 对比实验室十三组演示 |
 | `/react-hooks` | React 核心 API 教学：Context 综合案例 / 核心 API 逐讲 / 新特性三个 Tab，配 TodoMVC 演示 |
 | `/functions` | 函数图谱：全站函数定义与注释一览，四路检索 + 类型 / 目录筛选 + 虚拟滚动；轻量索引首屏加载，源码按目录分片懒加载 |
@@ -241,7 +241,11 @@
 - **思考态条 ThinkingStrip**（<span style="color:#e64545">r8 · 10/27 新增</span>，移植自 hc-apm-mobile）：回答收口后显示「已完成思考 · 用时 X 秒」，可展开结构化步骤流（每步带耗时）；纯 UI、走 `--c-*` 主题变量、尊重 `prefers-reduced-motion`。计时由 `useMessage.js` 的 `startedAt/finishedAt/elapsedMs/steps` 驱动。
 - **四类富卡片**：列表 / 数据表 / 任务表 / 折线图，按 `contentType` 自动分发；表格可切图表、导出 CSV。
 - **输入体验**：<span style="color:#e64545">4 行高度上限（r8 收紧）</span>、IME 合成守卫（中文输入回车不误发）。
-- **推荐问题**：<span style="color:#e64545">带序号的裸行分隔列表（r8 改版）</span>（窄屏不溢出，整行可点）。
+- **推荐问题**：<span style="color:#e64545">带序号的裸行分隔列表（r8 改版）</span>（窄屏不溢出，整行可点）；<span style="color:#e64545">12/04 新增「三池轮换 + 换一批」</span>——`recommendPools` 按查数 / 操作 / 知识三类各取一条，三池独立轮换、按 id 去重，走完一轮才重开（`recommendPool.js`）；AG-UI / A2UI 案例页的 `ChatSuggestions rotate` 复用同一套抽签函数。
+- **流式渲染稳定性（12/04）**：`AnswerWidget` 的 Markdown 组件映射提到模块级并固定引用（img / table / a），流式打字时图片与表格子树只做 props 级更新，不再闪烁重挂；宽表补横向滚动容器。
+- **滚动体验（12/04）**：`useAutoScroll` 增加 ResizeObserver 高度差值补偿——移动端软键盘弹出 / 收起时按高度差平移 `scrollTop`，内容锚点不跳；两个案例对话面板也改用该 hook。
+- **思考步骤状态（12/04）**：`ThinkingStrip` 步骤支持 `state: done / fail / run`，完成行尾 ✓、失败 ✗、进行中 …，全部落定且无失败时折叠头也加 ✓；缺省视为完成。
+- **反馈原因（12/04）**：点踩后展开「内容不准确 / 没解决我的问题 / 回答不完整 / 其它」选项条，所选 key 作为 `comments` 随赞踩上报。
 - **历史会话**：分页 / 回读 / 删除 / 清空；赞踩、复制、重新生成、停止生成。
 - **可注入后端**：`createHttpApi`（真实接口）与 `createMockApi`（离线演示）同签名互换。
 - **性能**：Context 按变化频率拆分 + 全链路 `React.memo`，流式期间只重绘生成中的气泡。
@@ -256,7 +260,7 @@
 
 ### 3.4 AI Agent 控制台（`/agent` → `src/pages/Agent/`）与全局 Agent
 
-自然语言驱动页面 DOM 操作（NLP 规则 + DOM 执行层）；`src/components/GlobalAgent/` 提供全局浮动入口，`src/components/Assistants/` 是助手中心 Provider（任意页面 `useAssistants()` 唤起弹窗，含 `/assistant-demo` 演示）。
+自然语言驱动页面 DOM 操作（NLP 规则 + DOM 执行层）；`src/components/GlobalAgent/` 提供全局浮动入口，`src/components/Assistants/` 是助手中心 Provider（任意页面 `useAssistants()` 唤起弹窗，含 `/assistant-demo` 演示）。<span style="color:#e64545">12/04 新增会话延续（`lib/sessionPersistence.js`）</span>：sessionStorage 落盘执行历史 / 模式 / 输入内容，跳走再回来原样恢复；Agent 执行 `navigate` 动作时记一次跳页标记、回到本页即消费并提示「上下文已恢复」，用户自己进入不会误弹。
 
 ### 3.5 <span style="color:#e64545">AI Agent 实验室（`/agent-lab` → `src/pages/AgentLab/`，r8 · 10/27 新增）</span>
 
@@ -274,12 +278,16 @@
 
 把仓库 docs/ 归档文档变成**可分类检索的活页面**——文档是唯一真源，页面自动跟随，改文档不用改代码：
 
-- **<span style="color:#e64545">文档切换器（r10 新增）</span>**：顶部 `Segmented` 一键切换 6 份文档——🧭 AI 开发指南（`FRONTEND-AI-GUIDE.md`）/ 📘 全功能说明（`FEATURES.md`）/ 🏥 知识点手册（`AI-KNOWLEDGE-BASE.md`）/ 📋 易错点档案（`AI-PITFALLS.md`）/ 🚑 问题分诊手册（`AI-FAQ-TRIAGE.md`）/ <span style="color:#e64545">🔌 AG-UI 与 A2UI 指南（`AG-UI-A2UI-GUIDE.md`）</span>，KPI 与章节随文档联动，切换时自动清空搜索词
+- **文档切换器（r10 新增，r13–r19 持续扩容）**：顶部两级切换——一级 3 个分类（通用 AI / AG-UI 与 A2UI / 乐享知识库），二级按分类列文档；当前 <mark>**18 份本地归档文档**（`GENERAL_DOCS` 9 份 + `AGENT_DOCS` 9 份</mark>，另有乐享知识库外链组）：
+  - **通用 AI 9 份**：🧭 AI 开发指南（`FRONTEND-AI-GUIDE.md`）/ 📘 全功能说明（`FEATURES.md`）/ 🏥 知识点手册（`AI-KNOWLEDGE-BASE.md`）/ 📋 易错点档案（`AI-PITFALLS.md`）/ 🚑 问题分诊手册（`AI-FAQ-TRIAGE.md`）/ 🔄 A2UI 前端数据处理与渲染逻辑（`A2UI-FRONTEND-DATA-FLOW.md`）/ 🏥 hc-apm-mobile-old 知识库问答知识点（`KB-QA-KNOWLEDGE-FROM-OLD-REPO.md`）/ 💬 聊天能力移植说明与复用指南（`CHATBOT-FEATURES-REUSE.md`）/ <mark>🧩 前端 AI 六范式全景对照（`AI-FRONTEND-PATTERNS-FULL-COMPARE.md`）</mark>
+  - **AG-UI / A2UI 9 份**：📋 三张清单速查（`AGUI-A2UI-THREE-LISTS.md`）/ 🔌 AG-UI 与 A2UI 指南（`AG-UI-A2UI-GUIDE.md`）/ 案例（`AG-UI-A2UI-CASES.md`）/ 分层（`AG-UI-A2UI-LAYERS.md`）/ 学习（`AG-UI-A2UI-LEARNING.md`）/ 流水线（`A2UI-AGUI-PIPELINE.md`）/ 会话案例（`AG-UI-A2UI-SESSION-CASE.md`）/ 与存量对比（`AGUI-A2UI-VS-LEGACY-COMPARE.md`）/ 🗺️ 三页面文件地图（`AGUI-A2UI-AGENTLAB-FILE-MAP.md`）
+  - KPI 与章节随文档联动，切换时自动清空搜索词；侧栏「AI Agent 实验场」下的文档子菜单按 key 直达 `?doc=<key>`
 - **真源直读**：Vite `?raw` 导入归档 Markdown（`@root/docs/*.md?raw`），`react-markdown` + `remark-gfm` 渲染（GFM 表格、代码块、引用块全支持，样式走 `--c-*` 主题变量）
+- **<mark>更新高亮（12/04 新增）</mark>**：<mark>页面挂载 `rehype-raw`，文档里用 `<mark>…</mark>` 标注本次修改的具体句子 / 数值，渲染为浅琥珀底</mark>；改动直接写在文档真源里，不再另做一份变更报告
 - **自动分章**：`src/lib/markdownSections.js` 纯函数按二级标题切分 → 页签，章节标签多语（`aiGuide.sec*`，仅指南文档配多语键，其余回落原文标题），文档新增章节页面自动多一个页签
 - **块级检索**：搜索框命中才显示对应块，页签标题同步显示各章命中数；命中块保留上下文（标题行一并显示）
 - **归档联动**：页面标注当前文档归档路径 + 云端知识库副本入口；KPI 实时统计章节数 / 表格行 / 列表项
-- **配套**：`tests/unit/ai-guide.test.mjs`（9 项：文档结构、章节切分、块过滤、slug、KPI 统计、路由注册、10 语种键齐备 41 键、文档中心注册 12 份 docs + 两级分组）
+- **配套**：`tests/unit/ai-guide.test.mjs`（9 项：文档结构、章节切分、块过滤、slug、KPI 统计、路由注册、10 语种键齐备 41 键、<mark>文档中心注册 18 份 docs</mark> + 两级分组）
 
 ---
 
@@ -502,10 +510,10 @@ Context 四件套综合案例（带渲染计数徽标）+ 逐 API 讲解 + React
 
 | 路由 | 模块 | 能力 |
 | --- | --- | --- |
-| `/perf-lab` | `src/components/PerfLab/` | 虚拟滚动 / 实时帧率 / Web Worker / 重渲染优化四个可验证实验 |
-| `/error-boundary` | `src/components/ErrorBoundary/` | 渲染期兜底 + `useAsyncError` 承接异步错误 + resetKeys 自动复位 |
-| `/state-machine` | `src/components/StateMachine/` | 纯函数状态机 + 撤销栈（commit/undo/redo/jumpTo），工单流转演示 |
-| `/web-api` | `src/components/WebApi/` | 全屏/常亮/定位/通知/分享/网络探测，统一 `supported` 字段 |
+| `/perf-lab` | `src/components/PerfLab/` | 虚拟滚动 / 实时帧率 / Web Worker / 重渲染优化 / **时间切片**（12 万条同步 vs 分片，暴露「最长单次占用」）五个可验证实验 |
+| `/error-boundary` | `src/components/ErrorBoundary/` | 渲染期兜底 + `useAsyncError` 承接异步错误 + resetKeys 自动复位 + **懒加载模块初始化失败**（lazy 外层边界） |
+| `/state-machine` | `src/components/StateMachine/` | 纯函数状态机 + 撤销栈（commit/undo/redo/jumpTo），工单流转 + **下载任务**（暂停恢复 / 失败重试）两台机器 |
+| `/web-api` | `src/components/WebApi/` + `src/pages/WebApiDemo/components/` | 十四项浏览器原生实验（全屏/常亮/定位/通知/分享/震动/剪贴板/网络/可见性 + 在线状态/媒体查询/语音合成/跨标签页广播/本地存储），统一 `supported` 字段；**实验前自检**（能力 / 安全上下文 / 通知权限，pass·warn·fail）→ **点击选中**（控制台行与卡片标题双向高亮，自动滚进视野）→ **总开关 + 逐项开启关闭**（关闭时退出全屏、释放常亮锁、解绑监听、关闭广播通道）→ **统一日志**（40 条上限，结果回流）闭环；**左右分栏**：左栏操作卡按核心交互 / 输入反馈 / 环境感知 / 通信存储四组排布，右栏独立放能力介绍表与当前选中说明（窄屏自动改为上下排布）；含 **页面可见性 + deviceMemory / hardwareConcurrency** 降级依据 |
 
 ### 8.5 <span style="color:#e64545">存量项目集成（`/legacy` · `/legacy/:slug` · `/legacy/modules` · `/legacy/methods` · `/legacy/source/:slug`，11/30 新增）</span>
 
@@ -590,7 +598,7 @@ Context 四件套综合案例（带渲染计数徽标）+ 逐 API 讲解 + React
 | `/data-viz` | 力导向关系图 / 螺旋词云 / 热力矩阵（手写布局算法，零图表库） |
 | `/orbit` | 八大行星**真实轨道要素**：`scripts/orbit-data.py`（零依赖 stdlib）解 Kepler 方程产出数据，前端只做投影与插值；比例模式对照、瞬时速度、倾角可视化 |
 | `/stars` | 周天星辰：基于真实星表（`public/data/star-catalog.json`，`scripts/build-star-catalog.mjs` 重建）的独立页 |
-| `/playground` | **32 个算法 demo · 6 组**（场与流体/元胞自动机/天体力学/几何图案/粒子渲染/数值优化）。唯一真相 `src/creative/demos.js`（零框架 API），Vue/Angular 拷贝由 `npm run sync:demos` 同步，`sync:demos:check` 防漂移 |
+| `/playground` | **88 个算法 demo · 8 组**（场与流体/元胞自动机/天体力学/几何图案/粒子渲染/分形与数学/数值优化/信号与波形）。唯一真相 `src/creative/index.js`（零框架 API），Vue/Angular 拷贝由 `npm run sync:demos` 同步，`sync:demos:check` 防漂移。其中 57 个用随机源的 demo 已接入**种子化随机**：拖「随机种子」滑块换一组初始条件，「重开」可复现同一画面。在此基础上新增**作品台**（三端薄壳）：「随机构图」一键随机全部参数、「分享链接」把 demo id + 全部参数编进 `?pg=` query（打开即还原；刻意不用 hash，免得冲掉 Angular 的 hash 路由）、「导出 PNG」先垫背景色再导出、「收藏当前」把构图存进 localStorage 随时切回。共享逻辑 `src/creative/utils/studio.js` 同样由 `sync:demos` 镜像，守卫 `tests/unit/creative-studio.test.mjs` 12 条 |
 
 > ⛔ `src/creative/` 是独立同步单元：内部禁止 import 目录外模块与路径别名。
 
@@ -622,28 +630,30 @@ Context 四件套综合案例（带渲染计数徽标）+ 逐 API 讲解 + React
 
 ---
 
-## 10.5 数据可视化大屏展厅（大屏模式开关）
+## 10.5 数据可视化大屏展厅（独立子项目 screen-app）
 
-30 款大屏项目（展厅 / 编辑器 / 预览）源码全部归拢在 `src/bigscreen/`，与常规页面物理隔离：
+30 款大屏项目（展厅 / 编辑器 / 预览）已物理拆分为独立 Vite 应用，源码全部在 `screen-app/`：
 
 | 子目录 | 内容 | 路由 |
 | --- | --- | --- |
-| `gallery/` | 展厅列表 + 30 款 `ScreenNN` 组件 + 注册表 / 元数据 | `/data-viz-gallery`、`/data-viz-gallery/:id` |
-| `editor/` | 拖拽布局编辑器（组件库 / 画布 / 属性面板） | `/data-viz-editor` |
-| `preview/` | 只读预览（读编辑器保存的配置） | `/data-viz-preview` |
-| `config.js` | **大屏模式开关唯一真源** | — |
+| `screen-app/src/bigscreen/gallery/` | 展厅列表 + 30 款 `ScreenNN` 组件 + 注册表 / 元数据 | `/data-viz-gallery`、`/data-viz-gallery/:id` |
+| `screen-app/src/bigscreen/editor/` | 拖拽布局编辑器（组件库 / 画布 / 属性面板） | `/data-viz-editor` |
+| `screen-app/src/bigscreen/preview/` | 只读预览（读编辑器保存的配置） | `/data-viz-preview` |
+| `screen-app/vite.config.js` | 独立构建配置（端口 7103、`@` 别名、素材映射插件） | — |
 
-**默认不出现**：常规 `npm run dev` / `npm run build` 下，侧边栏无「数据大屏」分组、四条大屏路由未注册（手输 URL 跳 404）、空闲预热不下载大屏 chunk。开关常量在 `src/bigscreen/config.js`，App.jsx（路由 + 预热）与 Layout.jsx（菜单）都读它。
+**默认完全不存在于主站**：主站 `src/` 无 `bigscreen/` 目录，`App.jsx` 不注册大屏路由也不预热，`Layout.jsx` 无「数据大屏」菜单，`pageMeta.js` 无大屏元数据，SSR 冒烟无大屏目标。旧的 `VITE_ENABLE_SCREEN` 开关已移除——不再是「同一应用内开关切换」，而是「两个独立应用」。
 
-**两种打开方式**（等价，均设 `VITE_ENABLE_SCREEN=1`）：
+**单独启动**：
 
 ```bash
-npm run dev:screen     # 开发：带大屏
-npm run build:screen   # 构建：产物含大屏路由与菜单
-VITE_ENABLE_SCREEN=1 npm run dev   # 等价的环境变量写法
+npm run dev:screen     # 子项目独立 dev，端口 7103
+npm run build:screen   # 单独构建到 dist-screen/
+cd screen-app && npm run dev   # 等价：在子项目目录内直接启动
 ```
 
-⚠️ 实现约束：开关必须用 `import.meta.env.VITE_ENABLE_SCREEN` **直接属性访问**（Vite 仅静态替换直接访问；写成 `env[FLAG]` 动态索引会残留到产物、使 `build:screen` 失效）。纯 Node 单测下 `import.meta.env` 为 `undefined`，用 `typeof` 守卫回退为关闭。守卫见 `tests/unit/bigscreen.test.mjs`；SSR 冒烟里两条大屏页面路径也已指向新目录。
+子项目复用根 `node_modules`，无需单独安装依赖。`/data-viz-gallery/**` 的 78MB 原始素材仍留在主站 `public/`，开发期由 Vite 插件直出，构建后复制进 `dist-screen/data-viz-gallery/`——仓库里不重复保存二进制。
+
+⚠️ 实现约束：守卫 `tests/unit/bigscreen.test.mjs`（7 条）钉死主站零大屏引用、子项目骨架完整、不反向 import 主站源码、素材不复制、根脚本指向子项目；`gallery-completeness` / `gallery-refs` 的源码路径已同步改到 `screen-app/src/bigscreen/`。
 
 **画廊 ref 契约（12/01 全量整改）**：30 款大屏里有 15 款原先写 `const refs = { e1: useRef(null), … }`（对象字面量内调 hook + 渲染期读 ref），另有 Screen10 在 `.forEach()` 里调 `useRef`，共 24 文件 246 条 lint 错误阻塞 CI。统一改为 **`const refs = useRef({})` + JSX 回调 ref `ref={(el) => { refs.current.key = el }}` + effect 里读 DOM 元素**（实测这是唯一同时支持动态 key、又不触发 react-hooks v7 的写法）；`initChart` 相应改为直接接收 DOM 元素。静态 key 共 98 处、动态 key 4 处全部转换。
 
@@ -993,9 +1003,9 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 
 ---
 
-## 16. 功能版本时间轴（r1–r12）
+## 16. 功能版本时间轴（r1–r19）
 
-数据：`src/components/Changelog/releases.js`（**72 条变更，共 12 批次**；同一天的多批改动合并为一个批次，批次配色互不相同；近 7 天内的批次在侧边栏 / 时间轴 / 页面内容处统一**红标「新」**）。
+数据：`src/components/Changelog/releases.js`（**136 条变更，共 19 批次**；同一天的多批改动合并为一个批次，批次配色互不相同；近 7 天内的批次在侧边栏 / 时间轴 / 页面内容处统一**红标「新」**）。
 
 | 批次 | 日期 | 主题 | 条数 |
 | --- | --- | --- | --- |
@@ -1011,6 +1021,13 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 | <span style="color:#e64545">r10</span> | <span style="color:#e64545">10/30</span> | <span style="color:#e64545">AI 开发文档中心（/ai-guide 升级，5 份 docs 一站式）+ 三份新归档文档（知识点手册/易错点档案/问题分诊手册）+ 函数图谱页 /functions（2274 个函数可检索）+ 全项目函数注释补齐（2197 个函数 100% 覆盖，同日合并批）</span> | <span style="color:#e64545">4</span> |
 | <span style="color:#e64545">r11</span> | <span style="color:#e64545">10/31</span> | <span style="color:#e64545">函数图谱完整方法体（抽屉带真实行号源码块 + 复制，索引 2290 条零节选）+ 列表行直贴方法体 + 注释覆盖率 98.3%→100%（补 38 个裸函数）+ App.jsx 51 条懒加载注释改为具体内容</span> | <span style="color:#e64545">4</span> |
 | <span style="color:#e64545">r12</span> | <span style="color:#e64545">11/3</span> | <span style="color:#e64545">阵法系统重构：「洪荒三阵」改名「阵法」升为顶级分组 + 数术序列一元→九宫九阵 + 洪荒招牌二阵（周天星斗 / 十二都天独立成页）+ 通用阵盘引擎</span> | <span style="color:#e64545">13</span> |
+| r18 | 11/9 | 遮天三部曲独立谱系（按真实提交日补登记，排在 r12 与 r13 之间） | 1 |
+| r13 | 11/19 | AG-UI / A2UI 前后端分层 + AgentScope / HaenessAgent / ReActAgent 三框架接入 + AI 文档中心 | 15 |
+| r14 | 11/20 | Microsoft IQ 接入 + 30 屏大屏组件化 / 编辑器 / 全屏预览 | 7 |
+| r15 | 11/23 | AI 知识点体系丰满（结合内部培训幻灯片） | 5 |
+| r16 | 11/24 | 六页官网级详解（定义 / 原理 / 注释代码 / 使用规则 / 避坑） | 14 |
+| r17 | 12/3 | 存量整合 63 项目 · Vue 协议页 · 彩色图标 · Galaxy 专题 | 10 |
+| <span style="color:#e64545">r19</span> | <span style="color:#e64545">12/4</span> | <span style="color:#e64545">聊天体验升级移植（推荐问三池 / 思考步骤标记 / Markdown 稳定映射 / 滚动高度补偿 / 点踩原因 / Agent 上下文恢复）+ 体验升级文档接入 /chatbot、/agent、/ag-ui、/a2ui、/ai-guide + 侧栏手风琴与 Vue 存量弹窗缺陷修复</span> | <span style="color:#e64545">12</span> |
 
 ---
 
@@ -1023,8 +1040,19 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 | <span style="color:#e64545">[docs/AI-KNOWLEDGE-BASE.md](AI-KNOWLEDGE-BASE.md)</span> | <span style="color:#e64545">知识点手册·体检报告（项目统计 + 科室索引）</span> |
 | <span style="color:#e64545">[docs/AI-PITFALLS.md](AI-PITFALLS.md)</span> | <span style="color:#e64545">易错点档案（13 份病历 + 优化处方）</span> |
 | <span style="color:#e64545">[docs/AI-FAQ-TRIAGE.md](AI-FAQ-TRIAGE.md)</span> | <span style="color:#e64545">AI 开发问题分诊手册（14 条分诊 + 总检清单）</span> |
+| <mark>本次新增</mark> [docs/AG-UI-A2UI-GUIDE.md](AG-UI-A2UI-GUIDE.md) | AG-UI / A2UI 实战指南（协议、接入、配置、模块地图，15 章） |
+| <mark>本次新增</mark> [docs/AG-UI-A2UI-CASES.md](AG-UI-A2UI-CASES.md) | AG-UI / A2UI 案例手册（20 个真实工作场景 + 分类判据） |
+| <mark>本次新增</mark> [docs/AG-UI-A2UI-LAYERS.md](AG-UI-A2UI-LAYERS.md) | 前后端物理分层（frontend / backend / shared 边界与调用链） |
+| <mark>本次新增</mark> [docs/AG-UI-A2UI-LEARNING.md](AG-UI-A2UI-LEARNING.md) | 分层学习手册（前端 10 / 后端 8 / 契约 4 条注意点） |
+| <mark>本次新增</mark> [docs/A2UI-AGUI-PIPELINE.md](A2UI-AGUI-PIPELINE.md) | 处理逻辑与流程规则（R1–R6 / B1–B3 / A1–A9 / G1–G8） |
+| <mark>本次新增</mark> [docs/AG-UI-A2UI-SESSION-CASE.md](AG-UI-A2UI-SESSION-CASE.md) | 会话全链路案例（进页面 → 提问 → 刷新续接的真实报文） |
+| <mark>本次新增</mark> [docs/AGUI-A2UI-VS-LEGACY-COMPARE.md](AGUI-A2UI-VS-LEGACY-COMPARE.md) | 协议驱动 vs 存量 Agent 形态的实测对照 |
+| <mark>本次新增</mark> [docs/AGUI-A2UI-AGENTLAB-FILE-MAP.md](AGUI-A2UI-AGENTLAB-FILE-MAP.md) | 五个 AI 页面文件地图（查找用） |
+| <mark>本次新增</mark> [docs/AGUI-A2UI-THREE-LISTS.md](AGUI-A2UI-THREE-LISTS.md) | 三张清单速查（13 能力 / 26 事件 / 20 原语） |
+| <mark>本次新增</mark> [docs/AI-FRONTEND-PATTERNS-FULL-COMPARE.md](AI-FRONTEND-PATTERNS-FULL-COMPARE.md) | 前端 AI 六范式全景对照（Drill / BFF / RSC / Event Sourcing / CRDT / SDUI） |
 | [docs/A2UI-FRONTEND-DATA-FLOW.md](A2UI-FRONTEND-DATA-FLOW.md) | A2UI 前端数据处理与渲染逻辑（接口返回 → 前端存储 → 界面渲染全链路） |
 | [docs/KB-QA-KNOWLEDGE-FROM-OLD-REPO.md](KB-QA-KNOWLEDGE-FROM-OLD-REPO.md) | hc-apm-mobile-old 知识库问答知识点整理（32 条知识点 + 引用链路） |
+| <span style="color:#e64545">[docs/CHATBOT-FEATURES-REUSE.md](CHATBOT-FEATURES-REUSE.md)</span> | <span style="color:#e64545">聊天能力移植说明（8 项能力落点 / AG-UI·A2UI 适配评估 / 接入步骤 / 验证基线），已接入 /ai-guide</span> |
 | [src/components/ChatBot/README.md](../src/components/ChatBot/README.md) | 流式协议 / 卡片格式 / 全部 API |
 | [src/components/ChatBot/sharing/README.md](../src/components/ChatBot/sharing/README.md) | 分享协议 / 接口契约 / 迁移清单 |
 | [src/components/Kit/README.md](../src/components/Kit/README.md) | 选型台账 / 组件 API / 迁移基线 |
@@ -1033,4 +1061,4 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 | [micro-apps/vue-app/README.md](../micro-apps/vue-app/README.md) | Vue 子应用架构 |
 | [micro-apps/angular-app/README.md](../micro-apps/angular-app/README.md) | Angular 子应用架构 |
 | [design-system-workbench/DESIGN-SYSTEM.md](../design-system-workbench/DESIGN-SYSTEM.md) | 设计系统工作台说明 |
-| [README.md](../README.md) | 版本演进史（v1→v3.2）与三框架架构沿革 |
+| [README.md](../README.md) | 版本演进史（<mark>v1.0.0→v3.1.0</mark>）与三框架架构沿革 |

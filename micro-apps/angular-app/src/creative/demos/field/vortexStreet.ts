@@ -15,6 +15,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { TAU, clamp, rand } from '../../utils/math'
+import { random, applySeed } from '../../utils/random'
+
+let demoSeed = 1389
 
 const vortexStreet = {
   id: 'vortex-street',
@@ -23,6 +26,7 @@ const vortexStreet = {
   desc: '流体绕过圆柱时，尾流里会交替脱落一串方向相反的涡 —— 也就是旗帜为什么抖、电线为什么在风里唱歌。这里把每个涡当成一个点涡：别的涡都会在它那里诱导出速度 `v = Γ/(2πr)`，再把一堆示踪粒子放进这个速度场里，涡街就自己排成了两行。',
   bg: '#040713',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'shed', label: '脱落频率', min: 0.4, max: 6, step: 0.2, value: 2.2 },
     { key: 'gamma', label: '涡强度', min: 20, max: 260, step: 10, value: 120 },
     { key: 'flow', label: '来流速度', min: 6, max: 70, step: 2, value: 30 },
@@ -38,6 +42,7 @@ const vortexStreet = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     const MAXV = 64
     const MAXT = 900
     /* 涡心做了软化（r²+core²），否则 1/r 在圆心处会算出无限速度把粒子甩飞 */
@@ -200,12 +205,13 @@ const vortexStreet = {
         if (nV >= MAXV) return
         vx[nV] = x
         vy[nV] = y
-        vg[nV] = (Math.random() < 0.5 ? -1 : 1) * gamma
+        vg[nV] = (random() < 0.5 ? -1 : 1) * gamma
         vage[nV] = 0
         nV += 1
       },
       /** 更新运行参数：脱落频率、涡强度、来流速度、示踪粒子数 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'shed') shedRate = v
         if (key === 'gamma') gamma = v
         if (key === 'flow') flow = v

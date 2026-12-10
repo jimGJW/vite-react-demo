@@ -21,6 +21,7 @@ const { Title, Paragraph, Text } = Typography
 /* —— 渲染期抛错：ErrorBoundary 天生能抓的类型 —— */
 
 import { Bomb, AsyncThrower, NaiveThrower } from './components/errorBoundaryParts.jsx'
+import LazyCase from './components/LazyCase.jsx'
 
 /**
  * 演示主页：四个错误边界案例 + 捕获日志卡片。
@@ -154,6 +155,11 @@ onClick={() => throwError(e)}      // 事件`}</pre>
               </Button>
             </Space>
           </div>
+        </Card>
+
+        {/* ===== 案例 5：懒加载模块初始化失败 ===== */}
+        <Card size="small" className="ebd__card" title="案例 5：懒加载模块失败">
+          <LazyCase />
         </Card>
 
         {/* ===== 捕获记录 ===== */}

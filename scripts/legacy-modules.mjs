@@ -69,7 +69,7 @@ function routesOf(routes, dir) {
 
 async function main() {
   const { PROJECTS, MANIFEST } = await import(
-    `file://${path.join(ROOT, 'src/lib/legacy/index.js')}`
+    `file://${path.join(ROOT, 'src/lib/legacy/full.js')}`
   )
   const { extractSpec } = await import(
     `file://${path.join(ROOT, 'src/lib/legacy/spec.js')}`

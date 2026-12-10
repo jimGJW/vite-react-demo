@@ -14,6 +14,10 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 736
+
 const traffic = {
   id: 'traffic',
   title: '交通流与幽灵堵车',
@@ -21,6 +25,7 @@ const traffic = {
   desc: '环形路上每辆车只遵守四条规则：尽量加速、看到前车就减速、有概率随机慢一下、然后前进。没有任何「堵车」的规则，但只要密度超过某个值，一圈里就会自己冒出走走停停的波 —— 幽灵堵车就是这么来的。点「制造拥堵」能在车流里插一个急刹，看它怎么长成一整列堵车。',
   bg: '#04060e',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'density', label: '车辆密度', min: 0.08, max: 0.6, step: 0.02, value: 0.24 },
     { key: 'vmax', label: '最高车速', min: 1, max: 8, step: 1, value: 5 },
     { key: 'brake', label: '随机慢化', min: 0, max: 0.6, step: 0.02, value: 0.24 },
@@ -37,6 +42,7 @@ const traffic = {
    * @returns {object} 契约接口对象
    */
   create(ctx) {
+    applySeed(demoSeed)
     const MAXN = 340
     const MAXC = 900
     let w = 800
@@ -59,7 +65,7 @@ const traffic = {
       for (let k = 0; k < want; k += 1) {
         const p = Math.floor((k * ncells) / want)
         occ[p] = 0
-        vel[p] = (Math.random() * (vmax + 1)) | 0
+        vel[p] = (random() * (vmax + 1)) | 0
         nCars += 1
       }
       speedHistory = []
@@ -79,7 +85,7 @@ const traffic = {
         let gap = 1
         while (gap < ncells && occ[(i + gap) % ncells] !== 0) gap += 1
         v = Math.min(v, gap - 1)
-        if (v > 0 && Math.random() < brake) v -= 1
+        if (v > 0 && random() < brake) v -= 1
         vel[i] = v
         sum.v += v
       }
@@ -171,6 +177,7 @@ const traffic = {
       pointer() {},
       // 面板参数变更：改密度需要重新布车，改车速与慢化概率只需即时生效
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'density') { density = v; rebuild() }
         if (key === 'vmax') vmax = v
         if (key === 'brake') brake = v
@@ -180,7 +187,7 @@ const traffic = {
         if (key === 'reset') rebuild()
         if (key === 'jam') {
           /* 随机挑一段连续几辆车一起急刹到底 —— 一个局部扰动就够了 */
-          const start = (Math.random() * ncells) | 0
+          const start = (random() * ncells) | 0
           for (let k = 0; k < 12; k += 1) {
             const i = (start + k) % ncells
             if (occ[i] === 0) vel[i] = 0

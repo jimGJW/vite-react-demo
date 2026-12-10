@@ -139,6 +139,8 @@ export const A2UI_CATALOG = Object.freeze({
       { name: 'child', kind: 'text', zh: '子 Text 组件 id（官方写法）' },
       { name: 'action', kind: 'action', zh: '点击回传 { name, context }' },
       { name: 'variant', kind: 'enum', zh: 'primary / secondary / text' },
+      /* 终态锁定：提交 / 取消之后按钮应置灰，不能让用户重复点 */
+      { name: 'disabled', kind: 'bool', zh: '是否禁用（终态锁定）' },
     ],
   },
   TextField: {
@@ -148,6 +150,7 @@ export const A2UI_CATALOG = Object.freeze({
       { name: 'value', kind: 'binding', zh: '绑定到数据模型的路径' },
       { name: 'placeholder', kind: 'binding', zh: '占位文案' },
       { name: 'variant', kind: 'enum', zh: 'shortText / longText / number / obscured' },
+      { name: 'disabled', kind: 'bool', zh: '是否只读（终态锁定）' },
     ],
   },
   CheckBox: {
@@ -155,6 +158,7 @@ export const A2UI_CATALOG = Object.freeze({
     props: [
       { name: 'label', kind: 'binding', zh: '说明文案' },
       { name: 'value', kind: 'binding', zh: '绑定到布尔路径' },
+      { name: 'disabled', kind: 'bool', zh: '是否禁用（终态锁定）' },
     ],
   },
   Slider: {
@@ -165,6 +169,7 @@ export const A2UI_CATALOG = Object.freeze({
       { name: 'minValue', kind: 'number', zh: '最小值' },
       { name: 'maxValue', kind: 'number', zh: '最大值' },
       { name: 'steps', kind: 'number', zh: '步长' },
+      { name: 'disabled', kind: 'bool', zh: '是否禁用（终态锁定）' },
     ],
   },
   MultipleChoice: {
@@ -173,6 +178,7 @@ export const A2UI_CATALOG = Object.freeze({
       { name: 'label', kind: 'binding', zh: '说明文案' },
       { name: 'options', kind: 'list', zh: '选项 [{ label, value }]' },
       { name: 'selections', kind: 'binding', zh: '绑定到选中值路径（字符串或数组）' },
+      { name: 'disabled', kind: 'bool', zh: '是否禁用（终态锁定）' },
     ],
   },
   DateTimeInput: {
@@ -180,6 +186,7 @@ export const A2UI_CATALOG = Object.freeze({
     props: [
       { name: 'label', kind: 'binding', zh: '字段名' },
       { name: 'value', kind: 'binding', zh: '绑定到 YYYY-MM-DD 路径' },
+      { name: 'disabled', kind: 'bool', zh: '是否禁用（终态锁定）' },
     ],
   },
 })

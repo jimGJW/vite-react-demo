@@ -16,6 +16,14 @@ import { useI18n } from '@i18n/index.js'
 import { AGENT_PROTOCOL, executeActions, normalizeVoiceText, parseToActions } from './lib/nlp.js'
 import { createDirectBridge } from './lib/directBridge.js'
 import { createIframeBridge } from './lib/iframeBridge.js'
+import {
+  clearAgentSession,
+  consumeAgentNavigated,
+  hasNavigateAction,
+  loadAgentSession,
+  markAgentNavigated,
+  saveAgentSession,
+} from './lib/sessionPersistence.js'
 import AgentHeader from './components/AgentHeader.jsx'
 import AgentStatsBar from './components/AgentStatsBar.jsx'
 import AgentHistory from './components/AgentHistory.jsx'
@@ -50,18 +58,30 @@ const UniversalPageAgent = ({
     onPendingTaskConsumed,
 }) => {
     const { t } = useI18n()
-    const [inputValue, setInputValue] = useState('')
+    // 重挂上下文恢复（移植自 hc-apm-mobile-old）：路由跳走再回来时恢复历史/模式/输入。
+    // 只在首次挂载读一次 sessionStorage（惰性 useState 初始化），后续渲染不碰外部存储。
+    // 命中「Agent 跳页标记」时额外提示一次，其余情况静默恢复。
+    const [savedSession] = useState(() => loadAgentSession())
+    const [returnedFromJump] = useState(() => consumeAgentNavigated())
+    const [inputValue, setInputValue] = useState(savedSession?.inputValue ?? '')
     const [isLoading, setIsLoading] = useState(false)
-    const [history, setHistory] = useState([])
-    const [mode, setMode] = useState(externalMode || 'direct')
-    const [statusMsg, setStatusMsg] = useState(
-        (externalMode || 'direct') === 'direct'
+    const [history, setHistory] = useState(savedSession?.history ?? [])
+    const [mode, setMode] = useState(savedSession?.mode ?? externalMode ?? 'direct')
+    const [statusMsg, setStatusMsg] = useState(() => {
+        if (returnedFromJump) return t('agent.return.backFromJump')
+        if (savedSession?.history?.length) return t('agent.return.restored')
+        return (savedSession?.mode ?? externalMode ?? 'direct') === 'direct'
             ? t('agent.status.directMode')
-            : t('agent.status.iframeWaiting'),
-    )
+            : t('agent.status.iframeWaiting')
+    })
     const internalIframeRef = useRef(null)
     const agentIdRef = useRef(0)
     const pendingHandlersRef = useRef(new Map())
+
+    // 会话变化即落盘（sessionStorage 同一标签页跨路由存活，关标签即清）
+    useEffect(() => {
+        saveAgentSession({ history, mode, inputValue })
+    }, [history, mode, inputValue])
 
     const activeIframeRef = externalIframeRef || internalIframeRef
 
@@ -136,6 +156,9 @@ const UniversalPageAgent = ({
         try {
             const actions = parseToActions(task)
             const { results } = await executeActions(actions, bridge)
+            // Agent 发起的跳页记标记（只记一次、消费即清）：用户办完事回到 /agent 时提示上下文已恢复。
+            // 用户自己点进其它页面不会经过这里，标记为空、不会误弹提示。
+            if (hasNavigateAction(actions)) markAgentNavigated()
             const successCount = results.filter((r) => r.result.ok).length
             const failCount = results.length - successCount
 
@@ -210,6 +233,7 @@ const UniversalPageAgent = ({
         const next = mode === 'direct' ? 'iframe' : 'direct'
         setMode(next)
         setHistory([])
+        clearAgentSession()
         setStatusMsg(
             next === 'direct' ? t('agent.status.directMode') : t('agent.status.iframeWaiting'),
         )
@@ -235,8 +259,11 @@ const UniversalPageAgent = ({
         return { total: history.length, totalActions, successActions, failActions, voiceCount, successRate }
     }, [history])
 
-    // 清空执行历史
-    const handleClearHistory = useCallback(() => setHistory([]), [])
+    // 清空执行历史（同时清掉持久化的会话）
+    const handleClearHistory = useCallback(() => {
+        setHistory([])
+        clearAgentSession()
+    }, [])
 
     // 复制某条任务文本到剪贴板并提示结果
     const handleCopy = useCallback((task) => {

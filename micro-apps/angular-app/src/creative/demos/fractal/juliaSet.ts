@@ -17,6 +17,9 @@
 import { clamp, rand } from '../../utils/math'
 import { makeFieldBuffer } from '../../utils/canvas'
 import { hsl2rgb, makeRgbLut } from '../../utils/color'
+import { applySeed } from '../../utils/random'
+
+let demoSeed = 911
 
 const juliaSet = {
   id: 'julia-set',
@@ -25,6 +28,7 @@ const juliaSet = {
   desc: '把复平面上的每个点代进 `z ← z² + c` 反复迭代：有的点会飞向无穷，有的永远被束缚在一个区域内。束缚点的集合就是朱利亚集，它的边界是一条分形曲线。曼德博集合画的是「哪些 c 能产生连通的朱利亚集」，而这里固定一个 c、画对应的 z 平面 —— 两者是同一件事的两面。',
   bg: '#03040c',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'cr', label: 'c 实部', min: -1.2, max: 0.6, step: 0.005, value: -0.7269 },
     { key: 'ci', label: 'c 虚部', min: -1.2, max: 1.2, step: 0.005, value: 0.1889 },
     { key: 'zoom', label: '缩放', min: 0.5, max: 6, step: 0.1, value: 1.5 },
@@ -40,6 +44,7 @@ const juliaSet = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     const buf = makeFieldBuffer(6)
     const LUT = makeRgbLut(96, (v) => {
       /* 经典「电镀」配色：内部近黑，逃逸越快越偏暖 */
@@ -123,6 +128,7 @@ const juliaSet = {
       },
       /** 更新运行参数：c 实部/虚部、缩放、迭代上限（改 c 会停止游走） */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'cr') { cRe = v; touring = false }
         if (key === 'ci') { cIm = v; touring = false }
         if (key === 'zoom') zoom = v

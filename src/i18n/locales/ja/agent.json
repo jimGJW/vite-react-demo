@@ -77,6 +77,10 @@
     "iframeNotReady": "iframe の準備ができていません",
     "timeout": "タイムアウト（5秒）"
   },
+  "return": {
+    "restored": "前回のセッションコンテキストを復元しました（ページ遷移で履歴は失われません）",
+    "backFromJump": "✅ 遷移先ページから戻りました。コンテキストを復元しました"
+  },
   "title": "AI Agent Lab",
   "desc": "An agent knowledge center built on the ChatBot: the left pane chats with an agent-knowledge backend (showcasing tool cards and the thinking strip), while the right pane curates mainstream frontend / backend / protocol / framework knowledge, a framework comparison and ready-to-use prompt templates.",
   "kpiKnowledge": "Topics",

@@ -18,7 +18,6 @@ import { SubAppProvider } from './contexts/SubAppContext.jsx'
 import { AssistantProvider } from './components/Assistants/index.jsx'
 import PageLoader from './components/PageLoader/index.jsx'
 import Layout from './layouts/Layout.jsx'
-import { SCREEN_ENABLED } from './bigscreen/config.js'
 import './App.scss'
 import './motion/motion.scss'
 
@@ -54,6 +53,8 @@ const loadAguiCasesDemo = () => import('./pages/AguiCasesDemo/index.jsx')
 const loadA2uiDemo = () => import('./pages/A2uiDemo/index.jsx')
 // A2UI 案例对话页（/a2ui-cases）：知识库 / 问数业务场景 + 案例与原语图谱 + 对话式生成
 const loadA2uiCasesDemo = () => import('./pages/A2uiCasesDemo/index.jsx')
+// AI 工作台（/ai-workspace）：企业知识库 / 数据洞察 / 工作流 / 运行记录四个真后端场景
+const loadAiWorkspace = () => import('./pages/AiWorkspace/index.jsx')
 // AI 开发文档中心（/ai-guide）：docs/ 下 10 份归档文档经 ?raw 导入后按二级标题分页签阅读，支持块级检索
 const loadAiGuide = () => import('./pages/AiGuide/index.jsx')
 // AI 时代前后端分离模式对照（/backend-patterns）：六范式全景 + 优缺点并排 + 决策速查，集中比较页
@@ -208,6 +209,7 @@ const AguiDemo = lazy(loadAguiDemo)
 const AguiCasesDemo = lazy(loadAguiCasesDemo)
 const A2uiDemo = lazy(loadA2uiDemo)
 const A2uiCasesDemo = lazy(loadA2uiCasesDemo)
+const AiWorkspace = lazy(loadAiWorkspace)
 const AiGuide = lazy(loadAiGuide)
 const BackendPatterns = lazy(loadBackendPatterns)
 const PatternTypedContract = lazy(loadPatternTypedContract)
@@ -285,19 +287,8 @@ const OceanBoard = lazy(loadOcean)
 // 时空档案页（/timeline）：回答「数据是什么时候的」—— 各源最近抓取时刻、数据本身描述的时刻、轮换周期与当前状态
 const loadTimeline = () => import('./pages/TimelineBoard/index.jsx')
 const TimelineBoard = lazy(loadTimeline)
-// —— 大屏模式专属页面（src/bigscreen/）：默认不注册路由、不预热，开关见 bigscreen/config.js ——
-// 大屏编辑器（/data-viz-editor）：卡片选组件、拖拽布局、调整大小、渲染最终页面
-const loadDataVizEditor = () => import('./bigscreen/editor/index.jsx')
-const DataVizEditor = lazy(loadDataVizEditor)
-// 大屏预览页（/data-viz-preview）：只读渲染编辑器保存的配置
-const loadDataVizPreview = () => import('./bigscreen/preview/index.jsx')
-const DataVizPreview = lazy(loadDataVizPreview)
-// 数据可视化大屏展厅（/data-viz-gallery）：30 款大屏项目组件化整理后的展厅，点卡片进入固定画布预览
-const loadDataVizGallery = () => import('./bigscreen/gallery/index.jsx')
-const DataVizGallery = lazy(loadDataVizGallery)
-// 大屏详情壳（/data-viz-gallery/:id）：固定画布缩放 + 组件/iframe 预览
-const loadDataVizScreen = () => import('./bigscreen/gallery/components/ScreenShell.jsx')
-const DataVizScreen = lazy(loadDataVizScreen)
+/* 大屏已拆成独立子项目 screen-app/：主站不再加载任何大屏代码或路由。
+   单独启动：npm run dev:screen（端口 7103），详见 docs/FEATURES.md 10.5 */
 const MicroFrontendDemo = lazy(loadMicroFrontendDemo)
 const SubAppPage = lazy(loadSubAppPage)
 const Login = lazy(loadLogin)
@@ -314,7 +305,7 @@ const allLoaders = [
   loadHome, loadAbout, loadDashboard, loadScanDemo, loadEmbed, loadAgent,
   loadAgentScopeDemo, loadHaenessAgentDemo, loadReActAgentDemo, loadMsiqDemo,
   loadAgentLab, loadKbQaLab, loadAguiDemo, loadAguiCasesDemo, loadA2uiDemo, loadA2uiCasesDemo,
-  loadAiGuide,
+  loadAiWorkspace, loadAiGuide,
   loadBackendPatterns,
   loadPatternTypedContract, loadPatternBff, loadPatternRsc,
   loadPatternEventSourcing, loadPatternCrdt, loadPatternSdui,
@@ -338,10 +329,6 @@ const allLoaders = [
   loadSubAppPage,
   loadGeo,
   loadOcean,
-  /* 大屏模式专属：仅开关打开时预热，默认启动连 chunk 都不下载 */
-  ...(SCREEN_ENABLED
-    ? [loadDataVizGallery, loadDataVizScreen, loadDataVizEditor, loadDataVizPreview]
-    : []),
 ]
 if (typeof window !== 'undefined') {
   const idle = window.requestIdleCallback || ((cb) => window.setTimeout(cb, 300))
@@ -410,6 +397,7 @@ function App() {
           <Route path="ag-ui-cases" element={<AguiCasesDemo />} />
           <Route path="a2ui" element={<A2uiDemo />} />
           <Route path="a2ui-cases" element={<A2uiCasesDemo />} />
+          <Route path="ai-workspace" element={<AiWorkspace />} />
           <Route path="ai-guide" element={<AiGuide />} />
           <Route path="backend-patterns" element={<BackendPatterns />} />
           <Route path="pattern-typed-contract" element={<PatternTypedContract />} />
@@ -495,13 +483,6 @@ function App() {
           <Route path="geo" element={<GeoBoard />} />
           <Route path="ocean" element={<OceanBoard />} />
           <Route path="timeline" element={<TimelineBoard />} />
-          {/* 大屏模式专属路由：仅 SCREEN_ENABLED 时注册，默认启动访问即落 404 */}
-          {SCREEN_ENABLED && [
-            <Route path="data-viz-gallery" key="dvg" element={<DataVizGallery />} />,
-            <Route path="data-viz-gallery/:id" key="dvs" element={<DataVizScreen />} />,
-            <Route path="data-viz-editor" key="dve" element={<DataVizEditor />} />,
-            <Route path="data-viz-preview" key="dvp" element={<DataVizPreview />} />,
-          ]}
           {/* 隐藏页：不进侧边栏，手动访问 /not-videos */}
           <Route path="not-videos" element={<NotVideos />} />
           <Route path="404" element={<NotFound />} />

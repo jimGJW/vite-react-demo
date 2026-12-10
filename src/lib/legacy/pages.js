@@ -3038,10 +3038,10 @@ export const LEGACY_PAGES = [
         from: "route",
       },
       {
-        path: "/apm-nurse-home",
-        rawPath: "/apm-nurse-home",
+        path: "/sample-nurse-home",
+        rawPath: "/sample-nurse-home",
         name: "ApmHome",
-        dir: "src/views/apm-home",
+        dir: "src/views/sample-home",
         kind: "home",
         from: "route",
       },
@@ -3121,9 +3121,9 @@ export const LEGACY_PAGES = [
   },
   {
     key: "front-end::hc-apm-county-dashboard2",
-    name: "apm-county-dashboard2",
+    name: "sample-county-dashboard2",
     dirName: "hc-apm-county-dashboard2",
-    pkgName: "apm-county-dashboard2",
+    pkgName: "sample-county-dashboard2",
     source: "front-end",
     stack: ["React"],
     pages: [
@@ -3331,9 +3331,9 @@ export const LEGACY_PAGES = [
   },
   {
     key: "front-end::hc-apm-ec-rule",
-    name: "apm-ec",
+    name: "sample-ec",
     dirName: "hc-apm-ec-rule",
-    pkgName: "apm-ec",
+    pkgName: "sample-ec",
     source: "front-end",
     stack: ["React"],
     pages: [
@@ -3381,9 +3381,9 @@ export const LEGACY_PAGES = [
   },
   {
     key: "front-end::hc-apm-geops",
-    name: "apm-geops",
+    name: "sample-geops",
     dirName: "hc-apm-geops",
-    pkgName: "apm-geops",
+    pkgName: "sample-geops",
     source: "front-end",
     stack: ["React"],
     pages: [
@@ -3713,9 +3713,9 @@ export const LEGACY_PAGES = [
   },
   {
     key: "front-end::hc-apm-iconnect",
-    name: "apm-iconnect",
+    name: "sample-iconnect",
     dirName: "hc-apm-iconnect",
-    pkgName: "apm-iconnect",
+    pkgName: "sample-iconnect",
     source: "front-end",
     stack: ["React"],
     pages: [
@@ -3747,9 +3747,9 @@ export const LEGACY_PAGES = [
   },
   {
     key: "front-end::hc-apm-local-admin",
-    name: "apm-local-admin",
+    name: "sample-local-admin",
     dirName: "hc-apm-local-admin",
-    pkgName: "apm-local-admin",
+    pkgName: "sample-local-admin",
     source: "front-end",
     stack: ["React"],
     pages: [
@@ -3821,9 +3821,9 @@ export const LEGACY_PAGES = [
   },
   {
     key: "front-end::hc-apm-mobile",
-    name: "apm-mobile",
+    name: "sample-mobile",
     dirName: "hc-apm-mobile",
-    pkgName: "apm-mobile",
+    pkgName: "sample-mobile",
     source: "front-end",
     stack: ["React"],
     pages: [
@@ -4687,9 +4687,9 @@ export const LEGACY_PAGES = [
   },
   {
     key: "front-end::hc-apm-monitor-web",
-    name: "apm-ec",
+    name: "sample-ec",
     dirName: "hc-apm-monitor-web",
-    pkgName: "apm-ec",
+    pkgName: "sample-ec",
     source: "front-end",
     stack: ["React"],
     pages: [
@@ -4809,9 +4809,9 @@ export const LEGACY_PAGES = [
   },
   {
     key: "front-end::hc-apm-news",
-    name: "apm-news",
+    name: "sample-news",
     dirName: "hc-apm-news",
-    pkgName: "apm-news",
+    pkgName: "sample-news",
     source: "front-end",
     stack: ["React"],
     pages: [
@@ -4843,9 +4843,9 @@ export const LEGACY_PAGES = [
   },
   {
     key: "front-end::hc-apm-ole",
-    name: "apm-ole",
+    name: "sample-ole",
     dirName: "hc-apm-ole",
-    pkgName: "apm-ole",
+    pkgName: "sample-ole",
     source: "front-end",
     stack: ["React"],
     pages: [
@@ -5119,9 +5119,9 @@ export const LEGACY_PAGES = [
   },
   {
     key: "front-end::hc-apm-quora",
-    name: "apm-quora",
+    name: "sample-quora",
     dirName: "hc-apm-quora",
-    pkgName: "apm-quora",
+    pkgName: "sample-quora",
     source: "front-end",
     stack: ["React"],
     pages: [
@@ -5201,9 +5201,9 @@ export const LEGACY_PAGES = [
   },
   {
     key: "front-end::hc-apm-room-front-monitor",
-    name: "apm-monitor",
+    name: "sample-monitor",
     dirName: "hc-apm-room-front-monitor",
-    pkgName: "apm-monitor",
+    pkgName: "sample-monitor",
     source: "front-end",
     stack: ["React"],
     pages: [
@@ -5267,9 +5267,9 @@ export const LEGACY_PAGES = [
   },
   {
     key: "front-end::hc-apm-training",
-    name: "apm-training",
+    name: "sample-training",
     dirName: "hc-apm-training",
-    pkgName: "apm-training",
+    pkgName: "sample-training",
     source: "front-end",
     stack: ["React"],
     pages: [

@@ -16,6 +16,9 @@
 import { TAU, clamp } from '../../utils/math.js'
 import { makeFieldBuffer } from '../../utils/canvas.js'
 import { hsl2rgb, makeRgbLut } from '../../utils/color.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 639
 
 const plasma = {
   id: 'plasma',
@@ -24,6 +27,7 @@ const plasma = {
   desc: '上世纪 demoscene 的经典「等离子」效果：把四组不同频率、不同方向的正弦波加在一起，再喂给一条色带去索引颜色。它没有任何物理含义 —— 但只要频率之间存在无理数比，叠出来的图案就永远不重复，看起来像在缓慢流动的等离子体。',
   bg: '#05040d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'scale', label: '空间频率', min: 0.5, max: 8, step: 0.25, value: 2.5 },
     { key: 'speed', label: '流速', min: 0, max: 4, step: 0.2, value: 1.2 },
     { key: 'hue', label: '色相偏移', min: 0, max: 360, step: 10, value: 200 },
@@ -38,6 +42,7 @@ const plasma = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     const buf = makeFieldBuffer(4)
     let w = 800
     let h = 360
@@ -99,6 +104,7 @@ const plasma = {
       pointer() {},
       /** 更新运行参数：空间频率、流速、色相（色相变更重建查色表） */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'scale') scale = v
         if (key === 'speed') speed = v
         if (key === 'hue') { hue = v; rebuildLut() }
@@ -106,7 +112,7 @@ const plasma = {
       /** 执行动作：phase 打乱相位，wave 切换波形 */
       action(key) {
         if (key === 'phase') {
-          for (let i = 0; i < 4; i += 1) ph[i] = Math.random() * TAU
+          for (let i = 0; i < 4; i += 1) ph[i] = random() * TAU
         }
         if (key === 'wave') shape = shape ? 0 : 1
       },

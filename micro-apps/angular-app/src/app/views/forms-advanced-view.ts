@@ -401,7 +401,7 @@ export class FormsAdvancedView {
   fillDemo() {
     this.form.patchValue({
       name: '房间监控平台',
-      owner: 'gujiawei',
+      owner: 'demo-user',
       onlineDate: formatDate(new Date(), 'YYYY-MM-DD'),
       budget: 128,
       account: { email: 'dev@example.com', password: 'Angular2026', confirm: 'Angular2026' },

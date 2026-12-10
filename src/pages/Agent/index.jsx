@@ -7,6 +7,8 @@
  * 改坏影响：Agent 页执行历史与执行次数统计失效（Agent 本体在子组件）。
  */
 import { useState } from 'react'
+import { Card } from 'antd'
+import { Link } from 'react-router-dom'
 import UniversalPageAgent from './UniversalPageAgent'
 import { useI18n } from '@i18n/index.js'
 import './index.scss'
@@ -43,6 +45,17 @@ function Agent({ onAgentExecute }) {
             <div className="agent-page-body">
                 <UniversalPageAgent mode="direct" onAgentExecute={handleAgentExecute} />
             </div>
+
+            {/* 与 /chatbot 体验升级说明同一批能力：控制台侧只讲会话恢复这一项 */}
+            <Card size="small" className="agent-page-note" title="会话与上下文（体验升级）">
+                <ul className="agent-page-note__list">
+                    <li><strong>重挂恢复</strong>：跳去其它页面再回来，执行历史、输入内容与当前模式从 sessionStorage 恢复，不再是一片空白。</li>
+                    <li><strong>跳页标记</strong>：Agent 执行 navigate 动作后只记一次标记，回到本页即消费并提示「上下文已恢复」；用户自己点进来不会误弹。</li>
+                </ul>
+                <span className="agent-page-note__more">
+                    详细说明见 <Link to="/ai-guide?doc=chatbot-features">聊天能力移植说明</Link>。
+                </span>
+            </Card>
         </div>
     )
 }

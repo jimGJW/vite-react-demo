@@ -24,12 +24,38 @@
  */
 import { useMemo, useState } from 'react'
 import { Button, Tooltip } from 'antd'
-import { DownOutlined, UpOutlined } from '@ant-design/icons'
+import { DownOutlined, ReloadOutlined, UpOutlined } from '@ant-design/icons'
 import { normalizePresetGroups } from './chatPresets.js'
+import { pickFromPools } from '@/components/ChatBot/recommendPool.js'
 import './chat-shell.scss'
 
 /** 每组默认露出几条 */
 const DEFAULT_VISIBLE = 4
+
+/* 每个分组作为独立池子的 id 基址：分组即池子，按池分段编 id 避免跨池撞车
+   （与 ChatBot recommendPool.js 的 normalizePools 同一套分段习惯） */
+const POOL_BASES = [201, 101, 1]
+
+/**
+ * 三池抽一批（移植自 hc-apm-mobile-old 的推荐问三池轮换）：
+ * 每个分组各取一条组成一批 —— 一批就能看到三类能力，避免某一类整批不露脸。
+ * 三池各自独立轮换、按 id 去重；全部走完一轮后用本批 ids 重开累积。
+ *
+ * @param {Array<{key: string, items: Array<{key: string}>}>} normalized 归一化分组
+ * @param {number[]} shown 已展示 id 累积
+ * @param {number[]} last 上一批 id
+ * @returns {{pickedItems: Array<{item: object, gi: number}>, shown: number[], last: number[]}}
+ */
+function pickAcrossGroups(normalized, shown, last) {
+  const poolOf = (gi) => (normalized[gi]?.items || []).map((item, i) => ({ id: POOL_BASES[gi] + i, item, gi }))
+  const { picked, fullRound } = pickFromPools(poolOf(0), poolOf(1), poolOf(2), shown, last)
+  const ids = picked.map((p) => p.id)
+  return {
+    pickedItems: picked,
+    shown: fullRound ? ids : [...shown, ...ids],
+    last: ids,
+  }
+}
 
 /**
  * 示例问题引导卡。
@@ -42,6 +68,9 @@ const DEFAULT_VISIBLE = 4
  * @param {React.ReactNode} [props.title] 卡片标题
  * @param {number} [props.visiblePerGroup=4] 每组默认露出几条
  * @param {boolean} [props.useShortLabel=true] 案例是否用短标题（默认用，完整问句留给悬停提示）
+ * @param {boolean} [props.rotate=false] 三池轮换模式：每个分组只露一批里的一条（三类各一条），
+ *   底部给「换一批」—— 分组即池子（示例输入 / 实战案例 / 随便问 天然对应查数 / 操作 / 知识）。
+ *   开发者选项面板不开轮换，仍展示全量。
  * @returns {JSX.Element} 引导卡
  */
 export function ChatSuggestions({
@@ -51,13 +80,41 @@ export function ChatSuggestions({
   title = '试试这样问',
   visiblePerGroup = DEFAULT_VISIBLE,
   useShortLabel = true,
+  rotate = false,
 }) {
   /* 与开发者选项共用同一份归一化：两边的分类天然一致 */
   const normalized = useMemo(() => normalizePresetGroups(groups), [groups])
   /* 哪些组处于展开状态（key 集合） */
   const [expanded, setExpanded] = useState(() => new Set())
 
+  /* 三池轮换：以「全部条目 key 拼接串」为池子指纹，目录加载完成 / 内容变化时重开轮换
+     （React 认可的「渲染期调整派生 state」模式，不在 effect 里 setState） */
+  const poolKey = rotate
+    ? normalized.map((group) => group.items.map((item) => item.key).join('|')).join('#')
+    : ''
+  const [poolData, setPoolData] = useState(() => (poolKey ? pickAcrossGroups(normalized, [], []) : null))
+  const [prevPoolKey, setPrevPoolKey] = useState(poolKey)
+  if (prevPoolKey !== poolKey) {
+    setPrevPoolKey(poolKey)
+    setPoolData(poolKey ? pickAcrossGroups(normalized, [], []) : null)
+  }
+
+  /** 换一批：带着已展示累积继续抽（三池都走完一轮后自动重开） */
+  const refreshPool = () => {
+    setPoolData((prev) => (poolKey ? pickAcrossGroups(normalized, prev?.shown || [], prev?.last || []) : null))
+  }
+
   if (!normalized.length) return null
+
+  /* rotate 模式下每组只渲染本批抽中的那一条；普通模式渲染全量（展开/收起逻辑照旧） */
+  const displayGroups = rotate && poolData
+    ? normalized
+      .map((group, gi) => {
+        const picked = poolData.pickedItems.find((p) => p.gi === gi)
+        return picked ? { ...group, items: [picked.item] } : null
+      })
+      .filter(Boolean)
+    : normalized
 
   /** 切换某组的展开状态 */
   const toggle = (key) => {
@@ -72,10 +129,11 @@ export function ChatSuggestions({
   return (
     <div className="chat-suggest">
       <div className="chat-suggest__head">{title}</div>
-      {normalized.map((group) => {
+      {displayGroups.map((group) => {
         const isOpen = expanded.has(group.key)
-        const shown = isOpen ? group.items : group.items.slice(0, visiblePerGroup)
-        const rest = group.items.length - shown.length
+        /* rotate 模式每组只有本批一条，没有展开/收起 */
+        const shown = rotate ? group.items : (isOpen ? group.items : group.items.slice(0, visiblePerGroup))
+        const rest = rotate ? 0 : group.items.length - shown.length
         return (
           <div key={group.key} className="chat-suggest__group">
             <div className="chat-suggest__label">{group.label}</div>
@@ -93,7 +151,7 @@ export function ChatSuggestions({
                 </Tooltip>
               ))}
             </div>
-            {rest > 0 || isOpen ? (
+            {!rotate && (rest > 0 || isOpen) ? (
               <Button
                 type="link"
                 size="small"
@@ -107,6 +165,18 @@ export function ChatSuggestions({
           </div>
         )
       })}
+      {rotate && poolData ? (
+        <Button
+          type="link"
+          size="small"
+          className="chat-suggest__more"
+          icon={<ReloadOutlined />}
+          disabled={disabled}
+          onClick={refreshPool}
+        >
+          换一批
+        </Button>
+      ) : null}
     </div>
   )
 }

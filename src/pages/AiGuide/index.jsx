@@ -7,10 +7,11 @@
  * 关键约定：REMARK_PLUGINS 提到模块级保持引用稳定（防 react-markdown 缓存失效）。
  * 改坏影响：文档阅读、检索与页签切分全部失效。
  */
-import { Button, Card, Empty, Input, Space, Tabs, Tag, Typography } from 'antd'
-import { memo, useCallback, useMemo, useState } from 'react'
+import { Button, Card, Empty, Input, Space, Spin, Tabs, Tag, Typography } from 'antd'
+import { memo, useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
+import rehypeRaw from 'rehype-raw'
 import remarkGfm from 'remark-gfm'
 import { Page, Section } from '@components/PageShell/index.jsx'
 import PageNav from '@components/PageNav/index.jsx'
@@ -18,51 +19,44 @@ import { Reveal } from '@/motion/index.jsx'
 import { useI18n } from '@i18n/index.js'
 import { useCatalog } from '@/features/agent-ui/frontend/hooks/useCatalog.js'
 import { countListItems, countTableRows, filterBlocks, splitBlocks, splitSections } from '@lib/markdownSections.js'
-import rawGuide from '@root/docs/FRONTEND-AI-GUIDE.md?raw'
-import rawFeatures from '@root/docs/FEATURES.md?raw'
-import rawKnowledge from '@root/docs/AI-KNOWLEDGE-BASE.md?raw'
-import rawPitfalls from '@root/docs/AI-PITFALLS.md?raw'
-import rawTriage from '@root/docs/AI-FAQ-TRIAGE.md?raw'
-import rawAgentUi from '@root/docs/AG-UI-A2UI-GUIDE.md?raw'
-import rawAgentUiCases from '@root/docs/AG-UI-A2UI-CASES.md?raw'
-import rawAgentUiLayers from '@root/docs/AG-UI-A2UI-LAYERS.md?raw'
-import rawAgentUiLearning from '@root/docs/AG-UI-A2UI-LEARNING.md?raw'
-import rawAgentUiPipeline from '@root/docs/A2UI-AGUI-PIPELINE.md?raw'
-import rawAgentUiSessionCase from '@root/docs/AG-UI-A2UI-SESSION-CASE.md?raw'
-import rawAgentUiCompare from '@root/docs/AGUI-A2UI-VS-LEGACY-COMPARE.md?raw'
-import rawAgentUiFileMap from '@root/docs/AGUI-A2UI-AGENTLAB-FILE-MAP.md?raw'
-import rawAgentUiThreeLists from '@root/docs/AGUI-A2UI-THREE-LISTS.md?raw'
-import rawA2uiFrontendDataFlow from '@root/docs/A2UI-FRONTEND-DATA-FLOW.md?raw'
-import rawKbQaFromOldRepo from '@root/docs/KB-QA-KNOWLEDGE-FROM-OLD-REPO.md?raw'
+import { buildDocLoaders, getDocLoader as lookupDocLoader } from './docLoaders.js'
 import './index.scss'
+
+/**
+ * 归档文档按需加载：glob 生成的是「path → () => Promise<module>」的 loader 映射，
+ * 非 eager —— 每份 md 独立 chunk，只有被打开的那份才下载。
+ * 改动前是 18 条 `?raw` 静态 import，整包 680KB 正文全塞进 AiGuide chunk，
+ * 改一个字就要重新构建整包、访客也得一次下完所有文档。
+ *
+ * 覆盖范围不止 docs/：项目里散落的 README / 设计说明 / 测试报告也一并按真实相对路径
+ * 收进文档中心，glob 与后端 catalog 的 path 必须逐条对应，否则正文静默全空。
+ */
+const DOC_LOADERS = buildDocLoaders(
+  import.meta.glob(
+    [
+      '@root/docs/*.md',
+      '@root/README.md',
+      '@root/src/**/*.md',
+      '@root/packages/**/*.md',
+      '@root/micro-apps/**/*.md',
+      '@root/design-system-workbench/*.md',
+      '@root/pptx/**/*.md',
+      '@root/tests/test-reports/*.md',
+    ],
+    { query: '?raw', import: 'default' },
+  ),
+)
+
+/** 取本地文档的 loader；乐享文档（无匹配 path）返回 null，走 doc.raw 分支 */
+const getDocLoader = (path) => lookupDocLoader(DOC_LOADERS, path)
 
 const { Paragraph, Text } = Typography
 
-/* 插件数组是常量，提到模块级避免每次渲染都新建数组（会让 react-markdown 内部缓存失效） */
+/* 插件数组是常量，提到模块级避免每次渲染都新建数组（会让 react-markdown 内部缓存失效）。
+   rehype-raw 让归档文档里的 <mark> / <span> 等内联 HTML 真正渲染：
+   文档用 <mark> 标注本次更新，页面直接高亮，不需要另做一份报告。 */
 const REMARK_PLUGINS = [remarkGfm]
-
-/**
- * 静态资源层：14 份本地归档文档的正文按后端下发的 path 查表。
- * 这里只有「路径 → 正文」映射，不含 key / 分组 / 名称 / 顺序 —— 那些都是内容配置，走接口。
- */
-const RAW_DOCS = {
-  'docs/FRONTEND-AI-GUIDE.md': String(rawGuide || ''),
-  'docs/FEATURES.md': String(rawFeatures || ''),
-  'docs/AI-KNOWLEDGE-BASE.md': String(rawKnowledge || ''),
-  'docs/AI-PITFALLS.md': String(rawPitfalls || ''),
-  'docs/AI-FAQ-TRIAGE.md': String(rawTriage || ''),
-  'docs/AG-UI-A2UI-GUIDE.md': String(rawAgentUi || ''),
-  'docs/AG-UI-A2UI-CASES.md': String(rawAgentUiCases || ''),
-  'docs/AG-UI-A2UI-LAYERS.md': String(rawAgentUiLayers || ''),
-  'docs/AG-UI-A2UI-LEARNING.md': String(rawAgentUiLearning || ''),
-  'docs/A2UI-AGUI-PIPELINE.md': String(rawAgentUiPipeline || ''),
-  'docs/AG-UI-A2UI-SESSION-CASE.md': String(rawAgentUiSessionCase || ''),
-  'docs/AGUI-A2UI-VS-LEGACY-COMPARE.md': String(rawAgentUiCompare || ''),
-  'docs/AGUI-A2UI-AGENTLAB-FILE-MAP.md': String(rawAgentUiFileMap || ''),
-  'docs/AGUI-A2UI-THREE-LISTS.md': String(rawAgentUiThreeLists || ''),
-  'docs/A2UI-FRONTEND-DATA-FLOW.md': String(rawA2uiFrontendDataFlow || ''),
-  'docs/KB-QA-KNOWLEDGE-FROM-OLD-REPO.md': String(rawKbQaFromOldRepo || ''),
-}
+const REHYPE_PLUGINS = [rehypeRaw]
 
 /**
  * AI 开发文档中心 · 分类展示页（/ai-guide）
@@ -87,6 +81,22 @@ function AiGuide() {
   )
   const doc = useMemo(() => allDocs.find((d) => d.key === docKey) || allDocs[0], [allDocs, docKey])
 
+  /* 本地文档正文按需拉取：state 存 path + 正文，渲染时按 path 比对隔离旧正文。
+     effect 里只做异步 setState（符合 react-hooks v7，与 useCatalog revalidate 同模式），
+     stale 标志防止快速切换时旧请求回来覆盖新文档。SSR 下 effect 不跑、保持空串，
+     首屏断言只查标题/分组名不查正文，hydration 一致。 */
+  const [localDoc, setLocalDoc] = useState({ path: '', raw: '' })
+  useEffect(() => {
+    const path = doc?.path || ''
+    const loader = getDocLoader(path)
+    if (!loader) return undefined
+    let stale = false
+    loader().then((text) => {
+      if (!stale) setLocalDoc({ path, raw: String(text || '') })
+    })
+    return () => { stale = true }
+  }, [doc?.path])
+
   /* 当前分组由文档 key 派生，不另存一份状态，避免和 ?doc= 两处状态打架 */
   const group = useMemo(
     () => groups.find((g) => (g.docs || []).some((d) => d.key === docKey))?.value || groups[0]?.value || 'general',
@@ -110,8 +120,12 @@ function AiGuide() {
 
   const onSearch = useCallback((e) => setKeyword(e.target.value), [])
 
-  /* 本地文档读静态资源，乐享文档读服务端下发的 raw（页面不维护内容副本） */
-  const raw = doc ? (RAW_DOCS[doc.path] || doc.raw || '') : ''
+  /* 本地文档读按需 chunk（path 对上才算命中，防切文档瞬间显示旧正文），
+     乐享文档读服务端下发的 raw（页面不维护内容副本） */
+  const raw = doc
+    ? (getDocLoader(doc.path) ? (localDoc.path === doc.path ? localDoc.raw : '') : (doc.raw || ''))
+    : ''
+  const loading = Boolean(doc && getDocLoader(doc.path) && localDoc.path !== doc.path)
   const sections = useMemo(() => splitSections(raw), [raw])
   const kpis = useMemo(() => ({
     sections: sections.length,
@@ -141,7 +155,7 @@ function AiGuide() {
         <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('aiGuide.noHit')} />
       ) : (
         <div className="ai-guide__md">
-          <ReactMarkdown remarkPlugins={REMARK_PLUGINS}>{blocks.join('\n\n')}</ReactMarkdown>
+          <ReactMarkdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={REHYPE_PLUGINS}>{blocks.join('\n\n')}</ReactMarkdown>
         </div>
       ),
     }
@@ -224,7 +238,14 @@ function AiGuide() {
       <Reveal type="fade-up" delay={0.12}>
         <Section title={t('aiGuide.contentTitle')}>
           <Card size="small" className="ai-guide__card">
-            <Tabs items={items} size="small" destroyOnHidden />
+            {loading ? (
+              <div style={{ padding: 24, textAlign: 'center' }}>
+                <Spin />
+                <div style={{ marginTop: 8, color: 'var(--c-text-muted, #999)' }}>文档加载中…</div>
+              </div>
+            ) : (
+              <Tabs items={items} size="small" destroyOnHidden />
+            )}
           </Card>
         </Section>
       </Reveal>

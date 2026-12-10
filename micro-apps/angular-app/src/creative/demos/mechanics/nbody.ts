@@ -16,6 +16,9 @@
  */
 import { TAU, rand } from '../../utils/math'
 import { makePalette } from '../../utils/canvas'
+import { random, applySeed } from '../../utils/random'
+
+let demoSeed = 541
 
 const nbody = {
   id: 'nbody',
@@ -24,6 +27,7 @@ const nbody = {
   desc: '每个天体都受其余所有天体的引力，加速度按 1/r² 算，靠近时加一个软化长度避免数值爆炸。看似简单的规则会自发产生旋臂、潮汐尾和「引力弹弓」—— 被甩出去的那个天体反而飞得更快。',
   bg: '#05060f',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'bodies', label: '天体数', min: 40, max: 320, step: 10, value: 180 },
     { key: 'soften', label: '软化长度', min: 2, max: 30, step: 1, value: 9 },
     { key: 'g', label: '引力常数', min: 20, max: 700, step: 10, value: 240 },
@@ -35,6 +39,7 @@ const nbody = {
    * @returns {{resize:Function, frame:Function, pointer:Function, setParam:Function, action:Function, destroy:Function}} 生命周期方法集合
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let count = 180
@@ -60,16 +65,16 @@ const nbody = {
       const cy = h / 2
       const R = Math.min(w, h) * 0.4
       for (let i = 0; i < MAXN; i += 1) {
-        const a = Math.random() * TAU
-        const r = Math.sqrt(Math.random()) * R
+        const a = random() * TAU
+        const r = Math.sqrt(random()) * R
         px[i] = cx + Math.cos(a) * r
         py[i] = cy + Math.sin(a) * r
         /* 给一个切向速度：不同半径上略有差异 → 自然摊成盘状而不是直接塌成一团 */
-        const v = Math.sqrt(G * 90 / (r + 20)) * (0.42 + Math.random() * 0.18)
+        const v = Math.sqrt(G * 90 / (r + 20)) * (0.42 + random() * 0.18)
         vx[i] = -Math.sin(a) * v
         vy[i] = Math.cos(a) * v
-        mass[i] = 0.6 + Math.random() * 1.4
-        hue[i] = Math.random()
+        mass[i] = 0.6 + random() * 1.4
+        hue[i] = random()
       }
     }
 
@@ -151,6 +156,7 @@ const nbody = {
        * @returns {void}
        */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'bodies') { count = v; seed() }
         if (key === 'soften') soften = v
         if (key === 'g') { G = v; seed() }

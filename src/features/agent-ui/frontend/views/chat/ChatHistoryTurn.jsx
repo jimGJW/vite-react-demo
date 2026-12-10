@@ -28,6 +28,8 @@
 import { Tag, Typography } from 'antd'
 import { ChatBubble } from './ChatBubble.jsx'
 import { ToolResultCard } from './ToolResultCard.jsx'
+import { ArtifactView } from '../ArtifactView.jsx'
+import { pickRouteArtifact } from './projectTurn.js'
 import './chat-shell.scss'
 
 const { Text } = Typography
@@ -42,6 +44,7 @@ const { Text } = Typography
  * @param {boolean} [props.showProcess=false] 是否显示过程标签与工具原文
  * @param {boolean} [props.showExplanations=false] 是否显示决策等解释性标记
  * @param {boolean} [props.showSurface=false] 是否显示界面单元标识
+ * @param {Array<object>} [props.routeModules=[]] 项目路由真源（目录下发）；历史缺产物时据此回退
  * @returns {JSX.Element} 一轮历史
  */
 export function ChatHistoryTurn({
@@ -50,6 +53,7 @@ export function ChatHistoryTurn({
   showProcess = false,
   showExplanations = false,
   showSurface = false,
+  routeModules = [],
 }) {
   if (!item) return null
   /* 正文优先用完整分段；老数据只有摘要时退回摘要 */
@@ -58,6 +62,9 @@ export function ChatHistoryTurn({
     : (item.answer ? [item.answer] : [])
   /* HITL 续跑那一轮：问句是「【确认执行】」这种标记 */
   const isResume = item.layer === 'resume'
+  /* 项目导览轮次：优先显示历史自带的完整产物，老数据回退到目录真源 */
+  const routeArtifact = pickRouteArtifact(item, routeModules)
+  const hasRoutes = Boolean(routeArtifact)
 
   return (
     <div className="chat-history">
@@ -94,6 +101,10 @@ export function ChatHistoryTurn({
               <Tag key={a.id || i} color="geekblue">{a.kind || 'artifact'}{a.title ? ` · ${a.title}` : ''}</Tag>
             ))}
           </div>
+        ) : null}
+
+        {hasRoutes ? (
+          <ArtifactView artifact={{ ...routeArtifact, kind: 'routes' }} />
         ) : null}
 
         {showSurface && item.surface ? (

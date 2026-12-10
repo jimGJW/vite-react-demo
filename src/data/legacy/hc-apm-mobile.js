@@ -23,7 +23,7 @@ export const HCAPMMOBILE_PROJECT = {
   stack: ["React","Ant Design","Webpack","TypeScript","ECharts","PDF/Excel","二维码","表单引擎"],
   source: "front-end",
   sourceLabel: "前端项目库",
-  description: "build apm weixin application",
+  description: "build sample weixin application",
   domainCount: 24,
   moduleCount: 144,
 }
@@ -15051,7 +15051,7 @@ export const HCAPMMOBILE_DOMAINS = [
           "classes": [],
           "routes": [],
           "sections": [
-            "apm-mobile 构建与性能优化指南",
+            "sample-mobile 构建与性能优化指南",
             "P0 — 高优先级（首屏体积影响最大）",
             "1. echarts 从 vendor 移除 + 按需导入"
           ],
@@ -15095,7 +15095,7 @@ export const HCAPMMOBILE_DOMAINS = [
           "classes": [],
           "routes": [],
           "sections": [
-            "Healthcare APM Mobile (apm-mobile)",
+            "Healthcare APM Mobile (sample-mobile)",
             "Project Overview",
             "Key Characteristics",
             "Tech Stack",
@@ -15109,8 +15109,8 @@ export const HCAPMMOBILE_DOMAINS = [
             "**Platform**: Mobile-first PWA targeting WeChat, DingTalk, and Feishu browser environments",
             "**Architecture**: DvaJS (Redux-based) with React Router v3",
             "**Dual Backend Support**: Supports two independent backend environments:",
-            "**IB (Integrated Business)**: `apm-ib-*` domains",
-            "**ACCT (Account)**: `apm-acct-*` domains",
+            "**IB (Integrated Business)**: `sample-ib-*` domains",
+            "**ACCT (Account)**: `sample-acct-*` domains",
             "**Multi-environment**: Development, staging (stg/stg_ib), pre-production (pre/pre_ib), and production (prod/prod_ib)",
             "**Ant Design** (^3.22.0) - Desktop components",
             "**Ant Design Mobile** (^2.3.1) - Mobile components",
@@ -16855,7 +16855,7 @@ export const HCAPMMOBILE_DOMAINS = [
               "lines": 139
             },
             {
-              "file": "src/containers/spare/img/ge-apm-qrcode.png",
+              "file": "src/containers/spare/img/ge-sample-qrcode.png",
               "lines": 89
             },
             {

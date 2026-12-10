@@ -53,6 +53,11 @@ const TYPE_GROUP = AGUI_EVENT_GROUPS.reduce((acc, g) => {
   return acc
 }, {})
 
+/** 目录为空时的结构兜底：首屏注水缺失 / 接口失败也不让页面取 frames 时崩 */
+const EMPTY_SCENARIO = Object.freeze({
+  id: '', zh: '', userText: '', frames: [], messages: [], resume: [], reject: [],
+})
+
 /**
  * AG-UI 演示页。
  * @returns {JSX.Element} 页面
@@ -66,8 +71,11 @@ export default function AguiDemo() {
   /* 案例对话页「回放协议过程」带 ?case=<id> 过来：在首帧前就决定好播哪条脚本 */
   const linkedCaseId = searchParams.get('case')
   const workCase = useMemo(
-    () => [...(catalog.businessCases || []), ...(catalog.workCases || [])]
-      .find((c) => c.id === linkedCaseId) || null,
+    () => [
+      ...(catalog.businessCases || []),
+      ...(catalog.projectCases || []),
+      ...(catalog.workCases || []),
+    ].find((c) => c.id === linkedCaseId) || null,
     [catalog, linkedCaseId],
   )
   const [scenarioId, setScenarioId] = useState(() => workCase?.id || scenarios[0]?.id || '')
@@ -81,7 +89,7 @@ export default function AguiDemo() {
     [scenarios, workCase],
   )
   const scenario = useMemo(
-    () => scenarioList.find((s) => s.id === scenarioId) || scenarioList[0],
+    () => scenarioList.find((s) => s.id === scenarioId) || scenarioList[0] || EMPTY_SCENARIO,
     [scenarioList, scenarioId],
   )
   const blocks = useMemo(() => buildTimelineBlocks(live.log), [live.log])
@@ -111,7 +119,8 @@ export default function AguiDemo() {
     if (next) start(next)
   }
 
-  const columns = [
+  /* 事件逐帧到达时整页会重渲染，表格列与场景选项只依赖 t / 目录，固定引用避免无谓重挂载 */
+  const columns = useMemo(() => [
     { title: '#', dataIndex: 'idx', width: 46 },
     {
       title: t('agentUi.agui.colType'),
@@ -127,14 +136,23 @@ export default function AguiDemo() {
       align: 'right',
       render: (v) => <Text type="secondary">{`+${v}ms`}</Text>,
     },
-  ]
+  ], [t])
 
-  const rows = live.log.map((e, i) => ({
+  const rows = useMemo(() => live.log.map((e, i) => ({
     key: `${i}-${e.type}`,
     idx: i + 1,
     at: e.__at || 0,
     ...summarizeEvent(e),
-  }))
+  })), [live.log])
+
+  const scenarioOptions = useMemo(
+    () => scenarioList.map((s) => ({
+      value: s.id,
+      /* 内置场景走 i18n；案例库的场景自带中文名（属数据，同 userText） */
+      label: s.zh || t(`agentUi.agui.scenario_${s.id}`),
+    })),
+    [scenarioList, t],
+  )
 
   const copyEvents = () => {
     /* 统一走 Utils 的 copyText：非安全上下文（http）下 navigator.clipboard 不存在，
@@ -199,11 +217,7 @@ export default function AguiDemo() {
                   size="small"
                   value={scenarioId}
                   onChange={handleScenario}
-                  options={scenarioList.map((s) => ({
-                    value: s.id,
-                    /* 内置场景走 i18n；案例库的场景自带中文名（属数据，同 userText） */
-                    label: s.zh || t(`agentUi.agui.scenario_${s.id}`),
-                  }))}
+                  options={scenarioOptions}
                 />
               )}
             >

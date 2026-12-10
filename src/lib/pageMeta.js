@@ -113,6 +113,11 @@ export const PAGE_META = {
     description: 'A2UI 案例对话页：知识库与问数业务场景、实战案例与原语图谱，以及输入一句话现场生成白名单界面的对话演示。',
     keywords: 'A2UI,案例对话,知识库Agent,问数Agent,生成式UI',
   },
+  '/ai-workspace': {
+    title: 'AI 工作台',
+    description: 'AI 工作台：企业知识库检索、自然语言问数、工作流发起与工具调用记录，数据全部来自真后端接口。',
+    keywords: 'AI工作台,企业知识库,问数,工作流,可观测',
+  },
   '/ai-guide': {
     title: 'AI 开发指南',
     description: 'AI 开发文档中心：AI 指南、全功能说明、知识点手册、易错点档案与问题分诊手册一站检索。',
@@ -249,9 +254,9 @@ export const PAGE_META = {
     keywords: '状态机,有限状态机,XState,交互建模',
   },
   '/web-api': {
-    title: 'Web API 演示',
-    description: 'Web API 演示：剪贴板、网络状态、媒体查询与浏览器能力的集中试用。',
-    keywords: 'Web API,剪贴板,网络状态,媒体查询',
+    title: '浏览器原生能力实验室',
+    description: '十四项浏览器原生实验：先自检环境与权限，点击选中后逐项开启关闭，操作结果统一记入日志。',
+    keywords: 'Web API,浏览器原生能力,实验自检,点击选中,开关,实验日志',
   },
   '/micro-frontend': {
     title: '微前端编排',
@@ -438,26 +443,6 @@ export const PAGE_META = {
     description: '时间轴看板：按经纬度与时间维度回放地理与海洋事件序列。',
     keywords: '时间轴,地理事件,经纬度,回放',
   },
-  '/data-viz-gallery': {
-    title: '大屏展厅',
-    description: '数据可视化大屏展厅：30 款大屏项目已整理入项目，支持固定画布缩放预览，首个大屏已改写为 React 组件，其余按原页还原预览。',
-    keywords: '数据大屏,可视化,大屏展厅,React组件',
-  },
-  '/data-viz-gallery/:id': {
-    title: '大屏详情',
-    description: '单个大屏的固定画布详情：按 1920×1080 稿件比例等比缩放，保持原稿比例不失真。',
-    keywords: '大屏详情,固定画布,可视化预览',
-  },
-  '/data-viz-editor': {
-    title: '大屏编辑器',
-    description: '大屏编辑器：从 30 款大屏组件库中选组件，拖拽布局与大小，生成最终可视化页面。',
-    keywords: '大屏编辑,可视化,拖拽布局,数据大屏',
-  },
-  '/data-viz-preview': {
-    title: '大屏预览',
-    description: '大屏预览页：按编辑器配置渲染最终只读可视化页面，支持全屏查看。',
-    keywords: '大屏预览,可视化渲染,只读页面',
-  },
   '/legacy/intro': {
     title: '存量项目介绍',
     description: '存量项目介绍：按技术栈家族在一个页面里用 tabbar 切换浏览项目卡片，点卡片进入完整功能工作台。',
@@ -507,7 +492,7 @@ export const PAGE_META = {
 
 /**
  * 动态路由模式表：path 含 ':param' 段的登记项。
- * PAGE_META 里已登记 '/legacy/:slug'、'/data-viz-gallery/:id' 这类模式，
+ * PAGE_META 里已登记 '/legacy/:slug' 这类模式，
  * 运行时按段数 + 静态段比对匹配真实路径（如 /legacy/hc-apm-room-front-monitor）。
  */
 function matchPattern(normalized) {

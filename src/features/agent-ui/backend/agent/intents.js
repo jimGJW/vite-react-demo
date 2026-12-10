@@ -33,6 +33,7 @@
  */
 import { buildGeneralAnswer, isGeneralRequest } from './generalAnswer.js'
 import { REPORT_COVER } from '../data/assets.js'
+import { PROJECT_FEATURE_MODULES, PROJECT_FEATURE_COUNT } from '../data/projectFeatures.js'
 
 
 /* 数值全部来自「后端」：页面挂载时用 dataClient 拉 datasets，再传进来。
@@ -596,6 +597,59 @@ ${a.rows.map((r) => `- ${r.name} ${r.value} ${u}（${signed(r.mom)}）`).join('\
     },
   },
   {
+    id: 'projectFeatures',
+    zh: '项目功能',
+    /* 与 back-AI 的 INTENTS 表同键同口径：两端对同一问句必须给出同一结构，
+       否则真后端有 routes artifact 能点链接、仿后端只有案例文本，历史里就对不上。 */
+    keywords: ['功能列表', '有哪些功能', '功能清单', '项目功能', '给我路由',
+      '项目路由', '有哪些页面', '模块清单',
+      'project features', 'show me the routes', 'module list',
+      'what pages', 'list the routes'],
+    examples: ['这个项目有哪些功能？按模块给我路由。',
+      'What features does this project have? Show me the routes.'],
+    reply: () => {
+      /* 与 back-AI 同口径：正文里同时给出页面名和路由地址，
+         文本本身就是可复制的路由清单，产物里的 path 与这里同源。 */
+      const groups = PROJECT_FEATURE_MODULES.map(
+        (m) => `- **${m.name}**：${m.items.map((i) => `${i.label}（${i.path}）`).join('、')}`,
+      )
+      const summary = `这个项目共有 ${PROJECT_FEATURE_MODULES.length} 个功能模块、${PROJECT_FEATURE_COUNT} 个页面。下面按模块分组列出路由，点标题即可跳到对应页面。`
+      return {
+        title: '项目功能清单',
+        steps: ['读取路由注册表', '按模块分组', '下发可点击清单'],
+        tool: {
+          name: 'list_project_routes',
+          args: { groupBy: 'module' },
+          result: `${PROJECT_FEATURE_MODULES.length} 个模块 / ${PROJECT_FEATURE_COUNT} 个页面`,
+        },
+        text: [summary, `按模块分组：\n${groups.join('\n')}`],
+        state: { project: { modules: PROJECT_FEATURE_MODULES.length, routes: PROJECT_FEATURE_COUNT } },
+        patch: [{ op: 'add', path: '/project/modules', value: PROJECT_FEATURE_MODULES.length }],
+        artifacts: [{
+          kind: 'routes',
+          id: 'art-project-features',
+          title: '项目功能 · 按模块分组',
+          modules: PROJECT_FEATURE_MODULES,
+        }],
+        ui: {
+          kind: 'list',
+          title: '项目功能 · 按模块分组',
+          tag: '可点击跳转',
+          count: `${PROJECT_FEATURE_MODULES.length} 个模块 / ${PROJECT_FEATURE_COUNT} 个页面`,
+          summary: groups.join('\n'),
+          /* body/tags 是 A2UI 通用界面的数据模型入口：encoder 把它们写进
+             /poster/body 与 /poster/tags，缺了就只剩空壳（守卫会拦）。 */
+          body: groups.join('\n'),
+          tags: PROJECT_FEATURE_MODULES.map((m) => m.name),
+          modules: PROJECT_FEATURE_MODULES,
+          footnote: '*路由来自服务端注册表；点击按钮跳转到项目内对应页面。*',
+        },
+        /* 路由清单本身就是终点界面：再挂「确认执行」只会把清单换成一条回执。 */
+        followups: [],
+      }
+    },
+  },
+  {
     id: 'release',
     zh: '发布检查',
     keywords: ['发布检查', '回归结果', '上线检查', '发布通过率', '灰度结论'],
@@ -669,7 +723,16 @@ export const AGENT_INTENTS = Object.freeze(INTENTS.map((it) => ({
 })))
 
 /** 扁平示例问法（点击即问） */
-export const AGENT_EXAMPLES = Object.freeze(INTENTS.flatMap((it) => it.examples.slice(0, 1)))
+/**
+ * 顶部通用示例（每个意图一句）。
+ *
+ * 项目导览例外：它的问句同时也是案例库里可点击的导览案例，
+ * 由 catalog 的 projectCases 单独下发。若这里再放一句，案例匹配测试会把它
+ * 判成「通用示例被案例抢走」—— 它本就不该走案例层，直接由 intent 应答。
+ */
+export const AGENT_EXAMPLES = Object.freeze(
+  INTENTS.filter((it) => it.id !== 'projectFeatures').flatMap((it) => it.examples.slice(0, 1)),
+)
 
 /**
  * 意图路由：关键词打分，取最高分；全不命中（或带 /general 前缀）返回 GENERAL，

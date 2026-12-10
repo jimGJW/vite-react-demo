@@ -1,6 +1,6 @@
 # hc-apm-mobile-old 知识库问答知识点整理
 
-> 来源仓库：`/Users/Shared/Previously Relocated Items/Security/Front-End/hc-apm-mobile-old`
+> 来源仓库：`<素材库路径>/hc-apm-mobile-old`
 > 核对基线：`5e1bd4ba1`（2026-11-16，`fix: 引用列表始终显示片段数`）
 > 整理日期：2026-11-16 · 落地位置：`backend/data/aiContent/kbQaData.js`（`/kb-qa` 知识点库）
 > 知识点总数：**32 条**（首批 22 条 + 二次梳理新增 10 条）
@@ -18,7 +18,7 @@
 | `docs/ai-assistant/knowledge-citations.md` | 引用链路的权威说明（202 行），本文主线 |
 | `src/containers/chatbot/common/citations.js` | 角标 / 归组 / 标题兜底的纯函数（343 行） |
 | `src/containers/chatbot/common/Message.js` + `index.less` | 来源面板、抽屉、角标渲染与样式 |
-| `src/ai-assistant/apm-stream.js` | `/chat/stream` 的 SSE 字节解析与累积规则 |
+| `src/ai-assistant/sample-stream.js` | `/chat/stream` 的 SSE 字节解析与累积规则 |
 | `src/ai-assistant/session-store.js` | TTL / 主人 / 出生标记 / 空闲分段缓存 |
 | `docs/plans/2026-10-20-ai-assistant-generation-to-chat-stream.md` | 帧序列、done 三形状与延迟预算 |
 
@@ -51,10 +51,10 @@ WeKnora search_knowledge（平铺 chunk）
 
 | # | id | 分类 | 知识点 | 旧仓库依据 | 新增 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `sse-cross-chunk` | protocol | SSE 解析的三个漂移点 | `apm-stream.js:80-116` | |
-| 2 | `thinking-content-invariant` | protocol | thinking 追加 / content 覆盖 | `apm-stream.js:123-146` | |
+| 1 | `sse-cross-chunk` | protocol | SSE 解析的三个漂移点 | `sample-stream.js:80-116` | |
+| 2 | `thinking-content-invariant` | protocol | thinking 追加 / content 覆盖 | `sample-stream.js:123-146` | |
 | 3 | `references-done-only` | protocol | 引用只在 done 帧到 | `acctChatbotDrawer.js:2568,2658` | |
-| 4 | `safeid-session` | protocol | 前端自持 sessionId | `apm-stream.js:25-29,148-151` | |
+| 4 | `safeid-session` | protocol | 前端自持 sessionId | `sample-stream.js:25-29,148-151` | |
 | 5 | `citation-numbering` | frontend | 三处共用一个引用编号 | `citations.js:41-49,204-240` | |
 | 6 | `kb-tag-vs-keyword` | frontend | 双通道角标落点 | `citations.js:90-109,256-303` | |
 | 7 | `hash-cite-link` | frontend | 角标用 hash 链接 | `Message.js:350-383` | |
@@ -63,7 +63,7 @@ WeKnora search_knowledge（平铺 chunk）
 | 10 | `referrer-hotlink` | frontend | 手册插图防盗链 | `Message.js:392-406` | |
 | 11 | `stopwords-match` | frontend | 关键词抽取与命中阈值 | `citations.js:115-145,296` | |
 | 12 | `shallow-paint` | engineering | 每帧只浅拷贝当前轮 | `acctChatbotDrawer.js:2552-2615` | |
-| 13 | `error-frame-scope` | engineering | frameMessage 的作用域 | `apm-stream.js:49-73` | |
+| 13 | `error-frame-scope` | engineering | frameMessage 的作用域 | `sample-stream.js:49-73` | |
 | 14 | `cache-ttl-owner` | engineering | 缓存 TTL 与主人判据 | `session-store.js:38-46,182-226` | |
 | 15 | `born-sid-binding` | engineering | 出生标记绑定 sessionId | `session-store.js:124-148` | |
 | 16 | `idle-rotate` | engineering | 空闲分段 | `session-store.js:103-118` | |

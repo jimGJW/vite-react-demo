@@ -540,3 +540,11 @@ frontend/hooks/           useAgentThread.js（会话 id 的状态与持久化）
 换真后端时只动两处：删掉 `shared/bootstrap.js` 里 `installMockFetch(createMockFetch)`，把端点从 `mock://` 换成真实地址（`runtime.js` 的 `getMockFetch()` 返回 null 时自动退回原生 `fetch`）。归约器、渲染器、交互规则全部不用改 —— 这就是把规则和传输解耦的收益。
 
 会话这一段也是同样的解耦：前端只认 `POST /api/agent/session` 这一个契约，后端换成 Redis / DB 存会话（`backend/agent/session.js` 换成真实现）时，前端 `useAgentThread` 一行不用改。
+
+---
+
+## 增量补记（2026-12-04）
+
+- **<mark>12/03</mark> · Vue 侧协议页**：Vue 子应用新增 <mark>`/ai/ag-ui`、`/ai/ag-ui-cases`、`/ai/a2ui`、`/ai/a2ui-cases` 四页</mark>（`/ai/chat` 为旧入口别名），<mark>用组合式函数重写同一条「输入 → 协议帧 → 界面」链路</mark>。
+- **<mark>12/04</mark> · 聊天体验升级**：<mark>`/ag-ui`、`/a2ui` 文档区末尾新增共享 `UpgradeTab`</mark>；<mark>A2UI 案例对话改为流式吸底自动跟随</mark>；<mark>推荐问三池轮换按 id 去重</mark>。流程规则 R/B/A/G 未变。
+- 完整六项能力见 `docs/CHATBOT-FEATURES-REUSE.md`。

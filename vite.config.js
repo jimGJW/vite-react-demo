@@ -229,6 +229,40 @@ function trimAiVendorPreload() {
   }
 }
 
+/**
+ * 内容防抓取：dev 响应头 + 静态产物 meta 双保险。
+ *
+ * robots.txt 只管合规爬虫；不让页面被索引/引用还要在响应头与 HTML 里声明。
+ * - dev：configureServer 的 pre 中间件统一写 X-Robots-Tag，覆盖所有 dev 响应。
+ * - 生产：静态托管不经过 Vite 中间件，所以 transformIndexHtml 注入 meta 标签兜底；
+ *   若要连响应头一起生效，需在 nginx / 托管平台另配 add_header X-Robots-Tag ... always。
+ *
+ * 这是声明式防护（君子协定），不冒充访问控制；真正要挡住批量拉数据只能靠后端鉴权。
+ */
+const ROBOTS_DIRECTIVE = 'noindex, nofollow, noarchive, nosnippet'
+
+function noindexResponses() {
+  return {
+    name: 'noindex-responses',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        res.setHeader('X-Robots-Tag', ROBOTS_DIRECTIVE)
+        next()
+      })
+    },
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        if (/<meta\s+name=["']robots["']/i.test(html)) return html
+        return html.replace(
+          /(<head[^>]*>)/i,
+          `$1\n    <meta name="robots" content="${ROBOTS_DIRECTIVE}" />`,
+        )
+      },
+    },
+  }
+}
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -254,6 +288,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    noindexResponses(),
     react(),
     babel({
       presets: [reactCompilerPreset()],
@@ -376,15 +411,18 @@ export default defineConfig({
           // 首屏平白多下几百 K。交给 rolldown 按真实可达性自然分块——壳层用的进首屏 chunk，
           // 页面用的在访问到对应页面时才进共享 chunk。长效缓存由内容哈希保证，不受影响。
           if (id.includes('@ant-design') || id.includes('/antd/') || id.includes('/rc-')) return undefined
+          // ⚠️ 必须按「node_modules/<包名>/」路径段精确匹配，不能用 id.includes('react')：
+          // 本仓库路径含 vite-react-demo，模糊匹配会让 lodash/dayjs/qiankun/markdown 解析链
+          // 等所有 node_modules 包全被塞进 vendor-react，首屏平白多下几百 K。
           if (
-            id.includes('react') ||
-            id.includes('scheduler') ||
-            id.includes('react-dom') ||
-            id.includes('react-router')
+            /[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)
           ) {
             return 'vendor-react'
           }
-          return 'vendor'
+          // 其余 node_modules 不兜底归块：交给 rolldown 按真实可达性分块。
+          // 否则 lodash / markdown 解析链 / qiankun / satellite.js 等只有懒加载页才用的
+          // 依赖会被整体塞进一个 vendor chunk 挂上首屏 preload（与上面 antd 同理）。
+          return undefined
         },
       },
     },

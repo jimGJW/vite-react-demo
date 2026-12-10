@@ -16,8 +16,9 @@ import { eq, ok, deepEq } from './harness.mjs'
 import { installMockFetch } from '../../src/features/agent-ui/shared/runtime.js'
 import { createMockFetch } from '../../src/features/agent-ui/backend/transport/index.js'
 import {
-  createDefaultSessionClient, createSessionClient, threadStorageKey,
+  createDefaultSessionClient, createSessionClient, migrateLocalSessions, threadStorageKey,
 } from '../../src/features/agent-ui/frontend/client/sessionClient.js'
+import { probeAgentChain } from '../../src/features/agent-ui/frontend/client/backendStatus.js'
 
 const ROOT = path.resolve(import.meta.dirname, '../..')
 const FEATURE = path.join(ROOT, 'src/features/agent-ui')
@@ -42,6 +43,76 @@ function makeFetch(options = {}) {
     })
   }
   return { fetchImpl, calls }
+}
+
+/**
+ * 迁移场景的假后端：探测（health / catalog / sessions list）一律放行，
+ * import 用用例指定的响应，并记账所有请求体。
+ * @param {object} [importPayload] import 动作的响应
+ * @returns {{fetchImpl: Function, calls: Array<object>}} 假 fetch 与记账
+ */
+function makeMigrationFetch(importPayload = { ok: true, imported: 2, skipped: 1, turns: 5 }) {
+  const calls = []
+  const fetchImpl = async (url, init = {}) => {
+    const u = String(url)
+    const body = init.body ? JSON.parse(init.body) : null
+    calls.push({ url: u, body })
+    if (u.includes('/health')) return new Response('{}', { status: 200 })
+    if (u.includes('/catalog')) {
+      return new Response(
+        JSON.stringify({ ok: true, endpoints: [{ url: '/api/back-ai/agent/sessions', zh: '会话列表' }] }),
+        { status: 200 },
+      )
+    }
+    if (u.includes('/agent/sessions')) {
+      const payload = body?.action === 'import' ? importPayload : { ok: true, sessions: [] }
+      return new Response(JSON.stringify(payload), { status: 200 })
+    }
+    return new Response('{}', { status: 200 })
+  }
+  return { fetchImpl, calls }
+}
+
+/**
+ * 用例结束后把「真后端可用」的探测缓存复位成 false。
+ * 探测结果是模块级单例，不复位会污染后面的 agent-conversations 用例
+ * （它会以为真后端在线，往相对路径发 fetch，Node 下直接解析失败）。
+ * @returns {Promise<void>}
+ */
+async function resetAgentChainProbe() {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async () => new Response('{}', { status: 500 })
+  try {
+    await probeAgentChain(true)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+}
+
+/**
+ * 装上最小 localStorage（Node 22 默认没有），并记录原值以便还原。
+ * @param {object} [seed={}] 初始键值
+ * @returns {{store: Map, restore: Function}} 存储与还原函数
+ */
+function installLocalStorage(seed = {}) {
+  const prevWindow = globalThis.window
+  const prevStorage = globalThis.localStorage
+  const store = new Map(Object.entries(seed))
+  globalThis.window = globalThis
+  globalThis.localStorage = {
+    getItem: (key) => (store.has(key) ? store.get(key) : null),
+    setItem: (key, value) => store.set(key, String(value)),
+    removeItem: (key) => store.delete(key),
+  }
+  return {
+    store,
+    restore() {
+      if (prevWindow === undefined) delete globalThis.window
+      else globalThis.window = prevWindow
+      if (prevStorage === undefined) delete globalThis.localStorage
+      else globalThis.localStorage = prevStorage
+    },
+  }
 }
 
 export default [
@@ -263,6 +334,50 @@ export default [
     }
   }],
 
+  ['运行时：冷启动 1.7s 延迟不再被当成「后端不可用」', async () => {
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = async (url) => {
+      const u = String(url)
+      if (u.includes('/catalog')) {
+        return new Response(
+          JSON.stringify({ ok: true, endpoints: [{ url: '/api/back-ai/agent/sessions', zh: '会话列表' }] }),
+          { status: 200 },
+        )
+      }
+      /* 模拟后端刚重启：列表请求 1.7s 才回来（旧 1.5s 超时会在这里 abort → canceled） */
+      if (u.includes('/sessions')) {
+        await new Promise((resolve) => setTimeout(resolve, 1700))
+        return new Response(JSON.stringify({ ok: true, sessions: [{ threadId: 'thr_cold' }] }), { status: 200 })
+      }
+      return new Response('{}', { status: 200 })
+    }
+    try {
+      const { probeSessionCenter } = await import(
+        `../../src/features/agent-ui/frontend/client/backendStatus.js?t=${Date.now()}`
+      )
+      eq(await probeSessionCenter(true), true, '1.7s 冷启动应该被认作可用，不该 cancel')
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  }],
+
+  ['探测超时必须覆盖后端冷启动：1.5s 会把 1.675s 的冷启动请求 cancel 掉', () => {
+    const src = fs.readFileSync(
+      path.join(ROOT, 'src/features/agent-ui/frontend/client/backendStatus.js'), 'utf8',
+    )
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n')
+      .map((l) => (/^\s*\/\//.test(l) ? '' : l)).join('\n')
+    const m = code.match(/PROBE_TIMEOUT_MS\s*=\s*([\d_]+)/)
+    ok(m, '探测超时常量 PROBE_TIMEOUT_MS 必须存在（唯一真源）')
+    const ms = Number(m[1].replace(/_/g, ''))
+    ok(ms >= 5000, `探测超时 ${ms}ms 太短：冷启动实测 1.675s，会被 abort 成 (canceled)`)
+    ok(ms < 8000, `探测超时 ${ms}ms 不能超过业务请求 8s，否则页面会长时间卡住`)
+    ok(!/setTimeout\(\(\) => controller\.abort\(\), 1500\)/.test(code), '不该再出现写死的 1.5s 超时')
+    /* 两条探测都要挂 signal，否则超时形同虚设 */
+    const fetches = code.match(/fetch\([^)]*signal:/gs) || []
+    ok(fetches.length >= 2, `health / catalog / sessions 探测都需要 signal，实际 ${fetches.length} 处`)
+  }],
+
   ['静态边界：前端不 import backend/，前端文件里没有自造的 threadId 字面量', () => {
     const bad = []
     const walk = (dir) => {
@@ -294,14 +409,35 @@ export default [
     const catalogSrc = fs.readFileSync(path.join(backendRoot, 'app/routers/catalog.py'), 'utf8')
     const dbSrc = fs.readFileSync(path.join(backendRoot, 'app/db.py'), 'utf8')
     ok(agentSrc.includes('@router.post("/agent/sessions")'), '后端没注册会话中心端点')
-    for (const action of ['history', 'rename', 'delete']) {
+    for (const action of ['history', 'import', 'rename', 'delete']) {
       ok(agentSrc.includes(`action == "${action}"`), `会话中心缺 ${action} 动作`)
     }
+    ok(agentSrc.includes('agent_service.import_sessions('), 'import 动作没接持久化层')
+    ok(agentSrc.includes('"imported"') || agentSrc.includes('**imported'), 'import 响应没回传统计数')
     ok(catalogSrc.includes('/api/back-ai/agent/sessions'), 'catalog 未声明会话中心，探测会误判为不支持')
-    for (const fn of ['def list_sessions', 'def get_session_history', 'def rename_session', 'def delete_session']) {
+    for (const fn of [
+      'def list_sessions', 'def get_session_history', 'def rename_session', 'def delete_session',
+      'def import_sessions',
+    ]) {
       ok(dbSrc.includes(fn), `持久化层缺 ${fn}`)
     }
+    ok(dbSrc.includes('{"imported": imported, "skipped": skipped, "turns": turns}'), 'import 返回值缺 imported/skipped/turns')
     ok(dbSrc.includes('BACK_AI_DB_PATH'), '数据库路径缺少沙箱可写覆盖')
+    /* 并发导入必须原子幂等：check-then-insert 在两次同时迁移时会撞 UNIQUE 约束 */
+    ok(dbSrc.includes('INSERT OR IGNORE INTO sessions'), '导入没用原子幂等插入，并发会撞 UNIQUE')
+    ok(!/if conn\.execute\("SELECT 1 FROM sessions WHERE thread_id[\s\S]{0,200}INSERT INTO sessions/.test(dbSrc),
+      '导入还残留 check-then-insert 竞态')
+  }],
+
+  ['同域重复迁移只发一次 import：in-flight Promise 去重', () => {
+    const src = fs.readFileSync(
+      path.join(ROOT, 'src/features/agent-ui/frontend/client/sessionClient.js'), 'utf8',
+    )
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n')
+      .map((l) => (/^\s*\/\//.test(l) ? '' : l)).join('\n')
+    ok(/migrationInFlight\.has\(wanted\)/.test(code), '迁移没有 in-flight 去重，并发会重复发 import')
+    ok(/migrationInFlight\.set\(wanted, task\)/.test(code), '迁移没把任务登记进 in-flight 表')
+    ok(/migrationInFlight\.delete\(wanted\)/.test(code), '迁移结束后没清理 in-flight 表，失败无法重试')
   }],
 
   ['真实天气工具：weather 意图 / Open-Meteo / 失败不伪造 / 路由接入齐备', () => {
@@ -321,5 +457,88 @@ export default [
     ok(serviceSrc.includes('weather_cmd = weather_answer.detect_weather_command'), 'run_agent 未接入天气工具')
     ok(serviceSrc.includes('layer, intent_id = "weather", "weather"'), '缺 weather 路由层')
     ok(routerSrc.includes('location=payload.get("location")'), '路由未透传城市参数')
+  }],
+
+  ['历史迁移 SSR 安全：没有 window/localStorage 时静默返回零结果', async () => {
+    const prevWindow = globalThis.window
+    const prevStorage = globalThis.localStorage
+    delete globalThis.window
+    delete globalThis.localStorage
+    try {
+      const res = await migrateLocalSessions('a2ui')
+      deepEq(res, { migrated: false, imported: 0, skipped: 0, turns: 0 }, 'SSR 不该尝试迁移')
+    } finally {
+      if (prevWindow === undefined) delete globalThis.window
+      else globalThis.window = prevWindow
+      if (prevStorage === undefined) delete globalThis.localStorage
+      else globalThis.localStorage = prevStorage
+    }
+  }],
+
+  ['历史迁移：真后端在线时把 mock 历史 import 过去，并打一次性标记', async () => {
+    const originalFetch = globalThis.fetch
+    const { fetchImpl, calls } = makeMigrationFetch()
+    const seed = [{
+      threadId: 'thr_mock_a2ui', scope: 'a2ui', title: '旧会话',
+      history: [{ question: '点一杯', answerText: ['好'], at: '2026-12-07T10:00:00Z' }],
+    }]
+    const local = installLocalStorage({ 'agent-ui-sessions:a2ui': JSON.stringify(seed) })
+    globalThis.fetch = fetchImpl
+    try {
+      eq(await probeAgentChain(true), true, '探测通路应先确认真后端能当会话中心')
+      const res = await migrateLocalSessions('a2ui')
+      eq(res.migrated, true, '导入应成功')
+      eq(res.imported, 2, '导入计数应来自后端')
+      eq(res.skipped, 1, '跳过计数应来自后端')
+      eq(res.turns, 5, '轮次计数应来自后端')
+      const imports = calls.filter((c) => c.body?.action === 'import')
+      eq(imports.length, 1, '应只发一次 import')
+      ok(imports[0].url.includes('/api/back-ai/agent/sessions'), 'import 必须打真后端，不能打 mock')
+      eq(imports[0].body.scope, 'a2ui', 'import 应带正确 scope')
+      deepEq(imports[0].body.sessions, seed, 'import 应原样带上浏览器里的历史')
+      ok(local.store.has('agent-ui-migrated:a2ui'), '成功后要打迁移标记')
+      const again = await migrateLocalSessions('a2ui')
+      eq(again.migrated, false, '第二次挂载不该重复导入')
+      eq(calls.filter((c) => c.body?.action === 'import').length, 1, '标记后不应再发请求')
+    } finally {
+      local.restore()
+      globalThis.fetch = originalFetch
+      await resetAgentChainProbe()
+    }
+  }],
+
+  ['历史迁移失败：不打标记，下次挂载继续重试', async () => {
+    const originalFetch = globalThis.fetch
+    const { fetchImpl, calls } = makeMigrationFetch({ ok: false, error: '数据库忙' })
+    const local = installLocalStorage({
+      'agent-ui-sessions:agui': JSON.stringify([{ threadId: 'thr_mock_agui', scope: 'agui' }]),
+    })
+    globalThis.fetch = fetchImpl
+    try {
+      eq(await probeAgentChain(true), true, '探测通路应先确认真后端可用')
+      const first = await migrateLocalSessions('agui')
+      eq(first.migrated, false, '失败不能报成功')
+      ok(!local.store.has('agent-ui-migrated:agui'), '失败不能打标记，否则历史永久丢失')
+      const second = await migrateLocalSessions('agui')
+      eq(second.migrated, false, '重试仍失败也要如实返回')
+      eq(calls.filter((c) => c.body?.action === 'import').length, 2, '没打标记时应再次尝试')
+    } finally {
+      local.restore()
+      globalThis.fetch = originalFetch
+      await resetAgentChainProbe()
+    }
+  }],
+
+  ['前端迁移接线：读 mock 键 / 发 import / 先迁移后拉列表', () => {
+    const clientSrc = fs.readFileSync(path.join(FEATURE, 'frontend/client/sessionClient.js'), 'utf8')
+    const hookSrc = fs.readFileSync(path.join(FEATURE, 'frontend/hooks/useConversations.js'), 'utf8')
+    ok(clientSrc.includes("'agent-ui-sessions:'"), '没读 mock 历史键，切真后端后侧栏会空')
+    ok(clientSrc.includes("action: 'import', scope: wanted, sessions"), 'import 请求体形状不对')
+    ok(clientSrc.includes('MIGRATED_PREFIX'), '缺一次性迁移标记')
+    ok(clientSrc.includes('probeAgentChain()'), 'mock 模式下不该迁移')
+    ok(
+      /migrateLocalSessions\(scope\)\.then\(\(\) => createDefaultSessionClient\(\)\.list/.test(hookSrc),
+      '必须先迁移后拉列表，否则这一屏侧栏还是空的',
+    )
   }],
 ]

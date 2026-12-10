@@ -15,6 +15,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { TAU, rand } from '../../utils/math'
+import { random, applySeed } from '../../utils/random'
+
+let demoSeed = 1029
 
 const antColony = {
   id: 'ant-colony',
@@ -23,6 +26,7 @@ const antColony = {
   desc: '蚂蚁选下一座城靠两样东西：这条路上留了多少信息素（τ^α），以及距离倒数的先验偏好（1/d^β）。每只蚂蚁都走完一圈之后，所有边上的信息素先按挥发率 ρ 统一衰减，再按「路径越短的蚂蚁留下的越多」加回去。短路径被走得更多、信息素更浓、下一轮更可能被选 —— 这就是正反馈。它不保证最优解，但常常在很短的时间里就撞上一个相当好的解，这也是它在实际排程问题里还活着的原因。',
   bg: '#04060d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'cities', label: '城市数', min: 8, max: 40, step: 1, value: 22 },
     { key: 'ants', label: '蚂蚁数', min: 4, max: 40, step: 1, value: 18 },
     { key: 'alpha', label: 'α 信息素权重', min: 0, max: 4, step: 0.1, value: 1 },
@@ -36,6 +40,7 @@ const antColony = {
   ],
   // 创建演示实例：初始化城市与信息素矩阵，返回生命周期方法
   create(ctx) {
+    applySeed(demoSeed)
     const MAXC = 40
     const MAXA = 40
     let w = 800
@@ -143,7 +148,7 @@ const antColony = {
           for (let j = 0; j < nC; j += 1) { if (!visited[j]) { cur = j; break } }
           continue
         }
-        let pick = Math.random() * sum
+        let pick = random() * sum
         let chosen = -1
         for (let j = 0; j < nC; j += 1) {
           if (visited[j]) continue
@@ -272,6 +277,7 @@ const antColony = {
       pointer() {},
       // 参数变更：更新城市数 / 蚂蚁数 / α / β / ρ
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'cities') { nC = Math.min(MAXC, Math.round(v)); newMap() }
         if (key === 'ants') nA = Math.min(MAXA, Math.round(v))
         if (key === 'alpha') alpha = v

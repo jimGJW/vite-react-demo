@@ -26,7 +26,7 @@ import {
   PROJECTS, TOTALS, SKIPPED, MANIFEST,
   aggregateFeatures, allStacks, getProject, groupProjectsByStack,
   projectIdBySlug, projectModuleCount, projectSlug, searchProjects,
-} from '../../src/lib/legacy/index.js'
+} from '../../src/lib/legacy/full.js'
 import { EXACT_RULES, REGEX_RULES, sanitizeText } from '../../src/lib/legacy/sanitize.js'
 import { LEGACY_FAMILIES, LEGACY_MANIFEST } from '../../src/lib/legacy/manifest.js'
 import { PATTERN_META, extractSpec, isReadableLabel } from '../../src/lib/legacy/spec.js'

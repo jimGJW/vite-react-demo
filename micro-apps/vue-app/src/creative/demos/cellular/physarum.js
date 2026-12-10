@@ -15,6 +15,9 @@
  */
 import { TAU } from '../../utils/math.js'
 import { makeFieldBuffer } from '../../utils/canvas.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 890
 
 const physarum = {
   id: 'physarum',
@@ -23,6 +26,7 @@ const physarum = {
   desc: '每个智能体只看前方三个角度上的「信息素浓度」，然后朝最浓的一侧转一点点、并原地留下一点信息素；信息素同时缓慢扩散与蒸发。没有全局规划，却会长出连接各食物源的运输网络 —— 真黏菌求解迷宫用的也是这套机制。',
   bg: '#04070d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'agents', label: '智能体', min: 600, max: 6000, step: 200, value: 3200 },
     { key: 'sense', label: '感知角', min: 8, max: 70, step: 1, value: 26 },
     { key: 'decay', label: '蒸发率', min: 0.85, max: 0.99, step: 0.005, value: 0.94 },
@@ -38,6 +42,7 @@ const physarum = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     let w = 800
     let h = 360
     let count = 3200
@@ -57,9 +62,9 @@ const physarum = {
     /** 把所有智能体随机散布并清空信息素轨迹 */
     const scatter = () => {
       for (let i = 0; i < MAXA; i += 1) {
-        ax[i] = Math.random() * gw
-        ay[i] = Math.random() * gh
-        aa[i] = Math.random() * TAU
+        ax[i] = random() * gw
+        ay[i] = random() * gh
+        aa[i] = random() * TAU
       }
       trail.fill(0)
     }
@@ -151,6 +156,7 @@ const physarum = {
       pointer() {},
       /** 更新运行参数：智能体数、感知角、蒸发率、转向速度 */
       setParam(key, v) {
+        if (key === 'seed') { demoSeed = v; applySeed(v) }
         if (key === 'agents') count = v
         if (key === 'sense') sense = v
         if (key === 'decay') decay = v

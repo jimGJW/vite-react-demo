@@ -3,7 +3,8 @@
  * 组件只消费 data / error / loading，不感知数据来自哪个源。
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback } from 'react'
+import { useJsonPolling as usePolling } from '@/hooks/useJsonPolling.js'
 
 /** 地震 2 分钟（EMSC feed 本身分钟级）、影像 1 小时、环境 10 分钟、自然事件 1 小时、
  *  温室气体/海冰/温度距平 12 小时（上游月更，拉再勤也没用）、强震统计 30 分钟、
@@ -25,52 +26,8 @@ const POLL = {
   archive: 12 * 3600_000,
 }
 
-// 通用 JSON 拉取：带 AbortSignal 与 no-store，非 2xx 抛错
-async function getJSON(url, signal) {
-  const res = await fetch(url, { signal, cache: 'no-store' })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
-}
-
-/**
- * 单源轮询。与 useAstroData 的 usePolling 相同：mountRef 跳过首次同步 setState
- * （避免 react-hooks/set-state-in-effect），用 0ms 定时器立即拉一次保证首屏速度。
- */
-function usePolling(path, interval) {
-  const [data, setData] = useState(null)
-  const [error, setError] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const aliveRef = useRef(true)
-
-  // 单次拉取：成功写 data；AbortError 视为主动取消不算错误
-  const load = useCallback(async () => {
-    try {
-      const d = await getJSON(path)
-      if (!aliveRef.current) return
-      setData(d)
-      setError(d && d.ok === false ? d.error : null)
-    } catch (e) {
-      if (!aliveRef.current) return
-      if (e.name !== 'AbortError') setError(String(e.message || e))
-    } finally {
-      if (aliveRef.current) setLoading(false)
-    }
-     
-  }, [path])
-
-  useEffect(() => {
-    aliveRef.current = true
-    const first = setTimeout(load, 0)
-    const timer = setInterval(load, interval)
-    return () => {
-      aliveRef.current = false
-      clearTimeout(first)
-      clearInterval(timer)
-    }
-  }, [load, interval])
-
-  return { data, error, loading, reload: load }
-}
+/* 单源轮询实现已收敛到 src/hooks/useJsonPolling.js（三看板共用），
+   含后台暂停 + 回前台补拉；本文件只保留地球源清单与聚合逻辑。 */
 
 /**
  * 地球看板抓取 Hook：为 13 个数据源各起一个轮询，统一返回各源状态与一键刷新。

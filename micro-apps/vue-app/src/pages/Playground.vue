@@ -70,6 +70,9 @@
             {{ paused ? '继续' : '暂停' }}
           </el-button>
           <el-button size="small" data-pg="restart" @click="restart">重开</el-button>
+          <el-button size="small" data-pg="shuffle" @click="shuffle">随机构图</el-button>
+          <el-button size="small" data-pg="share" @click="share">分享链接</el-button>
+          <el-button size="small" data-pg="export" @click="exportPng">导出 PNG</el-button>
         </div>
 
         <div class="pg-canvas-wrap" :style="{ background: demo.bg }">
@@ -88,6 +91,7 @@
             <span><i>指针</i><b ref="ptrEl" data-pg="ptr">—</b></span>
           </div>
           <span v-if="paused" class="pg-paused">已暂停</span>
+          <span v-if="toast" class="pg-toast" data-pg="toast" role="status">{{ toast }}</span>
         </div>
 
         <div class="pg-controls">
@@ -129,6 +133,34 @@
           </el-button>
         </div>
 
+        <!-- 作品台：本机收藏的参数组合，点一下就还原当时的构图 -->
+        <div class="pg-presets">
+          <span class="pg-presets__title">作品台</span>
+          <el-button size="small" data-pg="preset-save" @click="saveCurrent">收藏当前</el-button>
+          <span v-if="presets.length === 0" class="pg-presets__empty">
+            还没有收藏，调好参数后点「收藏当前」
+          </span>
+          <span
+            v-for="preset in presets"
+            :key="preset.id"
+            class="pg-preset"
+            data-pg="preset-item"
+            :data-preset-id="preset.id"
+          >
+            <button type="button" class="pg-preset__load" :title="preset.label" @click="loadPreset(preset)">
+              <b>{{ preset.label }}</b>
+              <em>{{ preset.demoId }}</em>
+            </button>
+            <button
+              type="button"
+              class="pg-preset__del"
+              data-pg="preset-del"
+              aria-label="删除预设"
+              @click="deletePreset(preset.id)"
+            >×</button>
+          </span>
+        </div>
+
         <p class="pg-desc">{{ demo.desc }}</p>
       </section>
     </div>
@@ -149,6 +181,10 @@
  */
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { DEMOS, DEMO_GROUPS } from '../creative/index.js'
+import {
+  downloadPng, indexOfDemo, loadPresets, normalizeValues,
+  randomValues, readSnapshot, removePreset, savePreset, shareUrl,
+} from '../creative/utils/studio.js'
 
 const pad2 = (n) => String(n + 1).padStart(2, '0')
 
@@ -174,14 +210,21 @@ const groups = computed(() => DEMO_GROUPS.map((g, gi) => ({
 /** 下标 → 所属分组序号（用于「选中某 demo 时顺手展开它所在的组」） */
 const GROUP_OF = DEMOS.map((_, i) => DEMO_GROUPS.findIndex((g) => i >= g.from && i <= g.to))
 
-const active = ref(0)
-/* nonce 只用来强制重建实例（「重开」按钮），值本身没有含义 */
+/* 首屏读分享快照；单应用是 CSR，不存在 hydration 不一致问题 */
+const boot = readSnapshot(DEMOS)
+const active = ref(boot ? boot.index : 0)
+/* nonce 只用来强制重建实例（重开 / 随机 / 载入预设共用） */
 const nonce = ref(0)
 const paused = ref(false)
 /* 展开的组序号；-1 = 全部收起（手风琴允许「只看目录」） */
-const openGroup = ref(0)
+const openGroup = ref(boot ? GROUP_OF[boot.index] : 0)
 /* values 只驱动控件显示；demo 内部状态由 setParam 命令式维护，不回流响应式 */
-const values = reactive(defaultsFor(0))
+const values = reactive(boot ? boot.values : defaultsFor(0))
+const presets = ref(loadPresets())
+const toast = ref('')
+let toastTimer = 0
+/** 待灌进新实例的参数：恢复快照 / 预设时非空，切 demo 走默认值 */
+let pending = boot ? boot.values : null
 
 const stage = ref(null)
 const fpsEl = ref(null)
@@ -221,12 +264,16 @@ function build() {
   ctx2d = el.getContext('2d')
   inst = d.create(ctx2d)
 
+  /* 恢复快照时读 pending，否则用声明默认值；pending 只消费一次 */
+  const normalized = normalizeValues(d, pending ?? defaultsFor(active.value))
+  pending = null
+
   /* values 是 reactive 对象，换 demo 时原地改写键（而不是整个替换）以保持引用稳定 */
   for (const k of Object.keys(values)) delete values[k]
-  for (const p of d.params) values[p.key] = p.value
+  for (const [k, v] of Object.entries(normalized)) values[k] = v
 
   fit()
-  for (const p of d.params) inst.setParam(p.key, p.value)
+  for (const p of d.params) inst.setParam(p.key, normalized[p.key] ?? p.value)
   last = 0
   frames = 0
   hudAt = 0
@@ -257,6 +304,7 @@ function onAction(key) {
 
 function pick(index) {
   if (index === active.value) return
+  pending = null   // 手动切换 → 用声明默认值，不继承上一次恢复的快照
   active.value = index
   /* 选中的 demo 可能不在当前展开的那组里（探针会按 index 直接点），顺手把它的组打开 */
   openGroup.value = GROUP_OF[index]
@@ -275,6 +323,66 @@ function togglePause() {
 /** 「重开」：改 nonce 触发 watch，走和切 demo 同一条重建路径 */
 function restart() {
   nonce.value += 1
+}
+
+/* —————————————— 作品台 —————————————— */
+
+function notify(msg) {
+  toast.value = msg
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => { toast.value = '' }, 2200)
+}
+
+/** 恢复一组参数：夹回合法范围后强制重建实例（index 不变时靠 nonce 触发） */
+function applyValues(index, next) {
+  const target = DEMOS[index]
+  if (!target) return
+  pending = normalizeValues(target, next)
+  active.value = index
+  openGroup.value = GROUP_OF[index]
+  paused.value = false
+  nonce.value += 1
+}
+
+function shuffle() {
+  applyValues(active.value, randomValues(demo.value))
+  notify('已随机一组新参数')
+}
+
+async function share() {
+  const url = shareUrl(DEMOS, active.value, values)
+  window.history.replaceState(null, '', url)
+  try {
+    await navigator.clipboard.writeText(url)
+    notify('链接已复制，打开即可还原画面')
+  } catch {
+    notify('链接已写入地址栏，可直接复制')
+  }
+}
+
+function exportPng() {
+  const ok = downloadPng(stage.value, demo.value.bg, `${demo.value.id}.png`)
+  notify(ok ? 'PNG 已导出' : '导出失败：画布尚未就绪')
+}
+
+function saveCurrent() {
+  presets.value = savePreset(DEMOS, active.value, values, demo.value.title)
+  notify('已收藏当前构图')
+}
+
+function loadPreset(preset) {
+  const index = indexOfDemo(DEMOS, preset.demoId)
+  if (index < 0) {
+    notify('这个预设对应的 demo 已不存在')
+    return
+  }
+  applyValues(index, preset.values)
+  notify(`已载入「${preset.label}」`)
+}
+
+function deletePreset(id) {
+  presets.value = removePreset(id)
+  notify('已删除预设')
 }
 
 function frame(ts) {
@@ -308,6 +416,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   cancelAnimationFrame(rafId)
+  clearTimeout(toastTimer)
   ro?.disconnect()
   window.removeEventListener('resize', fit)
   inst?.destroy()
@@ -380,7 +489,7 @@ onUnmounted(() => {
   color: var(--el-color-primary);
 }
 
-/* 手风琴分组卡片：82 个条目平铺会滚到天边，折起来左栏高度才稳。
+/* 手风琴分组卡片：88 个条目平铺会滚到天边，折起来左栏高度才稳。
    同一时刻只展开一张（openGroup 保证），收起走 :hidden 而不是 v-if ——
    [data-pg="demo"] 必须始终是全集，探针拿它当结构断言。 */
 .pg-acc {
@@ -691,6 +800,105 @@ onUnmounted(() => {
   width: 1px;
   height: 20px;
   background: var(--el-border-color-lighter);
+}
+
+/* —————————————— 作品台 —————————————— */
+.pg-toast {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: #e8f7ff;
+  background: rgba(6, 10, 20, 0.72);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+.pg-presets {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  min-width: 0;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 1px dashed var(--el-border-color);
+  border-radius: 10px;
+  background: var(--el-fill-color-lighter);
+}
+
+.pg-presets__title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--el-text-color-regular);
+}
+
+.pg-presets__empty {
+  font-size: 11.5px;
+  color: var(--el-text-color-secondary);
+}
+
+.pg-preset {
+  display: inline-flex;
+  align-items: stretch;
+  min-width: 0;
+  border: 1px solid var(--el-border-color);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--el-bg-color);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.pg-preset:hover {
+  border-color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+}
+
+.pg-preset__load {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 0;
+  border: 0;
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--el-text-color-primary);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.pg-preset__load b {
+  max-width: 150px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+}
+
+.pg-preset__load em {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--el-text-color-secondary);
+}
+
+.pg-preset__del {
+  border: 0;
+  border-left: 1px solid var(--el-border-color-lighter);
+  padding: 0 9px;
+  background: transparent;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.pg-preset__del:hover {
+  color: var(--el-color-danger);
+  background: var(--el-color-danger-light-9);
 }
 
 .pg-desc {

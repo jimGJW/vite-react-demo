@@ -107,9 +107,19 @@ export const LeftMessage = memo(function LeftMessage({ data, isLast, roundId, on
   const { toolBox = true, updateMessageState, shareState, onAsk, api } = useChatContext()
   const { t } = useI18n()
   const [copied, setCopied] = useState(false)
+  /** 点踩原因选项条是否展开（移植自 hc-apm-mobile-old「反馈增加选项」） */
+  const [fbOpen, setFbOpen] = useState(false)
 
   const streamId = data.sessionDetailId || roundId
   const state = data.messageState || ''
+
+  // 点踩原因预设选项：key 会作为 comments 传给服务端
+  const FEEDBACK_OPTIONS = [
+    { key: 'wrong', label: t('chatbot.feedback.optWrong') },
+    { key: 'unrelated', label: t('chatbot.feedback.optUnrelated') },
+    { key: 'incomplete', label: t('chatbot.feedback.optIncomplete') },
+    { key: 'other', label: t('chatbot.feedback.optOther') },
+  ]
 
   // 复制助手回答文本，成功则短暂提示「已复制」
   const doCopy = async () => {
@@ -122,10 +132,27 @@ export const LeftMessage = memo(function LeftMessage({ data, isLast, roundId, on
     }
   }
 
-  // 点赞 / 踩：再点同一次可取消
-  const doFeedback = (next) => {
-    // 再点一次取消
-    updateMessageState?.(streamId, state === next ? '' : next)
+  // 点赞：再点一次取消；取消时收起原因条
+  const doLike = () => {
+    updateMessageState?.(streamId, state === '1' ? '' : '1')
+    setFbOpen(false)
+  }
+
+  // 点踩：首次点踩展开原因选项；再点踩图标取消；已选原因时重新点踩图标展开选项条
+  const doDislike = () => {
+    if (state === '0') {
+      updateMessageState?.(streamId, '')
+      setFbOpen(false)
+      return
+    }
+    updateMessageState?.(streamId, '0')
+    setFbOpen(true)
+  }
+
+  // 选择点踩原因：记录到 comments 并收起选项条
+  const pickReason = (key) => {
+    updateMessageState?.(streamId, '0', key)
+    setFbOpen(false)
   }
 
   return (
@@ -187,7 +214,7 @@ export const LeftMessage = memo(function LeftMessage({ data, isLast, roundId, on
                     aria-pressed={state === '1'}
                     className={state === '1' ? 'is-active' : ''}
                     icon={state === '1' ? <LikeFilled /> : <LikeOutlined />}
-                    onClick={() => doFeedback('1')}
+                    onClick={doLike}
                   />
                 </Tooltip>
 
@@ -199,9 +226,36 @@ export const LeftMessage = memo(function LeftMessage({ data, isLast, roundId, on
                     aria-pressed={state === '0'}
                     className={state === '0' ? 'is-active cb-tools__down' : ''}
                     icon={state === '0' ? <DislikeFilled /> : <DislikeOutlined />}
-                    onClick={() => doFeedback('0')}
+                    onClick={doDislike}
                   />
                 </Tooltip>
+              </div>
+            )}
+
+            {/* 点踩原因选项条：只在踩了且未选原因时展开 */}
+            {toolBox && !shareState && state === '0' && fbOpen && (
+              <div className="cb-feedback" role="group" aria-label={t('chatbot.feedback.title')}>
+                <span className="cb-feedback__title">{t('chatbot.feedback.title')}</span>
+                <div className="cb-feedback__opts">
+                  {FEEDBACK_OPTIONS.map((opt) => (
+                    <button
+                      type="button"
+                      key={opt.key}
+                      className={`cb-feedback__opt ${data.feedbackNote === opt.key ? 'is-active' : ''}`}
+                      onClick={() => pickReason(opt.key)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="cb-feedback__close"
+                  aria-label={t('chatbot.feedback.close')}
+                  onClick={() => setFbOpen(false)}
+                >
+                  ×
+                </button>
               </div>
             )}
           </>

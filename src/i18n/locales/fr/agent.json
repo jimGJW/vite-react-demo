@@ -77,6 +77,10 @@
     "iframeNotReady": "iframe non prêt",
     "timeout": "Délai dépassé (5 s)"
   },
+  "return": {
+    "restored": "Contexte de session précédent restauré (l'historique est conservé lors de la navigation)",
+    "backFromJump": "✅ Retour de la page visitée — contexte restauré"
+  },
   "title": "AI Agent Lab",
   "desc": "An agent knowledge center built on the ChatBot: the left pane chats with an agent-knowledge backend (showcasing tool cards and the thinking strip), while the right pane curates mainstream frontend / backend / protocol / framework knowledge, a framework comparison and ready-to-use prompt templates.",
   "kpiKnowledge": "Topics",

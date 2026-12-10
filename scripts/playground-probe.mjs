@@ -284,6 +284,12 @@ const SEL = {
   restart: '[data-pg="restart"]',
   param: '[data-pg="param"]',
   act: '[data-pg="act"]',
+  shuffle: '[data-pg="shuffle"]',
+  share: '[data-pg="share"]',
+  export: '[data-pg="export"]',
+  presetSave: '[data-pg="preset-save"]',
+  presetItem: '[data-pg="preset-item"]',
+  toast: '[data-pg="toast"]',
   paused: '.pg-paused',
   /* 手风琴组内容容器。三端类名一致（Vue 的 scoped / Angular 的 emulated 都不改类名） */
   groupItems: '.pg-acc__items',
@@ -388,6 +394,38 @@ for (const app of APPS) {
     check('再点一次重新展开且内容恢复可见',
       !!reopened && reopened.open === 1 && reopened.itemH > 0,
       reopened ? `展开 ${reopened.open} 个 · 组内首项高 ${reopened.itemH}px` : '取不到状态')
+  }
+
+  /* ---------- 作品台：随机 / 分享 / 导出 / 收藏（三端同一套选择器） ---------- */
+  {
+    const studio = await ev(`(function(){
+      var names = ['shuffle','share','export','preset-save'];
+      var out = {};
+      names.forEach(function(n){ out[n] = document.querySelectorAll('[data-pg="'+n+'"]').length; });
+      return out;
+    })()`)
+    check('作品台四个按钮三端齐全',
+      !!studio && ['shuffle', 'share', 'export', 'preset-save'].every((k) => studio[k] === 1),
+      JSON.stringify(studio || {}))
+
+    const readParams = `Array.from(document.querySelectorAll('${SEL.param} input')).map(function(el){return el.value}).join(',')`
+    const paramsBefore = await ev(readParams)
+    await clickSel(SEL.shuffle)
+    await sleep(500)
+    const paramsAfter = await ev(readParams)
+    check('随机构图真的改了参数', typeof paramsBefore === 'string' && paramsBefore !== paramsAfter,
+      `${paramsBefore} → ${paramsAfter}`)
+
+    await clickSel(SEL.presetSave)
+    await sleep(320)
+    const nPreset = await ev(`document.querySelectorAll('${SEL.presetItem}').length`)
+    check('收藏当前写入了预设条', Number(nPreset) >= 1, `${nPreset} 条`)
+
+    await clickSel(SEL.share)
+    await sleep(320)
+    const search = await ev('location.search')
+    check('分享链接写入可还原的 query 快照',
+      typeof search === 'string' && search.includes('pg='), search || '(空)')
   }
 
   /* ---------- 逐个 demo 点开 ---------- */

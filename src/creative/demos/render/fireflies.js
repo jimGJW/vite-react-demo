@@ -6,6 +6,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { TAU, clamp, rand } from '../../utils/math.js'
+import { random, applySeed } from '../../utils/random.js'
+
+let demoSeed = 954
 
 const fireflies = {
   id: 'fireflies',
@@ -14,6 +17,7 @@ const fireflies = {
   desc: '每只萤火虫都是一个自激振荡器，闪光时把附近同伴的相位往前推一点 —— Mirollo–Strogatz 模型。耦合足够强时，一片随机的闪烁会在几秒内自发锁相。右下角那个数字是序参量 |mean(e^{i2πφ})|，1.00 就是完全同步。',
   bg: '#05080d',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'couple', label: '耦合强度', min: 0, max: 0.6, step: 0.02, value: 0.22 },
     { key: 'period', label: '闪烁周期(s)', min: 0.8, max: 6, step: 0.2, value: 2.4 },
   ],
@@ -28,6 +32,7 @@ const fireflies = {
    * @returns {{resize: Function, frame: Function, pointer: Function, setParam: Function, action: Function, destroy: Function}} 演示契约对象
    */
   create(ctx) {
+    applySeed(demoSeed)
     const N = 150
     let w = 800
     let h = 360
@@ -47,7 +52,7 @@ const fireflies = {
         y: rand(20, h - 20),
         vx: rand(-14, 14),
         vy: rand(-14, 14),
-        phase: Math.random(),
+        phase: random(),
         glow: 0,
       }))
       radius = Math.min(w, h) * 0.28
@@ -140,12 +145,13 @@ const fireflies = {
       pointer() {},
       // 设置耦合强度与闪烁周期
       setParam(k, v) {
+        if (k === 'seed') { demoSeed = v; applySeed(v) }
         if (k === 'couple') couple = v
         if (k === 'period') period = v
       },
       // 「打乱相位」重掷所有相位；「全部点亮」让所有个体立刻闪光
       action(key) {
-        if (key === 'scatter') for (const b of bugs) b.phase = Math.random()
+        if (key === 'scatter') for (const b of bugs) b.phase = random()
         if (key === 'burst') for (const b of bugs) { b.phase = 1; b.glow = 1 }
       },
       // 占位：没有需要释放的资源

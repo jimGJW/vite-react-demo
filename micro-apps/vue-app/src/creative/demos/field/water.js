@@ -14,6 +14,9 @@
  * 写法上的四条硬约定见 `src/creative/README.md`；分组归属见 `src/creative/groups.js`。
  */
 import { clamp, rand } from '../../utils/math.js'
+import { applySeed } from '../../utils/random.js'
+
+let demoSeed = 548
 
 const water = {
   id: 'water',
@@ -22,6 +25,7 @@ const water = {
   desc: '两个高度场交替当「当前 / 上一帧」，用 h[n+1] = (邻域和)/2 - h[n-1] 迭代 —— 这就是离散化的二维波动方程。点一下加一个波源，波会真的反射、干涉、衰减。',
   bg: '#04060f',
   params: [
+    { key: 'seed', label: '随机种子', min: 1, max: 9999, step: 1, get value() { return demoSeed } },
     { key: 'damp', label: '阻尼', min: 0.9, max: 0.999, step: 0.001, value: 0.986 },
     { key: 'drop', label: '落点强度', min: 40, max: 400, step: 10, value: 180 },
   ],
@@ -35,6 +39,7 @@ const water = {
    * @returns {object} 含 resize/frame/pointer/setParam/action/destroy 的实例
    */
   create(ctx) {
+    applySeed(demoSeed)
     /* 半分辨率网格：一半的像素，四分之一的计算量，放大后反而更柔和 */
     const RES = 2
     let w = 800
@@ -127,6 +132,7 @@ const water = {
       },
       /** 更新运行参数：阻尼与落点强度 */
       setParam(k, v) {
+        if (k === 'seed') { demoSeed = v; applySeed(v) }
         if (k === 'damp') damp = v
         if (k === 'drop') drop = v
       },

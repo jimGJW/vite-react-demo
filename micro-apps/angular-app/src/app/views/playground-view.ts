@@ -3,6 +3,10 @@ import {
   computed, effect, signal, viewChild,
 } from '@angular/core'
 import { DEMOS, DEMO_GROUPS } from '../../creative/index'
+import {
+  downloadPng, indexOfDemo, loadPresets, normalizeValues,
+  randomValues, readSnapshot, removePreset, savePreset, shareUrl,
+} from '../../creative/utils/studio'
 
 /**
  * 创意 Playground（Angular 版）
@@ -50,6 +54,7 @@ type Demo = {
   actions: DemoAction[]
   create(ctx: CanvasRenderingContext2D): DemoInstance
 }
+type Preset = { id: string; demoId: string; label: string; values: Record<string, number>; at: number }
 
 /** 同步过来的文件是纯 JS，这里补一份形状声明，模板与字段才有类型 */
 const DEMO_LIST = DEMOS as unknown as Demo[]
@@ -145,6 +150,9 @@ function defaultsFor(index: number): Record<string, number> {
               {{ paused() ? '继续' : '暂停' }}
             </button>
             <button type="button" class="pg-btn" data-pg="restart" (click)="restart()">重开</button>
+            <button type="button" class="pg-btn" data-pg="shuffle" (click)="shuffle()">随机构图</button>
+            <button type="button" class="pg-btn" data-pg="share" (click)="share()">分享链接</button>
+            <button type="button" class="pg-btn" data-pg="export" (click)="exportPng()">导出 PNG</button>
           </div>
 
           <div class="pg-canvas-wrap" [style.background]="demo().bg">
@@ -162,6 +170,7 @@ function defaultsFor(index: number): Record<string, number> {
               <span><i>指针</i><b #ptrEl data-pg="ptr">—</b></span>
             </div>
             @if (paused()) { <span class="pg-paused">已暂停</span> }
+            @if (toast()) { <span class="pg-toast" data-pg="toast" role="status">{{ toast() }}</span> }
           </div>
 
           <div class="pg-controls">
@@ -194,6 +203,29 @@ function defaultsFor(index: number): Record<string, number> {
             }
           </div>
 
+          <!-- 作品台：本机收藏的参数组合，点一下就还原当时的构图 -->
+          <div class="pg-presets">
+            <span class="pg-presets__title">作品台</span>
+            <button type="button" class="pg-btn" data-pg="preset-save" (click)="saveCurrent()">收藏当前</button>
+            @if (presets().length === 0) {
+              <span class="pg-presets__empty">还没有收藏，调好参数后点「收藏当前」</span>
+            }
+            @for (preset of presets(); track preset.id) {
+              <span class="pg-preset" data-pg="preset-item" [attr.data-preset-id]="preset.id">
+                <button type="button" class="pg-preset__load" [title]="preset.label" (click)="loadPreset(preset)">
+                  <b>{{ preset.label }}</b><em>{{ preset.demoId }}</em>
+                </button>
+                <button
+                  type="button"
+                  class="pg-preset__del"
+                  data-pg="preset-del"
+                  aria-label="删除预设"
+                  (click)="deletePreset(preset.id)"
+                >×</button>
+              </span>
+            }
+          </div>
+
           <p class="pg-desc">{{ demo().desc }}</p>
         </section>
       </div>
@@ -219,7 +251,7 @@ function defaultsFor(index: number): Record<string, number> {
     }
     .pg-list__head em { font-style: normal; font-weight: 600; color: #dd0031; }
 
-    /* 手风琴分组卡片：82 个条目平铺会滚到天边，折起来左栏高度才稳。
+    /* 手风琴分组卡片：88 个条目平铺会滚到天边，折起来左栏高度才稳。
        同一时刻只展开一张（openGroup 保证），收起走 [hidden] 而不是 @if ——
        [data-pg="demo"] 必须始终是全集，探针拿它当结构断言。 */
     .pg-acc {
@@ -338,6 +370,41 @@ function defaultsFor(index: number): Record<string, number> {
     .pg-btn.is-on { border-color: #52c41a; color: #2e8b5f; background: #eefaf3; }
     .pg-btn--act { color: #b3001f; border-color: rgba(221, 0, 49, 0.3); background: rgba(221, 0, 49, 0.04); }
 
+    /* 作品台 */
+    .pg-toast {
+      position: absolute; right: 10px; bottom: 10px; padding: 4px 11px;
+      border-radius: 999px; font-size: 11.5px; color: #e8f7ff;
+      background: rgba(6, 10, 20, 0.72); backdrop-filter: blur(4px); pointer-events: none;
+    }
+    .pg-presets {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px;
+      min-width: 0; margin-top: 10px; padding: 10px 14px;
+      border: 1px dashed #e4e7ed; border-radius: 10px; background: #f7f8fa;
+    }
+    .pg-presets__title { font-size: 12px; font-weight: 700; color: #606266; }
+    .pg-presets__empty { font-size: 11.5px; color: #8a929f; }
+    .pg-preset {
+      display: inline-flex; align-items: stretch; min-width: 0;
+      border: 1px solid #e4e7ed; border-radius: 8px; overflow: hidden;
+      background: #fff; transition: border-color 0.15s, background 0.15s;
+    }
+    .pg-preset:hover { border-color: #dd0031; background: #fdecef; }
+    .pg-preset__load {
+      display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px;
+      min-width: 0; border: 0; padding: 4px 8px; background: transparent;
+      color: #1f2d3d; text-align: left; cursor: pointer; font: inherit;
+    }
+    .pg-preset__load b {
+      max-width: 150px; overflow: hidden; white-space: nowrap;
+      text-overflow: ellipsis; font-size: 11.5px;
+    }
+    .pg-preset__load em { font-style: normal; font-size: 10px; color: #8a929f; }
+    .pg-preset__del {
+      border: 0; border-left: 1px solid #ebeef5; padding: 0 9px;
+      background: transparent; color: #8a929f; cursor: pointer; font-size: 15px; line-height: 1;
+    }
+    .pg-preset__del:hover { color: #e5484d; background: #fdecef; }
+
     .pg-desc {
       margin: 12px 0 0; padding: 12px 14px; border-left: 3px solid #dd0031;
       border-radius: 0 8px 8px 0; font-size: 12.5px; line-height: 1.9;
@@ -367,6 +434,9 @@ export class PlaygroundView implements OnDestroy {
   readonly openGroup = signal(0)
   /** values 只驱动控件显示；demo 内部状态由 setParam 命令式维护，不回流 signal */
   readonly values = signal<Record<string, number>>(defaultsFor(0))
+  /** 作品台：本机收藏的参数组合 + 轻提示 */
+  readonly presets = signal<Preset[]>(loadPresets() as Preset[])
+  readonly toast = signal('')
 
   readonly demo = computed(() => DEMO_LIST[this.active()] ?? DEMO_LIST[0])
 
@@ -378,10 +448,22 @@ export class PlaygroundView implements OnDestroy {
   private frames = 0
   private hudAt = 0
   private ro: ResizeObserver | null = null
+  private toastTimer = 0
+  /** 待灌进新实例的参数：恢复快照 / 预设时非空，切 demo 走默认值 */
+  private pending: Record<string, number> | null = null
   /** afterNextRender 之前不建实例（那时 #stage 还没进 DOM） */
   private domReady = false
 
   constructor() {
+    /* 首屏读分享快照；子应用是 CSR，signal 初值直接带上恢复状态即可 */
+    const boot = readSnapshot(DEMO_LIST)
+    if (boot) {
+      this.active.set(boot.index)
+      this.openGroup.set(GROUP_OF[boot.index] ?? 0)
+      this.values.set(boot.values)
+      this.pending = boot.values
+    }
+
     effect(() => {
       const index = this.active()
       this.nonce() // 读一下建立依赖，「重开」也走这条重建路径
@@ -412,6 +494,7 @@ export class PlaygroundView implements OnDestroy {
 
   pick(index: number) {
     if (index === this.active()) return
+    this.pending = null   // 手动切换 → 用声明默认值，不继承上一次恢复的快照
     this.active.set(index)
     /* 选中的 demo 可能不在当前展开的那组里（探针会按 index 直接点），顺手把它的组打开 */
     const gi = GROUP_OF[index]
@@ -427,6 +510,67 @@ export class PlaygroundView implements OnDestroy {
   togglePause() { this.paused.set(!this.paused()) }
 
   restart() { this.nonce.set(this.nonce() + 1) }
+
+  /* ==================== 作品台 ==================== */
+
+  private notify(msg: string) {
+    this.toast.set(msg)
+    clearTimeout(this.toastTimer)
+    this.toastTimer = setTimeout(() => this.toast.set(''), 2200)
+  }
+
+  /** 恢复一组参数：夹回合法范围后强制重建实例（index 不变时靠 nonce 触发） */
+  applyValues(index: number, next: Record<string, number>) {
+    const target = DEMO_LIST[index]
+    if (!target) return
+    this.pending = normalizeValues(target, next)
+    this.active.set(index)
+    this.openGroup.set(GROUP_OF[index] ?? 0)
+    this.paused.set(false)
+    this.nonce.set(this.nonce() + 1)
+  }
+
+  shuffle() {
+    this.applyValues(this.active(), randomValues(this.demo()))
+    this.notify('已随机一组新参数')
+  }
+
+  async share() {
+    const url = shareUrl(DEMO_LIST, this.active(), this.values())
+    window.history.replaceState(null, '', url)
+    try {
+      await navigator.clipboard.writeText(url)
+      this.notify('链接已复制，打开即可还原画面')
+    } catch {
+      /* 非 HTTPS / 无剪贴板权限时，地址栏已经是完整链接 */
+      this.notify('链接已写入地址栏，可直接复制')
+    }
+  }
+
+  exportPng() {
+    const ok = downloadPng(this.stageRef()?.nativeElement ?? null, this.demo().bg, `${this.demo().id}.png`)
+    this.notify(ok ? 'PNG 已导出' : '导出失败：画布尚未就绪')
+  }
+
+  saveCurrent() {
+    this.presets.set(savePreset(DEMO_LIST, this.active(), this.values(), this.demo().title) as Preset[])
+    this.notify('已收藏当前构图')
+  }
+
+  loadPreset(preset: Preset) {
+    const index = indexOfDemo(DEMO_LIST, preset.demoId)
+    if (index < 0) {
+      this.notify('这个预设对应的 demo 已不存在')
+      return
+    }
+    this.applyValues(index, preset.values)
+    this.notify(`已载入「${preset.label}」`)
+  }
+
+  deletePreset(id: string) {
+    this.presets.set(removePreset(id) as Preset[])
+    this.notify('已删除预设')
+  }
 
   /** 指针坐标换算成画布内 CSS px 再交给 demo */
   onPointer(kind: string, e: PointerEvent) {
@@ -479,9 +623,11 @@ export class PlaygroundView implements OnDestroy {
     if (!this.ctx2d) return
     this.inst = d.create(this.ctx2d)
 
-    this.values.set(defaultsFor(index))
+    const normalized = normalizeValues(d, this.pending ?? defaultsFor(index))
+    this.pending = null   // 只消费一次
+    this.values.set(normalized)
     this.fit()
-    for (const p of d.params) this.inst.setParam(p.key, p.value)
+    for (const p of d.params) this.inst.setParam(p.key, normalized[p.key] ?? p.value)
 
     this.last = 0
     this.frames = 0
@@ -513,6 +659,7 @@ export class PlaygroundView implements OnDestroy {
 
   ngOnDestroy() {
     cancelAnimationFrame(this.rafId)
+    clearTimeout(this.toastTimer)
     this.ro?.disconnect()
     window.removeEventListener('resize', this.onWindowResize)
     this.inst?.destroy()

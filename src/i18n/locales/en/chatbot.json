@@ -199,7 +199,16 @@
     "table": "Show the monitoring data of the last 7 days in a table",
     "chart": "Draw a temperature trend line chart",
     "list": "Give me a resource list",
-    "task": "List tasks and support batch export"
+    "task": "List tasks and support batch export",
+    "refresh": "More suggestions"
+  },
+  "feedback": {
+    "title": "What was unhelpful?",
+    "optWrong": "Inaccurate content",
+    "optUnrelated": "Didn't solve my problem",
+    "optIncomplete": "Incomplete answer",
+    "optOther": "Other",
+    "close": "Close feedback options"
   },
   "thinking": {
     "donePrefix": "Thought for ",

@@ -42,9 +42,12 @@ export const EXACT_RULES = [
   ['zoe', '同事A'],
 
   // —— 内部组织 / 项目代号 ——
-  ['HC APM', 'APM'],
-  ['hc-apm', 'apm'],
-  ['HC APM (Asset Performance Management)', 'APM (Asset Performance Management)'],
+  // ⚠ 2026-12-09：原映射 hc-apm → apm 仍保留产品线缩写，识别度太高，
+  //    改成不带业务含义的 sample。项目目录名（hc-apm-*）仍按上方约定保留，
+  //    这里只作用于描述 / 源码片段 / 路由等内容字段。
+  ['HC APM (Asset Performance Management)', 'SAMPLE'],
+  ['HC APM', 'SAMPLE'],
+  ['hc-apm', 'sample'],
 ]
 
 /**

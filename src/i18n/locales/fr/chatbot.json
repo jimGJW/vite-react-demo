@@ -199,7 +199,16 @@
     "table": "Afficher les données de surveillance des 7 derniers jours dans un tableau",
     "chart": "Tracer un graphique en courbes de la tendance de température",
     "list": "Donne-moi une liste de ressources",
-    "task": "Lister les tâches et prendre en charge l'export par lot"
+    "task": "Lister les tâches et prendre en charge l'export par lot",
+    "refresh": "D'autres suggestions"
+  },
+  "feedback": {
+    "title": "Qu'est-ce qui n'a pas été utile ?",
+    "optWrong": "Contenu inexact",
+    "optUnrelated": "N'a pas résolu mon problème",
+    "optIncomplete": "Réponse incomplète",
+    "optOther": "Autre",
+    "close": "Fermer les options de feedback"
   },
   "thinking": {
     "donePrefix": "Thought for ",

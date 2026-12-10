@@ -40,7 +40,7 @@ import {
   appendTurn, getSession, persistSessions,
 } from './session.js'
 import { detectFollowUp, applyContext } from './context.js'
-import { classifyAction, buildClosureA2ui, buildClosureAgui, buildFollowups, findRootComponent } from './closure.js'
+import { classifyAction, buildClosureA2ui, buildClosureAgui, buildFollowups, buildLockPatch, findRootComponent } from './closure.js'
 import { DATASETS } from '../data/datasets.js'
 import { traceLine } from '@/features/agent-ui/shared/trace.js'
 
@@ -181,8 +181,12 @@ export function runAgent(input, options = {}) {
     { const _t = traceLine('B', `   ⑤⓫ 上下文继承：判定为指代式追问 → 沿用上一轮意图「${context.carryIntentId}」（上一轮问的是：${context.prevQuestion}）`); if (_t) console.log(..._t) }
   }
 
-  /* ① 实战案例：命中岗位句子就播那份预录过程（/general 前缀可跳过） */
-  if (!isGeneralRequest(text)) {
+  /* ① 实战案例：命中岗位句子就播那份预录过程（/general 前缀可跳过）
+     项目导览例外：案例层只有预录文本、没有 routes artifact；真后端对这类问句
+     走的是 intent 层（带可点击产物）。两端必须同层同结构，否则历史回填时
+     仿后端没有链接、真后端有链接，用户看到的结果就不一致。 */
+  const isProjectGuide = ownIntent === 'projectFeatures'
+  if (!isGeneralRequest(text) && !isProjectGuide) {
     const hit = scope === 'a2ui' ? matchA2uiCase(text) : matchAguiCase(text)
     if (hit) {
       { const _t = traceLine('B', `   ⑤-① 命中「实战案例」层（预录脚本直接下发，不现场算）：caseId=${hit.id}`); if (_t) console.log(..._t) }
@@ -341,7 +345,7 @@ function resumeAgentInner(caseId, decision, options = {}) {
   /* detail 动作：始终返回基于当前表单值的「原语数据视图」，不被案例脚本的固定文案覆盖。
      用户点「查看详情」期望看到的是自己刚填的杯型 / 甜度 / 金额，而不是案例里写死的订单号。 */
   if (scope === 'a2ui' && action === 'detail') {
-    const messages = buildClosureA2ui({ kind: 'detail', context, turnCtx, surfaceId })
+    const messages = buildClosureA2ui({ kind: 'detail', context, turnCtx, surfaceId, actionName: decision })
     { const _t = traceLine('B', `   ⑤b↩detail A2UI 原语数据视图 +${messages.length} 条（不走案例预录）`); if (_t) console.log(..._t) }
     return { frames: [], messages, threadId: thread.threadId, runId, surfaceId, scope, source: 'detail', action }
   }
@@ -350,11 +354,16 @@ function resumeAgentInner(caseId, decision, options = {}) {
   if (scope === 'a2ui') {
     const recorded = continueA2uiCase(caseId, decision, surfaceId) || []
     if (recorded.length > 0) {
-      { const _t = traceLine('B', `   ⑤b↩① A2UI 案例预录增量 +${recorded.length} 条`); if (_t) console.log(..._t) }
-      return { frames: [], messages: recorded, threadId: thread.threadId, runId, surfaceId, scope, source: 'case' }
+      /* 预录剧本同样要收口：终态动作后按钮置灰、表单只读（否则案例里的提交按钮还能再点） */
+      const lock = buildLockPatch(turnCtx, action, decision)
+      const out = lock.length
+        ? [...recorded, { note: '终态锁定：按钮置灰并改成完成态文案，表单控件只读', msg: { surfaceUpdate: { surfaceId, components: lock } } }]
+        : recorded
+      { const _t = traceLine('B', `   ⑤b↩① A2UI 案例预录增量 +${out.length} 条`); if (_t) console.log(..._t) }
+      return { frames: [], messages: out, threadId: thread.threadId, runId, surfaceId, scope, source: 'case' }
     }
     /* ② 通用闭环兜底：意图层下单表单 / 没配回复的案例按钮，也能得到贴题回执 */
-    const messages = buildClosureA2ui({ kind: action, context, turnCtx, surfaceId })
+    const messages = buildClosureA2ui({ kind: action, context, turnCtx, surfaceId, actionName: decision })
     /* 回执卡挂上后更新登记：同一轮再点其它动作只发 dataModelUpdate，不会重复挂卡 */
     const su = messages.find((m) => m.msg?.surfaceUpdate)?.msg?.surfaceUpdate
     const mountedRoot = su?.components?.find((c) => c.id === 'root')

@@ -36,7 +36,7 @@
 }
 
 .a2ui-card {
-  background: var(--c-bg-soft, #fafafa);
+  background: var(--c-card, #fff);
 
   .ant-card-body {
     display: flex;
@@ -135,6 +135,27 @@
 
 .a2ui-button {
   border-radius: 8px;
+
+  /* 链接式按钮：路由清单里的每一项都是「可点目录」，不是操作按钮。
+     去掉实心底和边框，靠文字 + hover 下划线表达可点，避免一屏蓝色块。 */
+  &--text.ant-btn {
+    height: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    color: var(--c-text-2, #000000a6);
+    font-size: 0.76rem;
+    font-weight: 500;
+
+    &:hover,
+    &:focus {
+      color: var(--c-primary, #1677ff);
+      background: transparent;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
 }
 
 /* 未登记组件的占位块：显眼但不刺眼，提醒「这里被白名单拦住了」 */
@@ -293,6 +314,21 @@
     background: var(--c-bg-soft, #fafafa);
     color: var(--c-text-2, #000000a6);
   }
+
+  /* 稳定组件映射的自定义渲染：图片圆角 + 宽表横向滚动（见 MarkdownText.jsx） */
+  &__img {
+    max-width: 100%;
+    border-radius: 8px;
+  }
+
+  &__table-wrap {
+    margin: 6px 0;
+    overflow-x: auto;
+
+    table {
+      margin: 0;
+    }
+  }
 }
 
 .agentui-image {
@@ -300,6 +336,88 @@
   width: 100%;
   border-radius: 10px;
   border: 1px solid var(--c-border-soft, #f0f0f0);
+}
+
+/* 项目路由产物：按模块分组的可点击清单。
+   视觉走「文档目录」而非「按钮墙」——无蓝底、无重边框，靠留白和细分隔线分层；
+   整块限高滚动、不撑破气泡；未访问/已访问同色，点过也不变暗。 */
+.agentui-routes {
+  display: flex;
+  flex-direction: column;
+  max-height: 340px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border-top: 1px solid var(--c-border-soft, #f0f0f0);
+
+  &__group {
+    padding: 10px 2px 12px;
+    border-bottom: 1px solid var(--c-border-soft, #f0f0f0);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  &__title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--c-text-1, #000000e6);
+
+    /* 序号：极淡的圆点，只做节奏，不抢正文 */
+    &::before {
+      content: '';
+      flex: 0 0 auto;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--c-border, #d9d9d9);
+      transform: translateY(-2px);
+    }
+  }
+
+  &__desc {
+    margin: 3px 0 0 13px;
+    font-size: 0.7rem;
+    color: var(--c-text-3, #00000073);
+  }
+
+  &__items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 8px 0 0 13px;
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--c-text-2, #000000a6);
+    font-size: 0.76rem;
+    text-decoration: none;
+    transition: color 0.18s ease;
+
+    &:hover {
+      color: var(--c-primary, #1677ff);
+
+      .agentui-routes__path {
+        color: var(--c-primary, #1677ff);
+      }
+    }
+  }
+
+  &__label {
+    font-weight: 500;
+  }
+
+  &__path {
+    font-size: 0.66rem;
+    color: var(--c-text-3, #00000073);
+    font-family: var(--c-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  }
 }
 
 .agentui-unknown {
@@ -554,17 +672,18 @@
 /* ——— 会话侧栏（历史会话列表） ———
    布局：侧栏固定 232px 宽 + 主区自适应；窄屏时侧栏落到底部占满。
    选中项高亮（背景 + 左边框），未选中项变淡 —— 与全站交互一致。 */
+/* 会话列表现在住在 HistoryModal 里（顶部图标点开，和工具清单同一逻辑），
+   不再常驻侧栏占一条窄栏——所以这里全宽、无自带边框，交给 Modal 做容器。 */
 .agent-conv {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: 232px;
-  flex: 0 0 232px;
-  max-height: 560px;
-  padding: 12px 10px;
-  border-radius: 14px;
-  border: 1px solid var(--c-border-soft, #f0f0f0);
-  background: var(--c-bg-soft, #fafafa);
+  width: 100%;
+  flex: 1 1 auto;
+  max-height: 62vh;
+  padding: 0;
+  border: none;
+  background: transparent;
 
   &__head {
     flex: 0 0 auto;
@@ -598,6 +717,24 @@
     background: var(--c-border-soft, #f0f0f0);
   }
 
+  /* 只看收藏：常驻星标按钮，激活时高亮（与 hover 才出现的操作区区分） */
+  &__filter {
+    margin-left: auto;
+    padding-inline: 4px;
+    font-size: 0.78rem;
+    color: var(--c-text-3, #00000073);
+
+    &.is-active {
+      color: #faad14;
+      background: var(--c-warning-bg, #fffbe6);
+    }
+  }
+
+  /* 置顶：激活时用主色而非星标的黄色，两种筛选一眼可分 */
+  &__pin.is-active {
+    color: var(--c-primary, #1677ff);
+  }
+
   &__search {
     border-radius: 8px;
   }
@@ -614,6 +751,17 @@
     flex: 1 1 auto;
     overflow-y: auto;
     scrollbar-width: thin;
+  }
+
+  /* 加载失败态：与「还没有历史会话」明确区分，带一个重新加载入口 */
+  &__error {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--c-warning-bg, #fffbe6);
   }
 
   /* 时间分组：今天 / 昨天 / 更早（bucket 由服务端算好下发） */
@@ -648,6 +796,11 @@
     &:hover {
       background: var(--c-card, #fff);
       border-color: var(--c-border-soft, #f0f0f0);
+    }
+
+    /* 收藏项：淡金底；写在 is-active 前面，让「当前会话」蓝色高亮优先 */
+    &.is-favorite {
+      background: var(--c-warning-bg, #fffbe6);
     }
 
     /* 选中项：高亮底色 + 左侧强调条；其余项保持朴素 */
@@ -722,6 +875,25 @@
     white-space: nowrap;
   }
 
+  /* 收藏星标：常驻可见。之前 12px 淡灰在 232px 窄栏里几乎隐身，
+     等于「收藏单条会话」这个入口是断的——加大 + 提对比度，hover 与已收藏都给实色底。 */
+  &__star {
+    flex: 0 0 auto;
+    padding-inline: 4px;
+    font-size: 0.95rem;
+    color: var(--c-text-2, #000000a6);
+
+    &:hover {
+      color: #faad14;
+      background: var(--c-warning-bg, #fffbe6);
+    }
+
+    &.is-favorite {
+      color: #faad14;
+      background: var(--c-warning-bg, #fffbe6);
+    }
+  }
+
   &__ops {
     flex: 0 0 auto;
     opacity: 0;
@@ -765,10 +937,34 @@
   }
 }
 
-@media (max-width: 900px) {
-  .agent-conv {
-    width: 100%;
-    flex: 1 1 100%;
-    max-height: 280px;
+/* 历史会话弹框：与工具清单弹框同一套地方逻辑（顶部图标 → Modal）。
+   antd Modal 自带标题栏与内边距，这里只管标题图标与列表滚动区。 */
+/* 生产案例库：复用实战案例卡的网格与卡片样式，这里只补「真后端」标识与警示条间距 */
+.production-cases {
+  .work-cases__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    .anticon {
+      color: var(--c-warning, #d97706);
+    }
+  }
+
+  .ant-alert {
+    margin: 8px 0 4px;
+  }
+}
+
+.history-modal {
+  &__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+  }
+
+  &__body {
+    min-height: 200px;
   }
 }
