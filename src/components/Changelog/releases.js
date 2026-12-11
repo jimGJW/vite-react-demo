@@ -9,7 +9,9 @@
  *   · color 手工编排（antd 调色板），导出前经 withDistinctColors 筛选：
  *     全序列无重复、上下相邻两批 RGB 距离 ≥ 100（明显区分），撞色自动从备选池替补
  *   · r9/r10 等历史 id 已按日期重排
- *   · commit 为该批次的 git 短 hash（跨多提交用 ' + ' 连接），仅资料展示
+ *   · commit 为该批次的 git 短 hash（跨多提交用 ' + ' 连接）；每个版本已打同名
+ *     annotated tag（r1~r20），多提交批次取 git 拓扑最新的提交为 tag 锚点，
+ *     由 scripts/release-tags.mjs 统一派生
  *
  * 数据以仓库真实 git 提交批次为依据：
  *   r1  2026-09-14  b776892           四大基础模块上线（Kit/Studio/Templates/Utils/ChatBot/QASharing）
@@ -27,10 +29,11 @@
  *   r18 2026-11-09  2aee90c             遮天三部曲独立谱系（补登记，按日期插在 r12 与 r13 之间）
  *   r13 2026-11-19  8716f11 + 2f89fd5   AG-UI/A2UI 分层 + 三框架接入 + AI 文档中心 + 后端模式六页（同日合并）
  *   r14 2026-11-20  d5e6191 + ed9c58c + 0b3438a  Microsoft IQ 接入 + 30 屏大屏组件化 / 编辑器 / 预览
- *   r15 2026-11-23  待提交（本地）       MSIQ 知识点按培训幻灯片丰满 + 三框架页知识点增补
- *   r16 2026-11-24  待提交（本地）       六页官网级详解：定义/原理/注释代码/使用规则/避坑
+ *   r15 2026-11-23  5d6388e              MSIQ 知识点按培训幻灯片丰满 + 三框架页知识点增补（与 r17 同一汇总提交）
+ *   r16 2026-11-24  5d6388e              六页官网级详解：定义/原理/注释代码/使用规则/避坑（与 r17 同一汇总提交）
  *   r17 2026-12-03  5d6388e             存量整合 63 项目 + Vue 协议页 + 彩色图标 + Galaxy 专题（同日合并）
- *   r19 2026-12-04  待提交（本地）       聊天体验升级移植（6 项）+ 页面文档补全 + 存量缺陷修复
+ *   r19 2026-12-04  872fbe8             聊天体验升级移植（6 项）+ 页面文档补全 + 存量缺陷修复（与 r20 同一提交）
+ *   r20 2026-12-10  872fbe8             AI 工作台 + 文档整合 + 全项目脱敏防抓取 + 全站导航展开
  *
  * 注：r13 原被误标为虚构的「11/12」（git 历史里 11/12 无任何提交）；AGUI/A2UI、三框架页面与
  * 三张清单速查文档实际均由 8716f11 / 2f89fd5 于 11-19 提交，按「同日合并、date 唯一」归为一批。
@@ -325,7 +328,7 @@ const RAW_RELEASES = [
     date: '2026-11-23',
     color: '#5b8c00',
     title: { 'zh-CN': 'AI 知识点体系丰满（培训幻灯片归档）', en: 'AI Knowledge Enrichment (Training Slides Archived)' },
-    commit: '本地未提交',
+    commit: '5d6388e',
     changes: [
       { route: '/msiq', title: { 'zh-CN': 'MSIQ 知识点按培训幻灯片丰满', en: 'MSIQ knowledge enriched with training slides' }, desc: { 'zh-CN': '结合五页内部培训幻灯片，把 Microsoft IQ 知识点模块从 4 节扩到 13 节：新增 Fabric IQ 三层结构（Ontology + Power BI 语义模型 + OneLake）、整体架构分层协作图（统一数据 → 商业智能 → 运营智能 → Agent 层 → 交互层）、Data Agent 自然语言问数五步流程与边界（只查询不执行业务动作、权限沿用用户自身）、度量值 / 属性 / 关系三者区别（含 APM 示例与举例口径）、自建 APM Agent 架构与 Microsoft 分层对照（Agent 编排 / 知识 / 检索 / 存储 / 本体 / 权限）。', en: 'Based on five internal training slides, the Microsoft IQ knowledge module grows from 4 to 13 sections: Fabric IQ three-layer structure (Ontology + Power BI semantic model + OneLake), the layered architecture diagram (OneLake → semantic model → Ontology → Agent layer → interaction layer), the Data Agent five-step NL-to-query flow with its boundary (query-only, user-permission execution), the Measure / Property / Relationship distinction with APM examples, and a layer-by-layer mapping between the in-house APM Agent stack and Microsoft equivalents.' }, changedAt: '2026-11-23' },
       { route: '/agent-scope', title: { 'zh-CN': 'AgentScope 知识点增补：编排模式与完整链路', en: 'AgentScope knowledge: orchestration patterns and full pipeline' }, desc: { 'zh-CN': '知识点模块新增「多智能体编排的三种常用模式」卡片（顺序流水线 / 消息广播 MsgHub / 显式工作流，含适合场景与关键点）和「一次提问的完整链路」五步步骤流（前端发起 → Service 层 → ReAct 循环 → SSE 回传 → 前端增量渲染），与页面其它模块同一套卡片化展现规则。', en: 'The knowledge module adds an orchestration-patterns card grid (Pipeline / MsgHub / explicit workflow with use cases and caveats) and a five-step request-pipeline flow (frontend call → Service layer → ReAct loop → SSE stream → incremental rendering), following the same card-based presentation rules as the rest of the page.' }, changedAt: '2026-11-23' },
@@ -341,7 +344,7 @@ const RAW_RELEASES = [
     date: '2026-11-24',
     color: '#c41d7f',
     title: { 'zh-CN': '六页官网级详解（定义·原理·注释代码·使用规则）', en: 'Official-Grade Deep Dives Across Six Pages' },
-    commit: '本地未提交',
+    commit: '5d6388e',
     changes: [
       { route: '__infra__', title: { 'zh-CN': '官网详解单一真源 + 统一渲染组件', en: 'Official-guide single source and shared renderer' }, desc: { 'zh-CN': '新增 src/components/OfficialGuide/（data.js + index.jsx + index.scss），把六套技术按「官方定义+出处 / 设计原理 / API 速查卡 / 带逐行注释代码 / 使用规则 do-don\'t / 常见坑」六段式组织成唯一真源。AguiDemo / A2uiDemo 文档页各加「官网详解」页签；四个 Demo 页把官网详解提升为左侧菜单的独立模块 official（原来藏在「知识点」子区块里看不到），经 RichSections 新 type officialGuide 接入，一处改六页同步。', en: 'Added src/components/OfficialGuide/ (data.js + index.jsx + index.scss): one source of truth for six technologies, each in a six-part format (official definition + source / design rationale / API cards / annotated code / do-don\'t rules / pitfalls). AguiDemo and A2uiDemo each gain an "official guide" tab; the four demo pages surface the guide as a standalone left-menu module (previously buried inside the knowledge section), opting in via a new RichSections type so one edit updates all six pages.' }, changedAt: '2026-11-24' },
       { route: '/msiq', title: { 'zh-CN': 'MSIQ 官网级详解（微软 Learn）', en: 'MSIQ official deep dive (Microsoft Learn)' }, desc: { 'zh-CN': '按微软 Learn 的 Microsoft IQ / Fabric IQ 文档讲清四层定位、IQ workload 六个 item（本体 / 语义模型 / Graph / Data agent / Operations agent / Planning）、本体与语义模型互补、GA 伞形口径，并给本体定义 + 数据绑定 + Data Agent 问数的逐行注释 JSON 与 do/don’t 规则。', en: 'Per Microsoft Learn Microsoft IQ / Fabric IQ docs: four layers, six IQ workload items (ontology / semantic model / Graph / Data agent / Operations agent / Planning), ontology and semantic-model complementarity, umbrella GA caveat, plus annotated JSON for ontology definition, data binding and Data Agent querying with do/don’t rules.' }, changedAt: '2026-11-24' },
@@ -437,7 +440,7 @@ const RAW_RELEASES = [
     date: '2026-12-04',
     color: '#fa541c',
     title: { 'zh-CN': '聊天体验升级移植 · 页面文档补全 · 存量缺陷修复', en: 'Chat UX Port, Page Docs Refresh & Legacy Fixes' },
-    commit: '待提交（本地）',
+    commit: '872fbe8',
     changes: [
       {
         route: '/chatbot',
@@ -520,7 +523,7 @@ const RAW_RELEASES = [
     date: '2026-12-10',
     color: '#096dd9',
     title: { 'zh-CN': 'AI 工作台与文档整合 · 全项目脱敏与防抓取 · 全站导航展开', en: 'AI Workspace & Docs Consolidation, Project Sanitization & Crawler Guard, Site-wide Nav Expansion' },
-    commit: '本地待提交',
+    commit: '872fbe8',
     changes: [
       {
         route: '/ai-workspace',
