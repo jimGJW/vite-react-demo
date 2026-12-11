@@ -17,6 +17,7 @@ const git = (args) =>
 
 const topoOrder = git(['log', '--format=%H']).split('\n')
 const rank = new Map(topoOrder.map((hash, i) => [hash, i]))
+const pick = (field) => (typeof field === 'object' ? field?.['zh-CN'] || field?.en || '' : String(field || ''))
 
 /** 与脚本同口径：commit 字段 → 拓扑最新的完整 hash */
 function anchorOf(release) {
@@ -54,6 +55,19 @@ export default [
       ok(TAGS.has(r.id), `缺少版本 tag ${r.id}`)
       eq(git(['rev-parse', `${r.id}^{commit}`]), full, `tag ${r.id} 指向与锚点不一致`)
       eq(git(['cat-file', '-t', r.id]), 'tag', `tag ${r.id} 不是 annotated tag`)
+    }
+  }],
+
+  ['版本 tag：附注含完整改动清单（标题/日期/锚点/逐条路由+标题+说明）', () => {
+    for (const r of RELEASES) {
+      const note = git(['tag', '-n99', r.id])
+      ok(note.includes(r.date), `tag ${r.id} 附注缺日期`)
+      ok(note.includes('锚点提交：'), `tag ${r.id} 附注缺锚点提交`)
+      ok(note.includes(`改动 ${r.changes.length} 项`), `tag ${r.id} 附注改动条数不符`)
+      for (const c of r.changes) {
+        ok(note.includes(`[${c.route || '__infra__'}]`), `tag ${r.id} 附注缺路由 ${c.route}`)
+        ok(note.includes(pick(c.title)), `tag ${r.id} 附注缺改动标题 ${pick(c.title)}`)
+      }
     }
   }],
 
