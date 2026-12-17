@@ -127,15 +127,15 @@ export default [
 
   ['相似项目已去重，每组只保留一个', () => {
     const dropped = {
-      'hc-apm-mobile-ib': 'hc-apm-mobile',
-      'hc-apm-mobile-old': 'hc-apm-mobile',
-      'hc-apm-monitor-new': 'hc-apm-monitor-web',
-      'hc-apm-monitor': 'hc-apm-monitor-web',
-      'hc-apm-pad-inhouseteam': 'hc-apm-pad',
+      'mobile-ib': 'mobile',
+      'mobile-old': 'mobile',
+      'sample-monitor-new': 'sample-monitor-web',
+      'sample-monitor': 'sample-monitor-web',
+      'sample-pad-inhouseteam': 'sample-pad',
       'rcc-dashboar': 'iot-rcc-dashboard',
-      'hc-apm-xinhe': 'iot-rcc-dashboard',
-      'hc-apm-local-defend': 'hc-apm-local-admin',
-      'hc-apm-web-page': 'hc-mvs-frontend-pc',
+      'sample-xinhe': 'iot-rcc-dashboard',
+      'sample-local-defend': 'sample-local-admin',
+      'sample-web-page': 'hc-mvs-frontend-pc',
     }
     const registry = read('src/pages/legacy/registry.js')
     const manifest = read('src/lib/legacy/manifest.js')

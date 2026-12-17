@@ -208,7 +208,9 @@ const targets = [
       /* 官网详解仍是置顶独立模块 */
       '官网详解：官方定义', '官方定义', '官方出处',
       /* 拆分后只留入口引导，案例与对话断言移到 AguiCasesDemo */
-      '案例与提问已独立成页', '进入 AG-UI 案例对话'],
+      '案例与提问已独立成页', '进入 AG-UI 案例对话',
+      /* 二期版本迭代：28 项全量清单四页共用（流程页给跳案例页入口） */
+      '版本迭代 · 更新内容全量清单', '功能清单', '去案例对话页'],
     { router: true },
   ],
   [
@@ -227,7 +229,9 @@ const targets = [
       'chat-composer', 'chat-suggest',
       /* 12/05 升级：引导卡改为三池轮换——每池按确定顺序取一条 + 「换一批」。
          池内文案来自后端目录，SSR 只钉结构，避免目录改文案时误报。 */
-      '换一批', 'chat-suggest__item', 'chat-suggest__more'],
+      '换一批', 'chat-suggest__item', 'chat-suggest__more',
+      /* 二期版本迭代：28 项全量 + 一键演示对应功能 */
+      '版本迭代 · 更新内容全量清单', '功能清单', '演示此功能'],
     { router: true, forbidden: ['STEP ·', '>TOOL<', 'agui-process__head'] },
   ],
   [
@@ -235,7 +239,8 @@ const targets = [
     '/src/pages/A2uiDemo/index.jsx',
     ['A2UI', '渲染结果', '消息流', '组件目录（白名单）', '协议模型', '四个概念', 'beginRendering',
       '官网详解：官方定义', '官方定义', '官方出处',
-      '案例与提问已独立成页', '进入 A2UI 案例对话'],
+      '案例与提问已独立成页', '进入 A2UI 案例对话',
+      '版本迭代 · 更新内容全量清单', '功能清单', '去案例对话页'],
     { router: true },
   ],
   [
@@ -253,7 +258,8 @@ const targets = [
       'chat-shell__head', 'chat-shell__body', 'chat-shell__foot',
       'chat-composer', 'chat-suggest',
       /* 12/05 升级：引导卡三池轮换，只钉结构不钉池内文案（同 AguiCasesDemo） */
-      '换一批', 'chat-suggest__item', 'chat-suggest__more'],
+      '换一批', 'chat-suggest__item', 'chat-suggest__more',
+      '版本迭代 · 更新内容全量清单', '功能清单', '演示此功能'],
     { router: true, forbidden: ['layer · intent', 'layer · case'] },
   ],
   /* MSIQ 接入页：后端 :8100 已注册 /api/msiq/*，但 SSR 首屏不能等 HTTP。
@@ -282,17 +288,43 @@ const targets = [
     ['AI Agent 实验室', '知识点', '框架对比', '提示词模板', '协议对照', '点餐案例对照', '通用规则'],
     { router: true },
   ],
+  /* AI Agent 执行控制台：12/11 综合升级后的首屏骨架（统计条 / 输入行 / 快捷指令 /
+     会话恢复说明卡）。Link 需要 Router；命令面板 / 计划预览 / 远端通道是交互态，
+     首屏不渲染，由单测 agent-console-upgrade 守住其纯函数真源。 */
+  [
+    'Agent AI Agent 执行控制台',
+    '/src/pages/Agent/index.jsx',
+    ['AI Agent 控制台', '开始你的第一条指令', '一键执行', '分析页面', '重挂恢复', '会话与上下文'],
+    { router: true },
+  ],
   [
     'ChatBotDemo 流式对话演示',
     '/src/pages/ChatBotDemo/index.jsx',
-    ['ChatBot', '流式对话', '历史会话', '能力清单'],
-    /* 12/05 升级：演示页新增「完整移植说明」<Link>，必须在 Router 内渲染 */
+    ['ChatBot', '流式对话', '历史会话', '能力清单', '旧版更新逐项演示', '已实现功能清单', '可搜索', 'AI 能力全景', '真实来源模块与本项目落点', '能力工具箱'],
+    /* 12/05 升级：演示页新增「完整移植说明」<Link>，必须在 Router 内渲染。
+       12/14 升级：页尾新增「旧版更新逐项演示」与「已实现功能清单」两卡（默认折叠的面板首屏仍有文案）。
+       12/14 升级：新增「AI 能力全景」卡（8 域 62 项，说明段首屏静态渲染）。
+       12/14 升级：助手本体接收 agentCaps 增强，头部出现「能力工具箱」入口（aria-label）。 */
     { router: true },
   ],
   [
     'AiGuide AI 开发文档中心',
     '/src/pages/AiGuide/index.jsx',
     ['AI 开发文档中心', '通用 AI', 'AG-UI', '乐享知识库'],
+    { router: true },
+  ],
+  /* AGUI 生产链路全解：文档 ?raw 静态导入，SSR 下正文与十步速览都应渲染出来 */
+  [
+    'AguiMobileOld AGUI 生产链路全解',
+    '/src/pages/AguiMobileOld/index.jsx',
+    ['mobile-old 的 AG-UI 全链路', '全链路十步速览', '抽屉提交', '逐项配置清单', '三条红线', '生成 ·', '最后升级 ·', '2026-12-15'],
+    { router: true },
+  ],
+  /* apm-agent 双分支解析：三份文档 ?raw 导入，SSR 首屏渲染分支关系速览与默认 master 文档元信息 */
+  [
+    'ApmAgentBranches APM Agent 双分支解析',
+    '/src/pages/ApmAgentBranches/index.jsx',
+    ['apm-agent 分支代码解析', '分支关系速览', 'APM-AGENT-MASTER-BRANCH.md', 'master', 'agui', '生成 ·', '最后升级 ·', '2026-12-15'],
     { router: true },
   ],
   /* AI 工作台：四个真后端企业场景，SSR 首屏只要求静态骨架在位（数据异步到达） */
@@ -305,7 +337,7 @@ const targets = [
   [
     'BackendPatterns 六范式集中比较',
     '/src/pages/BackendPatterns/index.jsx',
-    ['前后端分离实现模式对照', '全景对照', '优缺点并排与决策速查'],
+    ['前后端分离实现模式对照', '全景对照', '优缺点并排与决策速查', '生成 ·', '最后升级 ·', '2026-12-16'],
     { router: true },
   ],
   [
@@ -317,7 +349,7 @@ const targets = [
   [
     'PatternBff BFF 聚合页',
     '/src/pages/PatternBff/index.jsx',
-    ['BFF 聚合层', '可运行工作台', '六维拆解'],
+    ['BFF 聚合层', '可运行工作台', '六维拆解', '生成 ·', '最后升级 ·'],
     { router: true },
   ],
   [
@@ -393,9 +425,9 @@ const targets = [
        工作台仍可渲染，不会因个别空模块报错。
        ⚠ 原目标 AIAgentDay03 是「整个项目所有模块都空」的水货项目，
        12/01 已按用户要求彻底删除（连同页面与数据文件），改用仍存在的
-       hc-apm-bi-davinci（部分模块空）验证容错。 */
+       sample-bi-davinci（部分模块空）验证容错。 */
     '业务域工作台（部分模块为空仍可渲染）',
-    '/src/pages/legacy/HcApmBiDavinci/index.jsx',
+    '/src/pages/legacy/SampleBiDavinci/index.jsx',
     ['业务域', 'pg-navbar', '功能模块'],
     { router: true },
   ],
@@ -464,6 +496,24 @@ const targets = [
     '/src/pages/LegacySource/index.jsx',
     ['脱敏原始源码'],
     { router: true, route: '/legacy/source/:slug', path: '/legacy/source/iws-web' },
+  ],
+  [
+    /* 全球市场实时分析（单页 tabbar）：SSR 必须能在无 window / 无 fetch 下安全渲染，
+       钉住「创意分组二级菜单 + 页内切换五大市场」不是空壳——市场 tab、页头、
+       板块 tab、两张图容器、免责声明都要出得来（图表由 useEcharts 在 effect 里初始化，SSR 只测容器）。 */
+    'MarketBoard 全球市场实时分析',
+    '/src/pages/MarketBoard/index.jsx',
+    ['美股', '大A', '韩国', '日本', '港股', '实时分析', '今日行情状况', '历史一周分析', '道指', '纳指', '标普', '道琼斯', '不构成任何投资建议'],
+    { router: true },
+  ],
+  [
+    /* 小说阅读：SSR 无 window / 无 localStorage / 无 fetch 时惰性初始化须走内存默认值，
+       首屏书城要渲染出标题、远端搜索入口、书源管理入口与导入按钮；
+       远端请求只在用户点搜索的事件回调里发起，SSR 不触碰网络。 */
+    'Reader 小说阅读（远端书源书城）',
+    '/src/pages/Reader/index.jsx',
+    ['小说阅读', '远端书源', '搜索远端', '书源管理', '我的书架', '导入 TXT'],
+    { router: true },
   ],
 ]
 

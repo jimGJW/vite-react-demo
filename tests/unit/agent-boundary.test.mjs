@@ -303,7 +303,9 @@ export default [
       })
       eq(res.ok, true, `推理请求失败：${res.error}`)
       ok(res.data.messages.length >= 3, '后端没下发界面消息')
-      eq(res.data.messages[0].msg?.beginRendering?.surfaceId, 'chat_1', 'surfaceId 没被后端重绑')
+      /* A2UI 1.0：后端实时生成的界面消息用 1.0 信封（createSurface） */
+      eq(res.data.messages[0].msg?.createSurface?.surfaceId, 'chat_1', 'surfaceId 没被后端重绑')
+      eq(res.data.messages[0].msg?.version, '1.0', 'A2UI 消息应带 1.0 版本声明')
       ok(['case', 'intent', 'general'].includes(res.data.layer), 'layer 没标明命中层')
       notEq(res.data.answer, null, '答案不能为空')
     })

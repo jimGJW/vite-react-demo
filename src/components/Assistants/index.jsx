@@ -33,7 +33,7 @@ const VoiceAssistantPanel = lazy(() => import('./VoiceAssistantPanel.jsx'))
  * @returns {JSX.Element}
  */
 function AssistantHost({ pages, quickItems, voiceProps }) {
-  const { active, close, toggle, agentTask, consumeAgentTask, sendToAgent } = useAssistants()
+  const { active, close, toggle, agentTask, consumeAgentTask, sendToAgent, visible } = useAssistants()
 
   // Agent 面板开关变化：同步到助手中心上下文
   const handleAgentOpenChange = useCallback(
@@ -55,13 +55,14 @@ function AssistantHost({ pages, quickItems, voiceProps }) {
 
   return (
     <>
-      {/* AI Agent：受控模式，隐藏自带气泡，统一由快捷助手键唤起。
+      {/* AI Agent：受控模式，保留自带🤖悬浮气泡作为全局唤醒入口（与⚡快捷键并存）。
+          气泡默认停靠右上偏中、⚡键在右下，两者不重叠；开合状态与助手中心同步。
           fallback 用 null：面板打开前无 DOM，打开瞬间由 Suspense 兜底 */}
       <Suspense fallback={null}>
         <GlobalAgent
           open={active === TARGET.AGENT}
           onOpenChange={handleAgentOpenChange}
-          hideBubble
+          hideBubble={!visible}
           pendingTask={agentTask}
           onPendingTaskConsumed={consumeAgentTask}
         />
@@ -76,8 +77,9 @@ function AssistantHost({ pages, quickItems, voiceProps }) {
         />
       </Suspense>
 
-      {/* 可拖动快捷助手键：开关上面两个面板 + 页面快捷跳转（常驻，保持静态导入） */}
-      <QuickAssistant pages={pages} items={quickItems} />
+      {/* 可拖动快捷助手键：开关上面两个面板 + 页面快捷跳转（常驻，保持静态导入）。
+          顶栏「助手」开关可整体隐藏入口（面板仍可被快捷键/命令式唤起） */}
+      {visible && <QuickAssistant pages={pages} items={quickItems} />}
     </>
   )
 }

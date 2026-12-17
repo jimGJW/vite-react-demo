@@ -171,7 +171,13 @@ export function createDirectBridge(router) {
         // —— 导航跳转（URL / 站内路由 / 页面内链接）——
         navigate: async (target) => {
             if (!target) return { ok: false, error: '跳转目标为空' }
-            const t = target.trim()
+            let t = target.trim()
+            // 0. 常见中文目标 → 站内路由别名（让「跳到首页」等自然语言真正可跳）
+            const ROUTE_ALIAS = {
+                首页: '/', 主页: '/', 控制台: '/dashboard', 仪表盘: '/dashboard',
+                助手: '/chatbot', 聊天: '/chatbot', 设置: '/setting',
+            }
+            if (ROUTE_ALIAS[t]) t = ROUTE_ALIAS[t]
             // 1. 绝对 URL
             if (/^(https?:)?\/\//i.test(t)) {
                 location.href = t.startsWith('//') ? location.protocol + t : t

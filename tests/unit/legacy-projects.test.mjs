@@ -75,6 +75,57 @@ const SRC_ROOTS = {
 /** 扫描器里明确排除的非项目条目 */
 const NON_PROJECT_EXACT = new Set(['.vscode', 'logs', 'https:'])
 
+/**
+ * 磁盘上的真实源码目录名是历史遗留的 hc-apm-* 家族（物理存在、不可改），
+ * 而 2026-12-16 起项目产物把它们改成了中性代号：hc-apm-mobile-* → mobile-*、
+ * 其余 hc-apm-* → sample-*（代码标识符保留 PascalCase/camelCase/UPPER 风格）。
+ * 核对「真实项目是否都收录」时必须先把磁盘名按同一映射归一化到产物代号，
+ * 否则会把已经收录的项目误报成「漏收录」。
+ */
+function toRepoName(name) {
+  return name
+    .replace(/HCAPMMOBILE/gi, 'MOBILE')
+    .replace(/HCAPM/g, 'SAMPLE')
+    .replace(/hcapm/g, 'sample')
+    .replace(/HcApmMobile/g, 'Mobile')
+    .replace(/HcApm/g, 'Sample')
+    .replace(/hcApmMobile/g, 'mobile')
+    .replace(/hcApm/g, 'sample')
+    .replace(/hc-apm-mobile/gi, 'mobile')
+    .replace(/hc-apm/gi, 'sample')
+}
+
+/**
+ * 源目录可能在整理后被挪进子目录（例：AI Agent Day01 → 个人项目基本框架/AI Agent Day01），
+ * 而产物里的 sourcePath 记的是首次扫描时的相对路径。
+ * 这里按 basename 在源根下递归定位，与正向 walk（按项目名匹配）口径一致：
+ * 只有根下任何层级都找不到同名目录，才算真正的「幽灵项目」。
+ * 比对时用 toRepoName 把磁盘名归一化到产物代号（见上）。
+ */
+function sourceDirExists(root, sourcePath) {
+  if (fs.existsSync(path.join(root, sourcePath))) return true
+  const target = path.basename(sourcePath)
+  let frontier = [root]
+  for (let depth = 0; depth < 4 && frontier.length; depth += 1) {
+    const next = []
+    for (const dir of frontier) {
+      let entries
+      try {
+        entries = fs.readdirSync(dir, { withFileTypes: true })
+      } catch {
+        continue
+      }
+      for (const e of entries) {
+        if (!e.isDirectory() || e.name.startsWith('.')) continue
+        if (toRepoName(e.name) === target) return true
+        next.push(path.join(dir, e.name))
+      }
+    }
+    frontier = next
+  }
+  return false
+}
+
 /** Vue 系项目在主站菜单里的 key 前缀（qiankun 子应用定位） */
 const VUE_MENU_PREFIX = 'micro:vue:'
 
@@ -216,9 +267,9 @@ export default [
   ['检索：项目名 / 技术栈 / 模块名三路都能命中，空查询返回全部', () => {
     eq(searchProjects('').length, PROJECTS.length, '空查询应返回全部项目')
     eq(searchProjects('   ').length, PROJECTS.length, '纯空白查询应返回全部项目')
-    const byName = searchProjects('hc-apm-room-front-monitor')
+    const byName = searchProjects('sample-room-front-monitor')
     ok(byName.length >= 1, '按项目名检索应有命中')
-    ok(byName.some((p) => p.id === 'hc-apm-room-front-monitor'), '按项目名检索漏了目标项目')
+    ok(byName.some((p) => p.id === 'sample-room-front-monitor'), '按项目名检索漏了目标项目')
     const byStack = searchProjects('React')
     ok(byStack.length > 0, '按技术栈检索应有命中')
     const byModule = searchProjects('Login')
@@ -247,7 +298,7 @@ export default [
     ok(PAGE_META['/legacy/methods'], 'pageMeta 未登记 /legacy/methods')
     ok(PAGE_META['/legacy/source/:slug'], 'pageMeta 未登记 /legacy/source/:slug')
 
-    const meta = getPageMeta('/legacy/hc-apm-room-front-monitor')
+    const meta = getPageMeta('/legacy/sample-room-front-monitor')
     eq(meta.title, PAGE_META['/legacy/:slug'].title, '动态路由应命中 :slug 模式的 meta')
     const fallback = getPageMeta('/does-not-exist-at-all')
     ok(fallback && fallback.title && fallback.description,
@@ -287,9 +338,11 @@ export default [
         const name = e.name
         if (name.startsWith('.') || NON_PROJECT_EXACT.has(name)) continue
         const full = path.join(dir, name)
-        const childRel = rel ? `${rel}/${name}` : name
+        /* 磁盘真实名归一化到产物代号再比对（hc-apm-* → sample-* / mobile-*） */
+        const repoName = toRepoName(name)
+        const childRel = rel ? `${rel}/${repoName}` : repoName
         if (knownPaths.has(`${sourceKey}::${childRel}`)) continue
-        if (skippedNames.has(name)) continue
+        if (skippedNames.has(repoName)) continue
         /* 有 package.json 就是项目——没被收录说明漏了 */
         if (fs.existsSync(path.join(full, 'package.json'))) {
           missed.push(`${sourceKey}/${childRel}`)
@@ -308,7 +361,7 @@ export default [
         }
         /* 自身有源码但没 package.json：扫描器会当作项目收录，
            这里用「源目录里有同名子目录」再确认一次。 */
-        const recorded = PROJECTS.some((p) => p.source === sourceKey && p.name === name)
+        const recorded = PROJECTS.some((p) => p.source === sourceKey && p.name === repoName)
         if (!recorded) missed.push(`${sourceKey}/${childRel}`)
       }
     }
@@ -319,11 +372,12 @@ export default [
     }
     length(missed, 0, `源目录里有项目未被收录：${missed.join(' / ')}`)
 
-    /* 反向：收录的项目必须在源目录里真实存在（防手改产物造幽灵项目） */
+    /* 反向：收录的项目必须在源目录里真实存在（防手改产物造幽灵项目）。
+       允许项目被整理进子目录，按 basename 递归定位，与正向口径一致。 */
     for (const p of PROJECTS) {
       const root = SRC_ROOTS[p.source]
-      ok(root && fs.existsSync(path.join(root, p.sourcePath)),
-        `收录的项目 ${p.id} 在源目录 ${root}/${p.sourcePath} 里不存在`)
+      ok(root && sourceDirExists(root, p.sourcePath),
+        `收录的项目 ${p.id} 在源目录 ${root}/${p.sourcePath}（任意层级）里都不存在`)
     }
 
     for (const s of SKIPPED) {

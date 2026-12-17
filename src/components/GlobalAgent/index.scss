@@ -16,9 +16,11 @@
 
 .ga-panel {
   position: fixed;
-  width: 380px;
-  max-width: calc(100vw - 20px);
-  max-height: calc(100vh - 20px);
+  // 自适应：小屏占满可用宽度，大屏封顶 440px；高度随视口收缩
+  width: min(440px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  height: min(640px, calc(100vh - 80px));  // 明确高度：内部 flex 历史区才能正确分配空间
+  max-height: calc(100vh - 32px);
   background: var(--glass-bg-strong);
   backdrop-filter: blur(20px) saturate(1.4);
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
@@ -141,8 +143,10 @@
 }
 
 .ga-bubble-icon {
-  font-size: 28px;
+  display: inline-flex; align-items: center; justify-content: center;
+  line-height: 1;
   animation: ga-bob 2s ease-in-out infinite;
+  svg { display: block; }
 }
 
 @keyframes ga-bob {

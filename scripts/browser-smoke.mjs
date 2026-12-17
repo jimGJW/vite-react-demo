@@ -56,7 +56,9 @@ function filterRoutes(routes) {
   if (!raw) return routes
   const wanted = raw.split(',').map((s) => s.trim()).filter(Boolean)
   if (!wanted.length) return routes
-  const hit = routes.filter((r) => wanted.some((w) => r === w || r.startsWith(w)))
+  /* 首页 "/" 必须精确匹配：否则 startsWith("/") 会命中全部路由 */
+  const hit = routes.filter((r) => wanted.some((w) =>
+    w === '/' ? r === '/' : (r === w || r.startsWith(w))))
   if (!hit.length) {
     console.error(`ROUTES=${raw} 没有匹配到任何路由（可用：${routes.join(' ')}）`)
     process.exit(1)
@@ -344,6 +346,11 @@ try {
 }
 
 /* ---------- 5. 报告 ---------- */
+/* 可选：导出结构化结果（含每页真实文本），供测试报告生成器消费 */
+if (process.env.REPORT_JSON) {
+  fs.writeFileSync(process.env.REPORT_JSON, JSON.stringify(results, null, 2))
+  console.log(`[report] JSON 已导出：${process.env.REPORT_JSON}`)
+}
 let failed = 0
 for (const r of results) {
   if (r.status === 'error') {

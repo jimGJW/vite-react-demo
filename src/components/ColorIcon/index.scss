@@ -1,11 +1,12 @@
-/* ColorIcon · 彩色图标：双色渐变 + 微发光，浅底深底都清晰 */
+/* ColorIcon · 云图标风格：三色渐变 + 分层 + 主题色辉光，浅底深底都清晰 */
 .color-icon {
   display: inline-block;
   flex: 0 0 auto;
   vertical-align: -0.125em;
   line-height: 1;
   overflow: visible;
-  filter: drop-shadow(0 1px 2px rgba(22, 119, 255, 0.18));
+  /* --ci-glow 由组件按图标主题色注入，未注入时回退主题蓝 */
+  filter: drop-shadow(0 1px 2px var(--ci-glow, rgba(22, 119, 255, 0.22)));
   transition: filter 0.2s ease, transform 0.2s ease;
 
   path {
@@ -13,21 +14,21 @@
   }
 
   &:hover {
-    filter: drop-shadow(0 2px 5px rgba(22, 119, 255, 0.35));
+    filter: drop-shadow(0 2px 6px var(--ci-glow-hover, rgba(22, 119, 255, 0.42)));
   }
 }
 
 /* 侧栏菜单：彩色图标在浅底/深底都有足够对比度 */
 .ant-menu .color-icon {
-  filter: drop-shadow(0 1px 2px rgba(22, 119, 255, 0.22));
+  filter: drop-shadow(0 1px 2px var(--ci-glow, rgba(22, 119, 255, 0.26)));
 }
 
 .ant-menu-item:hover .color-icon,
 .ant-menu-submenu-title:hover .color-icon {
-  transform: translateY(-1px);
-  filter: drop-shadow(0 2px 6px rgba(22, 119, 255, 0.4));
+  transform: translateY(-1px) scale(1.06);
+  filter: drop-shadow(0 3px 8px var(--ci-glow-hover, rgba(22, 119, 255, 0.5)));
 }
 
 .ant-menu-item-selected .color-icon {
-  filter: drop-shadow(0 2px 5px rgba(22, 119, 255, 0.45));
+  filter: drop-shadow(0 2px 6px var(--ci-glow-hover, rgba(22, 119, 255, 0.5)));
 }

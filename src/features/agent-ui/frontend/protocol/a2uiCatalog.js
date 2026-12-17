@@ -12,7 +12,72 @@
  * 另加六个自定义组件：Tag / Progress 演示「最小扩展」，Chart / DataView /
  * DataTable / Markdown 演示「富内容扩展」—— 图表与表格共用一份数据规格，
  * 这样 Agent 只需要下发数据，用户在图表 / 表格之间切换是纯前端行为。
+ *
+ * 【A2UI 1.0 升级（2026-11 官方发布）】本目录已按 1.0 口径声明：
+ *   · protocolVersion —— 官方 schema 里这个字段的默认值是 **'0.9'**，
+ *     目录不写就**静默**回退到 0.9 兼容模式：1.0 的 @ 前缀、双向函数调用、
+ *     多目录混用全部不生效，而且**不报任何错**。这是官方迁移指南点名的坑。
+ *   · functions —— 1.0 新增的目录函数声明（双向函数调用的授权边界）。
  */
+
+/**
+ * A2UI 目录 id（官方 Catalog schema 必填）。
+ * 真源在 shared/protocolVersions.js —— 后端生成 createSurface 时也要写它，
+ * 而 shared/ 不能反向 import frontend/，所以取一处、两边引用。
+ */
+export { A2UI_CATALOG_ID } from '@/features/agent-ui/shared/protocolVersions.js'
+
+/**
+ * A2UI 协议版本（1.0）。
+ * ⚠️ 官方 schema 的 default 是 '0.9' —— 漏写不会报错，只会静默退回旧协议。
+ */
+export const A2UI_CATALOG_PROTOCOL_VERSION = '1.0'
+
+/**
+ * 目录函数（1.0 双向函数调用的授权边界）。
+ *
+ * 官方 FunctionDefinition：
+ *   returnType          必填，string/number/boolean/array/object/validationResult/any/void
+ *   allowedCallers      rendererOnly（默认）/ agentOnly / rendererOrAgent
+ *   requiresUserActivation  默认 false；置 true 时只允许 rendererOnly
+ *                       （必须是用户手势触发，不能由 agent 自己调）
+ *
+ * 本项目只声明「谁被允许调、调完返回什么」；真正的执行通道尚未开放，
+ * 所以渲染器遇到目录函数调用一律安全降级（不执行、不抛错）。
+ */
+export const A2UI_FUNCTIONS = Object.freeze({
+  navigate: {
+    returnType: 'string',
+    allowedCallers: 'rendererOrAgent',
+    description: '跳转到应用内路由',
+  },
+  submit_order: {
+    returnType: 'string',
+    allowedCallers: 'rendererOrAgent',
+    description: '提交订单（表单确认后由前端触发）',
+  },
+  save_draft: {
+    returnType: 'string',
+    allowedCallers: 'rendererOrAgent',
+    description: '保存草稿',
+  },
+  copy_text: {
+    returnType: 'boolean',
+    allowedCallers: 'rendererOnly',
+    requiresUserActivation: true,
+    description: '复制文本到剪贴板（必须由用户点击触发）',
+  },
+  approve: {
+    returnType: 'string',
+    allowedCallers: 'rendererOrAgent',
+    description: '批准一项申请',
+  },
+  reject: {
+    returnType: 'string',
+    allowedCallers: 'rendererOrAgent',
+    description: '驳回一项申请',
+  },
+})
 
 /**
  * 组件目录。
@@ -194,6 +259,24 @@ export const A2UI_CATALOG = Object.freeze({
 /** 目录条目列表（文档表 / 目录面板用） */
 export function catalogList() {
   return Object.entries(A2UI_CATALOG).map(([type, meta]) => ({ type, ...meta }))
+}
+
+/**
+ * 官方目录形状（A2UI 1.0 Catalog schema）：
+ *   { catalogId, protocolVersion, components: { 类型名: 定义 }, functions: { 函数名: 定义 } }
+ *
+ * 这份结构是**给客户端看的**（渲染器加载目录、agent 读取可用能力）。
+ * 运行时白名单仍以 A2UI_CATALOG 为准 —— 两者同源，不是两份副本。
+ *
+ * @returns {object} 官方形状的目录定义
+ */
+export function catalogDefinition() {
+  return {
+    catalogId: A2UI_CATALOG_ID,
+    protocolVersion: A2UI_CATALOG_PROTOCOL_VERSION,
+    components: A2UI_CATALOG,
+    functions: A2UI_FUNCTIONS,
+  }
 }
 
 /**

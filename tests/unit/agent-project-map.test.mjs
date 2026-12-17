@@ -92,25 +92,30 @@ export default [
     for (const scope of ['agui', 'a2ui']) {
       const turn = runAgent(PROJECT_CASE_QUESTION, { scope })
       const msgs = turn.messages || []
-      const su = msgs.find((m) => m.msg?.surfaceUpdate)
-      ok(su, `${scope} 缺 surfaceUpdate，A2UI 界面没下发`)
-      const components = su.msg.surfaceUpdate.components
-      const button = components.find((c) => c.id === 'routeBtn')?.component?.Button
+      /* A2UI 1.0：骨架走 updateComponents（0.8 是 surfaceUpdate），组件定义是扁平的 */
+      const su = msgs.find((m) => m.msg?.updateComponents || m.msg?.surfaceUpdate)
+      ok(su, `${scope} 缺界面下发，A2UI 界面没下发`)
+      const components = su.msg.updateComponents?.components || su.msg.surfaceUpdate?.components || []
+      const button = components.find((c) => c.id === 'routeBtn')
       ok(button, `${scope} 缺路由按钮，清单点不了`)
-      eq(button.action.name, 'navigate', `${scope} 路由按钮动作不是 navigate`)
+      eq(button.component, 'Button', `${scope} 路由按钮类型不对`)
+      /* 1.0 动作：{ event: { name, context } }（0.8 是扁平的 { name, context }） */
+      const actionName = button.action?.event?.name || button.action?.name
+      eq(actionName, 'navigate', `${scope} 路由按钮动作不是 navigate`)
       eq(button.variant, 'text', `${scope} 路由按钮不该是蓝色实心`)
       ok(!components.some((c) => c.id === 'actions' || c.id === 'poster'),
         `${scope} 仍落通用海报界面，确认执行后只剩回执`)
 
-      const du = msgs.find((m) => m.msg?.dataModelUpdate)
-      ok(du, `${scope} 缺 dataModelUpdate`)
-      const project = du.msg.dataModelUpdate.contents.find((c) => c.key === 'project')
-      const fields = Object.fromEntries((project?.valueMap || []).map((v) => [v.key, v]))
-      const modules = fields.modules?.valueList || []
+      /* A2UI 1.0：数据模型走 updateDataModel.value（普通 JSON，null 才表示删键） */
+      const du = msgs.find((m) => m.msg?.updateDataModel || m.msg?.dataModelUpdate)
+      ok(du, `${scope} 缺数据模型下发`)
+      const value = du.msg.updateDataModel?.value
+      const project = value?.project || du.msg.dataModelUpdate?.contents?.find((c) => c.key === 'project')?.valueMap
+      const modules = (project?.modules || []).map((m) => m)
       eq(modules.length, PROJECT_FEATURE_MODULES.length, `${scope} 界面模块数不对`)
       const routes = modules.reduce((sum, module) => {
-        const itemField = (module.valueMap || []).find((v) => v.key === 'items')
-        return sum + (itemField?.valueList || []).length
+        const items = Array.isArray(module.items) ? module.items : (module.valueMap || []).find((v) => v.key === 'items')?.valueList || []
+        return sum + items.length
       }, 0)
       eq(routes, PROJECT_FEATURE_COUNT, `${scope} 界面路由数不对`)
     }
@@ -158,6 +163,8 @@ export default [
 
   ['back-AI 后端也存了同一份功能清单', () => {
     const BACK = '/Users/Shared/Previously Relocated Items/Security/Front-End/个人项目基本框架/back-AI'
+    // CI 干净 checkout 不含外部后端仓库，跳过跨仓一致性校验（本地仍全量校验）
+    if (!fs.existsSync(BACK)) return
     const data = fs.readFileSync(path.join(BACK, 'app/data/project_features.py'), 'utf8')
     const catalog = fs.readFileSync(path.join(BACK, 'app/routers/catalog.py'), 'utf8')
     const intents = fs.readFileSync(path.join(BACK, 'app/intents.py'), 'utf8')
@@ -225,13 +232,14 @@ export default [
   }],
 
   ['后端会话列表：CTE 聚合替代 N+1，探测支持 limit', () => {
-    const db = fs.readFileSync(
-      '/Users/Shared/Previously Relocated Items/Security/Front-End/个人项目基本框架/back-AI/app/db.py',
-      'utf8',
-    )
-    ok(/WITH agg AS \(/.test(db), '后端会话列表没改成 CTE 聚合')
-    ok(/COUNT\(\*\) AS c, MIN\(created_at\) AS mn, MAX\(created_at\) AS mx/.test(db), '聚合没一次算齐 count/first/last')
-    ok(/def list_sessions\(scope: str = "agui", limit: int \| None = None\)/.test(db), '后端 list_sessions 不支持 limit')
+    const DB = '/Users/Shared/Previously Relocated Items/Security/Front-End/个人项目基本框架/back-AI/app/db.py'
+    // CI 干净 checkout 无外部后端：db 相关断言跳过，前端探测逻辑（仓库内）仍照常校验
+    if (fs.existsSync(DB)) {
+      const db = fs.readFileSync(DB, 'utf8')
+      ok(/WITH agg AS \(/.test(db), '后端会话列表没改成 CTE 聚合')
+      ok(/COUNT\(\*\) AS c, MIN\(created_at\) AS mn, MAX\(created_at\) AS mx/.test(db), '聚合没一次算齐 count/first/last')
+      ok(/def list_sessions\(scope: str = "agui", limit: int \| None = None\)/.test(db), '后端 list_sessions 不支持 limit')
+    }
 
     const status = read('src/features/agent-ui/frontend/client/backendStatus.js')
     ok(/action: 'list', scope: 'agui', limit: 1/.test(status), '探测没用 limit=1，仍会拉全量')

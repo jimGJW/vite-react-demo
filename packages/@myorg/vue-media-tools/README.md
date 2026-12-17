@@ -1,5 +1,8 @@
 # @myorg/vue-media-tools
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-09-01 ｜ 最后升级修改：2026-09-01
+
 Vue 3 媒体工具组件：QrScanBtn（摄像头扫码按钮）+ VoiceInput（在线/离线双引擎语音输入）。
 
 > 与 [@myorg/react-media-tools](../../react-media-tools/README.md) 功能一一对应，Vue 3 `<script setup>` SFC 实现。

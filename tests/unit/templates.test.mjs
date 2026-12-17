@@ -60,6 +60,7 @@ export default [
   }],
   ['无内部仓库地址残留（去敏）', () => {
     const all = JSON.stringify(TEMPLATES)
+    /* 禁用的是旧内部代号 hc-apm；sample / mobile 是 12-16 起的正式中性代号，不在此列 */
     ok(!/github\.build|gitlab\.apps|hc-apm|hcdigital/i.test(all), '应无内部仓库/项目代号')
   }],
   ['分组计数与实际一致', () => {

@@ -1,4 +1,7 @@
 # AG-UI / A2UI 前后端物理分层说明
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-11-19 ｜ 最后升级修改：2026-12-15
+
 > **页面分工（11/24）**：`/ag-ui`、`/a2ui` 只讲知识与协议流程；全部具体案例与「输入一句话」对话已独立到 `/ag-ui-cases`、`/a2ui-cases`。本文中出现「下方对话 / 底部案例库」的历史描述，均按此分工理解。
 
 
@@ -146,7 +149,7 @@ src/features/agent-ui/
 [按钮 / 人工确认]
    └─ createDefaultTurnClient().resume({ caseId, decision, scope, surfaceId, offset })
         └─ POST /api/agent/run { output:'resume' } → resumeAgent()
-             → A2UI 补增量 dataModelUpdate（只改数据不重发结构）/ AG-UI 补续跑事件流
+             → A2UI 补增量 updateDataModel（只改数据不重发结构）/ AG-UI 补续跑事件流
 
 [回答来源切到具体端点]  ← 演示「接真后端」
    └─ createAgentClient({ url, fetchImpl: getMockFetch() }).send({ input, output })
@@ -312,7 +315,7 @@ createTurnClient({ fetchImpl: getMockFetch() })
 
 ---
 
-## 十、前后端学习注意点（11/13 新增）
+## 十一、前后端学习注意点（11/13 新增）
 
 本文讲**代码放在哪**，`AG-UI-A2UI-LEARNING.md` 讲**写每一行时该注意什么**，两者严格分开：
 
@@ -331,7 +334,7 @@ BE 不在 frontend/、条目四要素齐全**。想加一条注意点，必须�
 
 ---
 
-## 九、六处 AI 页面统一内容层（11/16 补）
+## 十二、六处 AI 页面统一内容层（11/16 补）
 
 `/ag-ui`、`/ag-ui-cases`、`/a2ui`、`/a2ui-cases`、`/agent-lab`、`/kb-qa`、`/chatbot`、`/ai-guide` 八处页面现在共用
 `GET /api/catalog`：前两页是 chips / 案例 / 场景脚本，后四页是知识点、回答规则、文档清单与展示文本。

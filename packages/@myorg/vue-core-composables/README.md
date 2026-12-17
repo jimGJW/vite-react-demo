@@ -1,5 +1,8 @@
 # @myorg/vue-core-composables
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-09-01 ｜ 最后升级修改：2026-09-01
+
 Vue 3 通用 composables 集合：会话（Auth）/ 本地离线语音识别（Whisper）/ 摄像头扫码（命令式弹窗）。
 
 > 与 [@myorg/react-core-hooks](../../react-core-hooks/README.md) 功能一一对应，但 API 遵循 Vue 习惯：Hook → composable，React `Context.Provider` → Vue `provide/inject`（可选 `<AuthProvider>`）。

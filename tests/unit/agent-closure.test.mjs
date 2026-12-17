@@ -129,14 +129,15 @@ export default [
     ok(surface, 'surface 丢了')
     ok(surface.components.flowCard, '回执卡没渲染')
     /* 归约后的组件形状是 { id, type, props }，props 即原 Column 的载荷 */
-    const rootChildren = surface.components.root.props.children.explicitList
+    const rootChildren = surface.components.root.props.children
     ok(rootChildren.includes('flowCard'), 'root 没重挂回执卡')
     eq(surface.dataModel.flow.stage, '已完成')
     ok(String(surface.dataModel.flow.summary).includes('大杯'), '回执摘要丢了表单值')
     eq(surface.dataModel.flowInput.size, '大杯')
     /* 终态锁定：提交后「提交订单」按钮必须变灰并改成已提交，表单只读 */
     ok(surface.components.submitBtn.props.disabled, '提交后按钮没置灰（还能再点一次）')
-    eq(surface.components.submitBtn.props.label.literalString, '已提交')
+    /* A2UI 1.0：字面量直接是值（不再包 literalString） */
+    eq(surface.components.submitBtn.props.label, '已提交')
     ok(surface.components.nameField.props.disabled, '提交后表单还能编辑')
   }],
 
@@ -149,7 +150,7 @@ export default [
     eq(second.messages.length, 1, '第二次应只发 dataModelUpdate')
     let store = turn.messages.reduce((acc, f) => applyA2uiMessage(acc, f.msg), createSurfaceStore())
     for (const f of [...first.messages, ...second.messages]) store = applyA2uiMessage(store, f.msg)
-    const list = store.surfaces.chat_1.components.root.props.children.explicitList
+    const list = store.surfaces.chat_1.components.root.props.children
     eq(list.filter((id) => id === 'flowCard').length, 1, '回执卡被挂了两次')
     eq(store.surfaces.chat_1.dataModel.flow.stage, '草稿已保存')
   }],
@@ -167,14 +168,14 @@ export default [
     /* 以前 detail 只发一条 dataModelUpdate —— 界面没有组件绑定它，用户点「查看详情」看不到任何东西。
        现在必须同时把回执卡挂到 root 上，保证「点了必有回响」。 */
     ok(resumed.messages.length >= 2, 'detail 应同时返回数据 + 可见回执卡')
-    const card = resumed.messages.find((m) => m.msg?.surfaceUpdate)?.msg?.surfaceUpdate
+    const card = resumed.messages.find((m) => m.msg?.updateComponents)?.msg?.updateComponents
     ok(card, 'detail 没挂回执卡（界面不会有任何变化）')
-    ok(card.components.some((c) => c.id === 'flowCard'), '回执卡没在 surfaceUpdate 里')
+    ok(card.components.some((c) => c.id === 'flowCard'), '回执卡没在 updateComponents 里')
     let store = turn.messages.reduce((acc, f) => applyA2uiMessage(acc, f.msg), createSurfaceStore())
     for (const f of resumed.messages) store = applyA2uiMessage(store, f.msg)
     const surface = store.surfaces.chat_1
     ok(surface.components.flowCard, '回执卡没渲染')
-    ok(surface.components.root.props.children.explicitList.includes('flowCard'), 'root 没重挂回执卡')
+    ok(surface.components.root.props.children.includes('flowCard'), 'root 没重挂回执卡')
     /* 摘要是「当前表单值」拼出来的，不是案例里写死的订单号 */
     const summary = String(surface.dataModel.flow.summary)
     ok(summary.includes('XL'), `详情摘要丢了杯型：${summary}`)

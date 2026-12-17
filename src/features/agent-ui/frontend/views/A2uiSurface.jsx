@@ -127,7 +127,12 @@ export function A2uiSurface({ store, surfaceId, onAction, onFieldChange, emptyHi
     /* 第二道防线：按 catalog 白名单裁掉未登记的 props，Agent 幻觉字段不会进渲染分支 */
     const p = filterProps(node.type, node.props)
     const renderKids = (childrenDef, nextCtx = ctx) => resolveChildren(childrenDef, nextCtx)
-      .map((child) => renderNode(child.id, { ...nextCtx, scopePath: child.scopePath }, depth + 1))
+      .map((child) => renderNode(child.id, {
+        ...nextCtx,
+        scopePath: child.scopePath,
+        /* 迭代序号传下去：A2UI 1.0 的内置 @index 只能在 template 作用域里求值 */
+        index: child.index,
+      }, depth + 1))
 
     switch (node.type) {
       case 'Text': {
@@ -278,11 +283,18 @@ export function A2uiSurface({ store, surfaceId, onAction, onFieldChange, emptyHi
             type={p.variant === 'primary' ? 'primary' : p.variant === 'text' ? 'text' : 'default'}
             className={`a2ui-button${p.variant === 'text' ? ' a2ui-button--text' : ''}`}
             disabled={Boolean(p.disabled)}
-            onClick={() => onAction?.({
-              name: p.action?.name || 'unknown',
-              context: resolveActionContext(p.action?.context, ctx),
-              surfaceId: surface.id,
-            })}
+            onClick={() => {
+              /* A2UI 1.0：动作有两种形态 ——
+                 action.event   发往 agent 的用户事件（本项目只接这一种）
+                 action.function 渲染器本地执行的函数（执行通道未开放，不接）
+                 0.8 的写法（action 直接带 name/context）仍兼容。 */
+              const actionDef = p.action?.event || p.action || {}
+              onAction?.({
+                name: actionDef.name || 'unknown',
+                context: resolveActionContext(actionDef.context, ctx),
+                surfaceId: surface.id,
+              })
+            }}
           >
             {label || childLabel || '确定'}
           </Button>

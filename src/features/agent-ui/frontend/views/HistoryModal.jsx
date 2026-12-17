@@ -47,7 +47,7 @@ export function HistoryModal({ open, onClose, ...sidebarProps }) {
           <span>{'历史会话'}</span>
         </span>
       )}
-      destroyOnClose
+      destroyOnHidden
     >
       <div className="history-modal__body">
         <ConversationSidebar {...sidebarProps} />

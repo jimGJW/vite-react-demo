@@ -1,6 +1,6 @@
 {
   "title": "Wissensbasis-Q&A-Labor",
-  "desc": "Die Wissensbasis-Q&A-Kette von hc-apm-mobile-old als wiederverwendbare KnowledgeQA-Komponente: SSE-Streaming-Antworten, Zitatmarker-Herkunft, Sitzungs-Cache — mit Quellcode-Wissenspunkten und interaktivem Marker-Spielplatz.",
+  "desc": "Die Wissensbasis-Q&A-Kette von mobile-old als wiederverwendbare KnowledgeQA-Komponente: SSE-Streaming-Antworten, Zitatmarker-Herkunft, Sitzungs-Cache — mit Quellcode-Wissenspunkten und interaktivem Marker-Spielplatz.",
   "kpiKnowledge": "Wissenspunkte",
   "kpiDocs": "Handbuch-Dokumente",
   "kpiChunks": "Wissens-Chunks",

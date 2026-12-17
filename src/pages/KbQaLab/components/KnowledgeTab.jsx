@@ -1,7 +1,7 @@
 /**
  * KnowledgeTab · 知识点页签
  * 分类筛选 + 关键词搜索 + 点击弹窗看要点与源码出处。
- * 数据由 GET /api/catalog 下发（全部提炼自 hc-apm-mobile-old 源码注释，双语）。
+ * 数据由 GET /api/catalog 下发（全部提炼自 mobile-old 源码注释，双语）。
  */
 import { Card, Empty, Input, Modal, Segmented, Space, Tag, Typography } from 'antd'
 import { memo, useMemo, useState } from 'react'

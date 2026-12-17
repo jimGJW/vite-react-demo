@@ -57,6 +57,18 @@ export function AssistantProvider({ children }) {
   const [active, setActive] = useState(null)
   /** 待填入 AI Agent 输入框的文本（语音助手 → Agent 的传值通道） */
   const [agentTask, setAgentTask] = useState('')
+  /** 助手整体显隐（悬浮气泡 + ⚡快捷键），顶栏按钮切换，持久化 */
+  const [visible, setVisible] = useState(() => {
+    if (typeof window === 'undefined') return true
+    try { return window.localStorage.getItem('assistant.visible') !== '0' } catch { return true }
+  })
+  const toggleVisible = useCallback(() => {
+    setVisible((prev) => {
+      const next = !prev
+      try { window.localStorage.setItem('assistant.visible', next ? '1' : '0') } catch { /* ignore */ }
+      return next
+    })
+  }, [])
 
   // 打开指定面板（未传目标时默认 AI Agent）
   const open = useCallback((target) => {
@@ -111,8 +123,10 @@ export function AssistantProvider({ children }) {
       consumeAgentTask,
       sendToAgent,
       navigate,
+      visible,
+      toggleVisible,
     }),
-    [active, open, close, toggle, agentTask, consumeAgentTask, sendToAgent, navigate],
+    [active, open, close, toggle, agentTask, consumeAgentTask, sendToAgent, navigate, visible, toggleVisible],
   )
 
   return <AssistantContext.Provider value={value}>{children}</AssistantContext.Provider>

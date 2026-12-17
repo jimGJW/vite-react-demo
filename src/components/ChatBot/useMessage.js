@@ -39,7 +39,29 @@ function blankAssistant() {
     finishedAt: null,
     elapsedMs: null,
     steps: [],
+    /**
+     * 助手能力增强字段（opt-in：只有传入 answers 解析器的 mock 后端才会吐，
+     * Message 层按字段是否存在渲染对应 UI；普通业务页这些字段恒为空，零影响）。
+     * refs=引用角标来源 / usage=token 用量 / toolCall=工具调用闭环 /
+     * form=表单填充卡 / video=视频附件 / watermark=合规水印。
+     */
+    refs: [],
+    usage: null,
+    toolCall: null,
+    form: null,
+    video: null,
+    watermark: null,
   }
+}
+
+/** stop 帧 message 里的增强字段 → 助手消息 patch（只挑存在字段，透传不加工） */
+const ENRICHMENT_MESSAGE_FIELDS = ['refs', 'usage', 'toolCall', 'form', 'video', 'watermark']
+function pickMessageEnrichments(delta = {}) {
+  const out = {}
+  for (const key of ENRICHMENT_MESSAGE_FIELDS) {
+    if (delta[key] != null) out[key] = delta[key]
+  }
+  return out
 }
 
 /** 服务端历史记录 → 轮次结构 */
@@ -309,6 +331,7 @@ export function useMessage({
                   sessionDetailId: detailId,
                   finishedAt,
                   elapsedMs: m.startedAt ? finishedAt - m.startedAt : null,
+                  ...pickMessageEnrichments(c.delta),
                 }))
                 setStatusLine('')
                 setFetchState('idle')
@@ -395,7 +418,7 @@ export function useMessage({
    * 赞 / 踩：更新该条助手消息的 messageState，并同步到服务端。
    * @param {string} detailId 目标消息的 sessionDetailId
    * @param {string} state 目标状态（'1' 赞 / '0' 踩 / '' 取消）
-   * @param {string} [comments=''] 反馈备注（点踩原因的选项 key，移植自 hc-apm-mobile-old
+   * @param {string} [comments=''] 反馈备注（点踩原因的选项 key，移植自 mobile-old
    *   的「反馈增加选项」：空串表示只表态不选原因）
    */
   const updateMessageState = useCallback(

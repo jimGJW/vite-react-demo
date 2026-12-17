@@ -1,6 +1,6 @@
 {
   "title": "知識庫問答實驗室",
-  "desc": "把 hc-apm-mobile-old 的知識庫問答鏈路整理成可復用組件 KnowledgeQA：SSE 流式問答、引用角標溯源、會話緩存，附源碼級知識點與交互式角標實驗台。",
+  "desc": "把 mobile-old 的知識庫問答鏈路整理成可復用組件 KnowledgeQA：SSE 流式問答、引用角標溯源、會話緩存，附源碼級知識點與交互式角標實驗台。",
   "kpiKnowledge": "知識點",
   "kpiDocs": "手冊文檔",
   "kpiChunks": "知識片段",

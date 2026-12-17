@@ -251,9 +251,26 @@ function buildItemsFromSessions(sessions, ids) {
  * @param {number} [options.latency] 每帧基础延迟（ms），默认 60
  * @param {(question: string) => object|undefined|null} [options.answers]
  *   自定义回答解析器：按问题返回 { payload, contentType?, title?, taskIds?,
- *   recommend?, steps? }，返回空值时回落到内置 pickAnswer。供业务页面注入
- *   主题化回答（如 Agent 知识库），其余 CRUD/分享/历史能力全部保留。
+ *   recommend?, steps?, refs?, usage?, toolCall?, form?, video?, watermark? }，
+ *   返回空值时回落到内置 pickAnswer。供业务页面注入主题化回答（如 Agent 知识库），
+ *   其余 CRUD/分享/历史能力全部保留。增强字段会透传到 stop 帧的 message，
+ *   由 useMessage patch 进助手消息、Message 层按字段渲染对应增强 UI。
+ *
+ *   ⚠️ 增强字段只在调用方 opt-in（createMockApi 传 answers）时出现；
+ *      未传 answers 的页面（含所有复用 ChatBot 的业务页）完全走内置样本，零影响。
  */
+
+/** 允许从 answers 解析器透传到 stop 帧 message 的增强字段白名单 */
+const ENRICHMENT_FIELDS = ['refs', 'usage', 'toolCall', 'form', 'video', 'watermark']
+
+/** 从解析器结果里挑出增强字段（只挑白名单，避免把 payload 等内部字段带进消息） */
+function pickEnrichments(answer = {}) {
+  const out = {}
+  for (const key of ENRICHMENT_FIELDS) {
+    if (answer[key] != null) out[key] = answer[key]
+  }
+  return out
+}
 export function createMockApi({ endpoints = {}, latency = 60, answers } = {}) {
   const ep = { ...DEFAULT_ENDPOINTS, ...endpoints }
   const sessions = seedSessions()
@@ -328,6 +345,7 @@ export function createMockApi({ endpoints = {}, latency = 60, answers } = {}) {
                   contentType: answer.contentType,
                   title: answer.title,
                   taskIds: answer.taskIds || [],
+                  ...pickEnrichments(answer),
                 },
               },
             ],
@@ -354,7 +372,12 @@ export function createMockApi({ endpoints = {}, latency = 60, answers } = {}) {
           sessionDetailId: finish.sessionDetailId,
           recommend: answer.recommend || ['展开明细', '画一张趋势图', '导出为 CSV'],
           output: {
-            choices: [{ finish_reason: 'stop', message: { content: text, contentType: null } }],
+            choices: [
+              {
+                finish_reason: 'stop',
+                message: { content: text, contentType: null, ...pickEnrichments(answer) },
+              },
+            ],
           },
         })
       }

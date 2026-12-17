@@ -1,7 +1,7 @@
 /**
  * KnowledgeQA 引用溯源管线（纯函数 · 零依赖）
  * ===============================================================
- * 移植自 hc-apm-mobile-old/src/containers/chatbot/common/citations.js。
+ * 移植自 mobile-old/src/containers/chatbot/common/citations.js。
  * done 帧的 references 是结构化数据，但正文里没有锚点；这里把引用挂回段落：
  *   · 新后端：正文自带 <kb citation_id="S8" doc="…" chunk_id="…" kb_id="…" /> 精确落点；
  *   · 老历史：没有标签，用 matchSnippet/content 抽关键词，段落命中 ≥2 个（或 ≥30%）才加角标。

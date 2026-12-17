@@ -183,7 +183,7 @@ try {
     `${beforeFilter || 0} → ${afterFilter || 0}`)
 
   /* ---------------- 3. 进入一个功能详情页 ---------------- */
-  const detailUrl = `${BASE}/legacy/demo/hc-apm-room-front-monitor/AlarmCenter`
+  const detailUrl = `${BASE}/legacy/demo/sample-room-front-monitor/AlarmCenter`
   await send('Page.navigate', { url: detailUrl })
   const detailOk = await waitUntil(
     `(function(){var m=document.querySelector('main[role="main"]')||document.body;

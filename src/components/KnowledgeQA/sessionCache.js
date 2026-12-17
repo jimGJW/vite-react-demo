@@ -1,7 +1,7 @@
 /**
  * KnowledgeQA 会话缓存（实例工厂 · 可注入 storage 供单测）
  * ===============================================================
- * 提炼自 hc-apm-mobile-old 的两份实践：
+ * 提炼自 mobile-old 的两份实践：
  *   · chatbot/CACHE_FEATURE.md —— localStorage + 时间戳的 TTL 缓存（旧版 5 分钟）；
  *   · ai-assistant/session-store.js —— 主人判据 / 出生标记 / 空闲分段 / 一页纸摘要。
  *

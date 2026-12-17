@@ -1,4 +1,7 @@
 # AG-UI / A2UI 前后端分层学习手册
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-11-19 ｜ 最后升级修改：2026-12-15
+
 > **页面分工（11/24）**：`/ag-ui`、`/a2ui` 只讲知识与协议流程；全部具体案例与「输入一句话」对话已独立到 `/ag-ui-cases`、`/a2ui-cases`。本文中出现「下方对话 / 底部案例库」的历史描述，均按此分工理解。
 
 
@@ -129,7 +132,7 @@
 - **判断标准**：前端代码里出现 `threadId: 'thr_xxx'` 字面量、或 `runId: \`run_${n}\`` / `surfaceId: \`chat_${n}\`` 这类自造写法，就是错的；三个 id 只能来自接口响应。服务端认得的 id 复用，认不出的当场换新的并回传，客户端照单全收。前端自己的 `turn.id`（React key）与 `scope` / `output`（请求参数）不算在内 —— 那些本来就属于浏览器。
 - **归属域补充（scope）**：一段会话属于哪个页面（`agui` / `a2ui`）要**前后端都对得上** —— 前端本地存储**按 scope 分键**（`agent-ui-thread-id:agui` 与 `:a2ui` 各存各的），服务端复用时**校验 `session.scope`**，归属域不符就当不认识、当场换新。只做前端那道能被「直接改 localStorage / 手工调接口」绕过；只做后端那道，两个页面会互相把对方的会话顶掉。**两道都要有。**
 - **代码位置**：`src/features/agent-ui/frontend/hooks/useAgentThread.js`、`frontend/client/sessionClient.js`、`frontend/client/agentClient.js`、`backend/agent/session.js`
-- **真项目等价物**：`POST /api/agent/session` 的响应体，或首次 run 响应里的 `session` 字段；AG-UI 的 `RUN_STARTED` 帧里本来就自带 `threadId` / `runId`，A2UI 的 `beginRendering` 里带 `surfaceId`。
+- **真项目等价物**：`POST /api/agent/session` 的响应体，或首次 run 响应里的 `session` 字段；AG-UI 的 `RUN_STARTED` 帧里本来就自带 `threadId` / `runId`，A2UI 的 `createSurface` 里带 `surfaceId`。
 - **关联守卫**：`agent-boundary.test.mjs`「前端不许自造标识符」、`agent-mock.test.mjs` 的会话端点用例（含归属域不符即换新）。
 
 ---
@@ -324,7 +327,7 @@
 2. **业务域登记**：在 `BUSINESS_DOMAINS` 加一行映射，目录接口自动下发，文档页表格自动多一行。（BE-02）
 3. **接口**：需要独立服务时在 `endpoints.js` 加端点、`server.js` 加 kind 分支。（BE-06 / BE-07）
 4. **精准回答**：在 `intents.js` 加意图，`reply()` 从 `datasets` 算文案；关键词避开案例触发词与基础应答示例。（BE-03）
-5. **案例脚本**：AG-UI 用 `timeline()` 生成帧表，A2UI 用 `beginRendering → surfaceUpdate → dataModelUpdate` 三段；**引用数据集，不抄数字**。
+5. **案例脚本**：AG-UI 用 `timeline()` 生成帧表（**1.0 口径：`RUN_STARTED` 带 `protocolVersion`、`RUN_FINISHED` 带 `outcome`**），A2UI 用 `createSurface → updateComponents → updateDataModel` 三段（**1.0 口径：每条消息带 `version: "1.0"`**）；**引用数据集，不抄数字**。
 6. **闭环动作**：涉及资金 / 不可逆操作必须 HITL 挂起并给 `resume` / `reject` 两条流；A2UI 按钮的 `replies` 键必须能在某个 `Button.action.name` 里找到。（BE-05 / FE-08）
 7. **目录装配**：案例加进 `*_WORK_CASES` 数组，`catalog.js` 自动下发，页面案例库与文档表格自动跟随，前端零改动。
 8. **守卫**：同步 `agent-ui.test.mjs` 的案例数量、`agent-mock.test.mjs` 的端点数量；跑一遍「20 句原话都能命中自己」。

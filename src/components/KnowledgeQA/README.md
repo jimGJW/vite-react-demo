@@ -1,6 +1,9 @@
 # KnowledgeQA · 知识库问答组件
 
-从 `hc-apm-mobile-old`（apm-agent `/chat/stream` 链路）提炼的可复用知识库问答组件：
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-11-19 ｜ 最后升级修改：2026-11-19
+
+从 `mobile-old`（apm-agent `/chat/stream` 链路）提炼的可复用知识库问答组件：
 SSE 流式问答 + 引用角标溯源 + 会话缓存。零第三方依赖（纯函数层），UI 层只依赖
 antd / react-markdown 与本项目已有的 `ThinkingStrip`、`useAutoScroll`。
 

@@ -1,7 +1,7 @@
 /**
  * recommendPool —— 首屏推荐问「三池轮换」
  * ===============================================================
- * 移植自 hc-apm-mobile-old 的 pickDefaultIssue（YHAAO-30374）：
+ * 移植自 mobile-old 的 pickDefaultIssue（YHAAO-30374）：
  * 推荐问分为查数（query）/ 操作（action）/ 知识（knowledge）三类池子，
  * 每批从三类各取一条 —— 一批就能看到三种能力，避免某一类整批不露脸。
  *

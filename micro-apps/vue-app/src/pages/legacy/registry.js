@@ -63,10 +63,10 @@ export const LEGACY_PROJECTS = [
     "title": "P-D86F · 移动端开发工具"
   },
   {
-    "slug": "hc-apm-getc-system",
-    "dir": "HcApmGetcSystem",
-    "name": "hc-apm-getc-system",
-    "route": "hc-apm-getc-system",
+    "slug": "sample-getc-system",
+    "dir": "SampleGetcSystem",
+    "name": "sample-getc-system",
+    "route": "sample-getc-system",
     "features": 1,
     "handmade": false,
     "title": "P-D73A · 设备巡检系统"
@@ -190,9 +190,9 @@ export const LEGACY_ROUTES = [
     meta: { title: "P-D86F · 移动端开发工具", group: '存量移植' },
   },
   {
-    path: '/legacy/hc-apm-getc-system',
-    name: 'legacy-hc-apm-getc-system',
-    component: () => import('../legacy/HcApmGetcSystem/index.vue'),
+    path: '/legacy/sample-getc-system',
+    name: 'legacy-sample-getc-system',
+    component: () => import('../legacy/SampleGetcSystem/index.vue'),
     meta: { title: "P-D73A · 设备巡检系统", group: '存量移植' },
   },
   {

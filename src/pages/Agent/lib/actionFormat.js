@@ -17,6 +17,24 @@ export function formatActionIcon(type) {
     return ACTION_ICONS[type] || '⚡'
 }
 
+/**
+ * 动作类型 → ColorIcon 图标名（本地彩色图标，替代 emoji 表意）。
+ * 图标名必须在 components/ColorIcon/icons.js 已收录，否则回退 Thunderbolt。
+ * 独立函数不改动 formatActionIcon，避免破坏既有测试 / 调用方。
+ */
+const ACTION_COLOR_ICONS = {
+    navigate: 'Compass', click: 'Aim', type: 'Edit', search: 'Search', scroll: 'Up',
+    analyze: 'Experiment', find: 'FileSearch', hover: 'Interaction', select: 'CheckCircle',
+    check: 'CheckCircle', press: 'Thunderbolt', wait: 'FieldTime', reload: 'Reload',
+    back: 'ArrowLeft', forward: 'StepForward',
+    'form-fill': 'Form', 'form-submit': 'CheckCircle', 'form-clear': 'Delete', 'form-detect': 'FileSearch',
+    unknown: 'QuestionCircle',
+}
+
+export function actionColorIcon(type) {
+    return ACTION_COLOR_ICONS[type] || 'Thunderbolt'
+}
+
 /** 动作对象 → 人话文案（执行列表回显用）；未识别的类型回退到原始指令文本 */
 export function formatActionText(action) {
     switch (action.type) {

@@ -9,6 +9,7 @@
 import { Card } from 'antd'
 import { useMemo } from 'react'
 import { Page, Section } from '@components/PageShell/index.jsx'
+import DocTimeStamp from '@components/DocTimeStamp/index.jsx'
 import { NewMark } from '@components/Changelog/NewMark.jsx'
 import { useI18n } from '@i18n/index.js'
 import { useCatalog } from '@/features/agent-ui/frontend/hooks/useCatalog.js'
@@ -31,6 +32,7 @@ export default function BackendPatterns() {
       title={<>{t('backendPatterns.title')} <NewMark route="/backend-patterns" /></>}
       subtitle={t('backendPatterns.subtitle')}
       accent="cyan"
+      actions={<DocTimeStamp route="/backend-patterns" standalone />}
     >
       <Section title={t('backendPatterns.tabOverview')} desc={t('backendPatterns.sectionMapDesc')}>
         <Card size="small" className="bp-shell">

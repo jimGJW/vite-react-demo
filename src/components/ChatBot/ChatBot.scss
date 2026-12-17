@@ -479,26 +479,58 @@
 /* ---------------------------------------------------------------- 欢迎页 */
 .cb-welcome {
   margin: auto;
-  padding: 28px 20px;
+  padding: 22px 20px 12px;
   text-align: center;
   max-width: 460px;
 
+  /* 渐变光晕徽章：机器人图标坐在一枚柔光圆章里，避免空旷的裸图标 */
+  &__badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    margin: 0 auto;
+  }
+
+  &__badge-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--c-primary, #1677ff), var(--c-accent, #722ed1));
+    opacity: 0.14;
+    filter: blur(6px);
+    transform: scale(1.18);
+  }
+
   &__icon {
-    font-size: 40px;
-    color: var(--c-primary, #1677ff);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--c-primary, #1677ff), var(--c-accent, #722ed1));
+    color: #fff;
+    font-size: 27px;
+    box-shadow: 0 6px 18px -6px var(--c-primary, #1677ff);
   }
 
   &__title {
-    margin-top: 12px;
-    font-size: 1.05rem;
-    font-weight: 600;
+    margin-top: 16px;
+    font-size: 1.1rem;
+    font-weight: 650;
+    letter-spacing: 0.2px;
     color: var(--c-text-1, #000000e0);
   }
 
   &__desc {
-    margin-top: 8px;
+    margin: 8px auto 0;
+    max-width: 380px;
     font-size: 0.82rem;
-    line-height: 1.7;
+    line-height: 1.75;
     color: var(--c-text-3, #00000073);
   }
 }
@@ -506,64 +538,134 @@
 /* ---------------------------------------------------------------- 推荐问题 */
 .cb-recommend {
   flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 2px 14px 8px;
+  padding: 2px 14px 10px;
 
-  &__row {
+  &__head {
     display: flex;
     align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 8px 10px;
-    border: none;
-    border-bottom: 1px solid var(--c-border-soft, #f0f0f0);
-    background: transparent;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  &__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: var(--c-text-2, #000000a6);
-    font-size: 0.82rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+
+    .anticon { color: var(--c-warning, #faad14); }
+  }
+
+  /* 换一批：精致胶囊按钮，hover 时图标转一圈 */
+  &__refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border: 1px solid var(--c-border, #d9d9d9);
+    border-radius: 14px;
+    background: var(--c-card, #fff);
+    color: var(--c-primary, #1677ff);
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s;
+
+    .anticon { font-size: 0.74rem; transition: transform 0.4s ease; }
+    &:hover {
+      border-color: var(--c-primary, #1677ff);
+      background: var(--c-primary-softer, rgba(22, 119, 255, 0.03));
+      .anticon { transform: rotate(180deg); }
+    }
+    &:focus-visible { outline: 2px solid var(--c-primary-ring, rgba(22, 119, 255, 0.12)); outline-offset: 1px; }
+  }
+
+  &__grid {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  &__row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 11px;
+    overflow: hidden;
+    border: 1px solid var(--c-border-soft, #f0f0f0);
+    border-radius: 10px;
+    background: var(--c-bg-soft, #fafafa);
+    color: var(--c-text-2, #000000a6);
+    font-size: 0.8rem;
     text-align: left;
     cursor: pointer;
-    border-radius: 8px;
-    transition: background 0.2s, color 0.2s;
+    transition: border-color 0.2s, background 0.2s, transform 0.2s, box-shadow 0.2s;
 
-    &:last-child {
-      border-bottom: none;
+    /* 左侧语义色条：查数蓝 / 操作绿 / 知识紫 */
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--c-info, #1677ff);
+      opacity: 0.7;
     }
+    &--1::before { background: var(--c-success, #52c41a); }
+    &--2::before { background: var(--c-accent, #722ed1); }
 
     &:hover {
+      border-color: var(--c-primary, #1677ff);
       background: var(--c-primary-softer, rgba(22, 119, 255, 0.03));
       color: var(--c-primary, #1677ff);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px -8px var(--c-primary, #1677ff);
     }
-
     &:focus-visible {
       outline: none;
-      box-shadow: 0 0 0 2px var(--c-primary-ring, rgba(22, 119, 255, 0.35));
+      box-shadow: 0 0 0 2px var(--c-primary-ring, rgba(22, 119, 255, 0.12));
     }
   }
 
   &__idx {
     flex: 0 0 auto;
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    background: var(--c-bg-soft, #fafafa);
+    border-radius: 6px;
+    background: var(--c-card, #fff);
+    border: 1px solid var(--c-border-soft, #f0f0f0);
     color: var(--c-text-3, #00000073);
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-variant-numeric: tabular-nums;
   }
 
   &__text {
     flex: 1 1 auto;
     min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__go {
     flex: 0 0 auto;
     color: var(--c-text-3, #00000073);
+    font-size: 0.68rem;
+    transition: color 0.2s, transform 0.2s;
+  }
+
+  &__row:hover &__go {
+    color: var(--c-primary, #1677ff);
+    transform: translateX(2px);
   }
 }
 
@@ -579,6 +681,15 @@
   &__area {
     flex: 1 1 auto;
     resize: none;
+  }
+
+  /* v2 增强：TextArea 与附件条垂直组合，发送按钮仍贴底对齐 */
+  &__main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
   }
 }
 

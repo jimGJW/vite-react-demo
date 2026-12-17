@@ -1,0 +1,179 @@
+/* AguiMobileOld 文档展示页 · 只做本页视觉，主题色走 --c-* token */
+
+.amo-pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.amo-pipeline__step {
+  --amo-accent: var(--c-primary, #1677ff);
+  position: relative;
+  flex: 1 1 168px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto auto;
+  column-gap: 8px;
+  row-gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--c-border, #f0f0f0);
+  border-left: 3px solid var(--amo-accent);
+  border-radius: 8px;
+  background: var(--c-bg-container, #fff);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  }
+
+  &--server {
+    --amo-accent: var(--c-purple, #722ed1);
+  }
+}
+
+.amo-pipeline__num {
+  grid-row: 1 / 4;
+  align-self: center;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--amo-accent);
+  opacity: 0.75;
+}
+
+.amo-pipeline__label {
+  font-size: 14px;
+  color: var(--c-text, #1f1f1f);
+}
+
+.amo-pipeline__detail {
+  font-size: 12px;
+  color: var(--c-text-secondary, #666);
+}
+
+.amo-pipeline__who {
+  justify-self: start;
+  font-size: 11px;
+  padding: 0 6px;
+  border-radius: 8px;
+  color: var(--amo-accent);
+  background: color-mix(in srgb, var(--amo-accent) 12%, transparent);
+}
+
+.amo-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.amo-doc-card {
+  max-height: none;
+}
+
+.amo-doc__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px dashed var(--c-border, #f0f0f0);
+}
+
+.amo-doc__md {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--c-text, #1f1f1f);
+  /* 长文档里的代码块横向滚动，不撑破 flex 容器（滚动条保留可见） */
+  min-width: 0;
+
+  h3,
+  h4 {
+    margin-top: 20px;
+    color: var(--c-text, #1f1f1f);
+  }
+
+  h4 {
+    font-size: 15px;
+  }
+
+  p {
+    margin: 8px 0;
+  }
+
+  ul,
+  ol {
+    padding-left: 22px;
+  }
+
+  code {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 12.5px;
+  }
+
+  :not(pre) > code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--c-fill, #f5f5f5);
+    color: var(--c-primary, #1677ff);
+  }
+
+  pre {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 12px 14px;
+    border: 1px solid var(--c-border, #f0f0f0);
+    border-radius: 8px;
+    background: var(--c-fill, #f6f7f9);
+  }
+
+  pre code {
+    background: transparent;
+    color: var(--c-text, #1f1f1f);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 13px;
+    display: block;
+    overflow-x: auto;
+  }
+
+  th,
+  td {
+    border: 1px solid var(--c-border, #f0f0f0);
+    padding: 6px 10px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  th {
+    background: var(--c-fill, #fafafa);
+    font-weight: 600;
+  }
+
+  blockquote {
+    margin: 12px 0;
+    padding: 6px 14px;
+    border-left: 3px solid var(--c-primary, #1677ff);
+    background: color-mix(in srgb, var(--c-primary, #1677ff) 6%, transparent);
+    color: var(--c-text-secondary, #595959);
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px dashed var(--c-border, #f0f0f0);
+    margin: 20px 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .amo-pipeline__step {
+    flex-basis: 100%;
+  }
+}

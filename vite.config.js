@@ -8,6 +8,8 @@ import path from 'node:path'
 import { serveAstroData } from './vite-astro-proxy.mjs'
 import { serveGeoData } from './vite-geo-proxy.mjs'
 import { serveOceanData } from './vite-ocean-proxy.mjs'
+import { serveMarketData } from './vite-market-proxy.mjs'
+import { serveNovelData } from './vite-novel-proxy.mjs'
 import { serveLocalMedia } from './vite-local-media.mjs'
 import { ROOT, VITE_ALIAS } from './scripts/aliases.mjs'
 
@@ -295,7 +297,17 @@ export default defineConfig({
       // 排除预构建依赖和 node_modules（已编译，Babel 处理大文件会超时导致 ERR_EMPTY_RESPONSE）
       // src/creative/ 是纯 canvas 算法模块：无 React / 无 JSX / 无 hooks，
       // 过 React Compiler 属于纯开销（构建期 babel transform 调用里它独占 94 次）
-      exclude: [/node_modules/, /[\\/]src[\\/]creative[\\/]/],
+      //
+      // legacy 数据是生成物（88 + 47 个文件，零 JSX / 零 hooks），头部注释明确"只放数据"。
+      // 其中 modules.js 609K、subset/projects*.js 2.0M/3.9M、data/e-commerce-wap.js 3.9M，
+      // React Compiler 对它们逐字节解析再生成，纯白跑还触发 babel 的 500KB deoptimise 告警。
+      // 排除后不影响产物（JSX 由 react() 插件处理，与这里无关），只省构建时间。
+      exclude: [
+        /node_modules/,
+        /[\\/]src[\\/]creative[\\/]/,
+        /[\\/]src[\\/]lib[\\/]legacy[\\/]/,
+        /[\\/]src[\\/]data[\\/]legacy[\\/]/,
+      ],
     }),
     embedHelpers(),
     serveOrtAssets(),
@@ -303,6 +315,8 @@ export default defineConfig({
     serveAstroData(),
     serveGeoData(),
     serveOceanData(),
+    serveMarketData(),
+    serveNovelData(),
     dedupeOrtWasm(),
     trimAiVendorPreload(),
   ],

@@ -37,15 +37,50 @@ export function joinPath(scopePath, path) {
 }
 
 /**
+ * A2UI 1.0 函数调用求值。
+ *
+ * 【1.0 新增】协议指令收进 @ 命名空间：{@call: 'fn', args: {...}}。
+ * 内置函数只有一个 @index —— 拿 template 迭代的序号（仅在 Collection Scope 内有效）。
+ *
+ * 【安全姿态】目录函数（catalog 里注册的那些）本项目暂未开放执行通道：
+ * 未注册的一律返回 undefined，**不抛错** —— 与「未登记组件降级成占位块」
+ * 是同一套思路：Agent 说什么都不能让渲染器崩。
+ *
+ * @param {object} call { '@call': 'fn', args?: object }
+ * @param {{index?: number}} ctx 解析上下文
+ * @returns {any} 求值结果；无法求值时 undefined
+ */
+export function resolveFunctionCall(call, ctx = {}) {
+  const name = typeof call?.['@call'] === 'string' ? call['@call'] : ''
+  if (!name) return undefined
+  if (name === '@index') return ctx.index ?? null
+  return undefined
+}
+
+/**
  * 解析一个「可能是绑定」的值。
  *
- * 支持四种形态（前三种是 A2UI 官方写法，第四种是简写）：
- *   { literalString: '文案' } / { literalNumber: 1 } / { literalBoolean: true }
- *   { path: '/order/status' }
- *   普通字符串 / 数字 / 布尔（渲染器自用时方便，等价于 literal）
+ * 支持的形态：
+ *   A2UI 1.0（现行）
+ *     { '@path': '/order/status' }        数据绑定
+ *     { '@call': 'fn', args: {...} }      函数调用
+ *     { '@@path': 'x' }                   字面量键（@@ 转义 → 字面量 @path）
+ *   A2UI 0.8 / 0.9（兼容）
+ *     { literalString: '文案' } / { literalNumber: 1 } / { literalBoolean: true }
+ *     { literalArray: [...] } / { literalObject: {...} }
+ *     { path: '/order/status' }
+ *     { call: 'fn', args: {...} }
+ *   简写：普通字符串 / 数字 / 布尔（渲染器自用时方便，等价于 literal）
+ *
+ * 【为什么 1.0 与旧写法同时认】
+ * 1.0 规定「1.0 表面上裸 path 是字面量字典值」，但本项目要同时读历史回放帧
+ * （0.8 / 0.9 信封）与新载荷，两者路径写法不同。这里让 @ 前缀**优先**、
+ * 裸写法仍可解析 —— 代价是「1.0 表面上一个恰好叫 path 的普通属性」
+ * 会被当成绑定（本项目组件的属性名里没有 path，不受影响）。
+ * 迁移彻底后可以只留 @ 前缀。
  *
  * @param {any} value 原始值
- * @param {{dataModel?: object, scopePath?: string}} ctx 解析上下文
+ * @param {{dataModel?: object, scopePath?: string, index?: number}} ctx 解析上下文
  * @returns {any} 解析结果（路径缺失时返回 undefined，由组件兜底）
  */
 export function resolveValue(value, ctx = {}) {
@@ -54,13 +89,29 @@ export function resolveValue(value, ctx = {}) {
   if (Array.isArray(value)) return value.map((v) => resolveValue(v, ctx))
   if (typeof value !== 'object') return value
 
+  /* ── A2UI 1.0：@ 命名空间优先 ───────────────────────────── */
+  if ('@path' in value) return getByPath(dataModel, joinPath(scopePath, value['@path']))
+  if ('@call' in value) return resolveFunctionCall(value, ctx)
+
   if ('literalString' in value) return value.literalString
   if ('literalNumber' in value) return value.literalNumber
   if ('literalBoolean' in value) return value.literalBoolean
   if ('literalArray' in value) return (value.literalArray || []).map((v) => resolveValue(v, ctx))
   if ('literalObject' in value) return value.literalObject
+
+  /* 字面量对象：@@ 转义（"@@path" → 字面量键 "@path"）。
+     1.0 规定「带 @ 前缀的键是协议保留位」，字面量要用双 @ 逃出来。 */
+  const escaped = Object.keys(value).filter((k) => k.startsWith('@@'))
+  if (escaped.length > 0) {
+    const out = {}
+    for (const [k, v] of Object.entries(value)) {
+      out[k.startsWith('@@') ? k.slice(1) : k] = resolveValue(v, ctx)
+    }
+    return out
+  }
+
+  /* 0.8 / 0.9 兼容：裸 path / call */
   if ('path' in value) return getByPath(dataModel, joinPath(scopePath, value.path))
-  /* v1.0 的函数调用形态（{ call: 'fn', args: {...} }）：本渲染器不执行，交由宿主扩展 */
   if ('call' in value) return undefined
   return value
 }
@@ -68,10 +119,15 @@ export function resolveValue(value, ctx = {}) {
 /**
  * 解析 children，返回待渲染节点列表。
  *
- * 三种写法：
- *   children: ['a', 'b']                                   // v0.9 简写
- *   children: { explicitList: ['a', 'b'] }                  // v0.8 官方
- *   children: { template: { dataBinding: '/items', componentId: 'row' } }  // 模板重复
+ * 四种写法：
+ *   children: ['a', 'b']                                    // 1.0 简写（也是 0.9）
+ *   children: { explicitList: ['a', 'b'] }                   // 0.8 官方（兼容保留）
+ *   children: { componentId: 'row', path: '/items' }         // 1.0 template（无外层包装）
+ *   children: { template: { dataBinding: '/items', componentId: 'row' } }  // 0.8 template
+ *
+ * 【1.0 的 template 不再加 template 外层】
+ * 官方 1.0 的 ChildList 是「数组 | { componentId, path }」二选一，template 直接
+ * 就是那个对象；0.8 的 { template: { dataBinding, componentId } } 仍认（存量脚本）。
  *
  * @param {any} children 原始 children
  * @param {{dataModel?: object, scopePath?: string}} ctx 上下文
@@ -87,6 +143,13 @@ export function resolveChildren(children, ctx = {}) {
     return children.explicitList
       .filter((id) => typeof id === 'string')
       .map((id) => ({ id, scopePath }))
+  }
+  /* A2UI 1.0：template 直接就是 { componentId, path } */
+  if (typeof children.componentId === 'string' && typeof children.path === 'string') {
+    const abs = joinPath(scopePath, children.path)
+    const list = getByPath(dataModel, abs)
+    if (!Array.isArray(list)) return []
+    return list.map((_, i) => ({ id: children.componentId, scopePath: `${abs}/${i}`, index: i }))
   }
   if (children.template && children.template.componentId) {
     const { dataBinding, componentId } = children.template

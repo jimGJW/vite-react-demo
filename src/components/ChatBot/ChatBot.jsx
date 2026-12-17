@@ -26,9 +26,12 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { Alert, Button, Input, Space, Tooltip, Typography, message as antdMessage } from 'antd'
 import { useI18n } from '@i18n/index.js'
 import {
+  BulbOutlined,
   ClearOutlined,
   HistoryOutlined,
   PlusOutlined,
+  ReloadOutlined,
+  RightOutlined,
   RobotOutlined,
   SendOutlined,
   StopOutlined,
@@ -40,6 +43,9 @@ import HistoryList from './HistoryList.jsx'
 import useMessage from './useMessage.js'
 import { createMockApi } from './mockBackend.js'
 import { pickBatch as pickPoolBatch } from './recommendPool.js'
+import InputEnhancements from './InputEnhancements.jsx'
+import CapabilityToolbox from './CapabilityToolbox.jsx'
+import { resolveToolboxAnswer } from '@lib/mobileOld/toolbox.js'
 import './ChatBot.scss'
 
 const { Text } = Typography
@@ -54,7 +60,7 @@ export default function ChatBot({
   placeholder: placeholderProp,
   recommend,
   /**
-   * 推荐问三池（移植自 hc-apm-mobile-old）：{ query: [], action: [], knowledge: [] }。
+   * 推荐问三池（移植自 mobile-old）：{ query: [], action: [], knowledge: [] }。
    * 传入后欢迎页推荐问改为「三池轮换」—— 每批三类各取一条，配「换一批」按钮；
    * 不传则回落到 recommend / 内置默认四条。
    */
@@ -70,14 +76,30 @@ export default function ChatBot({
   /** 一轮回答结束（收到 stop 帧）时回调 */
   onFinish,
   onError,
+  /**
+   * 输入栏 v2 增强（opt-in）：图片/视频附件 + 附件非空时空文字可发送 + 文字关注意图提示。
+   * 默认关闭，只有 /chatbot 演示页开启，其他复用 ChatBot 的页面零影响。
+   */
+  inputEnhancements = false,
+  /**
+   * 助手能力增强（opt-in）：从 mobile-old 接入的能力真正生效——
+   * mock 后端注入增强回答解析器（引用角标/用量/工具卡/表单/视频/水印），
+   * 头部出现「能力工具箱」入口，点选即在对话里实机演示。
+   * 默认关闭；只有 /chatbot 演示页开启，其他复用 ChatBot 的页面零影响。
+   */
+  agentCaps = false,
 }) {
   const { t } = useI18n()
   const title = titleProp ?? t('chatbot.header.title')
   const subtitle = subtitleProp ?? t('chatbot.header.subtitle')
   const placeholder = placeholderProp ?? t('chatbot.input.placeholder')
   // 未注入 api 时默认使用本地模拟后端，保证开箱即可演示。
-  // 依赖数组留空：client 会被放进 Context，引用一旦变化就会让全部气泡重渲染。
-  const mockClient = useMemo(() => createMockApi(), [])
+  // 依赖数组含 agentCaps：开关在挂载期即定（不会来回切），切换时重建 client 是预期的；
+  // 稳定开关下 client 引用恒定，不会被放进 Context 后触发全气泡重渲染。
+  const mockClient = useMemo(
+    () => createMockApi(agentCaps ? { answers: resolveToolboxAnswer } : {}),
+    [agentCaps],
+  )
   const client = api ?? mockClient
 
   const contDom = useRef(null)
@@ -110,17 +132,30 @@ export default function ChatBot({
 
   const [input, setInput] = useState('')
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [attachments, setAttachments] = useState([])
 
   const showWelcome = rounds.length === 0
   const lastRoundIndex = rounds.length - 1
 
+  // v2 增强：附件池非空且文字为空时，合成「上传了 N 个附件」发出（与旧项目一致）
+  const hasAttachments = inputEnhancements && attachments.length > 0
+  const canSend = Boolean(input.trim()) || hasAttachments
+
   // 发送当前输入文本（去空格、非忙碌态），清空输入框并派发
   const send = useCallback(() => {
+    if (busy) return
     const text = input.trim()
-    if (!text || busy) return
+    // 附件非空、文字为空：合成发送文本；有文字时把附件名附在末尾，供 mock 后端回显
+    const fileNames = attachments.map((f) => f.name).join('、')
+    const payload = text || (fileNames ? `上传了 ${attachments.length} 个附件：${fileNames}` : '')
+    if (!payload) return
     setInput('')
-    postMessage(text)
-  }, [input, busy, postMessage])
+    setAttachments([])
+    postMessage(payload)
+  }, [input, busy, attachments, postMessage])
+
+  const addFiles = useCallback((files) => setAttachments((prev) => [...prev, ...files]), [])
+  const removeFile = useCallback((index) => setAttachments((prev) => prev.filter((_, i) => i !== index)), [])
 
   // 回车发送、Shift+回车换行，且输入法合成中不误触发
   const onKeyDown = (e) => {
@@ -234,6 +269,7 @@ export default function ChatBot({
               </div>
             </div>
             <Space size={2}>
+              {agentCaps && <CapabilityToolbox onPick={onAsk} />}
               <Tooltip title={t('chatbot.header.newChat')}>
                 <Button type="text" aria-label={t('chatbot.header.newChat')} icon={<PlusOutlined />} onClick={creatNewChat} />
               </Tooltip>
@@ -262,7 +298,10 @@ export default function ChatBot({
           <div className="cb-body" ref={contDom}>
             {showWelcome ? (
               <div className="cb-welcome">
-                <RobotOutlined className="cb-welcome__icon" />
+                <div className="cb-welcome__badge">
+                  <span className="cb-welcome__badge-glow" />
+                  <RobotOutlined className="cb-welcome__icon" />
+                </div>
                 <div className="cb-welcome__title">{t('chatbot.welcome.title', { name: title })}</div>
                 <div className="cb-welcome__desc">
                   {t('chatbot.welcome.desc')}
@@ -292,34 +331,46 @@ export default function ChatBot({
             />
           ) : null}
 
-          {/* 推荐问题（裸行分隔列表；三池模式下带「换一批」） */}
+          {/* 推荐问题（卡片引导；三池模式下带「换一批」） */}
           {recommends.length > 0 && (
             <div className="cb-recommend">
-              {recommends.map((q, i) => (
-                <button
-                  type="button"
-                  key={`${q}-${i}`}
-                  className="cb-recommend__row"
-                  onClick={() => postMessage(q)}
-                >
-                  <span className="cb-recommend__idx">{i + 1}</span>
-                  <span className="cb-recommend__text">{q}</span>
-                  <span className="cb-recommend__go" aria-hidden="true">
-                    ›
-                  </span>
-                </button>
-              ))}
-              {showWelcome && poolData && (
-                <button type="button" className="cb-recommend__refresh" onClick={refreshPoolBatch}>
-                  <span aria-hidden="true">⟳</span>
-                  {t('chatbot.recommend.refresh')}
-                </button>
-              )}
+              <div className="cb-recommend__head">
+                <span className="cb-recommend__title">
+                  <BulbOutlined aria-hidden="true" />
+                  试着这样问
+                </span>
+                {showWelcome && poolData && (
+                  <button
+                    type="button"
+                    className="cb-recommend__refresh"
+                    onClick={refreshPoolBatch}
+                    aria-label={t('chatbot.recommend.refresh')}
+                  >
+                    <ReloadOutlined aria-hidden="true" />
+                    <span>{t('chatbot.recommend.refresh')}</span>
+                  </button>
+                )}
+              </div>
+              <div className="cb-recommend__grid">
+                {recommends.map((q, i) => (
+                  <button
+                    type="button"
+                    key={`${q}-${i}`}
+                    className={`cb-recommend__row cb-recommend__row--${i % 3}`}
+                    onClick={() => postMessage(q)}
+                  >
+                    <span className="cb-recommend__idx">{i + 1}</span>
+                    <span className="cb-recommend__text">{q}</span>
+                    <RightOutlined className="cb-recommend__go" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
           {/* 输入区 */}
           <div className="cb-input">
+            <div className="cb-input__main">
               <Input.TextArea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -329,12 +380,22 @@ export default function ChatBot({
                 maxLength={maxLength}
                 className="cb-input__area"
               />
+              {inputEnhancements && (
+                <InputEnhancements
+                  attachments={attachments}
+                  onAddFiles={addFiles}
+                  onRemoveFile={removeFile}
+                  busy={busy}
+                  input={input}
+                />
+              )}
+            </div>
             {busy ? (
               <Button type="primary" danger icon={<StopOutlined />} onClick={stopFetch}>
                 {t('chatbot.input.stop')}
               </Button>
             ) : (
-              <Button type="primary" icon={<SendOutlined />} onClick={send} disabled={!input.trim()}>
+              <Button type="primary" icon={<SendOutlined />} onClick={send} disabled={!canSend}>
                 {t('chatbot.input.send')}
               </Button>
             )}

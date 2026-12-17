@@ -38,6 +38,7 @@ import { GENERAL_EXAMPLES, GENERAL_SKILLS } from '../agent/generalAnswer.js'
 import { MOCK_ENDPOINTS } from '../transport/endpoints.js'
 import { DATASET_STAMP, REVENUE_DATASET, REFUND_DATASET, BUSINESS_DOMAINS } from './datasets.js'
 import { AI_CONTENT_CATALOGS } from './aiContent/index.js'
+import { AGUI_RELEASE_NOTES, A2UI_RELEASE_NOTES } from './aiContent/protocolRelease.js'
 
 /** 从意图表里取一句示例作为输入框提示：例句也是内容配置，不写死在页面里 */
 const exampleOf = (intentId) => {
@@ -120,6 +121,8 @@ const DEMO_CATALOGS = Object.freeze({
     jsonlExample: A2UI_JSONL_EXAMPLE,
     datasetExample: DATASET_EXAMPLE,
     artifactExample: ARTIFACT_EXAMPLE,
+    /* 二期版本迭代：有选择性接入本页案例的协议能力（v1/v2 里程碑 + 7 项映射） */
+    releaseNotes: AGUI_RELEASE_NOTES,
   }),
   a2ui: Object.freeze({
     scope: 'a2ui',
@@ -141,6 +144,8 @@ const DEMO_CATALOGS = Object.freeze({
     jsonlExample: A2UI_JSONL_EXAMPLE,
     datasetExample: DATASET_EXAMPLE,
     artifactExample: ARTIFACT_EXAMPLE,
+    /* 与 AG-UI 同一份版本口径，5 项 A2UI 能力映射到界面型案例 */
+    releaseNotes: A2UI_RELEASE_NOTES,
   }),
 })
 

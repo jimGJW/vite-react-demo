@@ -175,18 +175,30 @@ const PAGES = [
   ok(app.includes('<Route path="backend-patterns"'), 'App 须有集中比较页 Route')
 
   const layout = read(LAYOUT)
-  ok(layout.includes("key: 'group-agentlab-split'"), 'Layout 须有「分离模式」子菜单')
-  ok(layout.includes("'group-agentlab-split': 'group-agentlab'"), '二级子菜单需登记所属顶层分组')
-  ok(layout.includes("key: '/backend-patterns'"), 'Layout 须有集中比较页导航项')
+  /* 12/16 定稿：六范式案例页 + 集中比较页归位到「Agent 框架」分组（用户指定，
+     上一轮误删后恢复）；AI 文档组只留 6 个分类 menu + 2 个生产取证页。 */
+  ok(!layout.includes("key: 'group-aidocs-split'"), 'AI 文档不该再有「分离模式」二级子菜单')
+  const aidocsBlock = layout.slice(
+    layout.indexOf("key: 'group-aidocs'"),
+    layout.indexOf("key: 'group-agentlab'"),
+  )
+  ok(!aidocsBlock.includes("key: '/backend-patterns'"), '分离模式不该再出现在侧栏 AI 文档分组')
+  const agentlabBlock = layout.slice(
+    layout.indexOf("key: 'group-agentscope'"),
+    layout.indexOf("key: 'group-learn'"),
+  )
+  ok(agentlabBlock.includes("key: '/backend-patterns'"), '分离模式须归到 Agent 框架分组')
 
+  const docCompare = read('docs/AI-FRONTEND-PATTERNS-FULL-COMPARE.md')
   for (const p of PAGES) {
     const Pascal = p.dir
     ok(app.includes(`import('./pages/${Pascal}/index.jsx')`), `${p.id} 须有 loadXxx`)
     ok(app.includes(`lazy(load${Pascal})`), `${p.id} 须有 lazy`)
     ok(app.includes(`<Route path="${p.route}"`), `${p.id} 须有 Route`)
     ok(app.includes(`load${Pascal},`), `${p.id} 须加入 allLoaders 预热`)
-    ok(layout.includes(`key: '/${p.route}'`), `${p.id} 须有导航项`)
-    ok(layout.includes(`t('nav.${p.nav}')`), `${p.id} 导航 label 须走 i18n`)
+    /* 12/16 定稿：入口恢复到「Agent 框架」分组；文档正文也保留明文路径 */
+    ok(agentlabBlock.includes(`key: '/${p.route}'`), `${p.id} 须在 Agent 框架分组有导航项`)
+    ok(docCompare.includes(`/${p.route}`), `${p.id} 须在六范式对照文档里保留明文入口`)
     for (const lang of LANGS) {
       const nav = JSON.parse(read(`src/i18n/locales/${lang}/nav.json`))
       ok(Boolean(nav[p.nav]), `${lang}/nav.json 须有 ${p.nav} 键`)

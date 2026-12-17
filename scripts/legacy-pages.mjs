@@ -25,7 +25,7 @@
  *   本脚本不再自己遍历素材库找项目，而是直接消费扫描器的项目名册。
  *   原因（踩过的坑）：
  *     - 多个不同项目共用同一个 package.json name
- *       （hc-apm-ec / ant-design-pro / hc-dashboard 各有好几份）；
+ *       （sample-ec / ant-design-pro / hc-dashboard 各有好几份）；
  *     - 同一个项目名在两个素材库里各有一份（SVW-WEB 与 e-commerce-wap
  *       的 package.json name 都是 "e-commerce-wap"）。
  *   一旦按 name 关联，下游就会拿到「规模小的那一份」——
@@ -268,7 +268,7 @@ function parseRouteEntries(text) {
  *   src/containers（redux 容器即页面）、app/containers（create-react-app 变体）…
  *
  * ⚠ 这些根目录**不一定在项目根下**：
- *   hc-apm-bi-davinci 是 Java 后端带 webapp 子工程，页面在
+ *   sample-bi-davinci 是 Java 后端带 webapp 子工程，页面在
  *   `webapp/app/containers/...`——比项目根深了两层。
  *   写死 'src/pages' 这类固定前缀就全漏了。
  *   所以这里按**目录名**识别根，再叠加前缀匹配，
@@ -436,7 +436,7 @@ function collectPages() {
      *
      * ⚠ 判据是 host 而不是 stack：
      *   存量项目里有一批「后端工程带前端子工程」的形态——
-     *   hc-apm-bi-davinci 根目录是 Java 工程，package.json 里没有 react，
+     *   sample-bi-davinci 根目录是 Java 工程，package.json 里没有 react，
      *   stack 首位是 Java；但它的 webapp/app/containers 下是一整套 React 页面。
      *   扫描器按 stack 首位把它判成 Java，但**它的功能模块是落主站**的（host=react），
      *   不给它解析页面，这些 React 页面就一个都仿不出来。

@@ -14,32 +14,52 @@
  *      补丁路径解析失败只跳过该条，不整体崩。
  */
 
-/** 线上事件类型（wire format，全部大写） */
+/**
+ * 线上事件类型（wire format，全部大写）。
+ *
+ * 口径：AG-UI 1.0 冻结版共 **31 种事件 / 8 个家族**（官方 Event Model）。
+ * 本清单与之逐项对齐，缺一个就是「读不懂官方事件流」。
+ * 补齐历史：早期版本缺 REASONING_MESSAGE_CHUNK / REASONING_ENCRYPTED_VALUE
+ * 与整个 subagents 家族（SUBAGENT_STARTED / FINISHED / ERROR）。
+ */
 export const AGUI_EVENT = Object.freeze({
+  /* 家族 1 · 生命周期（5） */
   RUN_STARTED: 'RUN_STARTED',
   RUN_FINISHED: 'RUN_FINISHED',
   RUN_ERROR: 'RUN_ERROR',
   STEP_STARTED: 'STEP_STARTED',
   STEP_FINISHED: 'STEP_FINISHED',
+  /* 家族 2 · 文本消息（4） */
   TEXT_MESSAGE_START: 'TEXT_MESSAGE_START',
   TEXT_MESSAGE_CONTENT: 'TEXT_MESSAGE_CONTENT',
   TEXT_MESSAGE_END: 'TEXT_MESSAGE_END',
   TEXT_MESSAGE_CHUNK: 'TEXT_MESSAGE_CHUNK',
+  /* 家族 3 · 工具调用（5） */
   TOOL_CALL_START: 'TOOL_CALL_START',
   TOOL_CALL_ARGS: 'TOOL_CALL_ARGS',
   TOOL_CALL_END: 'TOOL_CALL_END',
-  TOOL_CALL_RESULT: 'TOOL_CALL_RESULT',
   TOOL_CALL_CHUNK: 'TOOL_CALL_CHUNK',
-  STATE_SNAPSHOT: 'STATE_SNAPSHOT',
-  STATE_DELTA: 'STATE_DELTA',
-  MESSAGES_SNAPSHOT: 'MESSAGES_SNAPSHOT',
-  ACTIVITY_SNAPSHOT: 'ACTIVITY_SNAPSHOT',
-  ACTIVITY_DELTA: 'ACTIVITY_DELTA',
+  TOOL_CALL_RESULT: 'TOOL_CALL_RESULT',
+  /* 家族 4 · 推理过程（7） */
   REASONING_START: 'REASONING_START',
+  REASONING_END: 'REASONING_END',
   REASONING_MESSAGE_START: 'REASONING_MESSAGE_START',
   REASONING_MESSAGE_CONTENT: 'REASONING_MESSAGE_CONTENT',
   REASONING_MESSAGE_END: 'REASONING_MESSAGE_END',
-  REASONING_END: 'REASONING_END',
+  REASONING_MESSAGE_CHUNK: 'REASONING_MESSAGE_CHUNK',
+  REASONING_ENCRYPTED_VALUE: 'REASONING_ENCRYPTED_VALUE',
+  /* 家族 5 · 共享状态（3） */
+  STATE_SNAPSHOT: 'STATE_SNAPSHOT',
+  STATE_DELTA: 'STATE_DELTA',
+  MESSAGES_SNAPSHOT: 'MESSAGES_SNAPSHOT',
+  /* 家族 6 · 活动进度（2） */
+  ACTIVITY_SNAPSHOT: 'ACTIVITY_SNAPSHOT',
+  ACTIVITY_DELTA: 'ACTIVITY_DELTA',
+  /* 家族 7 · 子代理（3） */
+  SUBAGENT_STARTED: 'SUBAGENT_STARTED',
+  SUBAGENT_FINISHED: 'SUBAGENT_FINISHED',
+  SUBAGENT_ERROR: 'SUBAGENT_ERROR',
+  /* 家族 8 · 透传（2） */
   RAW: 'RAW',
   CUSTOM: 'CUSTOM',
 })
@@ -47,7 +67,14 @@ export const AGUI_EVENT = Object.freeze({
 /** 全部事件类型（数组形式，供文档表 / 事件筛选使用） */
 export const AGUI_EVENT_TYPES = Object.freeze(Object.values(AGUI_EVENT))
 
-/** 七个事件分组（官方文档口径：生命周期 / 文本 / 工具 / 状态 / 活动 / 思考 / 特殊） */
+/**
+ * 八个事件分组（官方 1.0 口径：生命周期 / 文本 / 工具 / 推理 / 状态 / 活动 / 子代理 / 透传）。
+ *
+ * 顺序按官方 Event Model 的家族顺序排 —— 界面上「事件检查器」按这个顺序分组，
+ * 读起来与官方文档一致。
+ * 官方原表把「思考」叫 reasoning（1.0 起 THINKING_* 已退役并翻译成 REASONING_*），
+ * 这里沿用官方措辞。
+ */
 export const AGUI_EVENT_GROUPS = Object.freeze([
   {
     key: 'lifecycle',
@@ -62,7 +89,16 @@ export const AGUI_EVENT_GROUPS = Object.freeze([
   {
     key: 'tool',
     zh: '工具调用',
-    types: ['TOOL_CALL_START', 'TOOL_CALL_ARGS', 'TOOL_CALL_END', 'TOOL_CALL_RESULT', 'TOOL_CALL_CHUNK'],
+    types: ['TOOL_CALL_START', 'TOOL_CALL_ARGS', 'TOOL_CALL_END', 'TOOL_CALL_CHUNK', 'TOOL_CALL_RESULT'],
+  },
+  {
+    key: 'reasoning',
+    zh: '推理过程',
+    types: [
+      'REASONING_START', 'REASONING_END',
+      'REASONING_MESSAGE_START', 'REASONING_MESSAGE_CONTENT', 'REASONING_MESSAGE_END',
+      'REASONING_MESSAGE_CHUNK', 'REASONING_ENCRYPTED_VALUE',
+    ],
   },
   {
     key: 'state',
@@ -75,12 +111,9 @@ export const AGUI_EVENT_GROUPS = Object.freeze([
     types: ['ACTIVITY_SNAPSHOT', 'ACTIVITY_DELTA'],
   },
   {
-    key: 'reasoning',
-    zh: '思考过程',
-    types: [
-      'REASONING_START', 'REASONING_MESSAGE_START', 'REASONING_MESSAGE_CONTENT',
-      'REASONING_MESSAGE_END', 'REASONING_END',
-    ],
+    key: 'subagent',
+    zh: '子代理',
+    types: ['SUBAGENT_STARTED', 'SUBAGENT_FINISHED', 'SUBAGENT_ERROR'],
   },
   {
     key: 'special',

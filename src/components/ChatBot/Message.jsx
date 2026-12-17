@@ -29,6 +29,7 @@ import {
 import { useChatContext, useChatStatus } from './ChatContext.jsx'
 import AnswerWidget from './AnswerWidget.jsx'
 import ThinkingStrip from './ThinkingStrip.jsx'
+import AnswerEnrichments, { AnswerWatermark } from './AnswerEnrichments.jsx'
 import { NEW_CHAT_MARK } from './chatStream.js'
 
 // 复制文本到剪贴板：优先 navigator.clipboard，失败降级到 execCommand
@@ -107,7 +108,7 @@ export const LeftMessage = memo(function LeftMessage({ data, isLast, roundId, on
   const { toolBox = true, updateMessageState, shareState, onAsk, api } = useChatContext()
   const { t } = useI18n()
   const [copied, setCopied] = useState(false)
-  /** 点踩原因选项条是否展开（移植自 hc-apm-mobile-old「反馈增加选项」） */
+  /** 点踩原因选项条是否展开（移植自 mobile-old「反馈增加选项」） */
   const [fbOpen, setFbOpen] = useState(false)
 
   const streamId = data.sessionDetailId || roundId
@@ -162,6 +163,7 @@ export const LeftMessage = memo(function LeftMessage({ data, isLast, roundId, on
         {data.message ? (
           <>
             <div className="cb-bubble">
+              <AnswerWatermark text={data.watermark} />
               <AnswerWidget
                 message={data.message}
                 contentType={data.contentType}
@@ -181,6 +183,10 @@ export const LeftMessage = memo(function LeftMessage({ data, isLast, roundId, on
               prefixPlain={t('chatbot.thinking.plainPrefix')}
               unit={t('chatbot.thinking.unit')}
             />
+
+            {/* 助手能力增强层：引用角标 / 工具卡 / 表单卡 / 视频 / token 用量。
+                字段缺省时各子块返回 null，普通业务页零渲染、零影响。 */}
+            <AnswerEnrichments data={data} />
 
             {toolBox && !shareState && (
               <div className="cb-tools">

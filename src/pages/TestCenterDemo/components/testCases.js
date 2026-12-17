@@ -71,20 +71,22 @@ export const CASES = [
 
   // —— 路由配置 ——
   {
-    id: 'r1', groupKey: 'testCenter.cases.groupRoute', nameKey: 'testCenter.cases.r1',
+    id: 'r1', groupKey: 'testCenter.cases.groupRoute', nameKey: '路由表覆盖当前全部页面路由（动态提取）',
     run: async () => {
       const src = (await import('@/App.jsx?raw')).default
-      const expected = [
-        'login', 'about', 'dashboard', 'scan', 'embed', 'agent', 'voice',
-        'form-builder', 'theme', 'charts', 'command-palette', 'notify', 'data-table', '404',
+      // 从源码动态提取真实路由，不再写死计数（新增页面无需改用例）
+      const paths = [...src.matchAll(/<Route\s+path="([^"]+)"/g)]
+        .map((m) => m[1])
+        .filter((p) => p !== '*')
+      // 关键新体系路由必须注册，避免「数量够了但新页面漏挂」
+      const keyRoutes = [
+        'honghuang', 'zhen-war', 'trilogy', 'legacy/intro', 'legacy/features',
+        'astro', 'geo', 'ocean', 'timeline', 'market', 'reader', 'test-center',
       ]
-      // 兼容 path="x"（相对）与 path="/x"（绝对，如 login）
-      const missing = expected.filter(
-        (p) => !src.includes(`path="${p}"`) && !src.includes(`path="/${p}"`),
-      )
+      const missing = keyRoutes.filter((p) => !paths.includes(p))
       return {
-        pass: missing.length === 0,
-        detail: missing.length ? `缺失: ${missing.join(', ')}` : `覆盖 ${expected.length} 条`,
+        pass: paths.length >= 90 && missing.length === 0,
+        detail: `实际 ${paths.length} 条${missing.length ? `，缺失: ${missing.join(', ')}` : '，关键新页面齐全'}`,
       }
     },
   },
@@ -171,7 +173,7 @@ export const CASES = [
     },
   },
   {
-    id: 'u5', groupKey: 'testCenter.cases.groupUtils', nameKey: 'testCenter.cases.u5',
+    id: 'u5', groupKey: 'testCenter.cases.groupUtils', nameKey: '/utils 与 /templates 路由已注册',
     run: async () => {
       const src = (await import('@/App.jsx?raw')).default
       const hasUtils = src.includes('path="utils"')
@@ -179,6 +181,94 @@ export const CASES = [
       return {
         pass: hasUtils && hasTpl,
         detail: `/utils:${hasUtils} /templates:${hasTpl}`,
+      }
+    },
+  },
+
+  // —— 专题模块（真源计数：改数据即失败，防止体系悄悄掉队）——
+  {
+    id: 'w1', groupKey: '专题模块', nameKey: '洪荒阵法序列 24 座（一元 9 + 小说 2 + 洪荒 13）',
+    run: async () => {
+      const { ZHEN_SEQUENCE, ZHEN_NOVEL, ZHEN_HONGHUANG } =
+        await import('@components/Honghuang/zhenList.js')
+      const n = ZHEN_SEQUENCE.length + ZHEN_NOVEL.length + ZHEN_HONGHUANG.length
+      return { pass: n === 24, detail: `实际 ${n} 座` }
+    },
+  },
+  {
+    id: 'w2', groupKey: '专题模块', nameKey: '洪荒素材库 113 件 / 14 类目组',
+    run: async () => {
+      const { TREASURE_LIST, MATERIAL_GROUPS } =
+        await import('@components/Honghuang/treasureList.js')
+      return {
+        pass: TREASURE_LIST.length === 113 && MATERIAL_GROUPS.length === 14,
+        detail: `素材 ${TREASURE_LIST.length} / 类目 ${MATERIAL_GROUPS.length}`,
+      }
+    },
+  },
+  {
+    id: 'w3', groupKey: '专题模块', nameKey: '洪荒战场 45 局 / 54 契',
+    run: async () => {
+      const { WAR_SCENARIOS, TREASURE_SETS } =
+        await import('@components/Honghuang/zhenWar-data.js')
+      return {
+        pass: WAR_SCENARIOS.length === 45 && TREASURE_SETS.length === 54,
+        detail: `战役 ${WAR_SCENARIOS.length} / 契 ${TREASURE_SETS.length}`,
+      }
+    },
+  },
+  {
+    id: 'w4', groupKey: '专题模块', nameKey: '三部曲 30 器物 / 10 纪元 / 3 部',
+    run: async () => {
+      const { ARTIFACT_LIST } = await import('@components/Trilogy/artifacts.js')
+      const { TRILOGY_ERAS, TRILOGY_BOOKS } = await import('@components/Trilogy/eras.js')
+      return {
+        pass: ARTIFACT_LIST.length === 30 && TRILOGY_ERAS.length === 10 && TRILOGY_BOOKS.length === 3,
+        detail: `器物 ${ARTIFACT_LIST.length} / 纪元 ${TRILOGY_ERAS.length} / 部 ${TRILOGY_BOOKS.length}`,
+      }
+    },
+  },
+  {
+    id: 'w5', groupKey: '专题模块', nameKey: '存量整合 5 工作台入口',
+    run: async () => {
+      const { LEGACY_HUB_PATHS } = await import('@lib/legacy/hub.js')
+      return {
+        pass: LEGACY_HUB_PATHS.length === 5,
+        detail: `实际 ${LEGACY_HUB_PATHS.length} 个`,
+      }
+    },
+  },
+  {
+    id: 'w6', groupKey: '专题模块', nameKey: '功能时间轴 20 批次 / 148 条改动',
+    run: async () => {
+      const { RELEASES, TOTAL_CHANGES } = await import('@components/Changelog/releases.js')
+      return {
+        pass: RELEASES.length === 20 && TOTAL_CHANGES === 148,
+        detail: `批次 ${RELEASES.length} / 改动 ${TOTAL_CHANGES}`,
+      }
+    },
+  },
+  {
+    id: 'w7', groupKey: '专题模块', nameKey: '星空看板四大主题路由齐全（stars/astro/geo/ocean）',
+    run: async () => {
+      const src = (await import('@/App.jsx?raw')).default
+      const routes = ['stars', 'astro', 'geo', 'ocean', 'timeline']
+      const missing = routes.filter((p) => !src.includes(`path="${p}"`))
+      return {
+        pass: missing.length === 0,
+        detail: missing.length ? `缺失: ${missing.join(', ')}` : `覆盖 ${routes.length} 个`,
+      }
+    },
+  },
+  {
+    id: 'w8', groupKey: '专题模块', nameKey: 'AG-UI / A2UI 流程页 + 案例页四页齐全',
+    run: async () => {
+      const src = (await import('@/App.jsx?raw')).default
+      const routes = ['ag-ui', 'ag-ui-cases', 'a2ui', 'a2ui-cases']
+      const missing = routes.filter((p) => !src.includes(`path="${p}"`))
+      return {
+        pass: missing.length === 0,
+        detail: missing.length ? `缺失: ${missing.join(', ')}` : '四页齐全',
       }
     },
   },

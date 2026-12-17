@@ -1,5 +1,8 @@
 # @myorg/react-core-hooks
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-08-28 ｜ 最后升级修改：2026-09-01
+
 > 👉 **Vue 3 版本**：[@myorg/vue-core-composables](../vue-core-composables/README.md) 功能一一对应（Hook → composable），可在纯 Vue 项目直接 `import`。
 
 通用 React Context + Hooks 合集。全部零 UI，方便在任何 React 项目复用。

@@ -1811,8 +1811,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-app",
-  "slug": "hc-apm-app",
+  "project": "sample-app",
+  "slug": "sample-app",
   "host": "react",
   "stack": [
    "Flutter"
@@ -1996,8 +1996,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-app-inhouse",
-  "slug": "hc-apm-app-inhouse",
+  "project": "sample-app-inhouse",
+  "slug": "sample-app-inhouse",
   "host": "react",
   "stack": [
    "Java"
@@ -2038,8 +2038,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-bi-davinci",
-  "slug": "hc-apm-bi-davinci",
+  "project": "sample-bi-davinci",
+  "slug": "sample-bi-davinci",
   "host": "react",
   "stack": [
    "Java"
@@ -2379,8 +2379,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-bi-react",
-  "slug": "hc-apm-bi-react",
+  "project": "sample-bi-react",
+  "slug": "sample-bi-react",
   "host": "react",
   "stack": [
    "React",
@@ -2537,8 +2537,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-county-dashboard2",
-  "slug": "hc-apm-county-dashboard2",
+  "project": "sample-county-dashboard2",
+  "slug": "sample-county-dashboard2",
   "host": "react",
   "stack": [
    "React",
@@ -2708,8 +2708,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-ec-rule",
-  "slug": "hc-apm-ec-rule",
+  "project": "sample-ec-rule",
+  "slug": "sample-ec-rule",
   "host": "react",
   "stack": [
    "React",
@@ -2771,8 +2771,8 @@ export const LEGACY_ARCHIVES = [
   ]
  },
  {
-  "project": "hc-apm-flutter-mobile",
-  "slug": "hc-apm-flutter-mobile",
+  "project": "sample-flutter-mobile",
+  "slug": "sample-flutter-mobile",
   "host": "react",
   "stack": [
    "Flutter"
@@ -2836,8 +2836,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-geops",
-  "slug": "hc-apm-geops",
+  "project": "sample-geops",
+  "slug": "sample-geops",
   "host": "react",
   "stack": [
    "React",
@@ -2988,8 +2988,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-getc-system",
-  "slug": "hc-apm-getc-system",
+  "project": "sample-getc-system",
+  "slug": "sample-getc-system",
   "host": "vue",
   "stack": [
    "Vue"
@@ -3071,8 +3071,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-iconnect",
-  "slug": "hc-apm-iconnect",
+  "project": "sample-iconnect",
+  "slug": "sample-iconnect",
   "host": "react",
   "stack": [
    "React",
@@ -3143,8 +3143,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-imaging-insights",
-  "slug": "hc-apm-imaging-insights",
+  "project": "sample-imaging-insights",
+  "slug": "sample-imaging-insights",
   "host": "react",
   "stack": [
    "React",
@@ -3224,8 +3224,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-local-admin",
-  "slug": "hc-apm-local-admin",
+  "project": "sample-local-admin",
+  "slug": "sample-local-admin",
   "host": "react",
   "stack": [
    "React",
@@ -3304,8 +3304,8 @@ export const LEGACY_ARCHIVES = [
   ]
  },
  {
-  "project": "hc-apm-mobile",
-  "slug": "hc-apm-mobile",
+  "project": "mobile",
+  "slug": "mobile",
   "host": "react",
   "stack": [
    "React",
@@ -3619,8 +3619,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-monitor-web",
-  "slug": "hc-apm-monitor-web",
+  "project": "sample-monitor-web",
+  "slug": "sample-monitor-web",
   "host": "react",
   "stack": [
    "React",
@@ -3751,8 +3751,8 @@ export const LEGACY_ARCHIVES = [
   ]
  },
  {
-  "project": "hc-apm-news",
-  "slug": "hc-apm-news",
+  "project": "sample-news",
+  "slug": "sample-news",
   "host": "react",
   "stack": [
    "React",
@@ -3797,8 +3797,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-ole",
-  "slug": "hc-apm-ole",
+  "project": "sample-ole",
+  "slug": "sample-ole",
   "host": "react",
   "stack": [
    "React",
@@ -3872,8 +3872,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-pad",
-  "slug": "hc-apm-pad",
+  "project": "sample-pad",
+  "slug": "sample-pad",
   "host": "react",
   "stack": [
    "React",
@@ -4046,8 +4046,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-pad-ios",
-  "slug": "hc-apm-pad-ios",
+  "project": "sample-pad-ios",
+  "slug": "sample-pad-ios",
   "host": "react",
   "stack": [
    "iOS"
@@ -4107,8 +4107,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-pdf",
-  "slug": "hc-apm-pdf",
+  "project": "sample-pdf",
+  "slug": "sample-pdf",
   "host": "react",
   "stack": [
    "JavaScript"
@@ -4145,8 +4145,8 @@ export const LEGACY_ARCHIVES = [
   ]
  },
  {
-  "project": "hc-apm-quora",
-  "slug": "hc-apm-quora",
+  "project": "sample-quora",
+  "slug": "sample-quora",
   "host": "react",
   "stack": [
    "React",
@@ -4211,8 +4211,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-room-front-monitor",
-  "slug": "hc-apm-room-front-monitor",
+  "project": "sample-room-front-monitor",
+  "slug": "sample-room-front-monitor",
   "host": "react",
   "stack": [
    "React",
@@ -4319,8 +4319,8 @@ export const LEGACY_ARCHIVES = [
   ]
  },
  {
-  "project": "hc-apm-training",
-  "slug": "hc-apm-training",
+  "project": "sample-training",
+  "slug": "sample-training",
   "host": "react",
   "stack": [
    "React",
@@ -4405,8 +4405,8 @@ export const LEGACY_ARCHIVES = [
   "assets": []
  },
  {
-  "project": "hc-apm-wechat-menu",
-  "slug": "hc-apm-wechat-menu",
+  "project": "sample-wechat-menu",
+  "slug": "sample-wechat-menu",
   "host": "react",
   "stack": [
    "JavaScript"

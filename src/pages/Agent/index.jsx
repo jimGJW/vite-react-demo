@@ -8,8 +8,10 @@
  */
 import { useState } from 'react'
 import { Card } from 'antd'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import UniversalPageAgent from './UniversalPageAgent'
+import ColorIcon from '@components/ColorIcon/index.jsx'
+import { openAssistant } from '@components/Assistants/index.jsx'
 import { useI18n } from '@i18n/index.js'
 import './index.scss'
 
@@ -20,6 +22,7 @@ import './index.scss'
  */
 function Agent({ onAgentExecute }) {
     const { t } = useI18n()
+    const navigate = useNavigate()
     const [executeHistory, setExecuteHistory] = useState([])
 
     // 记录一次任务执行历史并向上层（App.jsx）透传
@@ -38,12 +41,23 @@ function Agent({ onAgentExecute }) {
                 <p className="agent-page-desc">
                     {t('agent.page.desc')}
                 </p>
-                <div className="agent-execute-count">
-                    {t('agent.page.execPre')}<strong>{executeHistory.length}</strong>{t('agent.page.execPost')}
+                <div className="agent-page-actions">
+                    <div className="agent-execute-count">
+                        {t('agent.page.execPre')}<strong>{executeHistory.length}</strong>{t('agent.page.execPost')}
+                    </div>
+                    <button
+                        type="button"
+                        className="agent-wake-global-btn"
+                        onClick={() => openAssistant('agent')}
+                        title="唤起全局 AI Agent 浮层（也可按 Ctrl+Shift+A）"
+                    >
+                        <ColorIcon name="Robot" size={15} /> 唤起全局 Agent
+                        <kbd>Ctrl+Shift+A</kbd>
+                    </button>
                 </div>
             </div>
             <div className="agent-page-body">
-                <UniversalPageAgent mode="direct" onAgentExecute={handleAgentExecute} />
+                <UniversalPageAgent mode="direct" router={{ navigate }} onAgentExecute={handleAgentExecute} />
             </div>
 
             {/* 与 /chatbot 体验升级说明同一批能力：控制台侧只讲会话恢复这一项 */}

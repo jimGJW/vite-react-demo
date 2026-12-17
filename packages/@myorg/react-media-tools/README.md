@@ -1,5 +1,8 @@
 # @myorg/react-media-tools
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-08-28 ｜ 最后升级修改：2026-09-01
+
 > 👉 **Vue 3 版本**：[@myorg/vue-media-tools](../vue-media-tools/README.md) 功能一一对应，可在纯 Vue 项目直接 `import`。
 
 媒体工具组件合集：扫码 + 语音输入（可对接 Whisper 本地离线 ASR）。

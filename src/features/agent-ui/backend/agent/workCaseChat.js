@@ -44,6 +44,7 @@ import {
   AGUI_PROJECT_CASES, A2UI_PROJECT_CASES, getAguiProjectCase, getA2uiProjectCase,
 } from '../data/projectCases.js'
 import { isGeneralRequest } from './generalAnswer.js'
+import { toAgUiUsageEntries } from '@/features/agent-ui/shared/encoder.js'
 
 /* 路由集合 = 原实战案例 + 公司业务场景（知识库 / 问数）；
    拆成两份数组是为了让目录接口能单独下发「业务演示区」，但对话路由必须都能找到。 */
@@ -130,23 +131,38 @@ export function matchA2uiCase(input) {
  * @param {number} [offset] 时间轴整体后移量（续跑流接在主帧表尾部）
  * @returns {Array<{at: number, event: object}>} 新帧表
  */
-function rebindFrames(frames, threadId, runId, offset = 0) {
+function rebindFrames(frames, threadId, runId, offset = 0, usage = null) {
   return (frames || []).map((f) => {
     const e = f.event
     const event = e.type === 'RUN_STARTED' || e.type === 'RUN_FINISHED'
       ? { ...e, threadId, runId }
       : e
-    return { at: f.at + offset, event }
+    /* 二期「token 用量带上会话时间线」：权威用量随 turn.finished（RUN_FINISHED）
+       下发，前端归约器存进轮次状态。没配 usage 的案例不带该字段（短路轮不猜数）。
+       线上字节是官方形状（数组，每 provider + model 一条）。 */
+    const withUsage = event.type === 'RUN_FINISHED' && usage
+      ? { ...event, usage: toAgUiUsageEntries(usage) }
+      : event
+    return { at: f.at + offset, event: withUsage }
   })
 }
 
 /**
  * 帧表里是否有「人工确认挂起点」。
+ *
+ * AG-UI 1.0：挂起以 RUN_FINISHED + outcome='interrupt' 收尾，
+ * 所以这里认两种写法 —— 官方 outcome，以及历史留下的 CUSTOM hitl.interrupt。
+ *
  * @param {Array} frames 帧表
  * @returns {boolean} 是否挂起
  */
 export function hasInterrupt(frames) {
-  return (frames || []).some((f) => f.event?.type === 'CUSTOM' && f.event.name === 'hitl.interrupt')
+  return (frames || []).some((f) => {
+    const e = f.event
+    if (!e) return false
+    if (e.type === 'CUSTOM' && e.name === 'hitl.interrupt') return true
+    return e.type === 'RUN_FINISHED' && e.outcome?.type === 'interrupt'
+  })
 }
 
 /**
@@ -200,7 +216,7 @@ export function buildAguiCaseTurn(c, options = {}) {
       endpoint: c.endpoint,
       text: extractCaseText(c.frames),
     },
-    frames: rebindFrames(c.frames, threadId, runId),
+    frames: rebindFrames(c.frames, threadId, runId, 0, c.usage || null),
     hitl: hasInterrupt(c.frames),
   }
 }

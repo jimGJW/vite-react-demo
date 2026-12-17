@@ -46,6 +46,74 @@ nav.ai-guide__group-nav {
   }
 }
 
+/* 二级文档 tabbar 标签：当前文档最后修改时间跟在「选择文档」后面（吸顶可见） */
+.ai-guide__switch-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.ai-guide__switch-time {
+  color: var(--c-text-3, rgba(0, 0, 0, 0.45));
+  font-size: 0.78em;
+  font-weight: 400;
+}
+
+/* 文档切换条：每个 tab 带自己的生成/修改时间（两行）。
+   时间小字用 currentColor + opacity 跟随选中态：未选中是正文灰、选中是白字，
+   避免固定灰在强调色实底上糊成一片。用 opacity 而非 color 才能同时适配深浅主题。 */
+.ai-guide__doc-tab {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.25;
+}
+
+.ai-guide__doc-tab-name {
+  font-weight: 600;
+}
+
+.ai-guide__doc-tab-time {
+  font-size: 0.68em;
+  font-weight: 400;
+  opacity: 0.62;
+  white-space: nowrap;
+}
+
+/* 两个时间字段：生成=黄、最后升级=红（与顶部/meta Tag 口径一致）。
+   选中 tab 是强调色实底，改用白色 + opacity，避免红/黄在深底上糊掉。 */
+.ai-guide__time-created {
+  color: var(--c-warning-text, #ad6800);
+}
+
+.ai-guide__time-updated {
+  color: var(--c-danger, #ff4d4f);
+  font-weight: 600;
+}
+
+.is-active .ai-guide__time-created,
+.is-active .ai-guide__time-updated {
+  color: inherit;
+}
+
+/* tabbar 顶部标签同样标色（这条不吸顶变色，常驻浅色底） */
+.ai-guide__switch-time {
+  .ai-guide__time-created { color: var(--c-warning-text, #ad6800); }
+  .ai-guide__time-updated { color: var(--c-danger, #ff4d4f); font-weight: 600; }
+}
+
+/* 归档路径 = 文档直达链接：下划线虚线提示可点，颜色跟正文链接 */
+.ai-guide__doc-link {
+  color: var(--c-primary, #1677ff);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+
+  &:hover {
+    text-decoration-style: solid;
+  }
+}
+
 /* ---- Markdown 正文排版（走 --c-* 主题变量） ---- */
 .ai-guide__md {
   font-size: 0.86rem;

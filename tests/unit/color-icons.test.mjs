@@ -7,7 +7,7 @@
  *
  * 钉死：
  *   1. 图标数据完整（path 非空 / 配色齐全 / 两端字节一致）；
- *   2. 侧栏导航 90+ 处全走 ColorIcon，按钮等操作图标保留 antd；
+ *   2. 侧栏导航全部走 ColorIcon（12/16 定稿 103+ 处），按钮等操作图标保留 antd；
  *   3. 页头（五模块页 + 47 生成页 + Vue 生成页）已落地彩色图标；
  *   4. 全局图标提亮样式仍在；渐变 id 用 useId / uid 派生（SSR 不冲突）。
  */
@@ -43,10 +43,12 @@ export default [
     )
   }],
 
-  ['侧栏导航 90+ 处全走彩色图标，操作按钮仍用 antd', () => {
+  ['侧栏导航彩色图标全量覆盖，操作按钮仍用 antd', () => {
+    /* 12/16：6 个文档分类 menu + 2 个生产取证页留 AI 文档组，
+       7 个范式案例页归 Agent 框架组，实测 103 处；下限按当前实际值钉死。 */
     const nav = read('src/layouts/Layout.jsx')
     const colored = (nav.match(/icon: <ColorIcon name="/g) || []).length
-    assert.ok(colored >= 90, `侧栏彩色图标只落地 ${colored} 处（应 ≥90）`)
+    assert.ok(colored >= 103, `侧栏彩色图标只落地 ${colored} 处（应 ≥103）`)
     /* 导航字段里不应再有 Outlined（操作按钮不在 icon: 字段里，不受影响） */
     const navOutlined = (nav.match(/icon: <[A-Za-z]+Outlined/g) || []).length
     assert.equal(navOutlined, 0, `侧栏导航仍有 ${navOutlined} 处单色图标`)

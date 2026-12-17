@@ -17,8 +17,8 @@ const { Title, Paragraph, Text } = Typography
 
 /* 每个事件类型的「前端该做什么」：文档表的第三列 */
 const TYPE_NOTE = {
-  RUN_STARTED: '重置本轮临时状态（步骤 / 工具），记下 runId',
-  RUN_FINISHED: '收尾：把光标停掉，允许下一轮',
+  RUN_STARTED: '重置本轮临时状态（步骤 / 工具），记下 runId 与 protocolVersion',
+  RUN_FINISHED: '收尾：把光标停掉，允许下一轮；读 outcome 判定成功 / 中断 / 取消',
   RUN_ERROR: '展示错误 + 保留已渲染内容 + 给重试入口',
   STEP_STARTED: '把 stepName 推进步骤列表，标为进行中',
   STEP_FINISHED: '同名步骤置为完成',
@@ -29,18 +29,23 @@ const TYPE_NOTE = {
   TOOL_CALL_START: '按 toolCallId 建工具卡（名称 + 参数缓冲）',
   TOOL_CALL_ARGS: '参数是 JSON 字符串片段，拼完再 parse',
   TOOL_CALL_END: '参数发送结束（不代表执行成功）',
-  TOOL_CALL_RESULT: '填结果，工具卡置为完成',
+  TOOL_CALL_RESULT: '填结果，工具卡置为完成（1.0 的 content 可能是 string 或 ContentPart[]）',
   TOOL_CALL_CHUNK: '等价 START + ARGS',
   STATE_SNAPSHOT: '整体替换共享状态（首次全量）',
   STATE_DELTA: '按 RFC 6902 打补丁，做局部更新',
   MESSAGES_SNAPSHOT: '整体替换消息列表（恢复会话时用）',
   ACTIVITY_SNAPSHOT: '进度类展示（长任务）',
-  ACTIVITY_DELTA: '增量进度',
+  ACTIVITY_DELTA: '增量进度（注意字段名是 patch，不是 delta）',
   REASONING_START: '开一个「思考中」区域，不并入正文',
   REASONING_MESSAGE_START: '思考消息开始',
   REASONING_MESSAGE_CONTENT: '思考内容增量，折叠展示',
   REASONING_MESSAGE_END: '思考消息结束',
+  REASONING_MESSAGE_CHUNK: '等价 START + CONTENT',
   REASONING_END: '思考区收尾',
+  REASONING_ENCRYPTED_VALUE: '加密推理产物：只存不读（客户端不该解析密文）',
+  SUBAGENT_STARTED: '宣告子代理启动，按 subagentRunId 跟踪',
+  SUBAGENT_FINISHED: '子代理完成（outcome 缺省即成功，suspended 表示挂起等外部输入）',
+  SUBAGENT_ERROR: '子代理失败，独立于主 run 的成败',
   RAW: '厂商原始事件，调试时展示',
   CUSTOM: '自定义扩展（本页用它演示人工确认 / 承载 A2UI 载荷）',
 }
@@ -66,7 +71,7 @@ const EVENT_ROWS = AGUI_EVENT_GROUPS.flatMap((g, gi) => g.types.map((type, ti) =
 const START_ROWS = [
   { key: '1', n: '1', act: '选「订单诊断」→ 点播放', see: '文字逐块出现，中间夹一张工具卡', why: '文本按 messageId 归并、工具参数分片拼接' },
   { key: '2', n: '2', act: '点「单步」慢慢推', see: '一次只前进一个事件', why: '事件是最小单位，不是一次性响应' },
-  { key: '3', n: '3', act: '看右栏「事件检查器」', see: '类型着色 + +Nms 时刻 + 七组占比', why: '七个事件分组各自负责什么' },
+  { key: '3', n: '3', act: '看右栏「事件检查器」', see: '类型着色 + +Nms 时刻 + 八组占比', why: '八个事件分组各自负责什么' },
   { key: '4', n: '4', act: '看下方「共享状态」', see: 'JSON 从空到有，补丁标签高亮', why: 'STATE_SNAPSHOT 全量 + STATE_DELTA 补丁' },
   { key: '5', n: '5', act: '切「人工确认」→ 播放 → 点批准', see: '跑到一半挂起，批准后继续', why: 'HITL：真挂起，不是假确认' },
   { key: '6', n: '6', act: '切「错误重试」', see: 'RUN_ERROR 后已收到的内容仍在', why: '失败要保留现场，不能白屏' },
@@ -154,7 +159,7 @@ function ProtocolTab() {
         AG-UI 管「Agent ↔ 用户界面」。它们互补，不是竞品。
       </Paragraph>
 
-      <Title level={5}>事件分七组（当前规范约 30 个标准事件）</Title>
+      <Title level={5}>事件分八组（AG-UI 1.0 共 31 个标准事件）</Title>
       <Table
         size="small"
         pagination={false}
@@ -180,6 +185,20 @@ function ProtocolTab() {
             <li><Text strong>按 id 归并，不要按顺序归并</Text>：不同 messageId、不同 toolCallId 的事件会交错到达。</li>
             <li><Text strong>状态是「全量 + 补丁」两件套</Text>：STATE_SNAPSHOT 打底，STATE_DELTA 才是日常增量（RFC 6902）。</li>
             <li><Text strong>思考过程单独一条通道</Text>：REASONING_* 绝不能拼进回答正文，否则用户会看到模型自言自语。</li>
+          </ul>
+        )}
+      />
+
+      <Alert
+        type="info"
+        showIcon
+        style={{ marginTop: 12 }}
+        message="AG-UI 1.0 的三条硬约束"
+        description={(
+          <ul style={{ margin: '4px 0 0', paddingLeft: 18, lineHeight: 1.9 }}>
+            <li><Text strong>RUN_STARTED 要带 protocolVersion</Text>：声明「这条流讲的是哪版协议」。字段可选，因为「缺失」正是识别 pre-1.0 生产者的方式。</li>
+            <li><Text strong>RUN_FINISHED 要带 outcome</Text>：缺省即成功；interrupt 带非空 interrupts[]；cancelled 表示被主动停止，不许报成成功。</li>
+            <li><Text strong>usage 是数组</Text>：每个 provider + model 一条；cached / cacheWrite / reasoning 是总数里的组成部分不是加法项；缺失 ≠ 0。</li>
           </ul>
         )}
       />
@@ -305,7 +324,8 @@ app.post('/api/agent', async (req, res) => {
   const runId = \`run_\${Date.now().toString(36)}\`
   const msgId = \`msg_\${runId}\`
 
-  send(res, { type: 'RUN_STARTED', threadId, runId })
+  /* 1.0：生产者必须声明协议版本 */
+  send(res, { type: 'RUN_STARTED', threadId, runId, protocolVersion: '1.0' })
   send(res, { type: 'TEXT_MESSAGE_START', messageId: msgId, role: 'assistant' })
   for (const delta of ['你好，', '我是事件流。', '这条消息分三段到达。']) {
     send(res, { type: 'TEXT_MESSAGE_CONTENT', messageId: msgId, delta })
@@ -313,7 +333,8 @@ app.post('/api/agent', async (req, res) => {
   }
   send(res, { type: 'TEXT_MESSAGE_END', messageId: msgId })
   send(res, { type: 'STATE_DELTA', delta: [{ op: 'replace', path: '/status', value: 'done' }] })
-  send(res, { type: 'RUN_FINISHED', threadId, runId })
+  /* 1.0：收尾必须带 outcome（缺省即成功，但显式写出来更清楚） */
+  send(res, { type: 'RUN_FINISHED', threadId, runId, outcome: { type: 'success' } })
   res.end()
 })
 
@@ -335,7 +356,7 @@ async def run(request: Request):
     thread_id = body.get("threadId", "thr_1")
 
     async def gen():
-        yield 'data: ' + json.dumps({"type": "RUN_STARTED", "threadId": thread_id, "runId": "r1"}) + "\\n\\n"
+        yield 'data: ' + json.dumps({"type": "RUN_STARTED", "threadId": thread_id, "runId": "r1", "protocolVersion": "1.0"}) + "\\n\\n"
         yield 'data: ' + json.dumps({"type": "TEXT_MESSAGE_START", "messageId": "m1", "role": "assistant"}) + "\\n\\n"
         for delta in ["你好，", "我是事件流。"]:
             yield 'data: ' + json.dumps({"type": "TEXT_MESSAGE_CONTENT", "messageId": "m1", "delta": delta}) + "\\n\\n"
@@ -696,7 +717,7 @@ async function runReal(ticket) {
         type="warning"
         showIcon
         message="别为了演示改归约逻辑"
-        description="案例里出现的都是标准事件（生命周期 / 文本 / 工具 / 状态 / CUSTOM）。如果某个业务非要在前端加分支，先看能不能用 STATE_DELTA 表达状态、用 CUSTOM 表达扩展 —— 加事件类型会让 SDK 与网关识别不了。"
+        description="案例里出现的都是标准事件（生命周期 / 文本 / 工具 / 推理 / 状态 / 活动 / 子代理 / CUSTOM）。如果某个业务非要在前端加分支，先看能不能用 STATE_DELTA 表达状态、用 CUSTOM 表达扩展 —— 加事件类型会让 SDK 与网关识别不了。"
       />
     </div>
   )

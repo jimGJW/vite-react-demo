@@ -1,5 +1,8 @@
 # @myorg/vue-ui-basic
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-09-01 ｜ 最后升级修改：2026-09-01
+
 Vue 3 基础 UI 组件集：主题（亮/暗/跟随系统）、通知中心、命令面板（Cmd+K）、数据表格、365 星辰大阵。
 
 > 与 [@myorg/react-ui-basic](../../react-ui-basic/README.md) 功能一一对应，Vue 3 `<script setup>` SFC + composables 实现。

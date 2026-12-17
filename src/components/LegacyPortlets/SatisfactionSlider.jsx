@@ -1,7 +1,7 @@
 /**
  * components/LegacyPortlets/SatisfactionSlider.jsx · 存量组件移植：满意度滑杆
  * ===============================================================
- * 来源：hc-apm-mobile-old/src/components/CustomSlider.js（26 行，antd Slider 封装）
+ * 来源：mobile-old/src/components/CustomSlider.js（26 行，antd Slider 封装）
  *
  * 源组件的形态：0~10 的整数刻度，两端带「非常不满意(0) / 非常满意(10)」提示文案。
  * 本站已有 antd 5，直接复用同款 Slider，行为与源实现一致。

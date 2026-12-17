@@ -57,7 +57,8 @@ export default [
     ok(app.includes('path="ai-guide"'), 'App.jsx 缺少 /ai-guide 路由')
     ok(app.includes('./pages/AiGuide/index.jsx'), 'App.jsx 缺少 AiGuide 懒加载')
     const layout = fs.readFileSync(path.join(ROOT, 'src', 'layouts', 'Layout.jsx'), 'utf8')
-    ok(layout.includes("key: '/ai-guide'"), '侧边栏缺少 /ai-guide 入口')
+    /* 12/16：总入口已去掉，侧栏改为 6 个分类级 ?doc= 深链，均为 /ai-guide 路由 */
+    ok((layout.match(/key: '\/ai-guide(\?doc=)?/g) || []).length >= 6, '侧边栏缺少 /ai-guide 分类入口')
   }],
   ['i18n：aiGuide 命名空间 10 语种齐备且键一致', () => {
     const LANGS = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'de', 'fr', 'th', 'mn', 'bo']
@@ -96,52 +97,73 @@ export default [
     ok(page.includes('getDocLoader(doc.path)'), '页面没有按后端路径加载正文')
   }],
 
-  ['侧边栏「AI 助手 / AI Agent 实验场 / Agent 框架接入」：AI 相关分组排前面，齐全且不重号', () => {
+  ['侧边栏「AI 文档 / AI 助手 / AI Agent 实验场 / Agent 框架接入」：AI 相关分组排前面，齐全且不重号', () => {
     const layout = fs.readFileSync(path.join(ROOT, 'src', 'layouts', 'Layout.jsx'), 'utf8')
 
-    /* AI 相关分组排在最前面（紧跟首页） */
+    /* AI 相关分组排在最前面（紧跟首页）；12/15 起「AI 文档」是第一个分组 */
+    const aidocsIdx = layout.indexOf("key: 'group-aidocs'")
     const aiIdx = layout.indexOf("key: 'group-ai'")
     const agentlabIdx = layout.indexOf("key: 'group-agentlab'")
     const agentscopeIdx = layout.indexOf("key: 'group-agentscope'")
-    ok(aiIdx > 0, 'Layout.jsx 缺少 group-ai 分组')
-    ok(agentlabIdx > aiIdx, 'group-agentlab 应在 group-ai 之后')
+    ok(aidocsIdx > 0, 'Layout.jsx 缺少 group-aidocs 分组')
+    /* 12/16 定稿：aidocs → agentlab → agentscope → group-ai（智能交互）；chatbot 归 agentlab */
+    ok(agentlabIdx > aidocsIdx, 'group-agentlab 应在 group-aidocs 之后')
     ok(agentscopeIdx > agentlabIdx, 'group-agentscope 应在 group-agentlab 之后')
+    ok(aiIdx > agentscopeIdx, 'group-ai（智能交互）应挪到 group-agentscope 之后')
 
     /* NAV_GROUP_KEYS 顺序与页面一致；二级子菜单不能混进顶层手风琴 key */
-    ok(layout.includes("'group-ai', 'group-agentlab'"), 'NAV_GROUP_KEYS 里 group-agentlab 应紧跟 group-ai')
+    ok(layout.includes("'group-aidocs', 'group-agentlab'"), 'NAV_GROUP_KEYS 里 group-agentlab 应紧跟 group-aidocs')
+    ok(layout.includes("'group-agentscope', 'group-ai'"), 'NAV_GROUP_KEYS 里 group-ai（智能交互）应在 group-agentscope 之后')
+    ok(layout.includes("'group-ai', 'group-learn'"), 'NAV_GROUP_KEYS 里 group-learn 应紧跟 group-ai（智能交互）之后')
     const navGroupBlock = layout.slice(
       layout.indexOf('const NAV_GROUP_KEYS'),
       layout.indexOf(']', layout.indexOf('const NAV_GROUP_KEYS')),
     )
-    ok(!navGroupBlock.includes('group-agentlab-docs'), '二级子菜单 group-agentlab-docs 不应混进 NAV_GROUP_KEYS')
-    ok(!navGroupBlock.includes('group-agentlab-split'), '二级子菜单 group-agentlab-split 不应混进 NAV_GROUP_KEYS')
-    ok(layout.includes("'group-agentscope', 'group-learn'"), 'NAV_GROUP_KEYS 里 group-learn 应紧跟 group-agentscope 之后')
+    for (const nested of ['group-aidocs-split', 'group-aidocs-prod', 'group-aidocs-proto']) {
+      ok(!navGroupBlock.includes(nested), `二级子菜单 ${nested} 不应混进 NAV_GROUP_KEYS`)
+    }
+    /* 12/16：group-ai（智能交互）插在 agentscope 与 learn 之间 */
 
-    /* group-ai：四个 AI 助手页面 */
-    const aiBlock = layout.slice(aiIdx, layout.indexOf('key: \'group-learn\'', aiIdx))
-    for (const route of ['/chatbot', '/share', '/voice', '/agent']) {
-      ok(aiBlock.includes(`key: '${route}'`), `「AI 助手」缺少 ${route}`)
+    /* group-aidocs：整站最前的一级入口，menu 与页面一级分类 tabbar 一一对应（12/16 定稿）。
+       6 个分类 menu 各带 ?doc=<代表文档 key>，无裸总入口（用户要求去掉「AI 开发文档中心」）。 */
+    const aidocsBlock = layout.slice(aidocsIdx, layout.indexOf('key: \'group-agentlab\'', aidocsIdx))
+    ok(!aidocsBlock.includes("key: '/ai-guide'"), '「AI 开发文档中心」总入口应已去掉')
+    const classKeys = [
+      'guide', 'agentui', 'prod-analysis-dashboard', 'lx-nav', 'features', 'report-page-list',
+    ]
+    for (const key of classKeys) {
+      ok(aidocsBlock.includes(`key: '/ai-guide?doc=${key}'`), `「AI 文档」缺少分类 menu ?doc=${key}`)
+    }
+    const docDeepLinks = aidocsBlock.match(/\/ai-guide\?doc=/g) || []
+    eq(docDeepLinks.length, 6, '侧栏分类 menu 应恰好 6 个 ?doc= 深链，实际 ' + docDeepLinks.length)
+    ok(!/key: 'group-aidocs-(split|prod|proto)'/.test(layout), 'AI 文档不该再有二级子菜单（分类都在页面 tab 内）')
+    /* 六范式案例页归「Agent 框架」，不在 AI 文档组 */
+    for (const route of ['/backend-patterns', '/pattern-typed-contract', '/pattern-sdui']) {
+      ok(!aidocsBlock.includes(`key: '${route}'`), `${route} 不该出现在侧栏 AI 文档分组（归 Agent 框架）`)
+    }
+    /* 两份生产取证页按用户要求仍留在 AI 文档组 */
+    for (const route of ['/apm-agent-branches', '/agui-mobile-old']) {
+      ok(aidocsBlock.includes(`key: '${route}'`), `${route} 应保留在侧栏 AI 文档分组`)
     }
 
-    /* group-agentlab：三个演示页 + 配套文档链接 */
+    /* group-ai（智能交互）：12/16 改名 + 挪到 agentscope 之后；chatbot 已移走，剩三项 */
+    const aiBlock = layout.slice(aiIdx, layout.indexOf('key: \'group-learn\'', aiIdx))
+    ok(layout.includes("label: '智能交互'"), 'group-ai 应改名为「智能交互」')
+    for (const route of ['/share', '/voice', '/agent']) {
+      ok(aiBlock.includes(`key: '${route}'`), `「智能交互」缺少 ${route}`)
+    }
+    ok(!aiBlock.includes(`key: '/chatbot'`), 'chatbot 不该留在智能交互组')
+
+    /* group-agentlab：可操作演示页 + 对话助手 chatbot，全部平铺一级（无二级子菜单） */
     const agentlabBlock = layout.slice(agentlabIdx, layout.indexOf('key: \'group-agentscope\'', agentlabIdx))
-    for (const route of ['/ag-ui', '/a2ui', '/agent-lab', '/kb-qa']) {
+    for (const route of ['/chatbot', '/ag-ui', '/ag-ui-cases', '/a2ui', '/a2ui-cases', '/ai-workspace', '/agent-lab', '/kb-qa']) {
       ok(agentlabBlock.includes(`key: '${route}'`), `「AI Agent 实验场」缺少 ${route}`)
       const all = layout.match(new RegExp(`key: '${route}'`, 'g')) || []
       eq(all.length, 1, `${route} 只应出现在一个菜单分组里（现在 ${all.length} 处）`)
     }
-    ok(agentlabBlock.includes("key: 'group-agentlab-docs'"), '协议文档应收进可展开的子菜单，不与演示页平铺')
-    const docsBlock = agentlabBlock.slice(agentlabBlock.indexOf("key: 'group-agentlab-docs'"))
-    ok(docsBlock.includes('/ai-guide?doc=agentuithreelists'), '子菜单缺少三张清单速查链接')
-    ok(docsBlock.includes("/ai-guide?doc=agentui"), '子菜单缺少 AG-UI 指南链接')
-    ok(docsBlock.includes("/ai-guide?doc=agentuicases"), '子菜单缺少 AG-UI 案例手册链接')
-    ok(docsBlock.includes("/ai-guide?doc=agentuilayers"), '子菜单缺少 AG-UI 分层链接')
-    ok(docsBlock.includes("/ai-guide?doc=agentuilearning"), '子菜单缺少 AG-UI 分层学习手册链接')
-    ok(docsBlock.includes("/ai-guide?doc=agentuipipeline"), '子菜单缺少 AG-UI 处理逻辑链接')
-    ok(docsBlock.includes("/ai-guide?doc=agentuisessioncase"), '子菜单缺少 AG-UI 会话案例链接')
-    ok(docsBlock.includes("/ai-guide?doc=agentuicompare"), '子菜单缺少协议对照链接')
-    ok(docsBlock.includes("/ai-guide?doc=agentuifilemap"), '子菜单缺少文件地图链接')
-    ok(!docsBlock.includes('/ai-guide?doc=guide'), '通用 AI 指南应留在智学馆，不在协议文档子菜单里重复')
+    ok(!/key: 'group-agentlab-/.test(agentlabBlock), '实验场不该再有二级子菜单（文档 / 模式说明已上移 AI 文档）')
+    /* 文档链接与模式页已全部上移到「AI 文档」分组，这里不再重复 */
+    ok(!agentlabBlock.includes('/ai-guide?doc='), '协议文档链接应只出现在「AI 文档」分组，不在实验场重复')
 
     /* group-agentscope：三个 Agent 框架 + Microsoft IQ 平台接入演示页（结束于 group-learn） */
     const agentscopeBlock = layout.slice(agentscopeIdx, layout.indexOf('key: \'group-learn\'', agentscopeIdx))
@@ -151,10 +173,14 @@ export default [
       eq(all.length, 1, `${route} 只应出现在一个菜单分组里（现在 ${all.length} 处）`)
     }
 
-    /* 智学馆：通用 AI 指南留在智学馆，不与协议文档子菜单重复入口 */
+    /* 智学馆：12/15 起只留纯学习向入口，AI 文档已上移到「AI 文档」分组 */
     const learnIdx = layout.indexOf("key: 'group-learn'")
     const learnBlock = layout.slice(learnIdx, layout.indexOf('key: \'group-zhen\'', learnIdx))
-    ok(learnBlock.includes("key: '/ai-guide'"), '通用 AI 指南应留在智学馆')
+    ok(learnBlock.includes("key: '/react-hooks'"), '智学馆应保留 React Hooks 教学')
+    ok(learnBlock.includes("key: '/functions'"), '智学馆应保留函数图谱')
+    ok(!learnBlock.includes("key: '/ai-guide'"), 'AI 指南已上移到「AI 文档」分组，不应在智学馆重复')
+    ok(!learnBlock.includes('/agui-mobile-old'), '生产链路全解已上移，不应在智学馆重复')
+    ok(!learnBlock.includes('/apm-agent-branches'), '双分支解析已上移，不应在智学馆重复')
 
     /* 页面两级 tab：一级选分类（弱化、不吸顶）、二级选文档（唯一吸顶） */
     const page = fs.readFileSync(path.join(ROOT, 'src', 'pages', 'AiGuide', 'index.jsx'), 'utf8')
@@ -163,11 +189,18 @@ export default [
     eq((page.match(/^\s+sticky$/gm) || []).length, 1, '只允许二级文档 tab 吸顶（两条都 sticky 会叠层）')
     ok(page.includes("groups.find((g) => g.value === group)?.docs"), '二级 tab 应按接口下发的当前分组过滤文档')
 
-    /* 文档 key 必须与 URL 真源一致：页面用 ?doc= 定位，菜单也用 ?doc= 定位 */
+    /* 文档 key 与 URL 真源一致：页面用 ?doc= 定位；侧边栏选中态兼容历史 ?doc= 深链 */
     ok(page.includes("searchParams.get('doc')"), '页面应以 ?doc= 作为文档定位真源')
-    ok(layout.includes('${pathname}${search}'), '侧边栏选中态需按「路径 + 查询串」比对（否则进文档后不高亮）')
-    ok(layout.includes('collectKeys(navItems)'), '选中态需递归收集嵌套子菜单的 key')
-    ok(layout.includes("key: 'group-agentlab-docs'"), '协议文档子菜单必须存在')
-    ok(layout.includes('NESTED_GROUP_PARENT'), '二级子菜单需登记父级，切换顶层分组时才不会残留')
+    ok(layout.includes('${pathname}${search}'), '侧边栏选中态需按「路径 + 查询串」比对（兼容历史深链）')
+    ok(layout.includes('collectKeys(navItems)'), '选中态需递归收集菜单 key')
+    /* 12/15 定稿：保留 NESTED_GROUP_PARENT 机制（accordionKeys 依赖它过滤），
+       但全站已无二级子菜单 —— 旧的三组 AI 文档子菜单 key 必须从机制里清空 */
+    ok(layout.includes('NESTED_GROUP_PARENT'), '应保留二级子菜单父级过滤机制（accordionKeys 依赖）')
+    ok(!layout.includes("'group-aidocs-split': 'group-aidocs'"), '分离模式二级 key 应已清空')
+    ok(!layout.includes("'group-aidocs-prod': 'group-aidocs'"), '生产实战二级 key 应已清空')
+    ok(!layout.includes("'group-aidocs-proto': 'group-aidocs'"), '协议文档二级 key 应已清空')
+    ok(!layout.includes("'group-agentlab-proto'"), '实验场二级子菜单 group-agentlab-proto 应已撤销')
+    ok(!layout.includes("'group-agentlab-scene'"), '实验场二级子菜单 group-agentlab-scene 应已撤销')
+    ok(!layout.includes("'group-agentlab-split'"), '实验场二级子菜单 group-agentlab-split 应已上移 AI 文档')
   }],
 ]

@@ -1,5 +1,8 @@
 # @myorg/react-admin-shell
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-08-28 ｜ 最后升级修改：2026-09-01
+
 > 👉 **Vue 3 版本**：[@myorg/vue-admin-shell](../vue-admin-shell/README.md) 功能一一对应，可在纯 Vue 项目直接 `import`。
 
 后台管理应用「外壳」组合件：带玻璃态导航的 Layout、全局可拖拽 AI Agent 气泡、Playwright E2E 测试中心。

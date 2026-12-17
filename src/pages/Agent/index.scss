@@ -54,7 +54,7 @@ $transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 16px 20px;
+    padding: 16px 24px;
     background: $primary-grad;
     color: #fff;
     position: relative;
@@ -136,7 +136,7 @@ $transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   .agent-stats-bar {
     display: flex;
     gap: 8px;
-    padding: 10px 20px;
+    padding: 10px 24px;
     background: var(--agent-bg-soft, #{$bg-page});
     border-bottom: 1px solid var(--agent-border, #{$border-soft-2});
     font-size: 12px;
@@ -183,7 +183,7 @@ $transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
   // —— 状态消息 —— //
   .agent-status-msg {
-    padding: 8px 20px;
+    padding: 8px 24px;
     background: $primary-soft;
     font-size: 13px;
     color: $primary;
@@ -201,7 +201,7 @@ $transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
   // —— iframe 模式配置 ─ //
   .agent-iframe-config {
-    padding: 12px 20px;
+    padding: 12px 24px;
     background: $warn-soft;
     border-bottom: 1px solid rgba(245, 158, 11, 0.15);
     display: flex;
@@ -224,7 +224,7 @@ $transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   .agent-history {
     flex: 1;
     overflow-y: auto;
-    padding: 16px 20px;
+    padding: 16px 24px;
     background: var(--agent-bg-soft, #{$bg-page});
 
     &::-webkit-scrollbar { width: 6px; }
@@ -443,7 +443,7 @@ $transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 20px;
+    padding: 10px 24px;
     font-size: 13px;
     background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
     color: var(--c-warning-text, #92400e);
@@ -509,17 +509,17 @@ $transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   // —— 输入行 —— //
   .agent-input-row {
     display: flex;
-    align-items: flex-end;
+    align-items: center;   // 输入框与三个按钮严格同一水平线
     gap: 12px;
-    padding: 14px 20px 10px;
+    padding: 12px 24px;
     background: var(--agent-bg-card, #{$bg-card});
     border-top: 1px solid var(--agent-border, #{$border-soft});
 
     .agent-mic-btn {
-      width: 52px;
-      height: 52px;
+      width: 40px;
+      height: 40px;
       border: none;
-      border-radius: 14px;
+      border-radius: $radius-control;   // 与预览/执行/输入框统一圆角
       background: $primary-soft;
       color: $primary;
       font-size: 22px;
@@ -582,9 +582,11 @@ $transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
     .agent-input {
       flex: 1;
+      box-sizing: border-box;
       border: 2px solid var(--agent-border, #{$border-soft});
       border-radius: $radius-control;
-      padding: 12px 14px;
+      // 上下 padding 收窄，令单行文字在 40px 高度内垂直居中不被挤压
+      padding: 7px 14px;
       font-size: 14px;
       line-height: 1.5;
       resize: none;
@@ -593,8 +595,11 @@ $transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       background: var(--agent-bg-soft, #{$bg-page});
       color: var(--agent-text-1, #{$text-1});
       transition: all $transition;
-      min-height: 52px;
-      max-height: 140px;
+      // 与三个按钮同高 40px，保持输入行同一水平线；仍可纵向拉伸看长指令
+      min-height: 40px;
+      height: 40px;
+      max-height: 160px;
+      resize: vertical;
 
       &::placeholder { color: $text-3; }
       &:focus {
@@ -606,8 +611,8 @@ $transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .agent-exec-btn {
-      padding: 0 22px;
-      height: 52px;
+      padding: 0 18px;
+      height: 40px;
       border: none;
       border-radius: $radius-control;
       background: $primary-grad;
@@ -651,7 +656,7 @@ $transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    padding: 0 20px 14px;
+    padding: 0 24px 14px;
     background: var(--agent-bg-card, #{$bg-card});
 
     .agent-shortcut-label {
@@ -704,15 +709,317 @@ $transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 
+// ========================== 升级新增：命令面板 / 计划预览 / 历史工具栏 / 事件流 / 远端通道 ==========================
+.universal-page-agent {
+  // —— 布局骨架（升级后区块变多，必须锁死伸缩规则）——
+  // 固定区块不参与压缩；只有历史区伸缩并独占滚动。
+  // 关键：历史区必须 min-height:0，否则 flex 默认 min-height:auto 会被内容撑破，
+  // overflow-y:auto 失效、面板一多就把输入行挤出可视区（与横向 min-width:0 同类坑）。
+  > .agent-header,
+  > .agent-stats-bar,
+  > .agent-remote,
+  > .agent-status-msg,
+  > .agent-iframe-config,
+  > .agent-plan-preview,
+  > .agent-workflows,
+  > .agent-history-toolbar,
+  > .agent-voice-status,
+  > .agent-input-wrap,
+  > .agent-shortcuts {
+    flex: 0 0 auto;
+  }
+  > .agent-history-panel {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin: 0 24px 12px;
+    border: 1px solid var(--agent-border, #{$border-soft});
+    border-radius: $radius-control;
+    background: var(--agent-bg-soft, #{$bg-page});
+    overflow: hidden;
+  }
+  > .agent-history-panel .agent-history {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  // 头部：新增「远端通道」按钮后，窄屏允许换行，标题可收缩避免挤出
+  .agent-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    .agent-title { flex: 1 1 auto; min-width: 0; }
+    .agent-header-actions { flex: 0 0 auto; flex-wrap: wrap; }
+    .agent-mode-toggle { flex: 0 0 auto; }
+  }
+
+  // 统计条 / 工具栏 / 快捷指令：条目多时横向换行，不撑高布局
+  .agent-stats-bar,
+  .agent-history-toolbar,
+  .agent-shortcuts {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  // 输入行：麦克风 / 预览 / 执行三个按钮固定宽度，输入框吃掉剩余空间
+  .agent-input-row {
+    min-width: 0;
+    .agent-mic-btn,
+    .agent-preview-btn,
+    .agent-exec-btn { flex: 0 0 auto; }
+    .agent-input { flex: 1 1 auto; min-width: 0; }
+  }
+
+  // 浮层精简模式（compact）：输入区改两行，避免窄面板里输入框被挤成竖排文字
+  .agent-input-wrap.is-compact {
+    min-width: 0;
+    .agent-input-row {
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+    .agent-input {
+      flex: 1 1 100%;
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 40px;
+      height: 40px;
+      max-height: 140px;
+    }
+    .agent-preview-btn, .agent-exec-btn { min-width: 0; }
+    .agent-mic-btn { flex: 0 0 auto; width: 40px; height: 40px; }
+    .agent-preview-btn, .agent-exec-btn { flex: 1 1 0; min-height: 40px; }
+  }
+  // 浮层里历史面板贴边、紧凑
+  &.is-compact {
+    > .agent-history-panel { margin: 0 12px 10px; }
+    .agent-header { padding: 10px 14px; }
+    .agent-status-msg { padding: 8px 14px; }
+  }
+
+  .agent-title-icon { flex: 0 0 auto; }
+
+  .agent-remote-toggle {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: $radius-pill; background: rgba(255, 255, 255, 0.12);
+    color: #fff; font-size: 12px; cursor: pointer; transition: all $transition;
+    &:hover { background: rgba(255, 255, 255, 0.22); }
+    &.is-active { background: rgba(255, 255, 255, 0.3); border-color: #fff; }
+  }
+
+  .agent-stat-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    &.rate.is-good { background: $success-soft; color: $success; }
+    &.rate.is-mid { background: $warn-soft; color: $warn; }
+    &.rate.is-low { background: $danger-soft; color: $danger; }
+  }
+  .agent-clear-btn { display: inline-flex; align-items: center; gap: 4px; }
+
+  // 输入包裹 + 斜杠命令面板
+  .agent-input-wrap { position: relative; }
+  // 预览按钮：与麦克风 / 执行按钮 / 输入框同高 40px，描边幽灵样式区别于主按钮
+  .agent-preview-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 0 14px; height: 40px; flex: 0 0 auto;
+    border: 1.5px solid $primary-2;
+    border-radius: $radius-control; background: transparent;
+    color: $primary-2; font-size: 14px; font-weight: 600; cursor: pointer;
+    white-space: nowrap; transition: all $transition; letter-spacing: 0.3px;
+    &:hover:not(:disabled) { background: rgba(139, 92, 246, 0.1); transform: translateY(-1px); }
+    &:active:not(:disabled) { transform: translateY(0); }
+    &:disabled { opacity: 0.45; cursor: not-allowed; }
+  }
+  .agent-cmd-palette {
+    position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; z-index: 20;
+    background: var(--agent-bg-card, #{$bg-card}); border: 1px solid var(--agent-border, #{$border-soft});
+    border-radius: $radius-control; box-shadow: $shadow-lg; padding: 6px;
+    max-height: 280px; overflow-y: auto;
+    .agent-cmd-head { display: flex; align-items: center; gap: 6px; padding: 6px 8px; font-size: 11px; color: $text-3; }
+    .agent-cmd-empty { padding: 12px; font-size: 12px; color: $text-3; text-align: center; }
+    .agent-cmd-item {
+      display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 0;
+      border-radius: 8px; background: transparent; text-align: left; cursor: pointer;
+      color: var(--agent-text-1, #{$text-1}); transition: background 0.15s;
+      &.is-active { background: rgba(99, 102, 241, 0.1); }
+      &:hover { background: rgba(99, 102, 241, 0.08); }
+      .agent-cmd-icon { flex: 0 0 auto; display: inline-flex; }
+      .agent-cmd-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+      .agent-cmd-title { font-size: 13px; font-weight: 600; }
+      .agent-cmd-hint { font-size: 11px; color: $text-3; }
+      .agent-cmd-prompt { font-size: 11px; color: $primary; background: $primary-soft; padding: 2px 6px; border-radius: 5px; white-space: nowrap; }
+    }
+  }
+
+  // 执行计划预览（HITL）
+  .agent-plan-preview {
+    margin: 0 24px 12px; padding: 14px; border: 1px solid rgba(139, 92, 246, 0.3);
+    border-radius: $radius-control; background: rgba(139, 92, 246, 0.05);
+    .agent-plan-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .agent-plan-icon { display: inline-flex; }
+    .agent-plan-title { display: flex; flex-direction: column; strong { font-size: 13px; } span { font-size: 11px; color: $text-3; } }
+    .agent-plan-task { font-size: 12px; color: $text-2; margin-bottom: 8px; }
+    .agent-plan-list { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .agent-plan-step { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: $radius-pill; background: var(--agent-bg-soft, #{$bg-page}); font-size: 12px; color: var(--agent-text-2, #{$text-2}); }
+    .agent-plan-step-no { width: 16px; height: 16px; border-radius: 50%; background: $primary; color: #fff; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; }
+    .agent-plan-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .agent-plan-cancel, .agent-plan-confirm { display: inline-flex; align-items: center; gap: 5px; padding: 6px 14px; border-radius: $radius-control; font-size: 12px; cursor: pointer; }
+    .agent-plan-cancel { border: 1px solid var(--agent-border, #{$border-soft}); background: transparent; color: $text-2; }
+    .agent-plan-confirm { border: 0; background: $primary-grad; color: #fff; }
+  }
+
+  // 执行历史独立面板：标题头 + 检索工具条 + 列表
+  .agent-history-panel-head {
+    display: flex; align-items: center; gap: 6px; flex: 0 0 auto;
+    padding: 9px 12px 7px; font-size: 12px; color: $text-1;
+    border-bottom: 1px solid var(--agent-border, #{$border-soft});
+    strong { font-weight: 600; }
+  }
+  .agent-history-panel-count {
+    min-width: 18px; padding: 1px 6px; border-radius: $radius-pill;
+    background: $primary-soft; color: $primary; font-size: 11px;
+    text-align: center; font-variant-numeric: tabular-nums;
+  }
+
+  // 动作执行结果详情（结果优先展示，替代事件流成为主角）
+  .agent-result-detail {
+    margin-top: 7px; padding: 8px 10px; border-radius: 8px;
+    background: var(--agent-bg-soft, #{$bg-page});
+    border: 1px solid var(--agent-border, #{$border-soft});
+    font-size: 11px; color: $text-2;
+    &.is-analyze { border-color: rgba(99, 102, 241, 0.28); background: rgba(99, 102, 241, 0.04); }
+    &.is-error { display: flex; align-items: center; gap: 5px; color: $danger; background: $danger-soft; border-color: transparent; }
+  }
+  .agent-result-head {
+    display: flex; align-items: center; gap: 5px; margin-bottom: 7px; color: $text-1;
+    strong { font-weight: 600; }
+  }
+  .agent-result-source {
+    margin-left: auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: $text-3; font-size: 10px;
+  }
+  .agent-result-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .agent-result-chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+    border-radius: $radius-pill; background: var(--agent-bg-card, #fff);
+    border: 1px solid var(--agent-border, #{$border-soft}); font-size: 11px;
+  }
+  .agent-result-chip-label { color: $text-3; }
+  .agent-result-chip-value { color: $primary; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .agent-result-list { margin-top: 7px; line-height: 1.7; }
+  .agent-result-list-label { color: $text-3; }
+  .agent-result-list-items { display: inline; }
+  .agent-result-list-item {
+    display: inline-block; margin: 0 4px 3px 0; padding: 1px 6px;
+    border-radius: 5px; background: rgba(99, 102, 241, 0.08); color: $text-2;
+  }
+  .agent-result-list-more { color: $text-3; }
+  .agent-result-hint { margin-top: 6px; color: $text-3; font-style: italic; }
+  .agent-result-kv { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .agent-result-kv-item b { color: $text-3; font-weight: 500; }
+
+  // 历史工具栏
+  .agent-history-toolbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; flex-wrap: wrap; border-bottom: 1px solid var(--agent-border, #{$border-soft}); }
+  .agent-history-search {
+    display: flex; align-items: center; gap: 5px; flex: 1; min-width: 140px;
+    padding: 5px 9px; border: 1px solid var(--agent-border, #{$border-soft});
+    border-radius: $radius-control; background: var(--agent-bg-soft, #{$bg-page});
+    input { border: 0; outline: 0; background: transparent; font-size: 12px; width: 100%; color: var(--agent-text-1, #{$text-1}); }
+  }
+  .agent-history-tabs { display: flex; gap: 2px; }
+  .agent-history-tab { padding: 4px 9px; border: 0; border-radius: 6px; background: transparent; color: $text-2; font-size: 11px; cursor: pointer;
+    &.is-active { background: $primary; color: #fff; }
+  }
+  .agent-history-count { font-size: 11px; color: $text-3; font-variant-numeric: tabular-nums; }
+  .agent-history-export { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border: 1px solid var(--agent-border, #{$border-soft}); border-radius: 6px; background: transparent; color: $primary; font-size: 11px; cursor: pointer;
+    &:disabled { opacity: 0.4; cursor: not-allowed; }
+  }
+  .agent-history-action-btn.is-retry { color: $primary-2; }
+  .agent-history-action-btn.is-dismiss { color: $danger; }
+
+
+  // AI Agent 对话通道（AG-UI 事件流 + A2UI 界面，真实后端装配链路）
+  .agent-remote {
+    margin: 0 24px 12px; padding: 12px;
+    border: 1px solid rgba(6, 182, 212, 0.3); border-radius: $radius-control;
+    background: rgba(6, 182, 212, 0.04);
+  }
+  .agent-remote-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .agent-remote-title { display: flex; flex-direction: column; flex: 1; min-width: 0;
+    strong { font-size: 13px; } span { font-size: 11px; color: $text-3; }
+  }
+  .agent-remote-clear { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px;
+    border: 1px solid var(--agent-border, #{$border-soft}); border-radius: 6px;
+    background: transparent; color: $text-2; font-size: 11px; cursor: pointer;
+    &:disabled { opacity: 0.4; cursor: not-allowed; }
+  }
+  .agent-remote-scopes { display: flex; gap: 6px; margin-bottom: 8px; }
+  .agent-remote-scope { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px;
+    border: 1px solid var(--agent-border, #{$border-soft}); border-radius: $radius-pill;
+    background: var(--agent-bg-card, #{$bg-card}); color: $text-2; font-size: 12px; cursor: pointer;
+    transition: all $transition;
+    &.is-active { border-color: $primary; background: rgba(99, 102, 241, 0.1); color: $primary; font-weight: 600; }
+  }
+  .agent-remote-config { display: flex; gap: 6px; flex-wrap: wrap; }
+  .agent-remote-task { flex: 1; min-width: 160px; padding: 8px 11px;
+    border: 1px solid var(--agent-border, #{$border-soft}); border-radius: 8px;
+    background: var(--agent-bg-card, #{$bg-card}); color: var(--agent-text-1, #{$text-1});
+    font-size: 13px; outline: 0;
+    &:focus { border-color: $primary; }
+    &::placeholder { color: $text-3; }
+  }
+  .agent-remote-send { display: inline-flex; align-items: center; padding: 8px 16px; border: 0;
+    border-radius: 8px; background: $primary-grad; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+  .agent-remote-abort { padding: 8px 12px; border: 1px solid $danger; border-radius: 8px;
+    background: transparent; color: $danger; font-size: 13px; cursor: pointer; }
+  .agent-remote-stream { margin-top: 10px; max-height: 360px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 10px;
+    &::-webkit-scrollbar { width: 6px; }
+    &::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.25); border-radius: 3px; }
+  }
+  .agent-remote-empty { text-align: center; color: $text-3; font-size: 12px; padding: 16px 8px; }
+  .agent-remote-turn { padding: 9px; border-radius: 8px; background: var(--agent-bg-card, #{$bg-card});
+    border: 1px solid var(--agent-border, #{$border-soft-2});
+    &.status-error { border-color: rgba(239, 68, 68, 0.4); }
+  }
+  .agent-remote-msg { display: flex; gap: 8px; padding: 4px 6px; font-size: 12px; color: $text-2; line-height: 1.5; }
+  .agent-remote-role { font-weight: 700; flex: 0 0 auto; color: $primary; }
+  .agent-remote-wait { display: flex; align-items: center; gap: 5px; padding: 6px; font-size: 12px; color: $text-3; }
+  .agent-remote-error { padding: 6px 8px; border-radius: 6px; background: $danger-soft; color: $danger; font-size: 12px; }
+  .agent-chat-result { margin-top: 6px; }
+  .agent-chat-answer { display: flex; align-items: flex-start; gap: 7px; padding: 8px 10px;
+    border-radius: 8px; background: rgba(16, 185, 129, 0.07); color: $text-1; font-size: 12px; line-height: 1.6;
+  }
+  .agent-chat-frames, .agent-chat-surface { margin-top: 7px; border: 1px solid var(--agent-border, #{$border-soft-2}); border-radius: 8px; overflow: hidden; }
+  .agent-chat-frames-head { display: flex; align-items: center; gap: 6px; padding: 6px 9px;
+    background: var(--agent-bg-soft, #{$bg-page}); color: $text-2; font-size: 11px; font-weight: 600;
+  }
+  .agent-chat-layer { margin-left: auto; color: $primary-2; font-weight: 400; }
+  .agent-chat-frame { display: flex; gap: 8px; padding: 3px 9px; font-size: 10px; font-family: ui-monospace, SFMono-Regular, monospace;
+    &:nth-child(odd) { background: rgba(99, 102, 241, 0.03); }
+  }
+  .agent-chat-frame-at { color: $text-3; min-width: 40px; }
+  .agent-chat-frame-type { color: $primary-2; min-width: 150px; }
+  .agent-chat-frame-detail { color: $text-2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .agent-chat-more { padding: 5px 9px; font-size: 10px; color: $text-3; }
+  .agent-chat-error { padding: 5px 9px; font-size: 11px; color: $danger; }
+  .agent-chat-surface { padding: 9px; }
+  .agent-chat-no-surface { padding: 10px; font-size: 12px; color: $text-3; text-align: center; }
+}
+
 // ========================== 外层包装（index.jsx 用）==========================
 .agent-container {
-  max-width: 960px;
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 32px 28px 40px;
 
   .agent-page-header {
-    margin-bottom: 18px;
-    padding: 0 4px;
+    margin-bottom: 24px;
+    padding: 0 6px;
 
     h2 {
       font-size: 22px;
@@ -735,6 +1042,10 @@ $transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       line-height: 1.6;
     }
 
+    .agent-page-actions {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+
     .agent-execute-count {
       display: inline-flex;
       align-items: center;
@@ -748,11 +1059,27 @@ $transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
       strong { font-size: 14px; font-weight: 700; }
     }
+
+    // 一键唤醒全局 Agent 浮层：渐变主按钮
+    .agent-wake-global-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border: 0; border-radius: $radius-pill;
+      background: $primary-grad; color: #fff; font-size: 12px; font-weight: 500;
+      cursor: pointer; box-shadow: 0 3px 10px rgba(99, 102, 241, 0.28);
+      transition: transform $transition, box-shadow $transition;
+      &:hover { transform: translateY(-1px); box-shadow: 0 5px 16px rgba(99, 102, 241, 0.4); }
+      kbd {
+        margin-left: 2px; padding: 1px 5px; border-radius: 4px;
+        background: rgba(255, 255, 255, 0.2); font-size: 10px;
+        font-family: ui-monospace, SFMono-Regular, monospace;
+      }
+    }
   }
 
   .agent-page-body {
-    height: 640px;
-    min-height: 520px;
+    // 桌面端吃满视口可用高度：历史结果区（flex:1）随之变高，能看到更多分析结果
+    height: clamp(720px, calc(100vh - 140px), 1040px);
+    min-height: 680px;
   }
 
   // 体验升级说明（会话恢复 / 跳页标记）：控制台下方的轻量文档卡
@@ -802,13 +1129,150 @@ $transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .agent-history-action-btn { background: #334155; color: #cbd5e1; }
+
+    // 升级组件暗色适配
+    .agent-cmd-palette .agent-cmd-item.is-active { background: rgba(99, 102, 241, 0.22); }
+    .agent-stat-chip.rate.is-good { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+    .agent-stat-chip.rate.is-mid { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+    .agent-stat-chip.rate.is-low { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+    .agent-history-tab.is-active { background: $primary; color: #fff; }
+    .agent-chat-frame-type { color: #a78bfa; }
+    .agent-chat-answer { background: rgba(16, 185, 129, 0.12); color: #e2e8f0; }
+    .agent-chat-remote-scope.is-active { color: #a5b4fc; }
+    .agent-remote-scope.is-active { color: #a5b4fc; border-color: #6366f1; }
+  }
+}
+
+// ========================== 指令宏面板 ==========================
+.universal-page-agent {
+  .agent-workflows {
+    margin: 0 24px 10px;
+    border: 1px solid var(--agent-border, #{$border-soft});
+    border-radius: $radius-control;
+    background: var(--agent-bg-card, #{$bg-card});
+    overflow: hidden;
+    min-width: 0;
+    flex-wrap: wrap;
+
+    .agent-workflows-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .agent-workflows-toggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: none; background: none; cursor: pointer;
+      color: var(--agent-text-1, #{$text-1}); font-size: 13px;
+      padding: 4px 2px; flex: 0 0 auto;
+      strong { font-weight: 600; }
+      .agent-workflows-count {
+        font-size: 11px; line-height: 1; padding: 2px 6px;
+        border-radius: $radius-pill; background: $primary-soft; color: $primary;
+      }
+    }
+    .agent-workflows-save {
+      display: inline-flex; align-items: center; gap: 6px;
+      flex: 1 1 220px; min-width: 0;
+      input {
+        flex: 1 1 auto; min-width: 0; height: 30px;
+        border: 1px solid var(--agent-border, #{$border-soft});
+        border-radius: 8px; padding: 0 10px; font-size: 12px;
+        background: var(--agent-bg-soft, #{$bg-page});
+        color: var(--agent-text-1, #{$text-1}); outline: none;
+        &:focus { border-color: $primary; }
+      }
+      .agent-workflows-save-btn {
+        flex: 0 0 auto; height: 30px; padding: 0 10px;
+        border: none; border-radius: 8px; cursor: pointer;
+        background: $primary; color: #fff; font-size: 12px; font-weight: 600;
+        display: inline-flex; align-items: center; gap: 4px;
+        &:disabled { opacity: 0.45; cursor: not-allowed; }
+        &:hover:not(:disabled) { background: $primary-2; }
+      }
+    }
+    .agent-workflows-icon-btn {
+      flex: 0 0 auto; width: 30px; height: 30px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--agent-border, #{$border-soft});
+      border-radius: 8px; background: transparent; cursor: pointer;
+      &:hover:not(:disabled), &.is-active { background: $primary-soft; }
+      &:disabled { opacity: 0.4; cursor: not-allowed; }
+    }
+    .agent-workflows-import {
+      display: flex; gap: 8px; padding: 0 12px 10px;
+      textarea {
+        flex: 1 1 auto; min-width: 0; resize: vertical;
+        border: 1px solid var(--agent-border, #{$border-soft});
+        border-radius: 8px; padding: 8px 10px; font-size: 12px;
+        background: var(--agent-bg-soft, #{$bg-page});
+        color: var(--agent-text-1, #{$text-1}); outline: none;
+        &:focus { border-color: $primary; }
+      }
+      button {
+        flex: 0 0 auto; padding: 0 14px; border: none; border-radius: 8px;
+        background: $primary; color: #fff; font-size: 12px; cursor: pointer;
+        &:disabled { opacity: 0.45; cursor: not-allowed; }
+      }
+    }
+    .agent-workflow-list { border-top: 1px solid var(--agent-border, #{$border-soft}); }
+    .agent-workflow-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 12px; min-width: 0;
+      &:not(:last-child) { border-bottom: 1px solid var(--agent-border, #{$border-soft-2}); }
+      .agent-workflow-name {
+        flex: 0 1 auto; min-width: 0; max-width: 40%;
+        font-size: 12px; font-weight: 600; color: var(--agent-text-1, #{$text-1});
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      .agent-workflow-desc {
+        flex: 1 1 auto; min-width: 0; font-size: 11px; color: $text-3;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      .agent-workflow-run, .agent-workflow-remove {
+        flex: 0 0 auto; border: none; cursor: pointer; border-radius: 6px;
+        display: inline-flex; align-items: center; gap: 3px; font-size: 11px;
+      }
+      .agent-workflow-run {
+        padding: 4px 8px; background: $primary-soft; color: $primary;
+        &:hover { background: rgba(99, 102, 241, 0.16); }
+      }
+      .agent-workflow-remove {
+        padding: 4px 6px; background: transparent; color: $text-3;
+        &:hover { background: $danger-soft; color: $danger; }
+      }
+    }
+    .agent-workflow-empty {
+      padding: 10px 12px; font-size: 11px; color: $text-3; line-height: 1.6;
+    }
+  }
+
+  // 浮层 compact：外边距收紧
+  &.is-compact > .agent-workflows { margin: 0 12px 8px; }
+}
+
+// 暗色模式适配
+html[data-theme='dark'] .universal-page-agent,
+.universal-page-agent.is-dark {
+  .agent-workflows {
+    .agent-workflow-run { background: rgba(99, 102, 241, 0.22); color: #a5b4fc; }
+    .agent-workflow-remove:hover { background: rgba(239, 68, 68, 0.16); }
   }
 }
 
 // ========================== 响应式 ==========================
 @media (max-width: 640px) {
   .agent-container .agent-page-body { height: calc(100vh - 200px); }
-  .universal-page-agent .agent-input-row .agent-mic-btn { width: 44px; height: 44px; font-size: 18px; }
-  .universal-page-agent .agent-input-row .agent-exec-btn { height: 44px; padding: 0 14px; font-size: 13px; }
-  .universal-page-agent .agent-input-row .agent-input { min-height: 44px; }
+  .universal-page-agent .agent-input-row .agent-mic-btn { width: 40px; height: 40px; font-size: 18px; }
+  .universal-page-agent .agent-input-row .agent-exec-btn { height: 40px; padding: 0 14px; font-size: 13px; }
+  .universal-page-agent .agent-input-row .agent-preview-btn { height: 40px; padding: 0 12px; font-size: 13px; }
+  .universal-page-agent .agent-input-row .agent-input { min-height: 40px; height: 40px; }
+  // 窄屏输入行四元素紧凑：隐藏预览文字只留图标，麦克风收窄
+  .universal-page-agent .agent-input-row {
+    gap: 8px; padding: 12px 14px 10px;
+    .agent-preview-btn { font-size: 0; gap: 0; padding: 0 12px; }
+    .agent-mic-btn { width: 40px; height: 40px; }
+  }
 }

@@ -177,7 +177,7 @@ const RAW_RELEASES = [
     commit: '8696d6b + 663983d',
     title: { 'zh-CN': 'ChatBot 思考态体验 + 全项目性能优化', en: 'ChatBot Thinking UX + Site-wide Performance' },
     changes: [
-      { route: '/chatbot', title: { 'zh-CN': '思考态元信息条', en: 'Thinking-state meta strip' }, desc: { 'zh-CN': '移植 hc-apm-mobile 的思考态条：一轮回答收口后显示「已完成思考 · 用时 X 秒」，可展开查看结构化步骤流（理解问题 / 检索数据等耗时）；颜色走主题变量、跟随亮暗主题，并尊重系统减少动效', en: 'Ported the thinking-strip from hc-apm-mobile: after a round finishes it shows "Thought for Xs" with an expandable step flow; colors follow theme tokens and it honors reduced-motion' }, changedAt: '2026-10-27' },
+      { route: '/chatbot', title: { 'zh-CN': '思考态元信息条', en: 'Thinking-state meta strip' }, desc: { 'zh-CN': '移植 mobile 的思考态条：一轮回答收口后显示「已完成思考 · 用时 X 秒」，可展开查看结构化步骤流（理解问题 / 检索数据等耗时）；颜色走主题变量、跟随亮暗主题，并尊重系统减少动效', en: 'Ported the thinking-strip from mobile: after a round finishes it shows "Thought for Xs" with an expandable step flow; colors follow theme tokens and it honors reduced-motion' }, changedAt: '2026-10-27' },
       { route: '/chatbot', title: { 'zh-CN': '输入框体验：四行上限', en: 'Input box: 4-line cap' }, desc: { 'zh-CN': '输入框从五行走高收紧为四行（maxRows 5→4），避免多行时两端被拉成半圆、文字贴弧线；回车发送已带输入法合成守卫，中文输入不误触', en: 'Input auto-grow capped at 4 rows (was 5) so it stays a tidy rectangle; Enter-to-send already guards IME composition so Chinese input is not mis-fired' }, changedAt: '2026-10-27' },
       { route: '/chatbot', title: { 'zh-CN': '推荐问题改为裸行列表', en: 'Recommendations as a bare-line list' }, desc: { 'zh-CN': '推荐问题由胶囊标签改为带序号的裸行分隔列表，窄屏不再换行溢出，点击整行即可追问', en: 'Recommendations switched from pills to a numbered bare-line list that never wraps awkwardly on narrow screens; tap a row to ask' }, changedAt: '2026-10-27' },
       { route: '__infra__', title: { 'zh-CN': 'i18n 语言包按需装载', en: 'On-demand i18n language packs' }, desc: { 'zh-CN': '简体中文（源语言）同步内置，其余 9 个语种改为切换时按需动态装载，装载前自动回退简体中文；首屏 i18n chunk 从 2.3MB（10 语种全量）降至约十分之一', en: 'Simplified Chinese (the source language) stays eager while the other 9 packs load on demand when switched, falling back to Chinese until ready; the first-paint i18n chunk drops from 2.3MB (all ten languages) to roughly a tenth' }, changedAt: '2026-10-27' },
@@ -576,7 +576,7 @@ const RAW_RELEASES = [
       {
         route: '__infra__',
         title: { 'zh-CN': '全项目脱敏与可重跑脚本', en: 'Project-wide sanitization and a repeatable script' },
-        desc: { 'zh-CN': '个人身份、本机路径与 hc-apm 缩写统一换成中性占位，保留 hc-apm-* 项目 id 与工程源根路径；新增 scripts/desensitize-project.mjs（幂等、带 dry-run）与三例展示层零残留守卫。', en: 'Personal identities, local paths and the hc-apm abbreviation are replaced with neutral placeholders while project ids and engineering source roots stay intact. Added an idempotent scripts/desensitize-project.mjs with dry-run and three guards for zero display-layer residue.' },
+        desc: { 'zh-CN': '个人身份、本机路径与 sample 缩写统一换成中性占位，保留 sample-* 项目 id 与工程源根路径；新增 scripts/desensitize-project.mjs（幂等、带 dry-run）与三例展示层零残留守卫。', en: 'Personal identities, local paths and the sample abbreviation are replaced with neutral placeholders while project ids and engineering source roots stay intact. Added an idempotent scripts/desensitize-project.mjs with dry-run and three guards for zero display-layer residue.' },
         changedAt: '2026-12-10',
       },
       {

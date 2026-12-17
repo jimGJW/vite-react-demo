@@ -30,7 +30,7 @@ export const LEGACY_METHODS = [
     id: 'data-layer',
     group: '数据层',
     name: '数据层收敛到单一模块',
-    from: 'hc-apm-room-front-monitor',
+    from: 'sample-room-front-monitor',
     summary: '所有接口地址、字典、枚举与请求函数收敛到一个 services 模块，页面只 import 不拼 URL。',
     points: [
       '常量（基址、字典 key、状态枚举）与请求函数放同一文件，避免散落各处',
@@ -64,7 +64,7 @@ export const LEGACY_METHODS = [
     id: 'error-boundary',
     group: '稳定性',
     name: '错误边界 + 兜底页',
-    from: 'hc-apm-bi-davinci / 多个项目',
+    from: 'sample-bi-davinci / 多个项目',
     summary: '页面级 ErrorBoundary 兜住渲染异常，失败时给出可复制的错误摘要而不是白屏。',
     points: [
       'ErrorBoundary 包在路由元素外层，一次包住整站',
@@ -81,7 +81,7 @@ export const LEGACY_METHODS = [
     id: 'state-machine',
     group: '状态管理',
     name: '显式状态机替代多布尔标记',
-    from: 'hc-apm-room-front-monitor',
+    from: 'sample-room-front-monitor',
     summary: '用有限状态枚举描述流程阶段，避免 isLoading / isError / isDone 三个布尔互相组合出非法态。',
     points: [
       '状态用枚举而非多个布尔量，非法组合从类型上就不可能',
@@ -115,7 +115,7 @@ export const LEGACY_METHODS = [
     id: 'csv-export',
     group: '数据操作',
     name: '前端 CSV 导出与 Blob 下载',
-    from: 'hc-apm-room-front-monitor',
+    from: 'sample-room-front-monitor',
     summary: '把当前筛选结果导出成 CSV，纯前端完成，不依赖后端导出接口。',
     points: [
       '统一 downloadCsv(rows, columns) 与 downloadBlob(url)，避免各处复制下载代码',
@@ -149,7 +149,7 @@ export const LEGACY_METHODS = [
     id: 'two-step',
     group: '交互',
     name: '两步式展开操作（先展开，再触发）',
-    from: 'hc-apm-room-front-monitor',
+    from: 'sample-room-front-monitor',
     summary: '危险操作（删除 / 处置）不直接弹窗，而是先展开操作区再点确认。',
     points: [
       '第一步入参：展开行内操作区，用户明确知道要操作哪一行',
@@ -183,7 +183,7 @@ export const LEGACY_METHODS = [
     id: 'svg-isolation',
     group: '组件',
     name: 'SVG 渐变 id 实例隔离',
-    from: 'hc-apm-mobile-old · AiOrb',
+    from: 'mobile-old · AiOrb',
     summary: '同一页面渲染多个 SVG 组件时，渐变 / 滤镜 id 会互相覆盖，必须按实例加前缀。',
     points: [
       '用 React 的 useId() 生成实例唯一前缀',

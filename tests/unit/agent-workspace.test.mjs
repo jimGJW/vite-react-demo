@@ -137,11 +137,18 @@ export default [
       agentLab.indexOf("'/ai-workspace'") > agentLab.indexOf("'/ag-ui-cases'"),
       '工作台要挨着 AG-UI 案例入口，共用 ask 问句闭环',
     )
-    ok(agentLab.includes('/ai-guide?doc=aiworkspace'), '协议文档子菜单缺工作台学习手册直达')
-
+    /* 12/15 定稿：AI 文档只有一级 menu，逐份文档（含工作台手册）都在 /ai-guide 页内
+       tab 索引，侧边栏不再铺任何 ?doc= 直达链接。 */
+    const aiDocs = layout.slice(
+      layout.indexOf("key: 'group-aidocs'"),
+      layout.indexOf("key: 'group-ai'"),
+    )
+    /* 12/16 定稿：侧栏 6 个「分类级」menu 各带一个 ?doc= 深链（对页面一级分类 tabbar）；
+       逐份文档/功能页不再铺，分类 menu 之外的 ?doc= 一律不进侧栏。 */
+    eq((aiDocs.match(/\/ai-guide\?doc=/g) || []).length, 6, 'AI 文档分组应恰好 6 个分类级 ?doc= 深链')
+    ok(!agentLab.includes('/ai-guide?doc='), '协议文档链接不该在实验场分组重复出现')
     const aiGroup = layout.slice(layout.indexOf("key: 'group-ai'"), layout.indexOf("key: 'group-agentlab'"))
     ok(!aiGroup.includes('/ai-workspace'), '工作台不该再放回 AI 助手对话组')
-
     const releases = read('src/components/Changelog/releases.js')
     ok(releases.includes("const UNDATED_ROUTES = []"), '工作台已正式排期，未排期兜底应清空')
     ok(releases.includes("route: '/ai-workspace'"), '版本筛选需要工作台正式登记在 r20')

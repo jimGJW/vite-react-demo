@@ -24,6 +24,7 @@ import {
 import { NewMark } from '@components/Changelog/NewMark.jsx'
 import OfficialGuide from '@components/OfficialGuide/index.jsx'
 import { A2uiSurface } from '@/features/agent-ui/frontend/views/A2uiSurface.jsx'
+import { ReleaseTimeline } from '@/features/agent-ui/frontend/views/ReleaseTimeline.jsx'
 import { CodeBlock } from '@/features/agent-ui/frontend/views/CodeBlock.jsx'
 import { useCatalog } from '@/features/agent-ui/frontend/hooks/useCatalog.js'
 import { applyA2uiMessage, createSurfaceStore, describeA2uiMessage } from '@/features/agent-ui/frontend/protocol/a2uiMessages.js'
@@ -241,6 +242,13 @@ export default function A2uiDemo() {
             </Text>
             <Link to="/a2ui-cases">进入 A2UI 案例对话 <ArrowRightOutlined /></Link>
           </Space>
+        </Card>
+      </Reveal>
+
+      {/* 二期版本迭代：有选择性接入本页案例的协议能力（流程页只给案例页入口） */}
+      <Reveal type="fade-up" delay={0.03}>
+        <Card size="small" className="a2ui-demo__card">
+          <ReleaseTimeline notes={catalog.releaseNotes || null} scope="a2ui" />
         </Card>
       </Reveal>
 

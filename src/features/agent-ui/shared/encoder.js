@@ -25,11 +25,63 @@
  *
  * 真实部署时：后端用同一份逻辑产出 SSE / NDJSON；前端保留它只为兼容与校验。
  */
-const lit = (s) => ({ literalString: s })
-/** 数据绑定 */
-const p = (path) => ({ path })
-/** children 显式列表 */
-const kids = (...ids) => ({ explicitList: ids })
+import { AGUI_PROTOCOL_VERSION, A2UI_PROTOCOL_VERSION, A2UI_CATALOG_ID } from './protocolVersions.js'
+
+/* ── A2UI 1.0 的取值写法 ──────────────────────────────────────
+   1.0 的 DynamicValue 是「裸字面量 / @path 绑定 / @call 调用」三选一：
+     字面量：直接写值（1.0 去掉了 0.8 的 literalString 包装）
+     绑定：  { '@path': '/order/status' }
+   0.8 的 { literalString: 'x' } / { path: '/x' } 仍被前端归约器认（存量回放脚本），
+   但**新生成的界面一律用 1.0 写法**。 */
+const lit = (s) => s
+/** 数据绑定（1.0 用 @ 前缀） */
+const p = (path) => ({ '@path': path })
+/** children 显式列表（1.0 ChildList 直接是数组） */
+const kids = (...ids) => ids
+/** template 重复（1.0：直接就是 { componentId, path }，没有 template 外层） */
+const tpl = (componentId, path) => ({ componentId, path })
+/** 按钮动作（1.0：agent 侧事件写作 action.event） */
+const act = (name, context) => ({ event: { name, context } })
+
+/**
+ * 内部用量 → 官方 usage 数组（AG-UI 1.0 的线上形状）。
+ *
+ * 【为什么要有这一步】
+ * 项目内部一直用 { prompt, completion } 这套中文口径存用量，那是**业务层**的表达；
+ * 但线上字节必须说官方的话：官方 usage 是**数组**，一个 provider + model 一条，
+ * 字段叫 inputTokens / outputTokens / totalTokens。
+ * 协议边界就是干这件事的地方 —— 业务层保持自己的口径，出了边界一律官方形状。
+ *
+ * 【官方口径细节】
+ *   · totalTokens = inputTokens + outputTokens
+ *   · cachedInputTokens / cacheWriteInputTokens / reasoningTokens 是总数里的
+ *     **组成部分**，不是加法项 —— 重复相加就是双算，所以这里只填不额外累加
+ *   · 缺失的计数表示「provider 没上报」，**不能补 0**（官方：consumer MUST NOT
+ *     read an absent count as zero）
+ *
+ * @param {object} usage 内部用量 { prompt, completion, ... }
+ * @returns {Array<object>|null} 官方 usage 条目数组；没有用量时返回 null
+ */
+export function toAgUiUsageEntries(usage) {
+  if (!usage || typeof usage !== 'object') return null
+  const input = Number(usage.prompt)
+  const output = Number(usage.completion)
+  if (!Number.isFinite(input) && !Number.isFinite(output)) return null
+  const inTok = Number.isFinite(input) ? input : 0
+  const outTok = Number.isFinite(output) ? output : 0
+  const entry = {
+    provider: typeof usage.provider === 'string' ? usage.provider : 'local',
+    model: typeof usage.model === 'string' ? usage.model : 'demo-agent',
+    inputTokens: inTok,
+    outputTokens: outTok,
+    totalTokens: inTok + outTok,
+  }
+  /* 只有真有数据才带上 —— 官方禁止用 0 冒充「provider 报了 0」 */
+  if (Number.isFinite(usage.cachedInputTokens)) entry.cachedInputTokens = usage.cachedInputTokens
+  if (Number.isFinite(usage.cacheWriteInputTokens)) entry.cacheWriteInputTokens = usage.cacheWriteInputTokens
+  if (Number.isFinite(usage.reasoningTokens)) entry.reasoningTokens = usage.reasoningTokens
+  return [entry]
+}
 
 /** 把长文本切成适合逐块下发的小片（模拟 LLM 的 token 流） */
 function chunkText(text, size = 14) {
@@ -61,7 +113,9 @@ export function toAguiFrames(answer, options = {}) {
   const push = (at, event) => frames.push({ at, event })
   let t = 0
 
-  push(t, { type: 'RUN_STARTED', threadId, runId })
+  /* AG-UI 1.0：生产者必须声明自己说的协议版本。
+     它是「生产者自己的版本」，不是回显对端的 —— 双方各声明一次，合起来才是协商。 */
+  push(t, { type: 'RUN_STARTED', threadId, runId, protocolVersion: AGUI_PROTOCOL_VERSION })
 
   const steps = Array.isArray(a.steps) && a.steps.length > 0 ? a.steps : ['理解问题']
   const tool = a.tool
@@ -118,7 +172,14 @@ export function toAguiFrames(answer, options = {}) {
   }
 
   t += 70
-  push(t, { type: 'RUN_FINISHED', threadId, runId })
+  /* AG-UI 1.0：outcome 说明「这一轮为什么结束」。
+     缺省即成功（官方：an absent outcome means success），但显式写出来更清楚 ——
+     对接方一眼就知道这是 1.0 口径的收尾帧，不用猜有没有发新版字段。
+     usage 走官方数组形状；没有用量就整个字段不发（官方：缺省即「没有」，不是 0）。 */
+  const finish = { type: 'RUN_FINISHED', threadId, runId, outcome: { type: 'success' } }
+  const usageEntries = toAgUiUsageEntries(a.usage)
+  if (usageEntries) finish.usage = usageEntries
+  push(t, finish)
   return frames
 }
 
@@ -145,71 +206,64 @@ export function toA2uiMessages(answer, options = {}) {
 /**
  * 路由清单型界面：模块 List 套功能项 List，每项一个 navigate 按钮。
  * 与后端 agui_encoder.route_messages 同构；组件只写一次，路由全由 dataModel 展开。
+ *
+ * 【A2UI 1.0 写法】
+ *   · 组件定义：{ id, component: '类型名', ...props }（props 平铺，不再套 component[类型]）
+ *   · 绑定：{ '@path': '/x' }
+ *   · children：数组 或 { componentId, path }（template 不再有外层包装）
+ *   · 动作：{ event: { name, context } }（context 是对象）
  */
 function routeMessages(ui, surfaceId) {
   const modules = ui.modules || []
   const components = [
-    { id: 'root', component: { Column: { children: kids('headRow', 'summaryMd', 'moduleList'), gap: 10 } } },
-    { id: 'headRow', component: { Row: { children: kids('title', 'countTag'), gap: 8, justify: 'between', align: 'center' } } },
-    { id: 'title', component: { Text: { text: p('/project/title'), usageHint: 'h2' } } },
-    { id: 'countTag', component: { Tag: { text: p('/project/count'), tone: 'info' } } },
-    { id: 'summaryMd', component: { Markdown: { text: p('/project/summary'), maxHeight: 90 } } },
-    { id: 'moduleList', component: { List: { children: { template: { dataBinding: '/project/modules', componentId: 'moduleCard' } }, gap: 10 } } },
-    { id: 'moduleCard', component: { Card: { title: p('name'), child: 'routeList' } } },
-    { id: 'routeList', component: { List: { children: { template: { dataBinding: 'items', componentId: 'routeRow' } }, gap: 6 } } },
-    { id: 'routeRow', component: { Row: { children: kids('routeBtn', 'routeDesc'), gap: 8, align: 'center', justify: 'between' } } },
+    { id: 'root', component: 'Column', children: kids('headRow', 'summaryMd', 'moduleList'), gap: 10 },
+    { id: 'headRow', component: 'Row', children: kids('title', 'countTag'), gap: 8, justify: 'between', align: 'center' },
+    { id: 'title', component: 'Text', text: p('/project/title'), usageHint: 'h2' },
+    { id: 'countTag', component: 'Tag', text: p('/project/count'), tone: 'info' },
+    { id: 'summaryMd', component: 'Markdown', text: p('/project/summary'), maxHeight: 90 },
+    { id: 'moduleList', component: 'List', children: tpl('moduleCard', '/project/modules'), gap: 10 },
+    { id: 'moduleCard', component: 'Card', title: p('name'), child: 'routeList' },
+    { id: 'routeList', component: 'List', children: tpl('routeRow', 'items'), gap: 6 },
+    { id: 'routeRow', component: 'Row', children: kids('routeBtn', 'routeDesc'), gap: 8, align: 'center', justify: 'between' },
     {
       id: 'routeBtn',
-      component: {
-        Button: {
-          label: p('label'),
-          variant: 'text',
-          action: { name: 'navigate', context: [{ key: 'path', value: p('path') }, { key: 'label', value: p('label') }] },
-        },
-      },
+      component: 'Button',
+      label: p('label'),
+      variant: 'text',
+      action: act('navigate', { path: p('path'), label: p('label') }),
     },
-    { id: 'routeDesc', component: { Text: { text: p('desc'), usageHint: 'caption' } } },
+    { id: 'routeDesc', component: 'Text', text: p('desc'), usageHint: 'caption' },
   ]
-  const contents = [
-    {
-      key: 'project',
-      valueMap: [
-        { key: 'title', valueString: ui.title || '' },
-        { key: 'count', valueString: ui.count || '' },
-        { key: 'summary', valueString: ui.body || ui.summary || '' },
-        {
-          key: 'modules',
-          valueList: modules.map((module) => ({
-            valueMap: [
-              { key: 'name', valueString: module.name || '' },
-              {
-                key: 'items',
-                valueList: (module.items || []).map((item) => ({
-                  valueMap: [
-                    { key: 'label', valueString: item.label || '' },
-                    { key: 'path', valueString: item.path || '' },
-                    { key: 'desc', valueString: item.desc || '' },
-                  ],
-                })),
-              },
-            ],
-          })),
-        },
-      ],
+  const value = {
+    project: {
+      title: ui.title || '',
+      count: ui.count || '',
+      summary: ui.body || ui.summary || '',
+      modules: modules.map((module) => ({
+        name: module.name || '',
+        items: (module.items || []).map((item) => ({
+          label: item.label || '',
+          path: item.path || '',
+          desc: item.desc || '',
+        })),
+      })),
     },
-  ]
+  }
   return [
     {
       note: '建 surface：路由清单是文档目录，组件顺序就是阅读顺序',
-      msg: { beginRendering: { surfaceId, root: 'root' } },
+      msg: {
+        version: A2UI_PROTOCOL_VERSION,
+        createSurface: { surfaceId, root: 'root', catalogId: A2UI_CATALOG_ID },
+      },
     },
     {
       note: '骨架：模块 List 里嵌功能项 List，两层 template 共用一份路由真源',
-      msg: { surfaceUpdate: { surfaceId, components } },
+      msg: { version: A2UI_PROTOCOL_VERSION, updateComponents: { surfaceId, components } },
     },
     {
       note: '写数据：模块与路由一次下发，按钮 context 带 path 供前端跳转',
-      msg: { dataModelUpdate: { surfaceId, contents } },
+      msg: { version: A2UI_PROTOCOL_VERSION, updateDataModel: { surfaceId, path: '/', value } },
     },
   ]
 }
@@ -219,42 +273,43 @@ function metricMessages(ui, surfaceId) {
   return [
     {
       note: '建 surface：一次问答对应一个 surface，换问题换 surfaceId，互不干扰',
-      msg: { beginRendering: { surfaceId, root: 'root' } },
+      msg: {
+        version: A2UI_PROTOCOL_VERSION,
+        createSurface: { surfaceId, root: 'root', catalogId: A2UI_CATALOG_ID },
+      },
     },
     {
       note: '第一批骨架：标题 / 标签 / 结论卡 / 图表位。此时数据还没到，空态由组件自己兜底',
       msg: {
-        surfaceUpdate: {
+        version: A2UI_PROTOCOL_VERSION,
+        updateComponents: {
           surfaceId,
           components: [
-            { id: 'root', component: { Column: { children: kids('headRow', 'divider', 'summaryCard', 'viewCard', 'conclRow'), gap: 10 } } },
-            { id: 'headRow', component: { Row: { children: kids('title', 'rangeTag'), gap: 8, justify: 'between', align: 'center' } } },
-            { id: 'title', component: { Text: { text: lit(ui.title), usageHint: 'h2' } } },
-            { id: 'rangeTag', component: { Tag: { text: p('/meta/range'), tone: 'info' } } },
-            { id: 'divider', component: { Divider: {} } },
-            { id: 'summaryCard', component: { Card: { child: 'summaryCol' } } },
-            { id: 'summaryCol', component: { Column: { children: kids('summaryTitle', 'summaryMd'), gap: 4 } } },
-            { id: 'summaryTitle', component: { Text: { text: lit('一句话结论'), usageHint: 'h3' } } },
-            { id: 'summaryMd', component: { Markdown: { text: p('/report/summary') } } },
-            { id: 'viewCard', component: { Card: { child: 'view' } } },
+            { id: 'root', component: 'Column', children: kids('headRow', 'divider', 'summaryCard', 'viewCard', 'conclRow'), gap: 10 },
+            { id: 'headRow', component: 'Row', children: kids('title', 'rangeTag'), gap: 8, justify: 'between', align: 'center' },
+            { id: 'title', component: 'Text', text: lit(ui.title), usageHint: 'h2' },
+            { id: 'rangeTag', component: 'Tag', text: p('/meta/range'), tone: 'info' },
+            { id: 'divider', component: 'Divider' },
+            { id: 'summaryCard', component: 'Card', child: 'summaryCol' },
+            { id: 'summaryCol', component: 'Column', children: kids('summaryTitle', 'summaryMd'), gap: 4 },
+            { id: 'summaryTitle', component: 'Text', text: lit('一句话结论'), usageHint: 'h3' },
+            { id: 'summaryMd', component: 'Markdown', text: p('/report/summary') },
+            { id: 'viewCard', component: 'Card', child: 'view' },
             {
               id: 'view',
-              component: {
-                DataView: {
-                  views: ['chart', 'table'],
-                  chartType: ui.chartType || 'bar',
-                  title: p('/report/viewTitle'),
-                  categories: p('/report/categories'),
-                  series: p('/report/series'),
-                  unit: lit(ui.unit || ''),
-                  height: 236,
-                  filename: lit(ui.filename || '问答数据.csv'),
-                },
-              },
+              component: 'DataView',
+              views: ['chart', 'table'],
+              chartType: ui.chartType || 'bar',
+              title: p('/report/viewTitle'),
+              categories: p('/report/categories'),
+              series: p('/report/series'),
+              unit: lit(ui.unit || ''),
+              height: 236,
+              filename: lit(ui.filename || '问答数据.csv'),
             },
-            { id: 'conclRow', component: { Row: { children: kids('conclTag', 'conclText'), gap: 8, align: 'center' } } },
-            { id: 'conclTag', component: { Tag: { text: lit('关注'), tone: 'warning' } } },
-            { id: 'conclText', component: { Text: { text: p('/report/conclusion') } } },
+            { id: 'conclRow', component: 'Row', children: kids('conclTag', 'conclText'), gap: 8, align: 'center' },
+            { id: 'conclTag', component: 'Tag', text: lit('关注'), tone: 'warning' },
+            { id: 'conclText', component: 'Text', text: p('/report/conclusion') },
           ],
         },
       },
@@ -262,41 +317,33 @@ function metricMessages(ui, surfaceId) {
     {
       note: '灌数据：categories + series 就是图与表的全部输入，视图切换在客户端完成',
       msg: {
-        dataModelUpdate: {
+        version: A2UI_PROTOCOL_VERSION,
+        updateDataModel: {
           surfaceId,
-          contents: [
-            { key: 'meta', valueMap: [{ key: 'range', valueString: ui.range || '' }] },
-            {
-              key: 'report',
-              valueMap: [
-                { key: 'summary', valueString: ui.summary || '' },
-                { key: 'viewTitle', valueString: ui.viewTitle || '' },
-                { key: 'categories', valueList: (ui.categories || []).map((c) => ({ valueString: c })) },
-                {
-                  key: 'series',
-                  valueList: (ui.series || []).map((s) => ({
-                    valueMap: [
-                      { key: 'name', valueString: s.name },
-                      { key: 'data', valueList: (s.data || []).map((n) => ({ valueNumber: n })) },
-                    ],
-                  })),
-                },
-                { key: 'conclusion', valueString: ui.conclusion || '' },
-                { key: 'footnote', valueString: ui.footnote || '' },
-              ],
+          path: '/',
+          value: {
+            meta: { range: ui.range || '' },
+            report: {
+              summary: ui.summary || '',
+              viewTitle: ui.viewTitle || '',
+              categories: (ui.categories || []).slice(),
+              series: (ui.series || []).map((s) => ({ name: s.name, data: (s.data || []).slice() })),
+              conclusion: ui.conclusion || '',
+              footnote: ui.footnote || '',
             },
-          ],
+          },
         },
       },
     },
     {
       note: '增量补脚注：只下发新组件 + 重挂 root.children，已渲染的图表不会被重建',
       msg: {
-        surfaceUpdate: {
+        version: A2UI_PROTOCOL_VERSION,
+        updateComponents: {
           surfaceId,
           components: [
-            { id: 'footnote', component: { Markdown: { text: p('/report/footnote'), maxHeight: 140 } } },
-            { id: 'root', component: { Column: { children: kids('headRow', 'divider', 'summaryCard', 'viewCard', 'conclRow', 'footnote'), gap: 10 } } },
+            { id: 'footnote', component: 'Markdown', text: p('/report/footnote'), maxHeight: 140 },
+            { id: 'root', component: 'Column', children: kids('headRow', 'divider', 'summaryCard', 'viewCard', 'conclRow', 'footnote'), gap: 10 },
           ],
         },
       },
@@ -310,71 +357,67 @@ function formMessages(ui, surfaceId) {
   const labels = ui.labels || {}
   const defaults = ui.formDefaults || {}
   const options = Array.isArray(ui.sizeOptions) ? ui.sizeOptions : []
-  const text = (value) => lit(typeof value === 'string' ? value : '')
+  const text = (value) => (typeof value === 'string' ? value : '')
   return [
     {
       note: '建 surface：表单场景下「能改」比「好看」重要，先把可编辑控件挂出来',
-      msg: { beginRendering: { surfaceId, root: 'root' } },
+      msg: {
+        version: A2UI_PROTOCOL_VERSION,
+        createSurface: { surfaceId, root: 'root', catalogId: A2UI_CATALOG_ID },
+      },
     },
     {
       note: '第一批：标题 + 卡片容器 + 商品行（图片 / 名称 / 说明都是绑定，数据到了才出现）',
       msg: {
-        surfaceUpdate: {
+        version: A2UI_PROTOCOL_VERSION,
+        updateComponents: {
           surfaceId,
           components: [
-            { id: 'root', component: { Column: { children: kids('title', 'sub', 'divider', 'card'), gap: 8 } } },
-            { id: 'title', component: { Text: { text: lit(ui.title), usageHint: 'h2' } } },
-            { id: 'sub', component: { Text: { text: lit(ui.sub), usageHint: 'caption' } } },
-            { id: 'divider', component: { Divider: {} } },
-            { id: 'card', component: { Card: { child: 'form' } } },
-            { id: 'form', component: { Column: { children: kids('itemRow', 'divider2', 'nameField', 'sizeChoice', 'sweetSlider', 'noteField', 'actions'), gap: 12 } } },
-            { id: 'itemRow', component: { Row: { children: kids('itemInfo'), gap: 12, align: 'center' } } },
-            { id: 'itemInfo', component: { Column: { children: kids('itemName', 'itemDesc'), gap: 4 } } },
-            { id: 'itemName', component: { Text: { text: p('/order/item'), usageHint: 'h3' } } },
-            { id: 'itemDesc', component: { Text: { text: p('/order/desc'), usageHint: 'caption' } } },
-            { id: 'divider2', component: { Divider: {} } },
+            { id: 'root', component: 'Column', children: kids('title', 'sub', 'divider', 'card'), gap: 8 },
+            { id: 'title', component: 'Text', text: lit(ui.title), usageHint: 'h2' },
+            { id: 'sub', component: 'Text', text: lit(ui.sub), usageHint: 'caption' },
+            { id: 'divider', component: 'Divider' },
+            { id: 'card', component: 'Card', child: 'form' },
+            { id: 'form', component: 'Column', children: kids('itemRow', 'divider2', 'nameField', 'sizeChoice', 'sweetSlider', 'noteField', 'actions'), gap: 12 },
+            { id: 'itemRow', component: 'Row', children: kids('itemInfo'), gap: 12, align: 'center' },
+            { id: 'itemInfo', component: 'Column', children: kids('itemName', 'itemDesc'), gap: 4 },
+            { id: 'itemName', component: 'Text', text: p('/order/item'), usageHint: 'h3' },
+            { id: 'itemDesc', component: 'Text', text: p('/order/desc'), usageHint: 'caption' },
+            { id: 'divider2', component: 'Divider' },
           ],
         },
       },
     },
     {
-      note: '第二批：控件全部用 { path } 绑定 —— 组件不存值，值在 dataModel 里',
+      note: '第二批：控件全部用 { @path } 绑定 —— 组件不存值，值在 dataModel 里',
       msg: {
-        surfaceUpdate: {
+        version: A2UI_PROTOCOL_VERSION,
+        updateComponents: {
           surfaceId,
           components: [
-            { id: 'nameField', component: { TextField: { label: text(labels.name), value: p('/form/name'), placeholder: text(labels.namePlaceholder) } } },
+            { id: 'nameField', component: 'TextField', label: text(labels.name), value: p('/form/name'), placeholder: text(labels.namePlaceholder) },
             {
               id: 'sizeChoice',
-              component: {
-                MultipleChoice: {
-                  label: text(labels.size),
-                  selections: p('/form/size'),
-                  options: options.map((o) => ({ label: text(o.label), value: text(o.value) })),
-                },
-              },
+              component: 'MultipleChoice',
+              label: text(labels.size),
+              selections: p('/form/size'),
+              options: options.map((o) => ({ label: text(o.label), value: text(o.value) })),
             },
-            { id: 'sweetSlider', component: { Slider: { label: text(labels.sweetness), value: p('/form/sweetness'), minValue: 0, maxValue: 100, steps: 25 } } },
-            { id: 'noteField', component: { TextField: { label: text(labels.note), value: p('/form/note'), variant: 'longText', placeholder: text(ui.note) } } },
-            { id: 'actions', component: { Row: { children: kids('submitBtn', 'priceText'), gap: 12, justify: 'between', align: 'center' } } },
+            { id: 'sweetSlider', component: 'Slider', label: text(labels.sweetness), value: p('/form/sweetness'), minValue: 0, maxValue: 100, steps: 25 },
+            { id: 'noteField', component: 'TextField', label: text(labels.note), value: p('/form/note'), variant: 'longText', placeholder: text(ui.note) },
+            { id: 'actions', component: 'Row', children: kids('submitBtn', 'priceText'), gap: 12, justify: 'between', align: 'center' },
             {
               id: 'submitBtn',
-              component: {
-                Button: {
-                  label: text(labels.submit),
-                  variant: 'primary',
-                  action: {
-                    name: 'submit_order',
-                    context: [
-                      { key: 'size', value: p('/form/size') },
-                      { key: 'sweetness', value: p('/form/sweetness') },
-                      { key: 'note', value: p('/form/note') },
-                    ],
-                  },
-                },
-              },
+              component: 'Button',
+              label: text(labels.submit),
+              variant: 'primary',
+              action: act('submit_order', {
+                size: p('/form/size'),
+                sweetness: p('/form/sweetness'),
+                note: p('/form/note'),
+              }),
             },
-            { id: 'priceText', component: { Text: { text: p('/order/priceText'), usageHint: 'caption' } } },
+            { id: 'priceText', component: 'Text', text: p('/order/priceText'), usageHint: 'caption' },
           ],
         },
       },
@@ -382,27 +425,23 @@ function formMessages(ui, surfaceId) {
     {
       note: '写数据模型：默认值来自用户的偏好，不是写死在组件里的',
       msg: {
-        dataModelUpdate: {
+        version: A2UI_PROTOCOL_VERSION,
+        updateDataModel: {
           surfaceId,
-          contents: [
-            {
-              key: 'order',
-              valueMap: [
-                { key: 'item', valueString: typeof ui.itemText === 'string' ? ui.itemText : '' },
-                { key: 'desc', valueString: typeof ui.desc === 'string' ? ui.desc : '' },
-                { key: 'priceText', valueString: typeof ui.priceText === 'string' ? ui.priceText : '' },
-              ],
+          path: '/',
+          value: {
+            order: {
+              item: typeof ui.itemText === 'string' ? ui.itemText : '',
+              desc: typeof ui.desc === 'string' ? ui.desc : '',
+              priceText: typeof ui.priceText === 'string' ? ui.priceText : '',
             },
-            {
-              key: 'form',
-              valueMap: [
-                { key: 'name', valueString: typeof defaults.name === 'string' ? defaults.name : '' },
-                { key: 'size', valueString: typeof defaults.size === 'string' ? defaults.size : '' },
-                { key: 'sweetness', valueNumber: Number.isFinite(defaults.sweetness) ? defaults.sweetness : 0 },
-                { key: 'note', valueString: typeof defaults.note === 'string' ? defaults.note : '' },
-              ],
+            form: {
+              name: typeof defaults.name === 'string' ? defaults.name : '',
+              size: typeof defaults.size === 'string' ? defaults.size : '',
+              sweetness: Number.isFinite(defaults.sweetness) ? defaults.sweetness : 0,
+              note: typeof defaults.note === 'string' ? defaults.note : '',
             },
-          ],
+          },
         },
       },
     },
@@ -423,38 +462,37 @@ function docMessages(ui, surfaceId) {
   return [
     {
       note: '建 surface：图文型界面的顺序就是阅读顺序，别让组件顺序和叙事打架',
-      msg: { beginRendering: { surfaceId, root: 'root' } },
+      msg: {
+        version: A2UI_PROTOCOL_VERSION,
+        createSurface: { surfaceId, root: 'root', catalogId: A2UI_CATALOG_ID },
+      },
     },
     {
       note: '第一批骨架：图片 / 标题 / 正文 / 标签 / 动作，文案全部走绑定',
       msg: {
-        surfaceUpdate: {
+        version: A2UI_PROTOCOL_VERSION,
+        updateComponents: {
           surfaceId,
           components: [
-            { id: 'root', component: { Column: { children: kids(...headIds), gap: 10 } } },
+            { id: 'root', component: 'Column', children: kids(...headIds), gap: 10 },
             ...(hasCover
-              ? [{ id: 'cover', component: { Image: { url: p('/poster/cover'), altText: p('/poster/alt'), fit: 'cover', usageHint: 'cover' } } }]
+              ? [{ id: 'cover', component: 'Image', url: p('/poster/cover'), altText: p('/poster/alt'), fit: 'cover', usageHint: 'cover' }]
               : []),
-            { id: 'title', component: { Text: { text: p('/poster/title'), usageHint: 'h2' } } },
-            { id: 'metaRow', component: { Row: { children: kids('kindTag', 'readText'), gap: 6, align: 'center' } } },
-            { id: 'kindTag', component: { Tag: { text: lit(ui.tagLabel || 'Agent 生成'), tone: 'info' } } },
-            { id: 'readText', component: { Text: { text: p('/poster/sub'), usageHint: 'caption' } } },
-            { id: 'body', component: { Markdown: { text: p('/poster/body'), maxHeight: 360 } } },
-            { id: 'tagList', component: { Row: { children: { template: { dataBinding: '/poster/tags', componentId: 'tagItem' } }, gap: 6, align: 'center' } } },
-            { id: 'tagItem', component: { Tag: { text: p('text'), tone: p('tone') } } },
-            { id: 'actions', component: { Row: { children: { explicitList: actionIds }, gap: 8, justify: 'end' } } },
-            ...actions.map((act, i) => ({
+            { id: 'title', component: 'Text', text: p('/poster/title'), usageHint: 'h2' },
+            { id: 'metaRow', component: 'Row', children: kids('kindTag', 'readText'), gap: 6, align: 'center' },
+            { id: 'kindTag', component: 'Tag', text: lit(ui.tagLabel || 'Agent 生成'), tone: 'info' },
+            { id: 'readText', component: 'Text', text: p('/poster/sub'), usageHint: 'caption' },
+            { id: 'body', component: 'Markdown', text: p('/poster/body'), maxHeight: 360 },
+            { id: 'tagList', component: 'Row', children: tpl('tagItem', '/poster/tags'), gap: 6, align: 'center' },
+            { id: 'tagItem', component: 'Tag', text: p('text'), tone: p('tone') },
+            { id: 'actions', component: 'Row', children: actionIds, gap: 8, justify: 'end' },
+            /* ⚠️ 形参别叫 act —— 它会遮蔽同名的动作 helper */
+            ...actions.map((action, i) => ({
               id: `act${i}`,
-              component: {
-                Button: {
-                  label: lit(act.label),
-                  ...(act.variant ? { variant: act.variant } : {}),
-                  action: {
-                    name: act.name,
-                    context: [{ key: 'text', value: p('/poster/body') }],
-                  },
-                },
-              },
+              component: 'Button',
+              label: lit(action.label),
+              ...(action.variant ? { variant: action.variant } : {}),
+              action: act(action.name, { text: p('/poster/body') }),
             })),
           ],
         },
@@ -463,30 +501,19 @@ function docMessages(ui, surfaceId) {
     {
       note: '写数据：正文是 Markdown，标签是对象数组 —— 数量由数据决定，组件只写一次',
       msg: {
-        dataModelUpdate: {
+        version: A2UI_PROTOCOL_VERSION,
+        updateDataModel: {
           surfaceId,
-          contents: [
-            {
-              key: 'poster',
-              valueMap: [
-                ...(hasCover
-                  ? [{ key: 'cover', valueString: ui.cover }, { key: 'alt', valueString: ui.title || '' }]
-                  : []),
-                { key: 'title', valueString: ui.title || '' },
-                { key: 'sub', valueString: ui.sub || '' },
-                { key: 'body', valueString: ui.body || '' },
-                {
-                  key: 'tags',
-                  valueList: tags.map((tg) => ({
-                    valueMap: [
-                      { key: 'text', valueString: tg.text || '' },
-                      { key: 'tone', valueString: tg.tone || 'default' },
-                    ],
-                  })),
-                },
-              ],
+          path: '/',
+          value: {
+            poster: {
+              ...(hasCover ? { cover: ui.cover, alt: ui.title || '' } : {}),
+              title: ui.title || '',
+              sub: ui.sub || '',
+              body: ui.body || '',
+              tags: tags.map((tg) => ({ text: tg.text || '', tone: tg.tone || 'default' })),
             },
-          ],
+          },
         },
       },
     },

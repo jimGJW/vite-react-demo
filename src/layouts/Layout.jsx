@@ -12,7 +12,7 @@
  * 统一用本地彩色 ColorIcon（icons.js 由 scripts/color-icons-gen.mjs 离线生成，
  * 不依赖外网 iconfont）；React 19 需 v5-patch-for-react-19 补丁，已在 main.jsx 引入。
  */
-import { useCallback, useEffect, useMemo, useRef, useState, Fragment } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, Fragment, lazy, Suspense } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Menu, Button, Avatar, Dropdown, Typography, Tooltip, Badge, Input, Select } from 'antd'
 import {
@@ -24,6 +24,7 @@ import {
   ThunderboltOutlined,
   DownOutlined,
   VideoCameraOutlined,
+  BookOutlined,
   GlobalOutlined,
   HistoryOutlined,
   CheckOutlined,
@@ -32,11 +33,13 @@ import {
 } from '@ant-design/icons'
 import ColorIcon from '../components/ColorIcon/index.jsx'
 import { useAuth } from '../contexts/useAuth.js'
-import Assistants from '../components/Assistants/index.jsx'
+import Assistants, { useAssistants } from '../components/Assistants/index.jsx'
 import MenuLocator from '@components/MenuLocator'
 import { useI18n, LANGUAGES, pickText } from '../i18n/index.js'
 import { PeriodTag } from '../components/Changelog/PeriodTag.jsx'
-import { ChangelogDrawer } from '../components/Changelog/ChangelogDrawer.jsx'
+// 抽屉本体要 import 完整 releases.js（118KB changes 详情），改为按需加载：
+// 首屏不引入，用户首次打开时间轴时才拉取，避免完整数据进首屏 preload。
+const ChangelogDrawer = lazy(() => import('../components/Changelog/ChangelogDrawer.jsx'))
 import { useChangelog } from '../contexts/ChangelogContext.jsx'
 import { useSubApps } from '../contexts/SubAppContext.jsx'
 import { PageTransition } from '../motion/index.jsx'
@@ -47,7 +50,8 @@ import {
   pushNavRecent, NAV_RECENT_LIMIT,
 } from './navLocate.js'
 import { MICRO_APPS } from '../micros/config.js'
-import { ROUTE_RELEASES, getRelease, RELEASES, TOTAL_CHANGES } from '../components/Changelog/releases.js'
+// 首屏只用批次摘要（19KB），完整 changes 详情（118KB）由抽屉 ChangelogDrawer 按需加载
+import { ROUTE_RELEASES, getRelease, RELEASES, TOTAL_CHANGES } from '../components/Changelog/releases-summary.js'
 import { LEGACY_MANIFEST } from '../lib/legacy/manifest.js'
 import { titleOf } from '../lib/legacy/projectCode.js'
 import { LEGACY_HUB_ITEMS } from '../lib/legacy/hub.js'
@@ -62,17 +66,20 @@ const FOOTER_YEAR = new Date().getFullYear()
 
 /* —— 分组 key 与语言无关（localStorage 迁移逻辑复用），单独抽出 ——
    ⚠ 这里只放「顶层分组」：group-agentlab 下的 split / docs 是二级子菜单，
-     它们若混进来会被手风琴当成同级分组，点三级条目时把父级收掉（二级/三级冲突）。 */
+     它们若混进来会被手风琴当成同级分组，点三级条目时把父级收掉（二级/三级冲突）。
+   ⚠ 顺序即侧边栏顺序：group-aidocs（AI 文档）置顶 —— 12/15 用户要求
+     「ai-guide 单独一个 menu 出来，放到最前面」；协议文档、生产解析都从这里进。 */
 const NAV_GROUP_KEYS = [
-  'group-ai', 'group-agentlab', 'group-agentscope', 'group-learn', 'group-zhen', 'group-toolbox',
+  'group-aidocs', 'group-agentlab', 'group-agentscope', 'group-ai', 'group-learn', 'group-zhen', 'group-toolbox',
   'group-compare', 'group-case', 'group-creative', 'group-databoards', 'group-dataviz', 'group-micro', 'group-legacy',
 ]
 
-/* 二级子分组 → 所属顶层分组：切换顶层分组时一并清掉，避免下次回来时子菜单「自己开着」 */
-const NESTED_GROUP_PARENT = {
-  'group-agentlab-split': 'group-agentlab',
-  'group-agentlab-docs': 'group-agentlab',
-}
+/* 12/16 顺序：group-ai（智能交互）整组挪到 group-agentscope 之后，chatbot 归 agentlab。
+   12/15 定稿：全站所有菜单一律平铺一级，已无任何二级子菜单（分离模式 / 生产实战 / 协议文档
+   这类分类都收进 /ai-guide 页面的 tab，不再在侧边栏铺 ?doc= 链接）。
+   此表保留为空对象作为通用防残留机制：accordionKeys 依赖它过滤已撤销的二级 key，
+   将来若真要加二级子菜单，在这里登记父级即可。 */
+const NESTED_GROUP_PARENT = {}
 
 /* —— 存量项目侧栏：五个模块作为菜单项，不再逐个列项目 / 不再铺页内 tabbar ——
    ⚠ 12/01 用户要求「不要那么多 menu」：原来家族 + 47 个项目名铺成二级菜单；
@@ -92,86 +99,82 @@ function buildNavItems(t) {
   return [
     { key: '/', icon: <ColorIcon name="Home" />, label: t('nav.home') },
     {
-      /* AI 助手：对话 / 分享 / 语音 / 执行控制台，全部走 Agent 能力 */
-      key: 'group-ai', icon: <ColorIcon name="Robot" />, label: t('nav.groupAi'),
+      /* AI 文档（12/16 定稿）：整站最前的一级入口，menu 与文档中心一级分类 tabbar 一一对应。
+         ① 6 个分类 menu 各带 ?doc=<该组代表文档 key>，点进去按文档 key 反查分组，切到对应
+            一级分类 tab；不再单列「AI 开发文档中心」总入口（用户 12/16 要求去掉）；
+         ② menu 只到「分类」粒度（通用/协议/生产项目/乐享/项目工程/测试报告），
+            逐份文档仍由页面内「一级分类 tab → 二级文档 tab」索引，不在侧栏铺；
+         ③ 两份生产取证页（apm-agent 双分支 / mobile-old AG-UI 全链路）按用户要求仍留本组；
+            六范式案例页归「Agent 框架」分组。 */
+      key: 'group-aidocs',
+      icon: <ColorIcon name="Read" />,
+      label: 'AI 文档',
       children: [
-        { key: '/chatbot', icon: <ColorIcon name="Message" />, label: t('nav.chatbot') },
-        { key: '/share', icon: <ColorIcon name="ShareAlt" />, label: t('nav.share') },
-        { key: '/voice', icon: <ColorIcon name="Audio" />, label: t('nav.voice') },
-        { key: '/agent', icon: <ColorIcon name="Aim" />, label: t('nav.agent') },
+        { key: '/ai-guide?doc=guide', icon: <ColorIcon name="Book" />, label: '通用 AI 文档' },
+        { key: '/ai-guide?doc=agentui', icon: <ColorIcon name="Api" />, label: 'AG-UI / A2UI 文档' },
+        { key: '/ai-guide?doc=prod-analysis-dashboard', icon: <ColorIcon name="DeploymentUnit" />, label: '生产项目更新' },
+        { key: '/ai-guide?doc=lx-nav', icon: <ColorIcon name="FolderOpen" />, label: '乐享知识库' },
+        { key: '/ai-guide?doc=features', icon: <ColorIcon name="Code" />, label: '项目工程文档' },
+        { key: '/ai-guide?doc=report-page-list', icon: <ColorIcon name="BarChart" />, label: '测试报告' },
+        /* 生产取证页：用户要求保留在 AI 文档组 */
+        { key: '/apm-agent-branches', icon: <ColorIcon name="Branches" />, label: 'APM Agent 双分支解析' },
+        { key: '/agui-mobile-old', icon: <ColorIcon name="Api" />, label: 'AGUI 生产链路全解' },
       ],
     },
     {
-      /* AI Agent 实验场：三个演示页 + 一份可展开的「协议文档」子菜单（排在「智学馆」下面）。
-         ① 演示页与文档不再平铺 —— 九条文档链接收进子菜单，一级只留三个入口；
-         ② 通用 AI 指南仍留在「智学馆」的 /ai-guide，这里只放 AG-UI / A2UI 专属九份，
-            两组职责分开，不再两边重复同一个入口。
-         文档项的 key 带 ?doc=xxx —— 点进去直接落到 /ai-guide 的对应那一份。 */
+      /* AI Agent 实验场：只留可操作的演示页，全部平铺一级，不再有二级子菜单。
+         12/16 定稿：六范式案例页归「Agent 框架」分组、生产取证页归「AI 文档」分组；
+         对话助手 chatbot 按用户要求归本组，与案例对话同层，方便就地提问验证。
+         这里保留协议演示、案例对话、对话助手、工作台与实验室共八个入口。 */
       key: 'group-agentlab', icon: <ColorIcon name="NodeIndex" />, label: t('nav.groupAgentLab'),
       children: [
+        { key: '/chatbot', icon: <ColorIcon name="Message" />, label: t('nav.chatbot') },
         { key: '/ag-ui', icon: <ColorIcon name="Api" />, label: t('nav.agui') },
         { key: '/ag-ui-cases', icon: <ColorIcon name="Message" />, label: 'AG-UI 案例对话' },
-        /* 企业场景工作台：知识库 / 问数 / 工作流 / 运行记录，label 中文直给不新增 i18n 键。
-           与 AG-UI 案例同层：点「据此提问」回到上面的案例页，共享 ask 问句闭环。 */
-        { key: '/ai-workspace', icon: <ColorIcon name="Appstore" />, label: 'AI 工作台' },
         { key: '/a2ui', icon: <ColorIcon name="Interaction" />, label: t('nav.a2ui') },
         { key: '/a2ui-cases', icon: <ColorIcon name="Message" />, label: 'A2UI 案例对话' },
+        { key: '/ai-workspace', icon: <ColorIcon name="Appstore" />, label: 'AI 工作台' },
         { key: '/agent-lab', icon: <ColorIcon name="Aim" />, label: t('nav.agentLab') },
         { key: '/kb-qa', icon: <ColorIcon name="FileSearch" />, label: t('nav.kbQa') },
-        {
-          /* 分离模式：一份集中比较页 + 六个范式独立页，每页一台真功能工作台 */
-          key: 'group-agentlab-split',
-          icon: <ColorIcon name="Apartment" />,
-          label: t('nav.patternGroup'),
-          children: [
-            { key: '/backend-patterns', icon: <ColorIcon name="Appstore" />, label: t('nav.backendPatterns') },
-            { key: '/pattern-typed-contract', icon: <ColorIcon name="Code" />, label: t('nav.patternTypedContract') },
-            { key: '/pattern-bff', icon: <ColorIcon name="Cluster" />, label: t('nav.patternBff') },
-            { key: '/pattern-rsc', icon: <ColorIcon name="Thunderbolt" />, label: t('nav.patternRsc') },
-            { key: '/pattern-event-sourcing', icon: <ColorIcon name="History" />, label: t('nav.patternEventSourcing') },
-            { key: '/pattern-crdt', icon: <ColorIcon name="Branches" />, label: t('nav.patternCrdt') },
-            { key: '/pattern-sdui', icon: <ColorIcon name="SafetyCertificate" />, label: t('nav.patternSdui') },
-          ],
-        },
-        {
-          key: 'group-agentlab-docs',
-          icon: <ColorIcon name="Read" />,
-          label: t('nav.agentLabDocs'),
-          children: [
-            { key: '/ai-guide?doc=agentuithreelists', label: '三张清单速查' },
-            { key: '/ai-guide?doc=agentui', label: t('nav.docAgentUi') },
-            { key: '/ai-guide?doc=agentuicases', label: t('nav.docAgentUiCases') },
-            { key: '/ai-guide?doc=agentuilayers', label: t('nav.docAgentUiLayers') },
-            { key: '/ai-guide?doc=agentuilearning', label: t('nav.docAgentUiLearning') },
-            { key: '/ai-guide?doc=agentuipipeline', label: t('nav.docAgentUiPipeline') },
-            { key: '/ai-guide?doc=agentuisessioncase', label: t('nav.docAgentUiSessionCase') },
-            { key: '/ai-guide?doc=agentuicompare', label: t('nav.docAgentUiCompare') },
-            { key: '/ai-guide?doc=agentuifilemap', label: '文件地图' },
-            { key: '/ai-guide?doc=aiworkspace', label: 'AI 工作台学习手册' },
-            { key: '/ai-guide?doc=crawlerguard', label: '内容防抓取手册' },
-            { key: '/ai-guide?doc=proj-root-readme', label: '项目文档总览' },
-          ],
-        },
       ],
     },
     {
       /* Agent 框架 / 平台接入演示：前后端物理分离，后端为 Python 服务，前端只走 /api/* 接口。
-         Microsoft IQ 是企业上下文层（非推理框架），与三框架并列便于横向对照 */
+         Microsoft IQ 是企业上下文层（非推理框架），与三框架并列便于横向对照。
+         12/16 补入前后端 AI 范式案例：BFF / RSC / CRDT 等六范式页 + 集中比较页，
+         它们是「框架怎么接入业务」的可操作案例，与三框架接入同属技术框架范畴。 */
       key: 'group-agentscope', icon: <ColorIcon name="Robot" />, label: 'Agent 框架',
       children: [
         { key: '/agent-scope', icon: <ColorIcon name="Code" />, label: 'AgentScope 接入' },
         { key: '/haeness-agent', icon: <ColorIcon name="Code" />, label: 'HaenessAgent 接入' },
         { key: '/react-agent', icon: <ColorIcon name="Code" />, label: 'ReActAgent 接入' },
         { key: '/msiq', icon: <ColorIcon name="Code" />, label: 'Microsoft IQ 接入' },
+        { key: '/backend-patterns', icon: <ColorIcon name="Appstore" />, label: t('nav.backendPatterns') },
+        { key: '/pattern-typed-contract', icon: <ColorIcon name="Code" />, label: t('nav.patternTypedContract') },
+        { key: '/pattern-bff', icon: <ColorIcon name="Cluster" />, label: t('nav.patternBff') },
+        { key: '/pattern-rsc', icon: <ColorIcon name="Thunderbolt" />, label: t('nav.patternRsc') },
+        { key: '/pattern-event-sourcing', icon: <ColorIcon name="History" />, label: t('nav.patternEventSourcing') },
+        { key: '/pattern-crdt', icon: <ColorIcon name="Branches" />, label: t('nav.patternCrdt') },
+        { key: '/pattern-sdui', icon: <ColorIcon name="SafetyCertificate" />, label: t('nav.patternSdui') },
       ],
     },
     {
-      /* 智学馆（原「学习类目」）：置于菜单顶层，把散落在 AI 与工具箱里的「学习向」入口
-         归并到一处——文档归类（AI 指南）、知识点总结（Agent 实验室）、知识点教学（React Hooks）、
-         函数图谱、以及两类快捷入口（命令面板 / 快捷助手），免得用户到处找。 */
+      /* 智能交互（原「AI 助手」）：12/16 用户改名 + 整组挪到 Agent 框架之后。
+         对话助手 chatbot 已归「AI Agent 实验场」，这里剩分享 / 语音 / 执行控制台三项。 */
+      key: 'group-ai', icon: <ColorIcon name="Robot" />, label: '智能交互',
+      children: [
+        { key: '/share', icon: <ColorIcon name="ShareAlt" />, label: t('nav.share') },
+        { key: '/voice', icon: <ColorIcon name="Audio" />, label: t('nav.voice') },
+        { key: '/agent', icon: <ColorIcon name="Aim" />, label: t('nav.agent') },
+      ],
+    },
+    {
+      /* 智学馆（原「学习类目」）：12/15 归位后只留**纯学习向**入口 ——
+         React Hooks 教学与函数图谱，外加两类快捷入口（命令面板 / 快捷助手）。
+         AI 文档中心（/ai-guide）与生产实战解析已在 12/15 上移到顶层的「AI 文档」分组，
+         这里不再重复同一入口 —— 一个页面只该有一个菜单位置。 */
       key: 'group-learn', icon: <ColorIcon name="Book" />, label: t('nav.groupLearn'),
       children: [
-        { key: '/ai-guide', icon: <ColorIcon name="Read" />, label: t('nav.aiGuide') },
         { key: '/react-hooks', icon: <ColorIcon name="Bulb" />, label: t('nav.reactHooks') },
         { key: '/functions', icon: <ColorIcon name="Function" />, label: t('nav.functions') },
         { key: '/command-palette', icon: <ColorIcon name="Code" />, label: t('nav.commandPalette') },
@@ -284,6 +287,9 @@ function buildNavItems(t) {
       key: 'group-creative', icon: <ColorIcon name="Highlight" />, label: t('nav.groupCreative'),
       children: [
         { key: '/creative', icon: <ColorIcon name="Star" />, label: t('nav.creative') },
+        /* 全球市场实时分析：创意分组下的二级菜单项（不再铺三级）。
+           五大市场在同一页用 tabbar 切换；label 中文直给不新增 i18n 键（11/17 约定）。 */
+        { key: '/market', icon: <ColorIcon name="BarChart" />, label: '全球市场实时分析' },
         { key: '/data-viz', icon: <ColorIcon name="HeatMap" />, label: t('nav.dataViz') },
         { key: '/orbit', icon: <ColorIcon name="Compass" />, label: t('nav.orbit') },
         { key: '/stars', icon: <ColorIcon name="RadarChart" />, label: t('nav.stars') },
@@ -490,7 +496,7 @@ function writeLayout(v) {
 export default function Layout() {
   const { pathname, search } = useLocation()
   const { user, logout } = useAuth()
-  const { selected, setSelected, openChangelog } = useChangelog()
+  const { selected, setSelected, openChangelog, everOpened: changelogEverOpened } = useChangelog()
   const { subApps, requestSubApp } = useSubApps()
   const { t, lang, setLang } = useI18n()
   const navigate = useNavigate()
@@ -540,6 +546,8 @@ export default function Layout() {
 
   // 首帧从 localStorage 读取布局持久化（侧边栏态 / 顶栏显隐 / 展开分组）
   const initial = useMemo(() => readLayout(), [])
+  /* 助手整体显隐：与「定位」同级放顶栏，控制悬浮气泡 + ⚡快捷键入口 */
+  const assistantCtx = useAssistants()
   const [sidebarMode, setSidebarMode] = useState(initial.sidebarMode)
   const [headerVisible, setHeaderVisible] = useState(initial.headerVisible)
   const [openKeys, setOpenKeys] = useState(initial.openKeys)
@@ -760,13 +768,13 @@ export default function Layout() {
      所以必须单独从 subApps[key].currentPath 反推，否则点子应用菜单「完全没有高亮反馈」。
      currentPath 有两个来源：宿主主动导航时先行写入；子应用内部跳转时由 props.onRouteChange 回传。 */
   const selectedKeys = useMemo(() => {
-    /* 递归收集：协议文档收进了「指南文档」子菜单，只取一层会让 ?doc= 直达项永远不高亮 */
+    /* 递归收集子菜单 key（当前全站一级，保留递归以兼容历史 ?doc= 深链与未来二级） */
     const collectKeys = (items) => items.flatMap(
       (i) => [i.key, ...(i.children ? collectKeys(i.children) : [])],
     )
     const all = collectKeys(navItems)
-    /* 带查询串的菜单项（如 /ai-guide?doc=agentui）要按「路径 + 查询」整体比对，
-       否则点进某份文档后侧边栏一个都不亮。 */
+    /* 带查询串的深链（如历史 /ai-guide?doc=agentui）按「路径 + 查询」整体比对，
+       保证从旧链接进文档时侧边栏仍高亮到「AI 文档」。 */
     const fullPath = `${pathname}${search}`
     const exact = all.filter(k => k === pathname || k === fullPath)
     let keys = exact
@@ -992,6 +1000,18 @@ export default function Layout() {
             onOpenChange={setLocatorOpen}
             onLocate={handleLocate}
           />
+          {/* 助手显隐：与定位按钮同级，一键显示/隐藏全局 AI Agent 悬浮入口 */}
+          {assistantCtx && (
+            <Tooltip title={assistantCtx.visible ? '隐藏 AI 助手悬浮入口' : '显示 AI 助手悬浮入口'}>
+              <Button
+                type="text"
+                className={`header-assistant-toggle ${assistantCtx.visible ? 'is-on' : ''}`}
+                icon={assistantCtx.visible ? <EyeOutlined /> : <EyeInvisibleOutlined />}
+                onClick={assistantCtx.toggleVisible}
+                aria-label="切换 AI 助手悬浮入口显隐"
+              />
+            </Tooltip>
+          )}
           {/* 统一入口：语言 / 功能版本时间轴 / 隐藏页眉 / 退出登录 全部收进一个下拉，
               与「退出登录」同级，header 不再散布零散按钮 */}
           <Dropdown
@@ -1080,6 +1100,18 @@ export default function Layout() {
             </Link>
           )}
 
+          {/* 小说阅读入口：与本地视频轮播同一位置、同款低调样式，放在其正下方 */}
+          {sidebarMode === 'expanded' && (
+            <Link
+              to="/reader"
+              className={`sidebar-hidden-entry${pathname === '/reader' ? ' is-current' : ''}`}
+              title="免费小说阅读"
+            >
+              <BookOutlined />
+              <span>小说阅读</span>
+            </Link>
+          )}
+
           {sidebarMode === 'expanded' && (
             <div className="sidebar-foot">
               <Badge status="processing" />
@@ -1135,8 +1167,12 @@ export default function Layout() {
       {/* 助手中心：AI Agent + 语音助手 + 可拖动快捷助手键 */}
       <Assistants />
 
-      {/* 功能版本时间轴抽屉（header 下拉联动） */}
-      <ChangelogDrawer />
+      {/* 功能版本时间轴抽屉（header 下拉联动）：首次打开才加载完整 changelog 数据 */}
+      {changelogEverOpened && (
+        <Suspense fallback={null}>
+          <ChangelogDrawer />
+        </Suspense>
+      )}
     </div>
   )
 }

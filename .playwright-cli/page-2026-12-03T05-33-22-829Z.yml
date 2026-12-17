@@ -109,7 +109,7 @@
           - link "P-D86F · 移动端开发工具" [ref=f2e73] [cursor=pointer]:
             - /url: /legacy/hbulider
           - link "P-D73A · 设备巡检系统" [ref=f2e74] [cursor=pointer]:
-            - /url: /legacy/hc-apm-getc-system
+            - /url: /legacy/sample-getc-system
           - link "P-4BDF · 移动组件示例" [ref=f2e75] [cursor=pointer]:
             - /url: /legacy/mobvue-git
           - link "saic-backend（volks-saic-backend）" [ref=f2e76] [cursor=pointer]:

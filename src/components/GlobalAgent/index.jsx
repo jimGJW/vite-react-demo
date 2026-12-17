@@ -10,6 +10,7 @@
  * 依赖/插件：react（Hooks）、react-router-dom（useNavigate）、@i18n、UniversalPageAgent。
  */
 import { useState, useEffect, useRef, useCallback } from 'react'
+import ColorIcon from '@components/ColorIcon/index.jsx'
 import UniversalPageAgent from '@/pages/Agent/UniversalPageAgent'
 import { useNavigate as useReactRouterNavigate } from 'react-router-dom'
 import { useI18n } from '@i18n/index.js'
@@ -90,6 +91,14 @@ function GlobalAgent({
     const [dragging, setDragging] = useState(false)
     const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 })
     const panelRef = useRef(null)
+    const posRef = useRef(pos)
+    /** 拖动结束后紧随的 click 是浏览器合成事件，必须吞掉，否则误开面板 */
+    const didDragRef = useRef(false)
+    /** 更新位置的同时同步 ref，保证拖动松手时能拿到最新坐标做吸边 */
+    const updatePos = useCallback((next) => {
+        posRef.current = next
+        setPos(next)
+    }, [])
     const { t } = useI18n()
 
     /**
@@ -105,8 +114,8 @@ function GlobalAgent({
 
     // 未持久化过位置时的默认位置：靠右下偏上
     const defaultPos = () => ({
-        x: window.innerWidth - 300,
-        y: Math.max(60, Math.floor(window.innerHeight * 0.15)),
+        x: Math.max(12, window.innerWidth - 424),
+        y: Math.max(60, Math.floor(window.innerHeight * 0.12)),
     })
 
     const currentPos = pos || defaultPos()
@@ -167,6 +176,22 @@ function GlobalAgent({
         return () => window.removeEventListener('keydown', onKey)
     }, [open, toggle, close])
 
+    /**
+     * 拖拽结束吸附：气泡横向吸附到最近的左右边缘（留 16px），纵向夹在视口内。
+     * 让悬浮球始终贴边、不挡正文；面板展开位置随之靠边。
+     */
+    const snapToEdge = useCallback((p) => {
+        if (!p) return p
+        const size = 56
+        const gap = 16
+        const maxX = Math.max(gap, window.innerWidth - size - gap)
+        const maxY = Math.max(gap, window.innerHeight - size - gap)
+        // 左半屏吸左、右半屏吸右
+        const x = p.x < window.innerWidth / 2 ? gap : maxX
+        const y = Math.min(maxY, Math.max(gap, p.y))
+        return { x, y }
+    }, [])
+
     useEffect(() => {
         if (!dragging) return
         /**
@@ -175,14 +200,17 @@ function GlobalAgent({
          * @returns {void}
          */
         const onMove = (e) => {
+            didDragRef.current = true
             const x = Math.min(window.innerWidth - 60, Math.max(0, e.clientX - dragOffset.x))
             const y = Math.min(window.innerHeight - 60, Math.max(0, e.clientY - dragOffset.y))
-            setPos({ x, y })
+            updatePos({ x, y })
         }
-        // 拖动结束：停止拖拽并持久化最终位置
+        // 拖动结束：吸附到最近边缘并持久化
         const onUp = () => {
+            const snapped = snapToEdge(posRef.current)
+            updatePos(snapped)
+            savePosition(snapped)
             setDragging(false)
-            if (pos) savePosition(pos)
         }
         window.addEventListener('mousemove', onMove)
         window.addEventListener('mouseup', onUp)
@@ -190,11 +218,12 @@ function GlobalAgent({
             window.removeEventListener('mousemove', onMove)
             window.removeEventListener('mouseup', onUp)
         }
-    }, [dragging, dragOffset, pos])
+    }, [dragging, dragOffset, updatePos, snapToEdge])
 
     // 鼠标按下气泡：面板未打开时开始拖拽，记录按下点与气泡左上角的偏移
     const onBubbleMouseDown = (e) => {
         if (!open) {
+            didDragRef.current = false
             const rect = e.currentTarget.getBoundingClientRect()
             setDragOffset({ x: e.clientX - rect.left, y: e.clientY - rect.top })
             setDragging(true)
@@ -204,6 +233,7 @@ function GlobalAgent({
     // 触摸开始：与鼠标按下同义，用触点坐标记录拖拽偏移
     const onBubbleTouchStart = (e) => {
         if (!open) {
+            didDragRef.current = false
             const t = e.touches[0]
             const rect = e.currentTarget.getBoundingClientRect()
             setDragOffset({ x: t.clientX - rect.left, y: t.clientY - rect.top })
@@ -214,16 +244,19 @@ function GlobalAgent({
     // 触摸移动：按触点坐标更新气泡位置
     const onBubbleTouchMove = (e) => {
         if (!dragging) return
+        didDragRef.current = true
         const t = e.touches[0]
         const x = Math.min(window.innerWidth - 60, Math.max(0, t.clientX - dragOffset.x))
         const y = Math.min(window.innerHeight - 60, Math.max(0, t.clientY - dragOffset.y))
-        setPos({ x, y })
+        updatePos({ x, y })
     }
 
-    // 触摸结束：停止拖拽并持久化最终位置
+    // 触摸结束：吸附到最近边缘并持久化
     const onBubbleTouchEnd = () => {
+        const snapped = snapToEdge(posRef.current)
+        updatePos(snapped)
+        savePosition(snapped)
         setDragging(false)
-        if (pos) savePosition(pos)
     }
 
     // 点击遮罩：点在面板外部时关闭面板
@@ -240,12 +273,15 @@ function GlobalAgent({
                     <div
                         ref={panelRef}
                         className={`ga-panel ${collapsed ? 'collapsed' : ''}`}
-                        style={{ left: currentPos.x, top: currentPos.y }}
+                        style={{
+                            left: Math.min(currentPos.x, Math.max(12, window.innerWidth - Math.min(440, window.innerWidth - 24) - 12)),
+                            top: Math.min(currentPos.y, Math.max(12, window.innerHeight - Math.min(640, window.innerHeight - 80) - 12)),
+                        }}
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="ga-panel-header">
                             <div className="ga-panel-title">
-                                <span className="ga-panel-icon">🤖</span>
+                                <span className="ga-panel-icon"><ColorIcon name="Robot" size={18} /></span>
                                 <span>{t('assistants.globalAgent.title')}</span>
                                 <span className="ga-panel-shortcut">Ctrl+Shift+A</span>
                             </div>
@@ -260,6 +296,7 @@ function GlobalAgent({
                             <div className="ga-panel-body">
                                 <UniversalPageAgent
                                     mode="direct"
+                                    compact
                                     className="ga-agent"
                                     router={{ navigate: routerNavigate }}
                                     pendingTask={pendingTask}
@@ -280,11 +317,16 @@ function GlobalAgent({
                 onTouchMove={onBubbleTouchMove}
                 onTouchEnd={onBubbleTouchEnd}
                 onClick={() => {
+                    // 拖动后的合成 click 不触发开合；只有纯点击才唤起面板
+                    if (didDragRef.current) {
+                        didDragRef.current = false
+                        return
+                    }
                     if (!dragging) toggle()
                 }}
             >
                 <div className="ga-bubble-inner">
-                    <span className="ga-bubble-icon">🤖</span>
+                    <span className="ga-bubble-icon"><ColorIcon name="Robot" size={30} /></span>
                     <span className="ga-bubble-ring" />
                 </div>
                 <div className="ga-bubble-tooltip">{t('assistants.globalAgent.title')}</div>

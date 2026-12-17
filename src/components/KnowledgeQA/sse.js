@@ -1,7 +1,7 @@
 /**
  * KnowledgeQA SSE 传输层（纯函数 · 零依赖）
  * ===============================================================
- * 移植自 hc-apm-mobile-old/src/ai-assistant/sample-stream.js（apm-agent /chat/stream）。
+ * 移植自 mobile-old/src/ai-assistant/sample-stream.js（apm-agent /chat/stream）。
  * 手写 SSE 解析里有三处只要手抄就会漂的细节，漂了就等于丢段落或直接抛：
  *   ① `event:` 与它的 `data:` 可能被网络切成两个 chunk，eventType 必须跨 chunk 保留；
  *   ② 一个事件里的多行 data 按 SSE 规范以 \n 相连（实测一帧 content 被拆成 10 行 data，

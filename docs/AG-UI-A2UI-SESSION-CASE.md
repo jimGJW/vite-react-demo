@@ -1,5 +1,8 @@
 # AG-UI / A2UI 会话全链路案例（从进页面到刷新续接）
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-11-19 ｜ 最后升级修改：2026-12-15
+
 > **这份文档解决什么**：把「进页面拿内容 → 提问调接口 → 展示内容 → 刷新沿用原 id → 原 id 失效换新」
 > 这一整条链路的**每一步**写清楚 —— 发出的请求、回来的响应、代码在哪个文件哪个函数、
 > 页面出现什么、控制台打印什么。
@@ -305,7 +308,7 @@ Content-Type: application/json
 
 > **两条铁律**（写在这里是因为「展示」最容易被写成前端业务）：
 > 1. 视图层**不许**发请求、不许 import client/hooks/shared 状态（守卫 `agent-boundary.test.mjs` 钉死）；
-> 2. 组件**不存值** —— 所有数据来自 `dataModelUpdate` 的数据模型，组件只声明结构。
+> 2. 组件**不存值** —— 所有数据来自 `updateDataModel` 的数据模型，组件只声明结构。
 
 ---
 
@@ -487,11 +490,11 @@ POST mock://agent/run
   "frames": [],
   "messages": [
     { "note": "通过：只补数据（状态 + 下一节点），组件一个都不用重发",
-      "msg": { "dataModelUpdate": { "surfaceId": "chat_1", "contents": [
-        { "key": "req", "valueMap": [
-          { "key": "level", "valueString": "已通过 · 待财务复核" },
-          { "key": "reason", "valueString": "**审批结果**：已通过（张敏 · 11-12 16:41）\n\n已推送财务复核与 PO 创建，预计 30 分钟内出采购单。" }
-        ]}]}}}
+      "msg": { "version": "1.0", "updateDataModel": { "surfaceId": "chat_1", "path": "/",
+        "value": { "req": {
+          "level": "已通过 · 待财务复核",
+          "reason": "**审批结果**：已通过（张敏 · 11-12 16:41）\n\n已推送财务复核与 PO 创建，预计 30 分钟内出采购单。"
+        }}}}}
   ],
   "threadId": "thr_1p8w602",
   "runId": "run_2",
@@ -531,11 +534,11 @@ POST mock://agent/session
   "ok": true,
   "messages": [
     { "note": "建 surface：审批面板的关键是「决策依据」，不是把表单再显示一遍",
-      "msg": { "beginRendering": { "surfaceId": "chat_1", "root": "root" } } },
+      "msg": { "version": "1.0", "createSurface": { "surfaceId": "chat_1", "root": "root", "catalogId": "demo-catalog" } } },
     { "note": "结构：标题 + 金额卡 + 比价表 + 预算占用 + 动作区",
-      "msg": { "surfaceUpdate": { "surfaceId": "chat_1", "components": [ "…组件树…" ] } } },
+      "msg": { "version": "1.0", "updateComponents": { "surfaceId": "chat_1", "components": [ "…组件树…" ] } } },
     { "note": "数据：金额、比价、预算占用三块一起给 —— 审批人一屏看完就能决策",
-      "msg": { "dataModelUpdate": { "surfaceId": "chat_1", "contents": [ "…数据模型…" ] } } }
+      "msg": { "version": "1.0", "updateDataModel": { "surfaceId": "chat_1", "path": "/", "value": { "…数据模型…" } } } }
   ],
   "caseId": "case-approval",
   "layer": "case",
@@ -546,13 +549,13 @@ POST mock://agent/session
 }
 ```
 
-**A2UI 三条消息的分工**（协议层，不是本仓库自创）
+**A2UI 三条消息的分工**（协议层，不是本仓库自创；1.0 口径）
 
 | 消息 | 作用 | 类比 |
 | --- | --- | --- |
-| `beginRendering` | 开一块渲染区，给出 `surfaceId` 与根组件 id | 「这里是一块屏幕」 |
-| `surfaceUpdate` | 放组件树（结构） | 「屏幕上摆哪些东西」 |
-| `dataModelUpdate` | 放数据模型（值） | 「这些东西分别是什么值」 |
+| `createSurface` | 开一块渲染区，给出 `surfaceId` 与根组件 id | 「这里是一块屏幕」 |
+| `updateComponents` | 放组件树（结构） | 「屏幕上摆哪些东西」 |
+| `updateDataModel` | 放数据模型（值） | 「这些东西分别是什么值」 |
 
 > **A2UI 与 AG-UI 的 id 差别**：AG-UI 的核心是 `threadId + runId`；
 > A2UI 多一个 `surfaceId` —— 它决定「这条界面消息挂到哪块屏幕上」。
@@ -882,9 +885,9 @@ probeAgentChain()
 **改法**：`resumeAgent` 拆成「内层实现 + 外层包装」，外层统一补记一条
 `layer: 'resume'` 的轮次，并把决策名与回执摘要存进去。
 
-> A2UI 的回执是 `dataModelUpdate` / `surfaceUpdate`，文字藏在
-> `contents[].valueMap[].valueString` 里 —— 摘要提取要认这个结构，
-> 否则记下来的是空字符串。
+> A2UI 的回执是 `updateDataModel` / `updateComponents`，文字藏在
+> `updateDataModel.value` 里（1.0 口径；0.8 是 `contents[].valueMap[].valueString`）
+> —— 摘要提取要认这两种结构，否则记下来的是空字符串。
 
 #### 第三层：切回会话不回填
 
@@ -1031,7 +1034,7 @@ node .tmptest/e2e.mjs
 2. `POST /api/agent/run` → 响应里回传 `threadId` / `runId` / `surfaceId`（**权威值**，前端按它覆盖本地）；
 3. 客户端带来的 `threadId` 服务端要**校验**（过期/别域/不认识 → 发新的 + 回传新的）；
 4. `scope` 要**校验**（别域的 id 不许复用）；
-5. AG-UI 的 `RUN_STARTED` 帧里带 `threadId` / `runId`；A2UI 的 `beginRendering` 里带 `surfaceId`；
+5. AG-UI 的 `RUN_STARTED` 帧里带 `threadId` / `runId`（1.0 还带 `protocolVersion`）；A2UI 的 `createSurface` 里带 `surfaceId`；
 6. 续跑（`output: 'resume'`）的 `surfaceId` 与原轮一致；
 7. **会话中心**（可选，但建议）：`POST /api/agent/sessions` 支持
    `action: 'list' | 'history' | 'import' | 'rename' | 'delete'`，
@@ -1197,7 +1200,7 @@ node .tmptest/e2e.mjs
 
 **回归**：单测 **1775/1775**（新增 `agent-workspace.test.mjs` 7 例）、SSR 全过（含新页 5 项断言）、ESLint 过、生产构建过。真后端联调：知识库 8 类 12 篇、检索命中、问数 11 点趋势、工作流 3 套 + 3 在途、记录 10 条。未新增 i18n，本地未提交未推送。
 
-**配套学习手册**：`docs/AI-WORKSPACE.md`（`/ai-guide?doc=aiworkspace`）——四个场景的接口契约、分层责任、五条坑与扩展流程。工作台页头「学习文档」按钮直达，侧边栏「AI Agent 实验场 → 协议文档」也有入口；工作台本体与 `/ag-ui-cases` 放在同一菜单层，共享 `ask` 问句闭环。
+**配套学习手册**：`docs/AI-WORKSPACE.md`（`/ai-guide?doc=aiworkspace`）——四个场景的接口契约、分层责任、五条坑与扩展流程。工作台页头「学习文档」按钮直达，侧边栏「AI 文档 → 协议文档」也有入口；工作台本体与 `/ag-ui-cases` 放在同一菜单层，共享 `ask` 问句闭环。
 
 ---
 
@@ -1209,7 +1212,7 @@ node .tmptest/e2e.mjs
 |---|---|---|
 | 工作台与文档闭环 | 菜单收进「AI Agent 实验场」紧贴 AG-UI 案例；`UNDATED_ROUTES` 临时兜底完成后清空，r20 正式登记路由；`docs/AI-WORKSPACE.md`、`docs/PROJECT-CRAWLER-GUARD.md` 入库 | 版本筛选从 `ROUTE_RELEASES` 派生，漏登记的路由会被菜单抹掉——已写进手册和守卫 |
 | 散落文档整合 | 新增「项目文档」分组收 33 份 README / 设计 / 测试报告，与 `docs/` 原有 20 份合计 53 份；加载 glob 扩到 8 个路径模式 | 仍按需加载，正文不进首屏包；文档计数守卫 18→19→20 |
-| 全项目脱敏 | `scripts/desensitize-project.mjs` 幂等可重跑（带 `--dry-run`），身份 / 本机路径 / `hc-apm` 缩写换中性占位；规则原文用拼接构造，脚本自身零残留 | 保留 `hc-apm-*` 项目 id 与工程源根路径；全量与子集必须同源脱敏，否则逐字一致守卫红 |
+| 全项目脱敏 | `scripts/desensitize-project.mjs` 幂等可重跑（带 `--dry-run`），身份 / 本机路径 / `sample` 缩写换中性占位；规则原文用拼接构造，脚本自身零残留 | 保留 `sample-*` 项目 id 与工程源根路径；全量与子集必须同源脱敏，否则逐字一致守卫红 |
 | 防抓取 | `public/robots.txt` 拒绝主流 AI 爬虫 + `X-Robots-Tag` / meta robots + 三个 AI 工具 ignore；canary token 工作台可复制并精确搜索 | 右键拦截按要求**全撤**，点击行为回归原样；token 只做事后溯源，不阻断抓取 |
 | 全站 tabbar 展开 | React `PageNav` 与 Vue `legacy-page-nav.vue` 同步加展开入口，覆盖文档中心、legacy 工作台、47 个存量详情页 | 横滑 / 滚轮转 `scrollLeft` / 选中滚进视野的契约一行未动 |
 | 展开面板遮挡修复 | 面板 portal/teleport 到 body + `position: fixed`（z-index 120），坐标与 `--pg-accent` 从 nav 实例同步，滚动用 document capture 跟随 | `<Reveal>` 的 opacity/transform/will-change 与 `.page-transition` 动画会建层叠上下文，面板留在原 DOM 树里 z-index 再高也会被正文盖住；点面板不能算「点外部」 |

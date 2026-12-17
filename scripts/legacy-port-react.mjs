@@ -180,7 +180,7 @@ function squashDir(name) {
  * 取项目的页面清单。
  *
  * ⚠ 必须按**全局唯一键**（素材库::库内相对目录）关联，不能按 name：
- *   - 多个不同项目共用同一个 package.json name（hc-apm-ec / ant-design-pro /
+ *   - 多个不同项目共用同一个 package.json name（sample-ec / ant-design-pro /
  *     hc-dashboard 各有好几份）；
  *   - 同一个 name 还可能同时存在于两个素材库（SVW-WEB 与 e-commerce-wap
  *     的 package.json name 都是 "e-commerce-wap"）。

@@ -1,5 +1,8 @@
 # 前端 AI 开发指南（学习 · 使用 · 归档）
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-10-28 ｜ 最后升级修改：2026-12-10
+
 > **一句话定位**：把「前端怎么把 AI 能力做成产品」拆成 **能力地图 → 学习要点 → 可复用模式 → 选型速查 → 归档索引** 五段，既是入门读物，也是抄代码的手册。
 >
 > | 项 | 值 |
@@ -85,7 +88,7 @@
 - 是什么：把模型的 reasoning 单独展示，不混进正文。
 - 前端要做什么：进行中脉冲反馈 → 收口步骤回看 → 全程时间线审计，三种形态按需选。
 - 坑：reasoning 混进正文 → 用户看到「思考过程」被当成答案。
-- 实现：`src/components/ChatBot/ThinkingStrip.jsx`（已移植自 hc-apm-mobile）· 演示 `ThinkingDemo.jsx`
+- 实现：`src/components/ChatBot/ThinkingStrip.jsx`（已移植自 mobile）· 演示 `ThinkingDemo.jsx`
 
 **6. 工具调用结果卡片化**
 - 是什么：function calling 的 JSON 结果渲染成表格/图表/任务卡。

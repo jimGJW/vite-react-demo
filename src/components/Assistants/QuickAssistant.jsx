@@ -256,8 +256,9 @@ export default function QuickAssistant({
   const menuItems = useMemo(() => {
     if (items) return items
     return [
+      // AI Agent 置顶并高亮：它是最常用的全局唤醒目标
+      { key: 'agent', type: 'toggle', target: 'agent', icon: '🤖', primary: true },
       { key: 'voice', type: 'toggle', target: 'voice', icon: '🎙️' },
-      { key: 'agent', type: 'toggle', target: 'agent', icon: '🤖' },
     ]
   }, [items])
 
@@ -336,7 +337,7 @@ export default function QuickAssistant({
                 key={item.key}
                 type="button"
                 role="menuitem"
-                className={`qa-menu-item ${on ? 'on' : ''}`}
+                className={`qa-menu-item ${on ? 'on' : ''} ${item.primary ? 'is-primary' : ''}`}
                 onClick={() => handleItem(item)}
               >
                 <span className="qa-menu-icon">{item.icon}</span>

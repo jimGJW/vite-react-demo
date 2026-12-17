@@ -33,7 +33,7 @@ const KEEP_FILES = new Set([
   'tests/unit/agent-conversation-client.test.mjs',
   'tests/unit/msiq-client.test.mjs',
   'tests/unit/project-desensitize.test.mjs',
-  /* 规则表原文（hc-apm 等）必须保留，否则脱敏器自身失效 */
+  /* 规则表原文（sample 等）必须保留，否则脱敏器自身失效 */
   'src/lib/legacy/sanitize.js',
   'package-lock.json',
 ])
@@ -58,10 +58,10 @@ const RULES = [
   [new RegExp(USER_HOME.slice('/Users/'.length), 'g'), 'demo-user'],
   [new RegExp(CN_NAME, 'g'), '示例用户'],
   [new RegExp(CN_NAME.slice(0, 2), 'g'), '示例用户'],
-  /* apm → sample：hc-apm 脱敏后的残留产品线缩写，识别度仍高。
+  /* apm → sample：sample 脱敏后的残留产品线缩写，识别度仍高。
      只处理小写独立词（源码片段 / 包路径 / 项目描述里的旧映射产物），
-     大写 APM 交给 sanitize.js 语义规则，hc-apm-* 项目 id 是菜单 key 不能动。 */
-  /* 排除两类锚点：hc-apm-* 项目 id、独立的 apm-agent / apm-audit 项目 id */
+     大写 APM 交给 sanitize.js 语义规则，sample-* 项目 id 是菜单 key 不能动。 */
+  /* 排除两类锚点：sample-* 项目 id、独立的 apm-agent / apm-audit 项目 id */
   [/(?<!hc-)\bapm\b(?!-(?:agent|audit))/g, 'sample'],
 ]
 

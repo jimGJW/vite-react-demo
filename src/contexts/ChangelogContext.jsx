@@ -18,6 +18,8 @@ import { createContext, useCallback, useContext, useMemo, useState } from 'react
 const ChangelogContext = createContext({
   selected: 'all',
   open: false,
+  // 抽屉是否曾被打开过：用于 Layout 按需挂载 lazy 抽屉（首次打开才加载完整 changelog 数据）
+  everOpened: false,
   setSelected: () => {},
   openChangelog: () => {},
   closeChangelog: () => {},
@@ -31,18 +33,22 @@ const ChangelogContext = createContext({
 export function ChangelogProvider({ children }) {
   const [selected, setSelected] = useState('all')
   const [open, setOpen] = useState(false)
+  // 只在事件回调里置位（不在 effect 里 setState）：一旦打开过就保持 true，
+  // 让 lazy 抽屉挂载后常驻，保留 antd Drawer 关闭动画与内部状态。
+  const [everOpened, setEverOpened] = useState(false)
 
   // 打开时间轴抽屉并选中某批次（id 缺省 'all' 即全选）
   const openChangelog = useCallback((id = 'all') => {
     setSelected(id)
     setOpen(true)
+    setEverOpened(true)
   }, [])
   // 关闭时间轴抽屉（不改变已选批次 selected）
   const closeChangelog = useCallback(() => setOpen(false), [])
 
   const value = useMemo(
-    () => ({ selected, open, setSelected, openChangelog, closeChangelog }),
-    [selected, open, setSelected, openChangelog, closeChangelog],
+    () => ({ selected, open, everOpened, setSelected, openChangelog, closeChangelog }),
+    [selected, open, everOpened, setSelected, openChangelog, closeChangelog],
   )
 
   return (

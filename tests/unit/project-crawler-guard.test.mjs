@@ -50,7 +50,7 @@ export default [
     ok(vite.includes('noindexResponses(),'), '插件未挂进 plugins')
   }],
 
-  ['canary token 固定，且手册、页面、文档中心三处都展示', () => {
+  ['canary token 固定，且手册、页面、文档中心注册、侧边栏不重复', () => {
     eq(CANARY_TOKEN, 'CNRY-8f4b-2026-v1-guard', 'token 改动会断掉历史溯源链')
     ok(CANARY_SEARCH_URL.includes(CANARY_TOKEN), '搜索链接没带精确 token')
     eq(CANARY_DOC_KEY, 'crawlerguard')
@@ -63,7 +63,10 @@ export default [
     ok(catalog.includes('docs/PROJECT-CRAWLER-GUARD.md'), 'catalog 没指向手册')
 
     const layout = read('src/layouts/Layout.jsx')
-    ok(layout.includes(`/ai-guide?doc=${CANARY_DOC_KEY}`), '侧边栏没有手册入口')
+    /* 12/15 定稿：文档只在 /ai-guide 页内 tab 索引，侧边栏不再铺 ?doc= 菜单项
+       （注释里仍可能提到历史深链举例，故按真实 key 精确断言） */
+    /* 12/16 定稿：侧栏 6 个「分类级」menu 各带一个 ?doc= 深链，对齐页面一级分类 tabbar。 */
+    eq((layout.match(/key: '\/ai-guide\?doc=/g) || []).length, 6, '侧栏应恰好 6 个分类级 ?doc= 深链')
 
     const page = read('src/pages/AiWorkspace/index.jsx')
     ok(page.includes('CANARY_TOKEN'), '工作台页面没展示溯源标识')

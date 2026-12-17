@@ -1,7 +1,7 @@
 /**
  * KnowledgeQA —— 知识库问答可复用组件
  * ===============================================================
- * 移植自 hc-apm-mobile-old 的知识库问答链路（apm-agent /chat/stream 腿）：
+ * 移植自 mobile-old 的知识库问答链路（apm-agent /chat/stream 腿）：
  *   SSE 传输（sse.js）→ 帧状态机（本文件）→ 引用溯源（citations.js）→ 会话缓存（sessionCache.js）
  *
  * 用法（api 引用必须稳定，否则每次渲染重建会话）：

@@ -12,14 +12,18 @@ import { Link } from 'react-router-dom'
 import { ChatBot } from '@components/ChatBot/index.js'
 import { NewMark } from '@components/Changelog/NewMark.jsx'
 import { UpgradeTab } from '@/features/agent-ui/frontend/views/UpgradeTab.jsx'
+import MobileOldUpdatesPanel from './components/MobileOldUpdatesPanel.jsx'
+import FeatureList from './components/FeatureList.jsx'
+import AiAtlas from './components/AiAtlas.jsx'
 import { useI18n } from '@i18n/index.js'
 import { useCatalog } from '@/features/agent-ui/frontend/hooks/useCatalog.js'
 import './index.scss'
+import './components/MobileOldUpdates.scss'
 
 const { Title, Paragraph, Text } = Typography
 
 /**
- * 推荐问三池演示数据（移植自 hc-apm-mobile-old 的三池机制）：
+ * 推荐问三池演示数据（移植自 mobile-old 的三池机制）：
  * 查数（query）/ 操作（action）/ 知识（knowledge）三类，每批三类各取一条轮换。
  * 文案是演示数据不走 i18n（i18n 的 t() 仅返回字符串，数组文案随组件内联维护）。
  */
@@ -44,6 +48,28 @@ const DEMO_POOLS = {
   ],
 }
 
+/**
+ * 四块「移植更新」内容的统一标题：版本徽标 + 标题一行，更新时间/项数第二行。
+ * 两行式结构在窄屏也不会乱换行，四块卡完全一致、可快速扫读。
+ * 顺序：清单总览 → v1 首批说明 → v2 本批逐项演示 → AI 能力全景。
+ * @param {object} props
+ * @param {string} props.version 版本徽标文案（v1 / v2 / 清单 / 全景）
+ * @param {string} props.color 徽标色
+ * @param {string} props.title 区块标题
+ * @param {string} props.meta 更新时间与项数说明
+ * @returns {JSX.Element} 统一头
+ */
+function UpdateHead({ version, color, title, meta }) {
+  return (
+    <span className="update-head">
+      <span className="update-head__line">
+        <Tag color={color} className="update-head__tag">{version}</Tag>
+        <span className="update-head__title">{title}</span>
+      </span>
+      <span className="update-head__meta">{meta}</span>
+    </span>
+  )
+}
 
 /**
  * ChatBot 演示页组件：真机演示 + 能力/协议说明双栏布局。
@@ -79,6 +105,8 @@ export default function ChatBotDemo() {
             subtitle={t('chatbot.header.subtitle')}
             height={640}
             recommendPools={DEMO_POOLS}
+            inputEnhancements
+            agentCaps
           />
         </Col>
 
@@ -116,15 +144,41 @@ export default function ChatBotDemo() {
         </Col>
       </Row>
 
-      {/* 六项聊天体验升级的动机与落点：与 /ag-ui、/a2ui 文档页签共用同一份内容组件 */}
-      <Card
-        size="small"
-        style={{ marginTop: 16 }}
-        title="聊天体验升级（移植自 hc-apm-mobile-old）"
-        extra={<Link to="/ai-guide?doc=chatbot-features">完整移植说明</Link>}
-      >
-        <UpgradeTab source="chatbot" />
-      </Card>
+      {/* 移植更新区：四块卡共用同一容器与标题格式，间距由 CSS gap 统一控制 */}
+      <div className="chatbot-demo__updates">
+        {/* ① 两批已实现功能清单：可搜索，先给全局视图 */}
+        <Card
+          size="small"
+          title={<UpdateHead version="清单" color="gold" title="已实现功能清单" meta="v1 2026-12-04 · v2 2026-12-14 · 共 28 项 · 可搜索" />}
+          extra={<Link to="/ai-guide?doc=chatbot-features">完整移植说明 →</Link>}
+        >
+          <FeatureList />
+        </Card>
+
+        {/* ② v1 首批 8 项：动机与落点，与 /ag-ui、/a2ui 文档页签共用同一份内容组件 */}
+        <Card
+          size="small"
+          title={<UpdateHead version="v1" color="purple" title="聊天体验升级" meta="2026-12-04 · 8 项 · 已落地" />}
+        >
+          <UpgradeTab source="chatbot" />
+        </Card>
+
+        {/* ③ v2 本批 20 项：逐项交互演示，默认折叠不与上方对话争首屏 */}
+        <Card
+          size="small"
+          title={<UpdateHead version="v2" color="blue" title="旧版更新逐项演示" meta="2026-12-08 → 12-14 · 20 项" />}
+        >
+          <MobileOldUpdatesPanel />
+        </Card>
+
+        {/* ④ AI 能力全景：mobile-old 整套 AI 助手体系 8 域 62 项，可搜索、按域折叠 */}
+        <Card
+          size="small"
+          title={<UpdateHead version="全景" color="cyan" title="AI 能力全景" meta="mobile-old 整套 AI 体系 · 8 大域 62 项 · 可搜索" />}
+        >
+          <AiAtlas />
+        </Card>
+      </div>
     </div>
   )
 }

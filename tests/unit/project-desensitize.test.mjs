@@ -3,7 +3,7 @@
  * ===============================================================
  * 口径（与用户确认的「展示层优先」一致）：
  *   · 文档 / 注释 / 演示数据 / 包元信息 / 源码片段：不得残留个人账号、作者名、本机路径；
- *   · hc-apm 脱敏后残留的 apm 产品线缩写也要换成无含义的 sample；
+ *   · sample 脱敏后残留的 apm 产品线缩写也要换成无含义的 sample；
  *   · 扫描器与一致性测试里的源根路径是工程配置，保留真实值，不参与本守卫。
  *
  * 规则原文（脚本与规则表）本身必须保留，否则脱敏器失效，按文件名排除。
@@ -73,14 +73,18 @@ export default [
     deepEq(leaks, [], `展示层残留敏感信息：${leaks.slice(0, 8).join(' / ')}`)
   }],
 
-  ['脱敏目标：hc-apm 的产物换成 sample，项目 id 与规则表保持原样', () => {
+  ['脱敏目标：旧品牌名换成中性词，项目 id（sample/mobile 代号）原样保留', () => {
     const sanitize = read('src/lib/legacy/sanitize.js')
-    ok(sanitize.includes("['hc-apm', 'sample']"), '规则表应把 hc-apm 映射为 sample')
-    ok(!sanitize.includes("['hc-apm', 'apm']"), '旧映射 apm 识别度太高，不能留')
+    /* 2026-12-16：hc-apm 家族已正式改名为 sample / mobile，
+       内容字段里的 sample 不再脱敏（原 ['hc-apm','sample'] 规则已移除）；
+       带空格的旧品牌名 HC APM → SAMPLE 仍保留。 */
+    ok(sanitize.includes("['HC APM', 'SAMPLE']"), '旧品牌名 HC APM 仍应脱敏为 SAMPLE')
+    ok(!sanitize.includes("['sample', 'sample']"), 'sample 已是正式代号，不应留自映射规则')
+    ok(!sanitize.includes("['sample', 'apm']"), '旧映射 apm 识别度太高，不能留')
 
     const projects = read('src/lib/legacy/projects.js')
-    ok(projects.includes('hc-apm-app'), '项目 id 是菜单 key，必须保留')
-    ok(projects.includes('hc-apm-mobile'), '项目 id 是菜单 key，必须保留')
+    ok(projects.includes('sample-app'), '项目 id 是菜单 key，sample 代号必须保留')
+    ok(projects.includes('mobile'), '项目 id 是菜单 key，mobile 代号必须保留')
   }],
 
   ['工程配置仍可用：三个测试按真实路径读 back-AI 源码', () => {

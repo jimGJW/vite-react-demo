@@ -1,5 +1,8 @@
 # src/creative —— 框架无关的创意 demo 合集
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-09-30 ｜ 最后升级修改：2026-12-10
+
 88 个纯 canvas 的「算法 + 逐帧绘制」demo，不含任何框架 API。
 React 主应用、Vue 子应用、Angular 子应用三份薄壳共用同一份实现。
 

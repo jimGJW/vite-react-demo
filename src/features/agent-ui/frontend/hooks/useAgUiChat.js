@@ -35,9 +35,11 @@
  *   · 选了具体端点：走 agentClient 的真流式路径（SSE / NDJSON / JSON / 文本），
  *     事件边收边折，没有帧表 —— 这是接真后端最常用的形态。
  *
- * 人工确认（HITL）怎么接：挂起轮次的最后一帧是 CUSTOM hitl.interrupt，
- * 此后不会再有帧（也刻意没有 RUN_FINISHED）。resolve() 把 resume / reject
- * 两段续跑流接在尾部，时间轴按最后一帧的 at 往后偏移 —— 与运行台的 resume 同一套做法。
+ * 人工确认（HITL）怎么接：AG-UI 1.0 里「挂起的 run」是**已关闭的 run** ——
+ * 它以 RUN_FINISHED 收尾，outcome 声明为 interrupt，清单在 outcome.interrupts。
+ * （升级前本项目靠 CUSTOM hitl.interrupt 且刻意不发 RUN_FINISHED，那是 0.x 做法。）
+ * resolve() 把 resume / reject 两段续跑流接在尾部，时间轴按最后一帧的 at 往后偏移 ——
+ * 与运行台的 resume 同一套做法。
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { applyAgUiEvent, createRunState } from '../protocol/aguiEvents.js'

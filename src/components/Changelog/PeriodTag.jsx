@@ -8,7 +8,7 @@
  * 依赖/插件：react、@i18n；样式复用 Changelog.scss。
  */
 import { useI18n, pickText } from '@i18n/index.js'
-import { ROUTE_LATEST, getRelease, isFreshRelease } from './releases.js'
+import { ROUTE_LATEST, getRelease, isFreshRelease } from './releases-summary.js'
 import './Changelog.scss'
 
 /**

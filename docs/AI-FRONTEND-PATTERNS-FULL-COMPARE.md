@@ -1,4 +1,7 @@
 # AI 时代前端配合模式全量对比：传统实验室 · AG-UI · A2UI · 六种分离范式
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-11-19 ｜ 最后升级修改：2026-12-15
+
 > **页面分工（11/24）**：`/ag-ui`、`/a2ui` 只讲知识与协议流程；全部具体案例与「输入一句话」对话已独立到 `/ag-ui-cases`、`/a2ui-cases`。本文中出现「下方对话 / 底部案例库」的历史描述，均按此分工理解。
 
 
@@ -54,7 +57,7 @@
 | 模式 | 后端下发什么 | 前端怎么还原 | 变化落在哪 | 会话/状态真源 | 一句话定位 |
 |---|---|---|---|---|---|
 | ① 传统实验室 | `{contentType, payload}` | `switch(contentType)` + 手写业务卡片 | **前端**，加一种改一处 | 前端常量 `THREAD_ID` | 前端懂业务 |
-| ② AG-UI | 26 类事件帧（含 21 个归约分支） | `applyAgUiEvent` 归约成状态 + 时间轴渲染 | 后端 JSON（原语够用时） | 后端权威 `thread/run/surface` id | 前端只认协议 |
+| ② AG-UI | 31 类事件帧（AG-UI 1.0，含 30 个归约分支） | `applyAgUiEvent` 归约成状态 + 时间轴渲染 | 后端 JSON（原语够用时） | 后端权威 `thread/run/surface` id | 前端只认协议 |
 | ③ A2UI | 声明式组件消息（结构 + 数据分离） | `applyA2uiMessage` 归约 + `A2uiSurface` 白名单 | 后端 JSON（原语够用时） | 同上 + surface 单元 | 界面描述协议 |
 | ④ 类型契约 | schema（生成两端 client 类型） | 编译期类型 + 调用像本地函数 | 前后端同步改 schema | 不涉及 | 调用不跑偏 |
 | ⑤ BFF | 页面专用聚合响应 | 直接渲染视图模型，零拼装 | 后端 BFF 层 | 后端 | 一个请求出页面 |
@@ -96,7 +99,7 @@
 
 ### 2.2 ② AG-UI（事件流协议）
 
-**后端下发**：一份 answer 经 `shared/encoder.js` 编成事件帧表——`RUN_STARTED` / `TEXT_MESSAGE_CONTENT` / `TOOL_CALL_ARGS` / `STATE_DELTA` / `CUSTOM` 等 **26 类事件常量**，归约器 switch 有 **21 个分支**（`ACTIVITY_SNAPSHOT`/`ACTIVITY_DELTA` 合并），未知事件落 `default` 只计数不崩，向前兼容。
+**后端下发**：一份 answer 经 `shared/encoder.js` 编成事件帧表——`RUN_STARTED` / `TEXT_MESSAGE_CONTENT` / `TOOL_CALL_ARGS` / `STATE_DELTA` / `CUSTOM` 等 **31 类事件常量**（AG-UI 1.0 官方口径，8 家族），归约器 switch 有 **30 个分支**（`ACTIVITY_SNAPSHOT`/`ACTIVITY_DELTA` 合并），未知事件落 `default` 只计数不崩，向前兼容。
 
 **前端还原**：`frontend/protocol/aguiEvents.js:226` 的 `applyAgUiEvent(state, event)` 纯函数归约成
 `{ messages, toolCalls, steps, shared, patches, custom, reasoning }`；`aguiTimeline.js` 用 if/else 链把事件还原成 5 种时间轴块；产物由 `ArtifactView.jsx` 的 4 分支（chart / table / markdown / image）渲染。

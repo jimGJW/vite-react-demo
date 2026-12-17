@@ -34,17 +34,17 @@ const NAMES = [
   'Picture', 'PlayCircle', 'QuestionCircle', 'Trophy', 'Sky',
 ]
 
-/* 配色分组：iconfont 彩色图标按语义上色，未命中的按 name 稳定取色板 */
+/* 配色分组：iconfont 云图标风格，高饱和明快渐变，按语义上色，未命中的按 name 稳定取色板 */
 const PALETTES = [
-  ['#1677ff', '#722ed1'], // 蓝紫（默认 / 通用）
-  ['#722ed1', '#eb2f96'], // 紫粉（AI / 智能）
-  ['#13c2c2', '#1677ff'], // 青蓝（代码 / 开发）
-  ['#13c2c2', '#52c41a'], // 青绿（数据 / 图表）
-  ['#fa8c16', '#faad14'], // 橙黄（学习 / 文档）
-  ['#f5222d', '#fa8c16'], // 红橙（火 / 热点）
-  ['#52c41a', '#a0d911'], // 绿（自然 / 状态）
-  ['#2f54eb', '#13c2c2'], // 靛青（网络 / 连接）
-  ['#faad14', '#f5222d'], // 金红（星 / 高亮）
+  ['#3b82ff', '#a855f7'], // 蓝→紫（默认 / 通用）
+  ['#c026d3', '#f43f5e'], // 品红→玫红（AI / 智能）
+  ['#06b6d4', '#6366f1'], // 青→靛蓝（代码 / 开发）
+  ['#10b981', '#3b82f6'], // 绿→蓝（数据 / 图表）
+  ['#f59e0b', '#ec4899'], // 橙→粉（学习 / 文档）
+  ['#ef4444', '#f97316'], // 珊瑚红→橙（火 / 热点）
+  ['#22c55e', '#14b8a6'], // 亮绿→青（自然 / 状态）
+  ['#4f46e5', '#06b6d4'], // 靛→青（网络 / 连接）
+  ['#f59e0b', '#ef4444'], // 金→红（星 / 高亮）
 ]
 
 const SEMANTIC = {
@@ -111,7 +111,8 @@ for (const name of Object.keys(icons)) {
 const out = `/**
  * 由 scripts/color-icons-gen.mjs 生成，请勿手改。
  * 每个图标是 viewBox + paths（path 来自 @ant-design/icons-svg，MIT）。
- * 配色表 PALETTES 按语义分组，运行时由 ColorIcon 渲染成双色渐变。
+ * 配色表 PALETTES 按语义分组（12/14 升级为高饱和云图标渐变），运行时由
+ * ColorIcon 渲染成三色渐变 + 多 path 分层 + 主题辉光；中间色由双色板派生。
  */
 export const COLOR_ICONS = ${JSON.stringify(icons, null, 2)}
 

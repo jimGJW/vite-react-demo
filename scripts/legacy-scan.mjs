@@ -1287,29 +1287,29 @@ function sourceFingerprint(dir) {
  *
  * 每条是「被剔除项目 sourcePath → 保留项目」。判定依据是模块名集合的
  * 覆盖率（详见 docs/FEATURES.md §10.5）：
- *   hc-apm-mobile-ib      → hc-apm-mobile         143/144 模块重合（99.3%）
- *   hc-apm-mobile-old     → hc-apm-mobile         143/174 模块重合，仅多旧壳
- *   hc-apm-monitor-new    → hc-apm-monitor-web    50/50 全覆盖
- *   hc-apm-monitor        → hc-apm-monitor-web    10/13 重合（旧版）
- *   hc-apm-pad-inhouseteam→ hc-apm-pad            37/38 全覆盖
+ *   mobile-ib      → mobile         143/144 模块重合（99.3%）
+ *   mobile-old     → mobile         143/174 模块重合，仅多旧壳
+ *   sample-monitor-new    → sample-monitor-web    50/50 全覆盖
+ *   sample-monitor        → sample-monitor-web    10/13 重合（旧版）
+ *   sample-pad-inhouseteam→ sample-pad            37/38 全覆盖
  *   rcc-dashboar          → iot-rcc-dashboard     指纹相同 100-b7b562d5
- *   hc-apm-xinhe          → iot-rcc-dashboard     4/4 全覆盖
- *   hc-apm-local-defend   → hc-apm-local-admin    10/10 全覆盖
- *   hc-apm-web-page       → hc-mvs-frontend-pc    16/16 全覆盖
+ *   sample-xinhe          → iot-rcc-dashboard     4/4 全覆盖
+ *   sample-local-defend   → sample-local-admin    10/10 全覆盖
+ *   sample-web-page       → hc-mvs-frontend-pc    16/16 全覆盖
  *
  * ⚠ 只列 React 侧重复项；Vue 侧的 webpool/web-carpool 副本不在此表
  *   （用户本次只要求清理 React 体系，且 Vue 侧有独立守卫）。
  */
 const SIMILAR_DROP = new Map([
-  ['hc-apm-mobile-ib', 'hc-apm-mobile'],
-  ['hc-apm-mobile-old', 'hc-apm-mobile'],
-  ['hc-apm-monitor-new', 'hc-apm-monitor-web'],
-  ['hc-apm-monitor', 'hc-apm-monitor-web'],
-  ['hc-apm-pad-inhouseteam', 'hc-apm-pad'],
+  ['mobile-ib', 'mobile'],
+  ['mobile-old', 'mobile'],
+  ['sample-monitor-new', 'sample-monitor-web'],
+  ['sample-monitor', 'sample-monitor-web'],
+  ['sample-pad-inhouseteam', 'sample-pad'],
   ['rcc-dashboar', 'iot-rcc-dashboard'],
-  ['hc-apm-xinhe', 'iot-rcc-dashboard'],
-  ['hc-apm-local-defend', 'hc-apm-local-admin'],
-  ['hc-apm-web-page', 'hc-mvs-frontend-pc'],
+  ['sample-xinhe', 'iot-rcc-dashboard'],
+  ['sample-local-defend', 'sample-local-admin'],
+  ['sample-web-page', 'hc-mvs-frontend-pc'],
 ])
 
 /**

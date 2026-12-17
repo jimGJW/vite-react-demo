@@ -1,5 +1,8 @@
 # @myorg/vue-admin-shell
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-09-01 ｜ 最后升级修改：2026-09-01
+
 Vue 3 后台管理外壳组合件：AdminLayout（侧边/顶部导航，需要 vue-router）、GlobalAgent（可拖拽 AI 气泡 + 快捷键面板 + UniversalPageAgent 指令引擎）、TestCenter（Python Playwright E2E 测试中心组件）、UniversalPageAgent（自然语言操控页面的 AI 控制台）。
 
 > 与 [@myorg/react-admin-shell](../../react-admin-shell/README.md) 功能一一对应，Vue 3 `<script setup>` SFC 实现。

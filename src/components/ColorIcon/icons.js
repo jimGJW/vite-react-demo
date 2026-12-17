@@ -1,7 +1,8 @@
 /**
  * 由 scripts/color-icons-gen.mjs 生成，请勿手改。
  * 每个图标是 viewBox + paths（path 来自 @ant-design/icons-svg，MIT）。
- * 配色表 PALETTES 按语义分组，运行时由 ColorIcon 渲染成双色渐变。
+ * 配色表 PALETTES 按语义分组（12/14 升级为高饱和云图标渐变），运行时由
+ * ColorIcon 渲染成三色渐变 + 多 path 分层 + 主题辉光；中间色由双色板派生。
  */
 export const COLOR_ICONS = {
   "Home": {
@@ -539,352 +540,352 @@ export const COLOR_ICONS = {
 
 export const ICON_PALETTES = {
   "Home": [
-    "#52c41a",
-    "#a0d911"
+    "#22c55e",
+    "#14b8a6"
   ],
   "Robot": [
-    "#722ed1",
-    "#eb2f96"
+    "#c026d3",
+    "#f43f5e"
   ],
   "Audio": [
-    "#722ed1",
-    "#eb2f96"
+    "#c026d3",
+    "#f43f5e"
   ],
   "Aim": [
-    "#722ed1",
-    "#eb2f96"
+    "#c026d3",
+    "#f43f5e"
   ],
   "Tool": [
-    "#52c41a",
-    "#a0d911"
+    "#22c55e",
+    "#14b8a6"
   ],
   "Scan": [
-    "#13c2c2",
-    "#1677ff"
+    "#06b6d4",
+    "#6366f1"
   ],
   "Desktop": [
-    "#faad14",
-    "#f5222d"
+    "#f59e0b",
+    "#ef4444"
   ],
   "Form": [
-    "#fa8c16",
-    "#faad14"
+    "#f59e0b",
+    "#ec4899"
   ],
   "BgColors": [
-    "#52c41a",
-    "#a0d911"
+    "#22c55e",
+    "#14b8a6"
   ],
   "BarChart": [
-    "#13c2c2",
-    "#52c41a"
+    "#10b981",
+    "#3b82f6"
   ],
   "Dashboard": [
-    "#13c2c2",
-    "#52c41a"
+    "#10b981",
+    "#3b82f6"
   ],
   "Appstore": [
-    "#722ed1",
-    "#eb2f96"
+    "#c026d3",
+    "#f43f5e"
   ],
   "FieldTime": [
-    "#fa8c16",
-    "#faad14"
+    "#f59e0b",
+    "#ec4899"
   ],
   "Code": [
-    "#13c2c2",
-    "#1677ff"
+    "#06b6d4",
+    "#6366f1"
   ],
   "Bell": [
-    "#faad14",
-    "#f5222d"
+    "#f59e0b",
+    "#ef4444"
   ],
   "Table": [
-    "#13c2c2",
-    "#52c41a"
+    "#10b981",
+    "#3b82f6"
   ],
   "Lock": [
-    "#52c41a",
-    "#a0d911"
+    "#22c55e",
+    "#14b8a6"
   ],
   "Codepen": [
-    "#13c2c2",
-    "#1677ff"
+    "#06b6d4",
+    "#6366f1"
   ],
   "Experiment": [
-    "#722ed1",
-    "#eb2f96"
+    "#c026d3",
+    "#f43f5e"
   ],
   "InfoCircle": [
-    "#fa8c16",
-    "#faad14"
+    "#f59e0b",
+    "#ec4899"
   ],
   "Api": [
-    "#722ed1",
-    "#eb2f96"
+    "#c026d3",
+    "#f43f5e"
   ],
   "Interaction": [
-    "#722ed1",
-    "#eb2f96"
+    "#c026d3",
+    "#f43f5e"
   ],
   "ShareAlt": [
-    "#2f54eb",
-    "#13c2c2"
+    "#4f46e5",
+    "#06b6d4"
   ],
   "Team": [
-    "#722ed1",
-    "#eb2f96"
+    "#c026d3",
+    "#f43f5e"
   ],
   "Partition": [
-    "#2f54eb",
-    "#13c2c2"
+    "#4f46e5",
+    "#06b6d4"
   ],
   "FundProjectionScreen": [
-    "#13c2c2",
-    "#52c41a"
+    "#10b981",
+    "#3b82f6"
   ],
   "DeploymentUnit": [
-    "#13c2c2",
-    "#1677ff"
+    "#06b6d4",
+    "#6366f1"
   ],
   "Message": [
-    "#722ed1",
-    "#eb2f96"
+    "#c026d3",
+    "#f43f5e"
   ],
   "Bulb": [
-    "#722ed1",
-    "#eb2f96"
+    "#c026d3",
+    "#f43f5e"
   ],
   "Rocket": [
-    "#f5222d",
-    "#fa8c16"
+    "#ef4444",
+    "#f97316"
   ],
   "SafetyCertificate": [
-    "#52c41a",
-    "#a0d911"
+    "#22c55e",
+    "#14b8a6"
   ],
   "NodeIndex": [
-    "#2f54eb",
-    "#13c2c2"
+    "#4f46e5",
+    "#06b6d4"
   ],
   "Highlight": [
-    "#faad14",
-    "#f5222d"
+    "#f59e0b",
+    "#ef4444"
   ],
   "Star": [
-    "#faad14",
-    "#f5222d"
+    "#f59e0b",
+    "#ef4444"
   ],
   "HeatMap": [
-    "#13c2c2",
-    "#52c41a"
+    "#10b981",
+    "#3b82f6"
   ],
   "Compass": [
-    "#2f54eb",
-    "#13c2c2"
+    "#4f46e5",
+    "#06b6d4"
   ],
   "Block": [
-    "#13c2c2",
-    "#1677ff"
+    "#06b6d4",
+    "#6366f1"
   ],
   "VideoCamera": [
-    "#722ed1",
-    "#eb2f96"
+    "#c026d3",
+    "#f43f5e"
   ],
   "Global": [
-    "#2f54eb",
-    "#13c2c2"
+    "#4f46e5",
+    "#06b6d4"
   ],
   "Environment": [
-    "#2f54eb",
-    "#13c2c2"
+    "#4f46e5",
+    "#06b6d4"
   ],
   "RadarChart": [
-    "#13c2c2",
-    "#52c41a"
+    "#10b981",
+    "#3b82f6"
   ],
   "History": [
-    "#fa8c16",
-    "#faad14"
+    "#f59e0b",
+    "#ec4899"
   ],
   "Menu": [
-    "#1677ff",
-    "#722ed1"
+    "#3b82ff",
+    "#a855f7"
   ],
   "Search": [
-    "#fa8c16",
-    "#faad14"
+    "#f59e0b",
+    "#ec4899"
   ],
   "Read": [
-    "#fa8c16",
-    "#faad14"
+    "#f59e0b",
+    "#ec4899"
   ],
   "Function": [
-    "#13c2c2",
-    "#1677ff"
+    "#06b6d4",
+    "#6366f1"
   ],
   "Book": [
-    "#fa8c16",
-    "#faad14"
+    "#f59e0b",
+    "#ec4899"
   ],
   "FileSearch": [
-    "#fa8c16",
-    "#faad14"
+    "#f59e0b",
+    "#ec4899"
   ],
   "Cluster": [
-    "#13c2c2",
-    "#1677ff"
+    "#06b6d4",
+    "#6366f1"
   ],
   "Apartment": [
-    "#2f54eb",
-    "#13c2c2"
+    "#4f46e5",
+    "#06b6d4"
   ],
   "Branches": [
-    "#13c2c2",
-    "#1677ff"
+    "#06b6d4",
+    "#6366f1"
   ],
   "Gold": [
-    "#faad14",
-    "#f5222d"
+    "#f59e0b",
+    "#ef4444"
   ],
   "Fire": [
-    "#f5222d",
-    "#fa8c16"
+    "#ef4444",
+    "#f97316"
   ],
   "Sun": [
-    "#faad14",
-    "#f5222d"
+    "#f59e0b",
+    "#ef4444"
   ],
   "Moon": [
-    "#faad14",
-    "#f5222d"
+    "#f59e0b",
+    "#ef4444"
   ],
   "Number": [
-    "#13c2c2",
-    "#52c41a"
+    "#10b981",
+    "#3b82f6"
   ],
   "FolderOpen": [
-    "#fa8c16",
-    "#faad14"
+    "#f59e0b",
+    "#ec4899"
   ],
   "Thunderbolt": [
-    "#722ed1",
-    "#eb2f96"
+    "#c026d3",
+    "#f43f5e"
   ],
   "ArrowLeft": [
-    "#13c2c2",
-    "#52c41a"
+    "#10b981",
+    "#3b82f6"
   ],
   "FileText": [
-    "#fa8c16",
-    "#faad14"
+    "#f59e0b",
+    "#ec4899"
   ],
   "Delete": [
-    "#722ed1",
-    "#eb2f96"
+    "#c026d3",
+    "#f43f5e"
   ],
   "Reload": [
-    "#13c2c2",
-    "#1677ff"
+    "#06b6d4",
+    "#6366f1"
   ],
   "Copy": [
-    "#1677ff",
-    "#722ed1"
+    "#3b82ff",
+    "#a855f7"
   ],
   "Up": [
-    "#13c2c2",
-    "#1677ff"
+    "#06b6d4",
+    "#6366f1"
   ],
   "Down": [
-    "#1677ff",
-    "#722ed1"
+    "#3b82ff",
+    "#a855f7"
   ],
   "Plus": [
-    "#52c41a",
-    "#a0d911"
+    "#22c55e",
+    "#14b8a6"
   ],
   "Alert": [
-    "#f5222d",
-    "#fa8c16"
+    "#ef4444",
+    "#f97316"
   ],
   "User": [
-    "#fa8c16",
-    "#faad14"
+    "#f59e0b",
+    "#ec4899"
   ],
   "StepForward": [
-    "#fa8c16",
-    "#faad14"
+    "#f59e0b",
+    "#ec4899"
   ],
   "Redo": [
-    "#fa8c16",
-    "#faad14"
+    "#f59e0b",
+    "#ec4899"
   ],
   "Setting": [
-    "#52c41a",
-    "#a0d911"
+    "#22c55e",
+    "#14b8a6"
   ],
   "CheckCircle": [
-    "#52c41a",
-    "#a0d911"
+    "#22c55e",
+    "#14b8a6"
   ],
   "CloseCircle": [
-    "#13c2c2",
-    "#1677ff"
+    "#06b6d4",
+    "#6366f1"
   ],
   "Warning": [
-    "#f5222d",
-    "#fa8c16"
+    "#ef4444",
+    "#f97316"
   ],
   "Cloud": [
-    "#2f54eb",
-    "#13c2c2"
+    "#4f46e5",
+    "#06b6d4"
   ],
   "Database": [
-    "#2f54eb",
-    "#13c2c2"
+    "#4f46e5",
+    "#06b6d4"
   ],
   "Eye": [
-    "#52c41a",
-    "#a0d911"
+    "#22c55e",
+    "#14b8a6"
   ],
   "Edit": [
-    "#1677ff",
-    "#722ed1"
+    "#3b82ff",
+    "#a855f7"
   ],
   "Save": [
-    "#13c2c2",
-    "#52c41a"
+    "#10b981",
+    "#3b82f6"
   ],
   "Filter": [
-    "#faad14",
-    "#f5222d"
+    "#f59e0b",
+    "#ef4444"
   ],
   "Calendar": [
-    "#fa8c16",
-    "#faad14"
+    "#f59e0b",
+    "#ec4899"
   ],
   "Link": [
-    "#fa8c16",
-    "#faad14"
+    "#f59e0b",
+    "#ec4899"
   ],
   "Mail": [
-    "#fa8c16",
-    "#faad14"
+    "#f59e0b",
+    "#ec4899"
   ],
   "Picture": [
-    "#2f54eb",
-    "#13c2c2"
+    "#4f46e5",
+    "#06b6d4"
   ],
   "PlayCircle": [
-    "#2f54eb",
-    "#13c2c2"
+    "#4f46e5",
+    "#06b6d4"
   ],
   "QuestionCircle": [
-    "#f5222d",
-    "#fa8c16"
+    "#ef4444",
+    "#f97316"
   ],
   "Trophy": [
-    "#faad14",
-    "#f5222d"
+    "#f59e0b",
+    "#ef4444"
   ]
 }
 

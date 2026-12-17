@@ -13,6 +13,9 @@ coverage/
 .vite/
 .vitepress/
 
+# ESLint 增量缓存（npm run lint --cache 生成本地产物，不入库）
+.eslintcache
+
 # ============ 包构建产物（但保留独立包 dist/ 供发布使用）============
 # 主项目 build 产物：/dist/ 已在上面忽略
 # packages 下子包的 dist 可以根据需要选择提交/不提交

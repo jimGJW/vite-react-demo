@@ -1,5 +1,8 @@
 # @myorg/vue-styles-reset
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-09-01 ｜ 最后升级修改：2026-09-01
+
 Indigo + Glassmorphism 设计系统的全局 CSS（Vue 3 版本）。
 
 ## 安装

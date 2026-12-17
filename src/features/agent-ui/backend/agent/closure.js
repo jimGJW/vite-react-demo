@@ -24,8 +24,9 @@
  * 真项目等价物：一套根据 action intent + 表单 payload + 会话状态生成回执的
  * 编排服务（LLM tool-call 后的 result renderer）。
  */
-/** 数据绑定：{ path } 是 A2UI 契约里的写法，这里直接用字面量，避免依赖 shared 的内部私有助手 */
-const p = (path) => ({ path })
+/** 数据绑定：A2UI 1.0 用 @ 前缀（{ '@path': '/x' }）；0.8 是裸 { path }。
+ *  这里出 1.0 写法 —— 前端归约器两种都认，1.0 是现行版本。 */
+const p = (path) => ({ '@path': path })
 
 /** 动作类别 → 默认按钮文案（后端资产；前端只渲染下发的 label） */
 const DEFAULT_LABELS = Object.freeze({
@@ -64,6 +65,8 @@ const KIND_TONE = Object.freeze({
  */
 export { buildLockPatch, classifyAction, TERMINAL_KINDS } from '@/features/agent-ui/shared/a2uiLock.js'
 import { buildLockPatch } from '@/features/agent-ui/shared/a2uiLock.js'
+import { normalizeComponentDef, denormalizeComponentDef, isFlatComponent, childIdList } from '@/features/agent-ui/shared/a2uiComponent.js'
+import { A2UI_PROTOCOL_VERSION } from '@/features/agent-ui/shared/protocolVersions.js'
 
 /** 表单字段名 → 可读标签（仅用于回执里回显用户输入，通用字典） */
 const FIELD_LABELS = Object.freeze({
@@ -78,15 +81,22 @@ const FIELD_LABELS = Object.freeze({
  * 取最后一次而不是第一次：回执卡挂上后会重挂一次 root，第二次动作若仍拿首轮 root，
  * children 里看不到已挂的 flowCard，回执卡会被再挂一遍（界面出现两张一样的卡）。
  * 只读数据结构，不 import 前端归约器（backend 不许 import frontend）。
+ *
+ * 返回**归一化**形状 { id, type, props, flat }：
+ * flat=true 是 1.0 扁平写法，回写时才能用回同一种形状。
+ *
  * @param {Array} messages 首轮消息脚本
- * @returns {object|null} root 组件（component 对象）
+ * @returns {object|null} root 组件
  */
 export function findRootComponent(messages) {
   let root = null
   for (const item of messages || []) {
-    const su = item?.msg?.surfaceUpdate || item?.surfaceUpdate
+    const su = item?.msg?.updateComponents || item?.msg?.surfaceUpdate
+      || item?.updateComponents || item?.surfaceUpdate
     for (const c of su?.components || []) {
-      if (c.id === 'root' && c.component) root = c.component
+      if (c.id === 'root' && c.component) {
+        root = { ...normalizeComponentDef(c), flat: isFlatComponent(c) }
+      }
     }
   }
   return root
@@ -199,37 +209,48 @@ export function buildClosureA2ui({ kind = 'ack', context = {}, turnCtx = {}, sur
   const sid = surfaceId || turnCtx.surfaceId || 'surface_unknown'
   const copy = closureCopy(kind, context, turnCtx)
   const echo = Object.entries(context || {}).filter(([, v]) => v !== '' && v != null)
-    .map(([key, v]) => ({ key, valueString: String(v) }))
+  const echoObj = Object.fromEntries(echo.map(([key, v]) => [key, String(v)]))
 
-  const values = [
-    { key: 'stage', valueString: copy.stage },
-    { key: 'tone', valueString: copy.tone },
-    { key: 'summary', valueString: copy.summary },
-    { key: 'action', valueString: copy.actionLabel },
-  ]
-  const data = { key: 'flow', valueMap: values }
   const messages = [{
     note: '闭环回执：写入本次动作阶段、摘要与用户填写的值',
-    msg: { dataModelUpdate: { surfaceId: sid, contents: [data, ...(echo.length ? [{ key: 'flowInput', valueMap: echo }] : [])] } },
+    msg: {
+      version: A2UI_PROTOCOL_VERSION,
+      updateDataModel: {
+        surfaceId: sid,
+        path: '/',
+        value: {
+          flow: {
+            stage: copy.stage,
+            tone: copy.tone,
+            summary: copy.summary,
+            action: copy.actionLabel,
+          },
+          ...(echo.length ? { flowInput: echoObj } : {}),
+        },
+      },
+    },
   }]
 
   const root = turnCtx.rootComponent || findRootComponent(turnCtx.messages) || null
-  const raw = root?.Column?.children
-  const children = Array.isArray(raw) ? raw.slice() : Array.isArray(raw?.explicitList) ? raw.explicitList.slice() : []
-  if (root?.Column && !children.includes('flowCard')) {
+  const children = childIdList(root?.props?.children)
+  if (root && root.type === 'Column' && !children.includes('flowCard')) {
     const nextChildren = [...children, 'flowCard']
-    const updatedRoot = { ...root, Column: { ...(root.Column || {}), children: { explicitList: nextChildren } } }
+    /* 新增组件的形状跟原 surface 保持一致 —— 同一个 surface 里混两种写法
+       虽然归约器都认，但读起来是乱的，也违背「一份 surface 一个版本」的口径。 */
+    const flat = root.flat !== false
+    const updatedRoot = denormalizeComponentDef('root', root.type, { ...root.props, children: nextChildren }, flat)
     messages.push({
       note: '追加回执卡并重挂 root.children（不重建已有界面）',
       msg: {
-        surfaceUpdate: {
+        version: A2UI_PROTOCOL_VERSION,
+        updateComponents: {
           surfaceId: sid,
           components: [
-            { id: 'flowCard', component: { Card: { child: 'flowCol' } } },
-            { id: 'flowCol', component: { Column: { children: { explicitList: ['flowTag', 'flowMd'] }, gap: 6 } } },
-            { id: 'flowTag', component: { Tag: { text: p('/flow/stage'), tone: p('/flow/tone') } } },
-            { id: 'flowMd', component: { Markdown: { text: p('/flow/summary'), maxHeight: 160 } } },
-            { id: 'root', component: updatedRoot },
+            denormalizeComponentDef('flowCard', 'Card', { child: 'flowCol' }, flat),
+            denormalizeComponentDef('flowCol', 'Column', { children: ['flowTag', 'flowMd'], gap: 6 }, flat),
+            denormalizeComponentDef('flowTag', 'Tag', { text: p('/flow/stage'), tone: p('/flow/tone') }, flat),
+            denormalizeComponentDef('flowMd', 'Markdown', { text: p('/flow/summary'), maxHeight: 160 }, flat),
+            updatedRoot,
           ],
         },
       },
@@ -241,7 +262,7 @@ export function buildClosureA2ui({ kind = 'ack', context = {}, turnCtx = {}, sur
   if (lock.length) {
     messages.push({
       note: '终态锁定：按钮置灰并改成完成态文案，表单控件只读',
-      msg: { surfaceUpdate: { surfaceId: sid, components: lock } },
+      msg: { version: A2UI_PROTOCOL_VERSION, updateComponents: { surfaceId: sid, components: lock } },
     })
   }
   return messages

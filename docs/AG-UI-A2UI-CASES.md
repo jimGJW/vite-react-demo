@@ -1,4 +1,7 @@
 # AG-UI / A2UI 案例手册（20 个真实工作场景）
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-11-19 ｜ 最后升级修改：2026-12-15
+
 > **页面分工（11/24）**：`/ag-ui`、`/a2ui` 只讲知识与协议流程；全部具体案例与「输入一句话」对话已独立到 `/ag-ui-cases`、`/a2ui-cases`。本文中出现「下方对话 / 底部案例库」的历史描述，均按此分工理解。
 
 
@@ -270,12 +273,12 @@ tool('call_p2', 'query_baseline', { metric: 'p95' },
 - **用户说**：「帮我填一张杭州出差的报销单。」
 - **Agent 做**：先给只读摘要（行程 / 事由 / 住宿标准），再挂可编辑控件（费用类型 / 金额 / 日期 / 是否取得发票 / 事由），默认值来自上一张单。
 - **结构**（4 条消息）：`createSurface` → 骨架 + 只读摘要 → 表单控件 → 数据模型。
-- **关键写法**：控件的值只写 `{ path }`，默认值一律进 `dataModelUpdate`：
+- **关键写法**：控件的值只写 `{ "@path": ... }`，默认值一律进 `updateDataModel`：
 
 ```json
-{"id":"amountField","component":{"TextField":{
-  "label":{"literalString":"金额（元）"},
-  "value":{"path":"/form/amount"},"variant":"number"}}}
+{"id":"amountField","component":"TextField",
+ "label":"金额（元）",
+ "value":{"@path":"/form/amount"},"variant":"number"}
 ```
 
 - **动作设计**：`submit_expense` 只回传 `category / amount / date / hasInvoice`，后端再校验一遍。
@@ -290,10 +293,10 @@ tool('call_p2', 'query_baseline', { metric: 'p95' },
 - **关键写法**：通过 / 驳回各自只改数据，不重发结构：
 
 ```json
-{"dataModelUpdate":{"surfaceId":"approval","contents":[
-  {"key":"req","valueMap":[
-    {"key":"level","valueString":"已通过 · 待财务复核"},
-    {"key":"reason","valueString":"**审批结果**：已通过（张敏 · 11-12 16:41）"}]}]}}
+{"version":"1.0","updateDataModel":{"surfaceId":"approval","path":"/",
+ "value":{"req":{
+   "level":"已通过 · 待财务复核",
+   "reason":"**审批结果**：已通过（张敏 · 11-12 16:41）"}}}}
 ```
 
 - **为什么比价用表格而不是文案**：比价数据要能排序、导出、被财务复核；Markdown 只能看。
@@ -340,12 +343,12 @@ tool('call_p2', 'query_baseline', { metric: 'p95' },
 - **关键写法**：一份数据同时供图和表，切视图不重新取数：
 
 ```json
-{"id":"view","component":{"DataView":{
-  "views":["chart","table"],
-  "categories":{"path":"/stock/categories"},
-  "series":{"path":"/stock/series"},
-  "unit":{"literalString":"千件"},
-  "filename":{"literalString":"库存健康度.csv"}}}}
+{"id":"view","component":"DataView",
+ "views":["chart","table"],
+ "categories":{"@path":"/stock/categories"},
+ "series":{"@path":"/stock/series"},
+ "unit":"千件",
+ "filename":"库存健康度.csv"}
 ```
 
 - **可复用到**：设备监控、门店经营、渠道健康度。
@@ -359,10 +362,10 @@ tool('call_p2', 'query_baseline', { metric: 'p95' },
 - **关键写法**：草稿进 `dataModel`，用户改的就是这份值；点发送才把 `text` 作为 `context` 回传：
 
 ```json
-{"id":"sendBtn","component":{"Button":{"label":{"literalString":"发送"},
-  "action":{"name":"send_reply","context":[
-    {"key":"ticketId","value":{"path":"/reply/ticketId"}},
-    {"key":"text","value":{"path":"/reply/draft"}}]}}}}
+{"id":"sendBtn","component":"Button","label":"发送",
+ "action":{"event":{"name":"send_reply","context":{
+   "ticketId":{"@path":"/reply/ticketId"},
+   "text":{"@path":"/reply/draft"}}}}}
 ```
 
 - **可复用到**：邮件回复、评论回复、内部通知草稿。
@@ -376,10 +379,10 @@ tool('call_p2', 'query_baseline', { metric: 'p95' },
 - **关键写法**：「换个口吻」只改两处绑定，图 / 标签 / 按钮全不动：
 
 ```json
-{"dataModelUpdate":{"surfaceId":"campaign","contents":[
-  {"key":"poster","valueMap":[
-    {"key":"title","valueString":"天冷了，第 1 杯我们请"},
-    {"key":"body","valueString":"### 冬天最值得花的 12 块…"}]}]}}
+{"version":"1.0","updateDataModel":{"surfaceId":"campaign","path":"/",
+ "value":{"poster":{
+   "title":"天冷了，第 1 杯我们请",
+   "body":"### 冬天最值得花的 12 块…"}}}
 ```
 
 - **可复用到**：商品详情、活动落地页、内部宣传稿。
@@ -407,16 +410,15 @@ tool('call_p2', 'query_baseline', { metric: 'p95' },
 - **痛点**：排班表在群里传来传去，谁还缺人、谁不能连夜班全靠人记。
 - **用户说**：「帮我排一下这周末的值班表。」
 - **Agent 做**：下发「标题 + 规则 + 缺口表 + 补班人选 + 两个动作」的界面；点提交后**只回一条数据更新**，组件结构一次都不重发。
-- **结构**（3 条消息）：`beginRendering` → `surfaceUpdate`（`Column / Row / Text / Tag / Markdown / DataTable / MultipleChoice / Button`）→ `dataModelUpdate`（`columns` / `rows` / `candidate` 都绑 `/schedule/*`）。
+- **结构**（3 条消息）：`createSurface` → `updateComponents`（`Column / Row / Text / Tag / Markdown / DataTable / MultipleChoice / Button`）→ `updateDataModel`（`columns` / `rows` / `candidate` 都绑 `/schedule/*`）。
 - **关键写法**：表格行与候选人都来自 `SCHEDULE_DATASET`，按钮只回传动作名 + 上下文：
 
 ```js
 {
   id: 'assignBtn',
-  component: { Button: {
-    label: lit('提交调整'),
-    action: { name: 'assign_shift', context: [{ key: 'candidate', value: p('/schedule/candidate') }] },
-  } },
+  component: 'Button',
+  label: lit('提交调整'),
+  action: act('assign_shift', { candidate: p('/schedule/candidate') }),
 }
 ```
 
@@ -603,3 +605,52 @@ builder 一行都不用改 —— 这正是把兜底做成**一层能力**而不
 - **<mark>12/03</mark> · Vue 侧协议页**：Vue 子应用新增 <mark>`/ai/ag-ui`、`/ai/ag-ui-cases`、`/ai/a2ui`、`/ai/a2ui-cases` 四页</mark>（`/ai/chat` 为旧入口别名），<mark>案例数据本地内置</mark>，不走 React 的 catalog 接口。
 - **<mark>12/04</mark> · 聊天体验升级**：<mark>`/ag-ui-cases`、`/a2ui-cases` 的文档区末尾新增「体验升级」页签（共享 `UpgradeTab`）</mark>；<mark>A2UI 案例对话改为流式吸底自动跟随</mark>；<mark>推荐问改为三池轮换并按 id 去重</mark>。
 - 本文案例正文未改，仅记录页面侧增量；完整六项能力见 `docs/CHATBOT-FEATURES-REUSE.md`。
+
+---
+
+## 二期更新内容与版本迭代（2026-12-14）
+
+把旧版两批更新（v1 8 项 + v2 20 项 = **28 项**）真正接进 AG-UI / A2UI 的案例对话：
+流程页 `/ag-ui`、`/a2ui` 与案例对话页 `/ag-ui-cases`、`/a2ui-cases` 各挂一块「版本迭代」介绍；
+点卡片上「演示此功能」即在对话里**真实渲染对应能力卡**，不是只看一行说明。
+
+### 1. 真源与「真集成」（卡片进来 ≠ 功能进来）
+
+- 唯一真源：`src/lib/mobileOld/updates.js · ALL_FEATURE_ITEMS`（v1 8 + v2 20），不另写清单；`protocolRelease.js` 只派生版本 / 日期 / 标题 / 来源 / 落点。
+- **早期做法（已废弃）**：28 项按序号轮转映射到现有案例，`ask` 取案例 `userText` —— 点「token 计算」实际问的是「查最近工单」，对话里只有普通案例答案，功能没进来。
+- **现在做法**：新建 `backend/data/aiContent/featureDemo.js`，每项配一条**专属演示问句**（`演示：<功能标题>`，28 条互不重复）与**演示数据**，按 `kind` 分流：
+  - `usage` token 用量 / `refs` 引用角标 / `steps` 思考步骤 / `form` 表单填充 / `video` 视频附件 / `watermark` 合规水印 / `toolcall` 工具调用 / `table` 表格修复对照 / `note` 结构化说明（来源 + 落点 + 演示要点）。
+  - 数据全部派生自 mobile-old 真源，属后端资产；前端只有渲染，没有关键词表与业务数字。
+- 后端路由：`backend/agent/index.js · runAgent()` 在案例层之前加 **feature-demo 层**，命中演示问句即用 `buildTurn()` 编码成 AG-UI 帧表与 A2UI 界面消息，`answer.demo` 随 `output=turn` 整体下发；两条协议都跑得通。
+- 下发与渲染：`catalog.js` 给两个 scope 下发 `releaseNotes`（含 `ask` / `kind`）；`ReleaseTimeline.jsx` 四页共用；`FeatureDemoCard.jsx` 在**两个案例页的助手气泡里**渲染能力卡，六种能力复用 ChatBot 已验证的 AnswerEnrichments 子组件，两处视觉一致。
+
+### 2. 二期（v2）更新内容
+
+20 项按分类：AGUI 通道与交互 13 项、渲染与 Markdown 2 项、业务与表单修复 5 项。逐条标题 / 提交号 / 来源模块 / 本项目落点见 `docs/CHATBOT-FEATURES-REUSE.md` 第六节（同一份真源）。协议侧能力落点：
+
+| 能力卡 kind | 对应更新 | 演示内容 |
+|---|---|---|
+| `usage` | token 用量上时间线 | prompt / completion 用量条 + 收尾帧下发 |
+| `refs` | 知识引用角标恢复 | [1][2] 角标 + 可展开来源面板 |
+| `steps` | 思考步骤 ✓ / ✗ | 步骤完成状态流 + 耗时 |
+| `form` | 表单填充与反馈收口 | 可编辑字段 + 确认回填 |
+| `video` | 附件支持视频 | 视频附件卡 |
+| `watermark` | 无头像 + 合规水印 | 淡显水印 |
+| `toolcall` | 工具回灌 / 运行控制 | 工具执行结果卡 |
+| `table` | Markdown 表格修复 | 粘连前后对照 |
+| `note` | 其余 17 项（含业务修复类） | 来源 / 落点 / 两条演示要点 |
+
+### 3. token 计算：普通提问也有，且每轮波动
+
+早期只有 `case-sql` 案例硬编码 `{prompt:118, completion:172}`，普通提问没有；补上后又发现是固定数（同问句永远一样），一眼假。现在：
+
+1. **普通提问**（intent / general 层）：`backend/agent/tokenUsage.js` 按服务端真实输入 + 答复长度估算基准（不读客户端传值，防伪造），以服务端每轮分配的 `runId` 为盐做稳定 hash 扰动（±18%）——**同一问句不同轮数字不同，同一轮重放数字稳定可测**；标 `estimated=true`，界面如实标「估算」。
+2. **功能演示层**：权威基准用量同样以 `runId` 扰动，随 `RUN_FINISHED`（即 `turn.finished`）下发。
+3. **案例层**：`case-sql` 等配了权威 `usage` 的案例沿用原值；挂起轮没有收尾帧，不带用量、不猜数。
+4. 前端 `TokenUsageTag.jsx` 两个案例页共用，读 `run.usage`（收尾帧归约）或 `answer.usage`（兜底），显示「输入 / 输出 / 合计」，估算值标「估算」。
+
+### 4. 校验
+
+- `tests/unit/feature-demo.test.mjs` 8 用例：28 项 ask 唯一 / 能力卡数据齐备 / 命中规则 / answer 透传 / 两协议真跑 / 逐项不落空 / 用量波动。
+- `tests/unit/token-usage.test.mjs` 5 用例：基准估算 / 波动可复现 / 普通提问带用量 / 挂起轮不猜。
+- `tests/unit/protocol-release.test.mjs` 6 用例：28 项来自真源、两侧字段齐全、ask 唯一且一致、catalog 下发、权威 usage 与挂起轮口径。

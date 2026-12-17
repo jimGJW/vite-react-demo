@@ -1,5 +1,8 @@
 # 项目知识点手册（体检报告版）
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-10-30 ｜ 最后升级修改：2026-12-10
+
 > **一句话定位**：把 vite-react-demo 的全部知识点按「医院科室」整理——先给**体检报告**（统计总览），再给**科室索引**（每块知识该去哪看、核心要点是什么）。
 >
 > | 项 | 值 |
@@ -54,7 +57,7 @@
 
 ### 2.4 心内科——ChatBot（流式对话底座）
 - 流式行 JSON 协议 `chatStream.js`；api 可注入 `createHttpApi` / `createMockApi({answers})`。
-- ThinkingStrip 思考态条；UI 已从 legacy 项目（hc-apm-mobile-old）移植。
+- ThinkingStrip 思考态条；UI 已从 legacy 项目（mobile-old）移植。
 
 ### 2.5 神经科——微前端（qiankun）
 - 主 :5173、vue :7101、angular :7102；宿主页每页只加载一个子应用（并发覆写→白屏）。

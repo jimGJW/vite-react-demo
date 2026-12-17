@@ -1173,7 +1173,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 79,
           "total": 79,
-          "code": "import React, { useState, useEffect } from 'react'\nimport style from './index.less'\n// import axios from '../../utils/request'\nimport { Spin, message } from 'antd'\nimport Storage from '../../utils/storage'\nimport config from '../../config'\nimport Circle from '../../components/circle/circle'\nimport { useDispatch, useModel } from 'dva-react-hook'\n\nfunction DashBoard () {\n  const getSummary = useDispatch({type: 'dashboard/getSummary'})\n  const [{value: data}, setItems] = useModel('dashboard/data')\n  const [{value: loading}, setLoad] = useModel('dashboard/loading')\n  const [{null: menuList}, setMenuList] = useModel('module/menuList')\n\n  useEffect(() => {\n    getSummary().then(res => {\n      console.log('summary', res.data)\n    })\n  }, [])\n\n  const exportExcel = () => {\n    console.log('excel')\n    const token = Storage.get(config.TOKEN)\n    const xhr = new XMLHttpRequest()\n    xhr.responseType = 'arraybuffer'\n    xhr.open('GET',\n      `/gateway/hcapmmasterdataservice/api/sample/masterData/audit/export`,\n      true)\n    xhr.setRequestHeader('Authorization', token)\n    xhr.onreadystatechange = () => {\n      // readyState 改变(0~4)，就会触发onreadystatechange\n      if (xhr.readyState === 4) {\n        if (xhr.status === 200 && xhr.response) {\n          const data = xhr.response\n          const blob = new Blob([data], {\n            type: 'application/msexcel',\n          })\n          const link = document.createElement('a')\n          link.style.display = 'none'\n          link.href = URL.createObjectURL(blob)\n          link.download = '医学装备管理自评系统总表.xlsx' //下载的文件名\n          document.body.appendChild(link)\n          link.click()\n          document.body.removeChild(link)\n        } else {\n          message.error('导出失败')\n        }\n      }\n    }\n    xhr.send()\n  }\n\n  return (\n    <div style={ {height: '100%'} } className={style.homeback}>\n      <div className={style.top}></div>\n      <span onClick={ () => exportExcel() } className={ style.excel }><img\n        src={ require('./ic_excel_label_48.png') }\n        style={ {display: 'block', width: '48px', height: '48px'} } alt=\"\"/>下载资质评审总表</span>\n      <div className={ style['dashboard'] }>",
+          "code": "import React, { useState, useEffect } from 'react'\nimport style from './index.less'\n// import axios from '../../utils/request'\nimport { Spin, message } from 'antd'\nimport Storage from '../../utils/storage'\nimport config from '../../config'\nimport Circle from '../../components/circle/circle'\nimport { useDispatch, useModel } from 'dva-react-hook'\n\nfunction DashBoard () {\n  const getSummary = useDispatch({type: 'dashboard/getSummary'})\n  const [{value: data}, setItems] = useModel('dashboard/data')\n  const [{value: loading}, setLoad] = useModel('dashboard/loading')\n  const [{null: menuList}, setMenuList] = useModel('module/menuList')\n\n  useEffect(() => {\n    getSummary().then(res => {\n      console.log('summary', res.data)\n    })\n  }, [])\n\n  const exportExcel = () => {\n    console.log('excel')\n    const token = Storage.get(config.TOKEN)\n    const xhr = new XMLHttpRequest()\n    xhr.responseType = 'arraybuffer'\n    xhr.open('GET',\n      `/gateway/samplemasterdataservice/api/sample/masterData/audit/export`,\n      true)\n    xhr.setRequestHeader('Authorization', token)\n    xhr.onreadystatechange = () => {\n      // readyState 改变(0~4)，就会触发onreadystatechange\n      if (xhr.readyState === 4) {\n        if (xhr.status === 200 && xhr.response) {\n          const data = xhr.response\n          const blob = new Blob([data], {\n            type: 'application/msexcel',\n          })\n          const link = document.createElement('a')\n          link.style.display = 'none'\n          link.href = URL.createObjectURL(blob)\n          link.download = '医学装备管理自评系统总表.xlsx' //下载的文件名\n          document.body.appendChild(link)\n          link.click()\n          document.body.removeChild(link)\n        } else {\n          message.error('导出失败')\n        }\n      }\n    }\n    xhr.send()\n  }\n\n  return (\n    <div style={ {height: '100%'} } className={style.homeback}>\n      <div className={style.top}></div>\n      <span onClick={ () => exportExcel() } className={ style.excel }><img\n        src={ require('./ic_excel_label_48.png') }\n        style={ {display: 'block', width: '48px', height: '48px'} } alt=\"\"/>下载资质评审总表</span>\n      <div className={ style['dashboard'] }>",
           "extra": [],
           "dirFiles": [
             {
@@ -1252,7 +1252,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 304,
           "total": 304,
-          "code": "import React, { useState, useRef, useEffect } from \"react\";\n\nimport {\n  ArrowLeftOutlined,\n  CheckCircleTwoTone,\n  FileDoneOutlined,\n  PlusOutlined,\n  UploadOutlined,\n  CloseCircleOutlined,\n  HomeOutlined,\n  SnippetsOutlined,\n} from \"@ant-design/icons\";\n\nimport {\n  Spin,\n  Row,\n  Col,\n  Progress,\n  Menu,\n  Checkbox,\n  Upload,\n  Button,\n  DatePicker,\n  Input,\n  message,\n} from \"antd\";\nimport moment from \"moment\";\nimport { useDispatch, useModel } from \"dva-react-hook\";\n\nimport style from \"./index.less\";\nimport \"./box.css\";\nimport ModuleLeft from \"../../components/moduleDetails/moduleLeft\";\nimport ModuleRightTitle from \"../../components/moduleDetails/moduleRightTitle\";\nimport ModuleRightBody from \"../../components/moduleDetails/moduleRightBody\";\nimport axios from \"../../utils/request\";\n\nconst { SubMenu } = Menu;\n\nlet count = 0;\n\nconst props2 = {\n  action: \"https://www.mocky.io/v2/5cc8019d300000980a055e76\",\n  // listType: 'picture',\n  // defaultFileList: [...fileList],\n  className: \"upload-list-inline\",\n  showUploadList: false,\n};\n\nconst moduleChoice = \"/hcapmmasterdataservice/api/sample/masterData/audit/module/\";\nfunction Moudle(props) {\n  const [color, setcolor] = useState(\"\");\n  const [imgs, setimgs] = useState(\"\");\n  const [title, settitle] = useState(\"\");\n  const [sum, setSum] = useState();\n  const [tenantEdition, setTenantEdition] = useState(\"\");\n\n  const [loadingGolbal, setloadingGolbal] = useState(false);\n  const menuAdd = useDispatch({ type: \"module/menuAdd\" });\n  const demo = useDispatch({ type: \"module/demo\" });\n  const getTenantEdition = useDispatch({ type: \"module/getTenantEdition\" });",
+          "code": "import React, { useState, useRef, useEffect } from \"react\";\n\nimport {\n  ArrowLeftOutlined,\n  CheckCircleTwoTone,\n  FileDoneOutlined,\n  PlusOutlined,\n  UploadOutlined,\n  CloseCircleOutlined,\n  HomeOutlined,\n  SnippetsOutlined,\n} from \"@ant-design/icons\";\n\nimport {\n  Spin,\n  Row,\n  Col,\n  Progress,\n  Menu,\n  Checkbox,\n  Upload,\n  Button,\n  DatePicker,\n  Input,\n  message,\n} from \"antd\";\nimport moment from \"moment\";\nimport { useDispatch, useModel } from \"dva-react-hook\";\n\nimport style from \"./index.less\";\nimport \"./box.css\";\nimport ModuleLeft from \"../../components/moduleDetails/moduleLeft\";\nimport ModuleRightTitle from \"../../components/moduleDetails/moduleRightTitle\";\nimport ModuleRightBody from \"../../components/moduleDetails/moduleRightBody\";\nimport axios from \"../../utils/request\";\n\nconst { SubMenu } = Menu;\n\nlet count = 0;\n\nconst props2 = {\n  action: \"https://www.mocky.io/v2/5cc8019d300000980a055e76\",\n  // listType: 'picture',\n  // defaultFileList: [...fileList],\n  className: \"upload-list-inline\",\n  showUploadList: false,\n};\n\nconst moduleChoice = \"/samplemasterdataservice/api/sample/masterData/audit/module/\";\nfunction Moudle(props) {\n  const [color, setcolor] = useState(\"\");\n  const [imgs, setimgs] = useState(\"\");\n  const [title, settitle] = useState(\"\");\n  const [sum, setSum] = useState();\n  const [tenantEdition, setTenantEdition] = useState(\"\");\n\n  const [loadingGolbal, setloadingGolbal] = useState(false);\n  const menuAdd = useDispatch({ type: \"module/menuAdd\" });\n  const demo = useDispatch({ type: \"module/demo\" });\n  const getTenantEdition = useDispatch({ type: \"module/getTenantEdition\" });",
           "extra": [],
           "dirFiles": [
             {
@@ -13467,8 +13467,8 @@ export const LEGACY_PROJECTS = [
     "fingerprint": "9-f1d8f05a"
   },
   {
-    "id": "hc-apm-app",
-    "name": "hc-apm-app",
+    "id": "sample-app",
+    "name": "sample-app",
     "pkgName": "offline_solution",
     "version": null,
     "description": "Offline Project of Flutter",
@@ -14849,7 +14849,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 91,
           "total": 91,
-          "code": "//dev  badf291f72c709924b16ee77 'https://sample-acct-uat.internal-cloud.cn'\n//prod bddb5b7e3feac292a44e7a75 'https://sample-hkb.internal-cloud.cn'\n//sit  badf291f72c709924b16ee77 'https://sample-acct-sit.internal-cloud.cn'\nvar fs = require(\"fs\");\nvar flavor = process.env.flavor || \"dev\";\nvar version = process.env.version;\nvar jpush_dev = flavor == \"dev\" || flavor == \"sit\";\nvar appid = jpush_dev ? \"com.hc_apm_flutter_mobile\" : \"com.gehc.sample.mobile\";\nvar iosBundle = jpush_dev\n  ? \"com.gehealthcare.offlinesolution\"\n  : \"com.gehc.sample.mobile\";\nvar appkey = jpush_dev\n  ? \"555ce870961deb4113f20c07\"\n  : \"76213418f9149cdb26cc7457\";\n// write agcconnect json file\nif (jpush_dev) {\n  let agconnect_dev = fs.readFileSync(\n    \"./android/app/agconnect-services_dev.json\",\n    \"utf-8\"\n  );\n  fs.writeFileSync(\n    \"./android/app/agconnect-services.json\",\n    agconnect_dev,\n    \"utf8\"\n  );\n} else {\n  let agconnect_prod = fs.readFileSync(\n    \"./android/app/agconnect-services_prod.json\",\n    \"utf-8\"\n  );\n  fs.writeFileSync(\n    \"./android/app/agconnect-services.json\",\n    agconnect_prod,\n    \"utf8\"\n  );\n}\n// indentify baseUrl\nvar baseUrl =\n  flavor == \"prod\"\n    ? \"https://hcapm.internal-cloud.cn\"\n    : flavor == \"pre\"\n    ? \"https://sample-acct-preprd.gehcedison.cn\"\n    : \"https://sample-acct-stg.internal-cloud.cn\";\n\n// set appkey and appid\nlet gradle_config = fs.readFileSync(\"./android/app/build.gradle\", \"utf8\");\nvar result1 = gradle_config.replace(\n  /(?<=applicationId)(.*)(?=[\\s|\\S]*minSdkVersion)/,\n  ` \"${appid}\"`\n);\nvar result = result1.replace(\n  /(?<=JPUSH_APPKEY :)(.*)(?=[\\s|\\S]*JPUSH_CHANNEL)/,\n  ` \"${appkey}\",`\n);\nfs.writeFileSync(\"./android/app/build.gradle\", result, \"utf8\");\n\n// set IOS BUNDLEID\nlet pbxproj_config = fs.readFileSync(\n  \"./ios/Runner.xcodeproj/project.pbxproj\",\n  \"utf8\"",
+          "code": "//dev  badf291f72c709924b16ee77 'https://sample-acct-uat.internal-cloud.cn'\n//prod bddb5b7e3feac292a44e7a75 'https://sample-hkb.internal-cloud.cn'\n//sit  badf291f72c709924b16ee77 'https://sample-acct-sit.internal-cloud.cn'\nvar fs = require(\"fs\");\nvar flavor = process.env.flavor || \"dev\";\nvar version = process.env.version;\nvar jpush_dev = flavor == \"dev\" || flavor == \"sit\";\nvar appid = jpush_dev ? \"com.hc_apm_flutter_mobile\" : \"com.gehc.sample.mobile\";\nvar iosBundle = jpush_dev\n  ? \"com.gehealthcare.offlinesolution\"\n  : \"com.gehc.sample.mobile\";\nvar appkey = jpush_dev\n  ? \"555ce870961deb4113f20c07\"\n  : \"76213418f9149cdb26cc7457\";\n// write agcconnect json file\nif (jpush_dev) {\n  let agconnect_dev = fs.readFileSync(\n    \"./android/app/agconnect-services_dev.json\",\n    \"utf-8\"\n  );\n  fs.writeFileSync(\n    \"./android/app/agconnect-services.json\",\n    agconnect_dev,\n    \"utf8\"\n  );\n} else {\n  let agconnect_prod = fs.readFileSync(\n    \"./android/app/agconnect-services_prod.json\",\n    \"utf-8\"\n  );\n  fs.writeFileSync(\n    \"./android/app/agconnect-services.json\",\n    agconnect_prod,\n    \"utf8\"\n  );\n}\n// indentify baseUrl\nvar baseUrl =\n  flavor == \"prod\"\n    ? \"https://sample.internal-cloud.cn\"\n    : flavor == \"pre\"\n    ? \"https://sample-acct-preprd.gehcedison.cn\"\n    : \"https://sample-acct-stg.internal-cloud.cn\";\n\n// set appkey and appid\nlet gradle_config = fs.readFileSync(\"./android/app/build.gradle\", \"utf8\");\nvar result1 = gradle_config.replace(\n  /(?<=applicationId)(.*)(?=[\\s|\\S]*minSdkVersion)/,\n  ` \"${appid}\"`\n);\nvar result = result1.replace(\n  /(?<=JPUSH_APPKEY :)(.*)(?=[\\s|\\S]*JPUSH_CHANNEL)/,\n  ` \"${appkey}\",`\n);\nfs.writeFileSync(\"./android/app/build.gradle\", result, \"utf8\");\n\n// set IOS BUNDLEID\nlet pbxproj_config = fs.readFileSync(\n  \"./ios/Runner.xcodeproj/project.pbxproj\",\n  \"utf8\"",
           "extra": [],
           "dirFiles": []
         }
@@ -14880,13 +14880,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 0,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-app",
+    "sourcePath": "sample-app",
     "host": "react",
     "fingerprint": "190-845d4025"
   },
   {
-    "id": "hc-apm-app-inhouse",
-    "name": "hc-apm-app-inhouse",
+    "id": "sample-app-inhouse",
+    "name": "sample-app-inhouse",
     "pkgName": null,
     "version": null,
     "description": "APM 移动终端是一个基于 Android WebView 的混合应用，主要用于连接和管理设备。项目采用原生 Android + Web 混合开发模式，实现了灵活的网络切换和设备管理功能。",
@@ -15162,13 +15162,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 0,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-app-inhouse",
+    "sourcePath": "sample-app-inhouse",
     "host": "react",
     "fingerprint": "190-8262864c"
   },
   {
-    "id": "hc-apm-bi-davinci",
-    "name": "hc-apm-bi-davinci",
+    "id": "sample-bi-davinci",
+    "name": "sample-bi-davinci",
     "pkgName": null,
     "version": null,
     "description": "Davinci is oriented towards product managers, business people, data engineers, data analysts, data scientists, etc. It aims to provide a one-stop data visualization solution, which could be both independently used as pub",
@@ -16970,13 +16970,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 3,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-bi-davinci",
+    "sourcePath": "sample-bi-davinci",
     "host": "react",
     "fingerprint": "190-2d284a8a"
   },
   {
-    "id": "hc-apm-bi-react",
-    "name": "hc-apm-bi-react",
+    "id": "sample-bi-react",
+    "name": "sample-bi-react",
     "pkgName": "assets-management",
     "version": "0.1.0",
     "description": "本项目是 APM (Asset Performance Management) BI (Business Intelligence) 平台的前端应用，使用 React 技术栈构建。平台旨在为医疗保健行业提供强大的数据可视化、资产性能管理和质量控制仪表板。",
@@ -18340,7 +18340,7 @@ export const LEGACY_PROJECTS = [
           "lang": "jsx",
           "lines": 24,
           "total": 24,
-          "code": "import React from \"react\";\nimport { Carousel } from \"antd\";\nimport \"./index.less\";\n\nfunction Slider(props) {\n    const { data } = props;\n    return (\n        <Carousel autoplay autoplaySpeed={6000} dots={true}>\n            {data &&\n                data.map((item, index) => {\n                    return (\n                        <img\n                            key={item.id}\n                            src={`/gateway/zuul/hcapmobjecthubservice/api/sample/objectHub/objects/${item.objectStorageId}`}\n                            alt={item.objectName}\n                        />\n                    );\n                })}\n        </Carousel>\n    );\n}\n\nexport default Slider;\n",
+          "code": "import React from \"react\";\nimport { Carousel } from \"antd\";\nimport \"./index.less\";\n\nfunction Slider(props) {\n    const { data } = props;\n    return (\n        <Carousel autoplay autoplaySpeed={6000} dots={true}>\n            {data &&\n                data.map((item, index) => {\n                    return (\n                        <img\n                            key={item.id}\n                            src={`/gateway/zuul/sampleobjecthubservice/api/sample/objectHub/objects/${item.objectStorageId}`}\n                            alt={item.objectName}\n                        />\n                    );\n                })}\n        </Carousel>\n    );\n}\n\nexport default Slider;\n",
           "extra": [],
           "dirFiles": []
         }
@@ -18547,13 +18547,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 2,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-bi-react",
+    "sourcePath": "sample-bi-react",
     "host": "react",
     "fingerprint": "190-23dc5541"
   },
   {
-    "id": "hc-apm-county-dashboard2",
-    "name": "hc-apm-county-dashboard2",
+    "id": "sample-county-dashboard2",
+    "name": "sample-county-dashboard2",
     "pkgName": "sample-county-dashboard2",
     "version": "1.0.0",
     "description": "sample-county-dashboard2",
@@ -18671,7 +18671,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 36,
           "total": 36,
-          "code": "import React, { useState, useEffect } from 'react'\nimport { message } from 'antd'\nimport axios from '../../utils/request'\nimport storage from '../../config/index'\nimport Storage from '../../utils/storage'\nimport Pad from '../Pad'\n/***\n * Device360组件的工作流：\n * 1.根据tenantUid和systemId从接口获取设备，\n tenantUid从缓存拿，systemId从url拿。\n * **/\nfunction Device360(props) {\n    const [currentPage, setCurrentPage] = useState()\n    useEffect(() => {\n        init()\n    }, [props.location])\n    async function init() {\n        const tenantUid = Storage.get(storage.tenantUID)\n        const { search } = props.location;\n        let params = new URLSearchParams(search)\n        let systemId = params.get(\"systemId\")\n        getAssetBySearchParams(tenantUid, `&systemId=${systemId}`).then((res) => {\n            setCurrentPage(res[0])\n        })\n    }\n    function getAssetBySearchParams(tenantUid, param) {\n        return axios(`/hcapmassetservice/api/sample/asset/assetinfos?page=0&ibStatus=1&pageSize=99999&tenantUid=${tenantUid}${param}`).then((res) => {\n            return res.data;\n        })\n    }\n    return (\n        <Pad current={currentPage} />\n    )\n}\n\nexport default Device360;",
+          "code": "import React, { useState, useEffect } from 'react'\nimport { message } from 'antd'\nimport axios from '../../utils/request'\nimport storage from '../../config/index'\nimport Storage from '../../utils/storage'\nimport Pad from '../Pad'\n/***\n * Device360组件的工作流：\n * 1.根据tenantUid和systemId从接口获取设备，\n tenantUid从缓存拿，systemId从url拿。\n * **/\nfunction Device360(props) {\n    const [currentPage, setCurrentPage] = useState()\n    useEffect(() => {\n        init()\n    }, [props.location])\n    async function init() {\n        const tenantUid = Storage.get(storage.tenantUID)\n        const { search } = props.location;\n        let params = new URLSearchParams(search)\n        let systemId = params.get(\"systemId\")\n        getAssetBySearchParams(tenantUid, `&systemId=${systemId}`).then((res) => {\n            setCurrentPage(res[0])\n        })\n    }\n    function getAssetBySearchParams(tenantUid, param) {\n        return axios(`/sampleassetservice/api/sample/asset/assetinfos?page=0&ibStatus=1&pageSize=99999&tenantUid=${tenantUid}${param}`).then((res) => {\n            return res.data;\n        })\n    }\n    return (\n        <Pad current={currentPage} />\n    )\n}\n\nexport default Device360;",
           "extra": [],
           "dirFiles": [
             {
@@ -18695,7 +18695,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 153,
           "total": 153,
-          "code": "import React, { useState, useEffect } from 'react'\nimport { useSelector } from 'react-redux';\nimport { message } from 'antd'\nimport axios from '../../utils/request'\nimport storage from '../../config/index'\nimport Storage from '../../utils/storage'\n/***\n * DeviceControl组件的工作流：\n * 1.从接口获取全部设备，\n * 2.根据设备类型过滤出ct,mr,dsa,mi四类设备数据，\n * 3.根据URL上的查询参数，组合出需要轮播的数据，\n * 4.开始轮播。\n * 此组件只负责到轮播逻辑，至于后续用哪个组件展示当前轮播的设备，可以灵活选择\n * **/\nlet timer;\nfunction DeviceControl(props) {\n    const [currentPage, setCurrentPage] = useState()\n    const orgForMapAsset = useSelector((state) => state.setting.orgForMapAsset)\n    let currentIndex = 0;\n    let baseOn;\n    if (props.listenOrg && props.listenOrg === true) {\n        baseOn = [orgForMapAsset]\n    } else {\n        baseOn = []\n    }\n    useEffect(() => {\n\n        init()\n        return () => {\n            clearInterval(timer)\n        }\n    }, baseOn)\n    async function init() {\n        const tenantUid = Storage.get(storage.tenantUID)\n        if (props.listenOrg && props.listenOrg === true && orgForMapAsset.length > 0) {\n            let requestArr = [];\n            // 如果开启数据筛选功能\n            orgForMapAsset.forEach((item) => {\n                requestArr.push(getAssetBySearchParams(tenantUid, item))\n            })\n            // 每个org都得请求一次\n            Promise.all(requestArr).then((values) => {\n                let flatValue = values.flat(); // 数组展平\n                addHospitalToAsset(flatValue, tenantUid)\n            })\n        } else {\n            // 根据tenantUid拿到所有设备\n            let { data: assets } = await axios(`/hcapmassetservice/api/sample/asset/assetinfos?page=0&ibStatus=1&pageSize=99999&tenantUid=${tenantUid}`)\n            addHospitalToAsset(assets, tenantUid)\n        }\n    }\n    function getAssetBySearchParams(tenantUid, param) {\n        return axios(`/hcapmassetservice/api/sample/asset/assetinfos?page=0&ibStatus=1&pageSize=99999&tenantUid=${tenantUid}${param}`).then((res) => {\n            return res.data;\n        })\n    }\n    // 给设备加上所在医院的经纬度信息\n    async function addHospitalToAsset(assets, tenantUid) {\n\n        let { data: mapUserConfig } = await axios('hcapmassetservice/api/sample/map/obejctInfo/mapUserConfig')",
+          "code": "import React, { useState, useEffect } from 'react'\nimport { useSelector } from 'react-redux';\nimport { message } from 'antd'\nimport axios from '../../utils/request'\nimport storage from '../../config/index'\nimport Storage from '../../utils/storage'\n/***\n * DeviceControl组件的工作流：\n * 1.从接口获取全部设备，\n * 2.根据设备类型过滤出ct,mr,dsa,mi四类设备数据，\n * 3.根据URL上的查询参数，组合出需要轮播的数据，\n * 4.开始轮播。\n * 此组件只负责到轮播逻辑，至于后续用哪个组件展示当前轮播的设备，可以灵活选择\n * **/\nlet timer;\nfunction DeviceControl(props) {\n    const [currentPage, setCurrentPage] = useState()\n    const orgForMapAsset = useSelector((state) => state.setting.orgForMapAsset)\n    let currentIndex = 0;\n    let baseOn;\n    if (props.listenOrg && props.listenOrg === true) {\n        baseOn = [orgForMapAsset]\n    } else {\n        baseOn = []\n    }\n    useEffect(() => {\n\n        init()\n        return () => {\n            clearInterval(timer)\n        }\n    }, baseOn)\n    async function init() {\n        const tenantUid = Storage.get(storage.tenantUID)\n        if (props.listenOrg && props.listenOrg === true && orgForMapAsset.length > 0) {\n            let requestArr = [];\n            // 如果开启数据筛选功能\n            orgForMapAsset.forEach((item) => {\n                requestArr.push(getAssetBySearchParams(tenantUid, item))\n            })\n            // 每个org都得请求一次\n            Promise.all(requestArr).then((values) => {\n                let flatValue = values.flat(); // 数组展平\n                addHospitalToAsset(flatValue, tenantUid)\n            })\n        } else {\n            // 根据tenantUid拿到所有设备\n            let { data: assets } = await axios(`/sampleassetservice/api/sample/asset/assetinfos?page=0&ibStatus=1&pageSize=99999&tenantUid=${tenantUid}`)\n            addHospitalToAsset(assets, tenantUid)\n        }\n    }\n    function getAssetBySearchParams(tenantUid, param) {\n        return axios(`/sampleassetservice/api/sample/asset/assetinfos?page=0&ibStatus=1&pageSize=99999&tenantUid=${tenantUid}${param}`).then((res) => {\n            return res.data;\n        })\n    }\n    // 给设备加上所在医院的经纬度信息\n    async function addHospitalToAsset(assets, tenantUid) {\n\n        let { data: mapUserConfig } = await axios('sampleassetservice/api/sample/map/obejctInfo/mapUserConfig')",
           "extra": [],
           "dirFiles": [
             {
@@ -19050,7 +19050,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 488,
           "total": 488,
-          "code": "import React, { useEffect, useState } from 'react'\nimport ReactDOM from 'react-dom';\nimport { Scene, PolygonLayer, LineLayer, PointLayer, ImageLayer, Marker, MarkerLayer, Popup, RasterLayer } from '@antv/l7';\nimport { GaodeMap } from '@antv/l7-maps';\nimport { message } from 'antd'\nimport axios from '../../utils/request'\nimport lv1 from './img/lv1.png';\nimport lv2 from './img/lv2.png';\nimport lv3 from './img/lv3.png';\nimport other from './img/other.png';\nimport zmd from './img/zmdNoWrap.png';\n// import china from './img/chinamap2.png'\nimport china from './img/Picture1.png'\nimport s1 from './img/s1.svg';\nimport s2 from './img/s2.svg';\nimport s3 from './img/s3.svg';\nimport Style from './index.less'\nimport './index.css'\nimport mapBg from './img/yimaibg.jpg'\nimport nanHai from './img/nanhai.png'\nimport Legend from './component/Legend';\nimport DeviceInfoWindow from './component/DeviceInfoWindow';\nimport HospitalInfoWindow from './component/HospitalInfoWindow';\nimport PageTitle from '../callOperationCenter/compontents/PageTitle';\n\nimport geoChina from './geoData/china.js'\nimport geoChinaFull from './geoData/china_full.js'\nimport mockData from './mockHospitalYimai'\n\n/***\n * 一脉地图屏\n * props:{\n *  hospital:[], // 非必传，传了的话把hospital里的数据标在地图上\n *  popInfo:{}, // 非必传，传了的话把popInfo里的数据定时弹出\n * }\n * **/\nfunction MapBasic(props) {\n    const [placeholder, setPlaceholder] = useState()\n    const [hosPlaceholder, setHosPlaceholder] = useState()\n    const [scene, setScene] = useState() // 地图实例\n    const [assetOverview, setAssetOverview] = useState({\n        assetCount: 0,\n        assetGroup: \"\",\n        avgAge: \"\",\n        totalAmount: 0\n    })\n\n    // 实例化地图\n    useEffect(() => {\n        window._AMapSecurityConfig = {\n            securityJsCode: 'a8510ff131ef287fa4887ef9f3f32cca', // ge不加安全密钥的话，自定义地图不会生效\n        }\n        const mapUserConfigUrl = `hcapmassetservice/api/sample/map/obejctInfo/mapUserConfig`\n        // let mapUserConfig = {\n        //   areaAdCodes: \"\",\n        //   cityCode: \"\",\n        //   lat: 39.904989, // 北京\n        //   lng: 116.405285, // 北京\n        //   userId: 0,\n        //   zoom: 0,",
+          "code": "import React, { useEffect, useState } from 'react'\nimport ReactDOM from 'react-dom';\nimport { Scene, PolygonLayer, LineLayer, PointLayer, ImageLayer, Marker, MarkerLayer, Popup, RasterLayer } from '@antv/l7';\nimport { GaodeMap } from '@antv/l7-maps';\nimport { message } from 'antd'\nimport axios from '../../utils/request'\nimport lv1 from './img/lv1.png';\nimport lv2 from './img/lv2.png';\nimport lv3 from './img/lv3.png';\nimport other from './img/other.png';\nimport zmd from './img/zmdNoWrap.png';\n// import china from './img/chinamap2.png'\nimport china from './img/Picture1.png'\nimport s1 from './img/s1.svg';\nimport s2 from './img/s2.svg';\nimport s3 from './img/s3.svg';\nimport Style from './index.less'\nimport './index.css'\nimport mapBg from './img/yimaibg.jpg'\nimport nanHai from './img/nanhai.png'\nimport Legend from './component/Legend';\nimport DeviceInfoWindow from './component/DeviceInfoWindow';\nimport HospitalInfoWindow from './component/HospitalInfoWindow';\nimport PageTitle from '../callOperationCenter/compontents/PageTitle';\n\nimport geoChina from './geoData/china.js'\nimport geoChinaFull from './geoData/china_full.js'\nimport mockData from './mockHospitalYimai'\n\n/***\n * 一脉地图屏\n * props:{\n *  hospital:[], // 非必传，传了的话把hospital里的数据标在地图上\n *  popInfo:{}, // 非必传，传了的话把popInfo里的数据定时弹出\n * }\n * **/\nfunction MapBasic(props) {\n    const [placeholder, setPlaceholder] = useState()\n    const [hosPlaceholder, setHosPlaceholder] = useState()\n    const [scene, setScene] = useState() // 地图实例\n    const [assetOverview, setAssetOverview] = useState({\n        assetCount: 0,\n        assetGroup: \"\",\n        avgAge: \"\",\n        totalAmount: 0\n    })\n\n    // 实例化地图\n    useEffect(() => {\n        window._AMapSecurityConfig = {\n            securityJsCode: 'a8510ff131ef287fa4887ef9f3f32cca', // ge不加安全密钥的话，自定义地图不会生效\n        }\n        const mapUserConfigUrl = `sampleassetservice/api/sample/map/obejctInfo/mapUserConfig`\n        // let mapUserConfig = {\n        //   areaAdCodes: \"\",\n        //   cityCode: \"\",\n        //   lat: 39.904989, // 北京\n        //   lng: 116.405285, // 北京\n        //   userId: 0,\n        //   zoom: 0,",
           "extra": [
             {
               "file": "src/routes/MapBasic/component/DeviceInfoWindow/index.js",
@@ -19537,7 +19537,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 137,
           "total": 137,
-          "code": "import React, { useEffect, useRef, useState } from 'react';\nimport { useSelector } from 'react-redux';\nimport axios from '../../../../utils/request'\nimport style from './index.less';\nimport AutoScroll from '../autoscroll/AutoScroll'\nfunction Listscroll(props) {\n    const org = useSelector((state) => state.setting.org)\n    const [list, setList] = useState([]);\n\n    // const [isScrolle, setIsScrolle] = useState(true);\n\n    // 滚动速度，值越小，滚动越快\n\n    const speed = 30;\n\n    const warper = useRef();\n\n    const childDom1 = useRef();\n\n    const childDom2 = useRef();\n\n    // 开始滚动\n    async function getItem() {\n        const url = '/hcapmreportservice/api/sample/report/df/messages';\n        const data = await axios.get(`${url}?period=${props.tab}&org=${org}`)\n        setList(data)\n    }\n    useEffect(() => {\n        getItem()\n    }, [props.tab, org])\n    // useEffect(() => {\n\n    //     // 多拷贝一层，让它无缝滚动\n\n    //     // childDom2.current.innerHTML = childDom1.current.innerHTML;\n\n    //     let timer;\n\n    //     if (isScrolle) {\n\n    //         timer = setInterval(\n\n    //             () =>\n\n    //                 warper.current.scrollTop >= childDom1.current.scrollHeight\n\n    //                     ? (warper.current.scrollTop = 0)\n\n    //                     : warper.current.scrollTop++,\n\n    //             speed\n\n    //         );\n\n    //     }\n\n    //     return () => {\n\n    //         clearTimeout(timer);\n",
+          "code": "import React, { useEffect, useRef, useState } from 'react';\nimport { useSelector } from 'react-redux';\nimport axios from '../../../../utils/request'\nimport style from './index.less';\nimport AutoScroll from '../autoscroll/AutoScroll'\nfunction Listscroll(props) {\n    const org = useSelector((state) => state.setting.org)\n    const [list, setList] = useState([]);\n\n    // const [isScrolle, setIsScrolle] = useState(true);\n\n    // 滚动速度，值越小，滚动越快\n\n    const speed = 30;\n\n    const warper = useRef();\n\n    const childDom1 = useRef();\n\n    const childDom2 = useRef();\n\n    // 开始滚动\n    async function getItem() {\n        const url = '/samplereportservice/api/sample/report/df/messages';\n        const data = await axios.get(`${url}?period=${props.tab}&org=${org}`)\n        setList(data)\n    }\n    useEffect(() => {\n        getItem()\n    }, [props.tab, org])\n    // useEffect(() => {\n\n    //     // 多拷贝一层，让它无缝滚动\n\n    //     // childDom2.current.innerHTML = childDom1.current.innerHTML;\n\n    //     let timer;\n\n    //     if (isScrolle) {\n\n    //         timer = setInterval(\n\n    //             () =>\n\n    //                 warper.current.scrollTop >= childDom1.current.scrollHeight\n\n    //                     ? (warper.current.scrollTop = 0)\n\n    //                     : warper.current.scrollTop++,\n\n    //             speed\n\n    //         );\n\n    //     }\n\n    //     return () => {\n\n    //         clearTimeout(timer);\n",
           "extra": [
             {
               "file": "src/routes/assetList/components/fade/index.js",
@@ -20145,7 +20145,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 144,
           "total": 144,
-          "code": "import React, { useState, useEffect } from 'react'\nimport { Table } from 'antd';\nimport style from './index.less'\nimport axios from '../../../../utils/request'\n// import { mockData } from './mock'\nfunction Tablescroll() {\n  let tableTrHeight = 64 // 这里的高度要和css里保持一致\n  let tableRowCount = 8;\n  const [time, setTime] = useState(null)\n  const [tabdate, setTabdata] = useState([])\n  async function getTable() {\n    // const url = '/restdata/deviceScanLast7daysStatistics/getViewData/tenant';\n    const url = '/hcapmelasticservice/iotPerformance/deviceScanLast7daysStatistics';\n    const data = await axios({\n      url: url,\n      method: 'post',\n      // baseURL: '/davinci',\n      baseURL: '/gateway',\n      data: {\n        \"groups\": [\n          \"hospital_name\",\n          \"bind_site_uid\",\n          \"total_exam\",\n          \"last_total_exam\",\n          \"growth_rate\",\n          \"device_total_num\"\n\n        ],\n        \"aggregators\": [],\n        \"filters\": [],\n        \"params\": [\n          {\n            \"name\": \"province\",\n            \"value\": \"江西\"\n          }\n        ],\n        \"orders\": []\n      }\n    })\n    let formatDataForScroll;\n    if (data.payload.resultList.length > tableRowCount) {\n      let copyData = JSON.parse(JSON.stringify(data.payload.resultList))\n      formatDataForScroll = data.payload.resultList.concat(copyData); // 这里要做循环滚动效果所以拼接一组一样的数据，会带来列表循环same key的警告,所以又给每项加个index\n    } else {\n      formatDataForScroll = data.payload.resultList\n    }\n\n    setTabdata(formatDataForScroll.map((item, index) => {\n      item.index = index;\n      return item\n    }))\n    InitialScroll(data.payload.resultList)\n  }\n  useEffect(() => {\n    getTable()\n\n    return () => {\n      clearInterval(time)\n    }\n  }, [])",
+          "code": "import React, { useState, useEffect } from 'react'\nimport { Table } from 'antd';\nimport style from './index.less'\nimport axios from '../../../../utils/request'\n// import { mockData } from './mock'\nfunction Tablescroll() {\n  let tableTrHeight = 64 // 这里的高度要和css里保持一致\n  let tableRowCount = 8;\n  const [time, setTime] = useState(null)\n  const [tabdate, setTabdata] = useState([])\n  async function getTable() {\n    // const url = '/restdata/deviceScanLast7daysStatistics/getViewData/tenant';\n    const url = '/sampleelasticservice/iotPerformance/deviceScanLast7daysStatistics';\n    const data = await axios({\n      url: url,\n      method: 'post',\n      // baseURL: '/davinci',\n      baseURL: '/gateway',\n      data: {\n        \"groups\": [\n          \"hospital_name\",\n          \"bind_site_uid\",\n          \"total_exam\",\n          \"last_total_exam\",\n          \"growth_rate\",\n          \"device_total_num\"\n\n        ],\n        \"aggregators\": [],\n        \"filters\": [],\n        \"params\": [\n          {\n            \"name\": \"province\",\n            \"value\": \"江西\"\n          }\n        ],\n        \"orders\": []\n      }\n    })\n    let formatDataForScroll;\n    if (data.payload.resultList.length > tableRowCount) {\n      let copyData = JSON.parse(JSON.stringify(data.payload.resultList))\n      formatDataForScroll = data.payload.resultList.concat(copyData); // 这里要做循环滚动效果所以拼接一组一样的数据，会带来列表循环same key的警告,所以又给每项加个index\n    } else {\n      formatDataForScroll = data.payload.resultList\n    }\n\n    setTabdata(formatDataForScroll.map((item, index) => {\n      item.index = index;\n      return item\n    }))\n    InitialScroll(data.payload.resultList)\n  }\n  useEffect(() => {\n    getTable()\n\n    return () => {\n      clearInterval(time)\n    }\n  }, [])",
           "extra": [
             {
               "file": "src/routes/iotOverview/components/topround/index.js",
@@ -20458,7 +20458,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 58,
           "total": 58,
-          "code": "import React, { useState, useEffect } from 'react'\nimport { useSelector } from 'react-redux'\nimport style from './index.less'\nimport Table from '../../callOperationCenter/compontents/table/index'\nimport axios from '../../../utils/request'\nfunction AssetTable(props) {\n  const org = useSelector((state) => state.setting.org)\n  const [tabdata, setTabdata] = useState()\n  async function getTabledata() {\n    const url = '/hcapmreportservice/api/sample/report/df/assetOverview'\n    const data = await axios.get(`${url}?priod=${props.tab}&org=${org}`)\n    let datalist = data.total\n    let datalists = data.byGroup\n    datalists.push(datalist)\n    setTabdata(datalists)\n\n  }\n  useEffect(() => {\n    getTabledata()\n  }, [props.tab, org])\n  const columns = [\n    {\n      title: '设备',\n      headrender: (title) => <span className={style['title-header']}>{title}</span>,\n      style: { width: '8em' },\n      render: (data) => <span className={style['title-header']}>{data['assetGroup']}</span>\n    },\n    {\n      title: '总金额¥',\n      headrender: (title) => <span className={style['title-header']}>{title}</span>,\n      dataIndex: 'totalAmount',\n      style: { flexGrow: 2 },\n      render: (data) => <span style={{ fontSize: '1.5em' }} className={style['cell-bottom']}>{parseFloat(data['totalAmount']).toFixed(0).replace(/(\\d)(?=(?:\\d{3})+$)/g, '$1,')}</span>\n    },\n    {\n      title: '设备总数',\n      headrender: (title) => <span className={style['title-header']}>{title}</span>,\n      dataIndex: 'assetCount',\n      style: { width: '5em' },\n      render: (data) => <span className={style['cell-bottom']}>{data['assetCount']}<i style={{ color: 'rgb(180,180,180)' }}>台</i></span>\n    },\n    {\n      title: '平均使用年限',\n      headrender: (title) => <span style={{ borderRight: 'none' }} className={style['title-header']}>{title}</span>,\n      dataIndex: 'avgAge',\n      style: { width: '7em' },\n      render: (data) => <span className={style['cell-bottom']}>{data['avgAge']}</span>\n    },\n  ];\n\n  return (\n    <div>\n      <Table columns={columns} dataSource={tabdata} pagination={false} />\n    </div>\n  )\n}\n\nexport default AssetTable",
+          "code": "import React, { useState, useEffect } from 'react'\nimport { useSelector } from 'react-redux'\nimport style from './index.less'\nimport Table from '../../callOperationCenter/compontents/table/index'\nimport axios from '../../../utils/request'\nfunction AssetTable(props) {\n  const org = useSelector((state) => state.setting.org)\n  const [tabdata, setTabdata] = useState()\n  async function getTabledata() {\n    const url = '/samplereportservice/api/sample/report/df/assetOverview'\n    const data = await axios.get(`${url}?priod=${props.tab}&org=${org}`)\n    let datalist = data.total\n    let datalists = data.byGroup\n    datalists.push(datalist)\n    setTabdata(datalists)\n\n  }\n  useEffect(() => {\n    getTabledata()\n  }, [props.tab, org])\n  const columns = [\n    {\n      title: '设备',\n      headrender: (title) => <span className={style['title-header']}>{title}</span>,\n      style: { width: '8em' },\n      render: (data) => <span className={style['title-header']}>{data['assetGroup']}</span>\n    },\n    {\n      title: '总金额¥',\n      headrender: (title) => <span className={style['title-header']}>{title}</span>,\n      dataIndex: 'totalAmount',\n      style: { flexGrow: 2 },\n      render: (data) => <span style={{ fontSize: '1.5em' }} className={style['cell-bottom']}>{parseFloat(data['totalAmount']).toFixed(0).replace(/(\\d)(?=(?:\\d{3})+$)/g, '$1,')}</span>\n    },\n    {\n      title: '设备总数',\n      headrender: (title) => <span className={style['title-header']}>{title}</span>,\n      dataIndex: 'assetCount',\n      style: { width: '5em' },\n      render: (data) => <span className={style['cell-bottom']}>{data['assetCount']}<i style={{ color: 'rgb(180,180,180)' }}>台</i></span>\n    },\n    {\n      title: '平均使用年限',\n      headrender: (title) => <span style={{ borderRight: 'none' }} className={style['title-header']}>{title}</span>,\n      dataIndex: 'avgAge',\n      style: { width: '7em' },\n      render: (data) => <span className={style['cell-bottom']}>{data['avgAge']}</span>\n    },\n  ];\n\n  return (\n    <div>\n      <Table columns={columns} dataSource={tabdata} pagination={false} />\n    </div>\n  )\n}\n\nexport default AssetTable",
           "extra": [],
           "dirFiles": []
         }
@@ -20503,7 +20503,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 86,
           "total": 86,
-          "code": "import React, { useState, useEffect } from 'react'\nimport { useSelector } from 'react-redux';\nimport ReactEcharts from 'echarts-for-react';\nimport 'echarts/lib/component/tooltip';\nimport 'echarts/lib/component/legend';\nimport 'echarts/lib/component/title';\nimport axios from '../../../../utils/request'\n\nfunction Pie(props) {\n  const [pielist, setPielist] = useState([])\n  const org = useSelector((state) => state.setting.org)\n  async function getPie() {\n    const url = '/hcapmreportservice/api/sample/report/assetSummitExt/mainDataDashboard'\n    const data = await axios.get(`${url}?period=${props.tab}&org=${org}`)\n    setPielist(data.data.assetBrandVOList)\n  }\n\n  let data = []\n  pielist && pielist.forEach((item) => {\n    data.push({\n      value: item.brandAssetCount,\n      name: item.brandName,\n    })\n  })\n  useEffect(() => {\n    getPie()\n  }, [props.tab, org])\n  let title = {}\n  if (props.noTitle && props.noTitle === true) {\n    title = {\n\n    }\n  } else {\n    title = {\n      text: '设备品牌分布',\n      textStyle: {\n        color: '#fff',\n        fontWeight: 'normal',\n        fontSize: 20\n      }\n    }\n  }\n  const option = {\n    title,\n    tooltip: {\n      show: true,\n      trigger: 'item',\n      formatter: '{b}:{c}%',\n    },\n    series: [\n      {\n        type: 'pie',\n        radius: ['30%', '50%'],\n        label: {\n          alignTo: 'edge',\n          // formatter: '{name|{b}}\\n{value|{c} %}',\n          minMargin: 5,\n          edgeDistance: 200,\n          lineHeight: 15,\n          rich: {",
+          "code": "import React, { useState, useEffect } from 'react'\nimport { useSelector } from 'react-redux';\nimport ReactEcharts from 'echarts-for-react';\nimport 'echarts/lib/component/tooltip';\nimport 'echarts/lib/component/legend';\nimport 'echarts/lib/component/title';\nimport axios from '../../../../utils/request'\n\nfunction Pie(props) {\n  const [pielist, setPielist] = useState([])\n  const org = useSelector((state) => state.setting.org)\n  async function getPie() {\n    const url = '/samplereportservice/api/sample/report/assetSummitExt/mainDataDashboard'\n    const data = await axios.get(`${url}?period=${props.tab}&org=${org}`)\n    setPielist(data.data.assetBrandVOList)\n  }\n\n  let data = []\n  pielist && pielist.forEach((item) => {\n    data.push({\n      value: item.brandAssetCount,\n      name: item.brandName,\n    })\n  })\n  useEffect(() => {\n    getPie()\n  }, [props.tab, org])\n  let title = {}\n  if (props.noTitle && props.noTitle === true) {\n    title = {\n\n    }\n  } else {\n    title = {\n      text: '设备品牌分布',\n      textStyle: {\n        color: '#fff',\n        fontWeight: 'normal',\n        fontSize: 20\n      }\n    }\n  }\n  const option = {\n    title,\n    tooltip: {\n      show: true,\n      trigger: 'item',\n      formatter: '{b}:{c}%',\n    },\n    series: [\n      {\n        type: 'pie',\n        radius: ['30%', '50%'],\n        label: {\n          alignTo: 'edge',\n          // formatter: '{name|{b}}\\n{value|{c} %}',\n          minMargin: 5,\n          edgeDistance: 200,\n          lineHeight: 15,\n          rich: {",
           "extra": [],
           "dirFiles": []
         }
@@ -20532,13 +20532,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 12,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-county-dashboard2",
+    "sourcePath": "sample-county-dashboard2",
     "host": "react",
     "fingerprint": "190-3c2c7577"
   },
   {
-    "id": "hc-apm-ec-rule",
-    "name": "hc-apm-ec-rule",
+    "id": "sample-ec-rule",
+    "name": "sample-ec-rule",
     "pkgName": "sample-ec",
     "version": "0.0.0",
     "description": "To make it easy for you to get started with GitLab, here's a list of recommended next steps.",
@@ -20817,13 +20817,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 1,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-ec-rule",
+    "sourcePath": "sample-ec-rule",
     "host": "react",
     "fingerprint": "2e-399c89cf"
   },
   {
-    "id": "hc-apm-flutter-mobile",
-    "name": "hc-apm-flutter-mobile",
+    "id": "sample-flutter-mobile",
+    "name": "sample-flutter-mobile",
     "pkgName": null,
     "version": null,
     "description": "A new Flutter project for APM",
@@ -21108,13 +21108,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 0,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-flutter-mobile",
+    "sourcePath": "sample-flutter-mobile",
     "host": "react",
     "fingerprint": "16d-c7e79159"
   },
   {
-    "id": "hc-apm-geops",
-    "name": "hc-apm-geops",
+    "id": "sample-geops",
+    "name": "sample-geops",
     "pkgName": "sample-geops",
     "version": "3.7.0",
     "description": "health care asset properties management system for 某集团运维",
@@ -22802,13 +22802,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 1,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-geops",
+    "sourcePath": "sample-geops",
     "host": "react",
     "fingerprint": "fd-707b0041"
   },
   {
-    "id": "hc-apm-iconnect",
-    "name": "hc-apm-iconnect",
+    "id": "sample-iconnect",
+    "name": "sample-iconnect",
     "pkgName": "sample-iconnect",
     "version": "0.1.0",
     "description": "iconnect repo is for 400 page, develop on react framework.",
@@ -23019,13 +23019,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 1,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-iconnect",
+    "sourcePath": "sample-iconnect",
     "host": "react",
     "fingerprint": "53-92d97ea"
   },
   {
-    "id": "hc-apm-imaging-insights",
-    "name": "hc-apm-imaging-insights",
+    "id": "sample-imaging-insights",
+    "name": "sample-imaging-insights",
     "pkgName": "imaging-insights",
     "version": "1.0.2",
     "description": "imaging insights在移动端的实现",
@@ -23110,13 +23110,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 0,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-imaging-insights",
+    "sourcePath": "sample-imaging-insights",
     "host": "react",
     "fingerprint": "a3-780b4489"
   },
   {
-    "id": "hc-apm-local-admin",
-    "name": "hc-apm-local-admin",
+    "id": "sample-local-admin",
+    "name": "sample-local-admin",
     "pkgName": "sample-local-admin",
     "version": "0.0.0",
     "description": "<!-- @format --",
@@ -23482,13 +23482,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 1,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-local-admin",
+    "sourcePath": "sample-local-admin",
     "host": "react",
     "fingerprint": "33-fa0ebaa5"
   },
   {
-    "id": "hc-apm-mobile",
-    "name": "hc-apm-mobile",
+    "id": "mobile",
+    "name": "mobile",
     "pkgName": "sample-mobile",
     "version": "1.0.0",
     "description": "build sample weixin application",
@@ -24522,7 +24522,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 105,
           "total": 105,
-          "code": "import React, { useState, useEffect } from 'react'\nimport { browserHistory as history } from 'react-router'\nimport { Icon } from 'antd-mobile'\nimport { rest } from '../../../constants'\nimport UsabilityHeader from './common/UsabilityHeader'\nimport Items from './common/item'\nimport './usability.less'\n\nexport default function Usability(props) {\n  const usabilityOpt = getUsabilityData(props)\n  const { HeaderData } = usabilityOpt\n  return (\n    <div className=\"usability\">\n      {usabilityOpt.pageLoading && <div className=\"pageLoading\"><Icon type='loading' />数据加载中…</div>}\n      <UsabilityHeader>{<HeaderData />}</UsabilityHeader>\n      <div className=\"usability-cont\">\n        <h3 className=\"title\">{usabilityOpt.city}<span>每月15号更新上月数据</span></h3>\n        <p className=\"sub-title\">点击数字进入数据趋势分析</p>\n        <div className=\"item-wrap\">\n          {usabilityOpt.indexData && usabilityOpt.indexData.length > 0 ? usabilityOpt.indexData.map((item, index) => {\n            const { title } = item\n            return (\n              <Items title={item.title} data={item.listData} key={`${title}_${index}`} toPage={usabilityOpt.toPage} />\n            )\n          }) : (<div className=\"empty\"><h3>暂无数据</h3></div>)}\n        </div>\n      </div>\n      <div className=\"footer\">数据解释权归GE所有</div>\n    </div>\n  )\n}\n\nfunction getUsabilityData() {\n  const [pageLoading, setPageLoading] = useState(true)\n  const [indexData, setIndexData] = useState(null)\n  const [city, setCity] = useState('')\n  const [mth, setMth] = useState(0)\n  useEffect(() => {\n    rest.get(`/gateway/hcapmreportservice/api/sample/report/aconnectPerformance/getAnalysis`).then((res) => {\n      setPageLoading(false)\n      if (res) {\n        initData(res)\n        const itemData = res['CT'] || res['IGS'] || res['MR']\n        setMth(itemData[0]['calMth'])\n      }\n    })\n  }, [])\n  const initData = (data) => {\n    let indexData = []\n    for (const key in data) {\n      indexData.push(formatData(data[key]))\n    }\n    setIndexData(indexData)\n  }\n\n  const formatData = (data) => { //格式化接口数据\n    setCity(data[0]['provinceName'])\n    sessionStorage.province = data[0]['province']\n    sessionStorage.provinceName = data[0]['provinceName'] || 'cityname'\n    sessionStorage.hospitalName = data[0]['hospitalName'] || 'hospitalName'",
+          "code": "import React, { useState, useEffect } from 'react'\nimport { browserHistory as history } from 'react-router'\nimport { Icon } from 'antd-mobile'\nimport { rest } from '../../../constants'\nimport UsabilityHeader from './common/UsabilityHeader'\nimport Items from './common/item'\nimport './usability.less'\n\nexport default function Usability(props) {\n  const usabilityOpt = getUsabilityData(props)\n  const { HeaderData } = usabilityOpt\n  return (\n    <div className=\"usability\">\n      {usabilityOpt.pageLoading && <div className=\"pageLoading\"><Icon type='loading' />数据加载中…</div>}\n      <UsabilityHeader>{<HeaderData />}</UsabilityHeader>\n      <div className=\"usability-cont\">\n        <h3 className=\"title\">{usabilityOpt.city}<span>每月15号更新上月数据</span></h3>\n        <p className=\"sub-title\">点击数字进入数据趋势分析</p>\n        <div className=\"item-wrap\">\n          {usabilityOpt.indexData && usabilityOpt.indexData.length > 0 ? usabilityOpt.indexData.map((item, index) => {\n            const { title } = item\n            return (\n              <Items title={item.title} data={item.listData} key={`${title}_${index}`} toPage={usabilityOpt.toPage} />\n            )\n          }) : (<div className=\"empty\"><h3>暂无数据</h3></div>)}\n        </div>\n      </div>\n      <div className=\"footer\">数据解释权归GE所有</div>\n    </div>\n  )\n}\n\nfunction getUsabilityData() {\n  const [pageLoading, setPageLoading] = useState(true)\n  const [indexData, setIndexData] = useState(null)\n  const [city, setCity] = useState('')\n  const [mth, setMth] = useState(0)\n  useEffect(() => {\n    rest.get(`/gateway/samplereportservice/api/sample/report/aconnectPerformance/getAnalysis`).then((res) => {\n      setPageLoading(false)\n      if (res) {\n        initData(res)\n        const itemData = res['CT'] || res['IGS'] || res['MR']\n        setMth(itemData[0]['calMth'])\n      }\n    })\n  }, [])\n  const initData = (data) => {\n    let indexData = []\n    for (const key in data) {\n      indexData.push(formatData(data[key]))\n    }\n    setIndexData(indexData)\n  }\n\n  const formatData = (data) => { //格式化接口数据\n    setCity(data[0]['provinceName'])\n    sessionStorage.province = data[0]['province']\n    sessionStorage.provinceName = data[0]['provinceName'] || 'cityname'\n    sessionStorage.hospitalName = data[0]['hospitalName'] || 'hospitalName'",
           "extra": [
             {
               "file": "src/containers/connectivity/study/studyIndex.js",
@@ -24880,7 +24880,7 @@ export const LEGACY_PROJECTS = [
           "lang": "jsx",
           "lines": 28,
           "total": 28,
-          "code": "import  { Component } from 'react'\nimport { rest } from '../../constants'\n\nconst LOG_DETAIL = '/gateway/hcapmassetservice/api/sample/asset/deptTransaction/deptTransactionLog/'\n\nclass DeptTransactionLogEdit extends Component {\n  state = {\n    scaned: false,\n    asset: null,\n  }\n\n  componentDidMount() {\n    loadTransactionLog(this.props.params.id)\n  }\n\n  loadTransactionLog(id) {\n    Promise.all([\n      rest.get(LOG_DETAIL, {}).then(res => _.pick(res, ['id', 'category', 'startTime', 'endTime', 'remark'])),\n    ]).then((transactionLog) => {\n      console.log(transactionLog)\n      this.setState({ transactionLog })\n    })\n  }\n\n}\n\nexport default DeptTransactionLogEdit\n",
+          "code": "import  { Component } from 'react'\nimport { rest } from '../../constants'\n\nconst LOG_DETAIL = '/gateway/sampleassetservice/api/sample/asset/deptTransaction/deptTransactionLog/'\n\nclass DeptTransactionLogEdit extends Component {\n  state = {\n    scaned: false,\n    asset: null,\n  }\n\n  componentDidMount() {\n    loadTransactionLog(this.props.params.id)\n  }\n\n  loadTransactionLog(id) {\n    Promise.all([\n      rest.get(LOG_DETAIL, {}).then(res => _.pick(res, ['id', 'category', 'startTime', 'endTime', 'remark'])),\n    ]).then((transactionLog) => {\n      console.log(transactionLog)\n      this.setState({ transactionLog })\n    })\n  }\n\n}\n\nexport default DeptTransactionLogEdit\n",
           "extra": [
             {
               "file": "src/containers/deptTransaction/DeptTransactionLogEdit.js",
@@ -25150,7 +25150,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 85,
           "total": 85,
-          "code": "import React, { useEffect, useState } from 'react'\nimport { Button, Input, message } from 'antd'\nimport { util, rest, urls, storage } from '../../constants'\nimport queryString from 'query-string'\nconst DownloadFile = props => {\n  const [codes, setCode] = useState('')\n  const [id, setId] = useState('')\n  useEffect(() => {\n    let _query = queryString.parse(window.location.search)\n    console.log(window.location, _query)\n    setCode(props.codes)\n    if (_query && _query.codes) {\n      setCode(_query.codes)\n    }\n    if (_query && _query.id) {\n      setId(_query.id)\n    }\n  }, [props])\n  const downloads = () => {\n    const prefix = '/gateway'\n    const masterData = `${prefix}/hcapmmasterdataservice/api/sample/masterData`\n    const redis = `${masterData}/redis`\n    const objects = `${prefix}/zuul/hcapmobjecthubservice/api/sample/objectHub/objects`\n    rest.get(`${redis}/longKey?key=${codes}`).then(async ({ value }) => {\n      if (value) {\n        // location.href = `${objects}/download/${value}`\n        const downloadUrl = await util.download(value)\n        if (downloadUrl) {\n          location.href = downloadUrl\n        }\n      } else {\n        message.warning('下载失败')\n      }\n    })\n  }\n  const useDownload = (codes, id) => {\n    console.log(codes, id)\n    let url = '/gateway/hcapmreportservice/api/sample/report/captureData/download/' + id + '?extractCode=' + codes\n    rest.get(url).then(async res => {\n      if (res) {\n        const downloadUrl = await util.download(res)\n        if (downloadUrl) {\n          location.href = downloadUrl\n        }\n        // const objects = `/gateway/zuul/hcapmobjecthubservice/api/sample/objectHub/objects`\n        // const downloadUrl = `${objects}/download/${res}`\n        // location.href = downloadUrl\n      } else {\n        message.warning('下载失败')\n      }\n    })\n  }\n  const eventBind = e => {\n    // console.log(e.target.value)\n    setCode(e.target.value)\n  }\n  return (\n    <div id=\"downloadFile\" style={{ margin: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>\n      <div>\n        <Input",
+          "code": "import React, { useEffect, useState } from 'react'\nimport { Button, Input, message } from 'antd'\nimport { util, rest, urls, storage } from '../../constants'\nimport queryString from 'query-string'\nconst DownloadFile = props => {\n  const [codes, setCode] = useState('')\n  const [id, setId] = useState('')\n  useEffect(() => {\n    let _query = queryString.parse(window.location.search)\n    console.log(window.location, _query)\n    setCode(props.codes)\n    if (_query && _query.codes) {\n      setCode(_query.codes)\n    }\n    if (_query && _query.id) {\n      setId(_query.id)\n    }\n  }, [props])\n  const downloads = () => {\n    const prefix = '/gateway'\n    const masterData = `${prefix}/samplemasterdataservice/api/sample/masterData`\n    const redis = `${masterData}/redis`\n    const objects = `${prefix}/zuul/sampleobjecthubservice/api/sample/objectHub/objects`\n    rest.get(`${redis}/longKey?key=${codes}`).then(async ({ value }) => {\n      if (value) {\n        // location.href = `${objects}/download/${value}`\n        const downloadUrl = await util.download(value)\n        if (downloadUrl) {\n          location.href = downloadUrl\n        }\n      } else {\n        message.warning('下载失败')\n      }\n    })\n  }\n  const useDownload = (codes, id) => {\n    console.log(codes, id)\n    let url = '/gateway/samplereportservice/api/sample/report/captureData/download/' + id + '?extractCode=' + codes\n    rest.get(url).then(async res => {\n      if (res) {\n        const downloadUrl = await util.download(res)\n        if (downloadUrl) {\n          location.href = downloadUrl\n        }\n        // const objects = `/gateway/zuul/sampleobjecthubservice/api/sample/objectHub/objects`\n        // const downloadUrl = `${objects}/download/${res}`\n        // location.href = downloadUrl\n      } else {\n        message.warning('下载失败')\n      }\n    })\n  }\n  const eventBind = e => {\n    // console.log(e.target.value)\n    setCode(e.target.value)\n  }\n  return (\n    <div id=\"downloadFile\" style={{ margin: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>\n      <div>\n        <Input",
           "extra": [],
           "dirFiles": [
             {
@@ -26529,7 +26529,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 215,
           "total": 215,
-          "code": "import React, { useState, useEffect } from 'react';\nimport moment from 'moment';\nimport { connect } from 'dva'\nimport { Form, Select, Button, Card, Row, Col, Icon, message } from 'antd';\nimport './TrainingSignIn.less';\nimport TagInput from '@components/TagInput';\nimport { rest } from '@constants'\n\nconst { Option } = Select;\n\n// 培训信息组件\nconst TrainingInfo = ({ data }) => {\n  const infoItems = [\n    { label: '课程号', value: data && data.trainInfo && data.trainInfo.courseNo },\n    { label: '培训类型', value: data && data.trainInfo && data.trainInfo.trainType },\n    { label: '培训方式', value: data && data.trainInfo && data.trainInfo.trainMode },\n    { label: '课程名称', value: data && data.trainInfo && data.trainInfo.name },\n  ];\n\n  return (\n    <div className=\"training-info\">\n      <div className=\"section-header\">\n        <div className=\"icon-wrapper\">\n          <Icon type=\"info-circle\" />\n        </div>\n        <h2>培训信息</h2>\n      </div>\n\n      <div className=\"info-details\">\n        {infoItems.map(({ label, value }) => (\n          <div key={label} className=\"info-row\">\n            <span className=\"info-label\">{label}:</span>\n            <span className=\"info-value\">{value || '-'}</span>\n          </div>\n        ))}\n      </div>\n    </div>\n  );\n};\n\nconst TrainingSignInForm = ({ form, myself, location }) => {\n  const [loading, setLoading] = useState(false);\n  const [names, setNames] = useState([]);\n  const [deptUid, setDeptUid] = useState('');\n  const [trainingData, setTrainingData] = useState(null);\n  const { getFieldDecorator } = form;\n\n  // 获取培训数据\n  useEffect(() => {\n    const fetchTrainingData = async () => {\n      try {\n        const { id } = location.query;\n        if (id) {\n          const response = await rest.get(`/gateway/hcapmassetservice/api/sample/train/${id}`);\n          setTrainingData(response);\n        }\n      } catch (error) {\n        message.error('获取培训信息失败');\n      }\n    };",
+          "code": "import React, { useState, useEffect } from 'react';\nimport moment from 'moment';\nimport { connect } from 'dva'\nimport { Form, Select, Button, Card, Row, Col, Icon, message } from 'antd';\nimport './TrainingSignIn.less';\nimport TagInput from '@components/TagInput';\nimport { rest } from '@constants'\n\nconst { Option } = Select;\n\n// 培训信息组件\nconst TrainingInfo = ({ data }) => {\n  const infoItems = [\n    { label: '课程号', value: data && data.trainInfo && data.trainInfo.courseNo },\n    { label: '培训类型', value: data && data.trainInfo && data.trainInfo.trainType },\n    { label: '培训方式', value: data && data.trainInfo && data.trainInfo.trainMode },\n    { label: '课程名称', value: data && data.trainInfo && data.trainInfo.name },\n  ];\n\n  return (\n    <div className=\"training-info\">\n      <div className=\"section-header\">\n        <div className=\"icon-wrapper\">\n          <Icon type=\"info-circle\" />\n        </div>\n        <h2>培训信息</h2>\n      </div>\n\n      <div className=\"info-details\">\n        {infoItems.map(({ label, value }) => (\n          <div key={label} className=\"info-row\">\n            <span className=\"info-label\">{label}:</span>\n            <span className=\"info-value\">{value || '-'}</span>\n          </div>\n        ))}\n      </div>\n    </div>\n  );\n};\n\nconst TrainingSignInForm = ({ form, myself, location }) => {\n  const [loading, setLoading] = useState(false);\n  const [names, setNames] = useState([]);\n  const [deptUid, setDeptUid] = useState('');\n  const [trainingData, setTrainingData] = useState(null);\n  const { getFieldDecorator } = form;\n\n  // 获取培训数据\n  useEffect(() => {\n    const fetchTrainingData = async () => {\n      try {\n        const { id } = location.query;\n        if (id) {\n          const response = await rest.get(`/gateway/sampleassetservice/api/sample/train/${id}`);\n          setTrainingData(response);\n        }\n      } catch (error) {\n        message.error('获取培训信息失败');\n      }\n    };",
           "extra": [],
           "dirFiles": [
             {
@@ -26763,7 +26763,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 514,
           "total": 514,
-          "code": "import React, { useEffect, useState } from 'react'\nimport { Icon, Input, Button, Row, Col, message } from 'antd'\nimport { connect } from 'react-redux'\nimport store from '@/reducers'\nimport { browserHistory as history } from 'react-router'\nimport { rest } from '@/constants'\nimport { myApplication, showList, filterList, getShowName, mapNewImage, isSpeCustomer } from '../ib/ibConsole/constant'\nimport { ModalHelper } from '@/containers/ib/common/FilterHeader'\nimport StatusList from '@/containers/ib/common/StatusList'\nimport HistoryName from './common/HistoryName'\nimport ChoiceName from './common/ChoiceName'\nimport ChoiceModality from './common/ChoiceModality'\nimport ChoiceHos from './common/ChoiceHos'\nconst { Search } = Input\nimport './vipCustomer.less'\nconst color = 'rgb(0,107,142)'\n\nconst search_condition = '/gateway/hcapmassetservice/api/sample/asset/assetinfos/blv/search_condition'\nconst saveSearchHistory = '/gateway/hcapmassetservice//api/sample/asset/assetinfos/blv/saveSearchHistory'\n\nconst defaultStyle = { color: color, padding: '0px 20px', margin: '4px 4px', minWidth: '85px', overflow: 'overlay' }\nconst backStyle = {\n  backgroundColor: color,\n  color: '#fff',\n  padding: '0px 20px',\n  marginTop: '5px',\n  minWidth: '85px'\n}\nconst hosStyle = { color: color, padding: '5px 20px', width: '100%', marginTop: '5px', minWidth: '85px' }\n\nfunction VipCustomer(props) {\n  const [showTabName, setShowTab] = useState(false)\n  const [judge, setJudge] = useState(false)\n  const [modalityJudge, setmodalityJudge] = useState(false)\n  const [sArea, setSArea] = useState([])\n  const [sSegment, setSSegment] = useState([])\n  const [sModality, setSModality] = useState([])\n  const [search, setSearchDetail] = useState({\n    area: [],\n    segment: [],\n    modality: [],\n    hospital: []\n  })\n\n  useEffect(() => {\n    // ibAll: isSpeCustomer() === 'advancedfilter' ? true : false\n    let URL = search_condition + (isSpeCustomer() === 'advancedfilter' ? '?ibAll=true' : '')\n    rest.get(URL, '', true).then(res => {\n      const { regionList, segmentList, modalityList } = res\n      let dArea = [],\n        dSegmentList = [],\n        dmodality = []\n      regionList.map(item => {\n        let msg = {}\n        msg.name = item.province\n        msg.value = item.province\n        msg.key = 'province'\n        msg.children = []\n        item.citys &&\n          item.citys.map(child => {",
+          "code": "import React, { useEffect, useState } from 'react'\nimport { Icon, Input, Button, Row, Col, message } from 'antd'\nimport { connect } from 'react-redux'\nimport store from '@/reducers'\nimport { browserHistory as history } from 'react-router'\nimport { rest } from '@/constants'\nimport { myApplication, showList, filterList, getShowName, mapNewImage, isSpeCustomer } from '../ib/ibConsole/constant'\nimport { ModalHelper } from '@/containers/ib/common/FilterHeader'\nimport StatusList from '@/containers/ib/common/StatusList'\nimport HistoryName from './common/HistoryName'\nimport ChoiceName from './common/ChoiceName'\nimport ChoiceModality from './common/ChoiceModality'\nimport ChoiceHos from './common/ChoiceHos'\nconst { Search } = Input\nimport './vipCustomer.less'\nconst color = 'rgb(0,107,142)'\n\nconst search_condition = '/gateway/sampleassetservice/api/sample/asset/assetinfos/blv/search_condition'\nconst saveSearchHistory = '/gateway/sampleassetservice//api/sample/asset/assetinfos/blv/saveSearchHistory'\n\nconst defaultStyle = { color: color, padding: '0px 20px', margin: '4px 4px', minWidth: '85px', overflow: 'overlay' }\nconst backStyle = {\n  backgroundColor: color,\n  color: '#fff',\n  padding: '0px 20px',\n  marginTop: '5px',\n  minWidth: '85px'\n}\nconst hosStyle = { color: color, padding: '5px 20px', width: '100%', marginTop: '5px', minWidth: '85px' }\n\nfunction VipCustomer(props) {\n  const [showTabName, setShowTab] = useState(false)\n  const [judge, setJudge] = useState(false)\n  const [modalityJudge, setmodalityJudge] = useState(false)\n  const [sArea, setSArea] = useState([])\n  const [sSegment, setSSegment] = useState([])\n  const [sModality, setSModality] = useState([])\n  const [search, setSearchDetail] = useState({\n    area: [],\n    segment: [],\n    modality: [],\n    hospital: []\n  })\n\n  useEffect(() => {\n    // ibAll: isSpeCustomer() === 'advancedfilter' ? true : false\n    let URL = search_condition + (isSpeCustomer() === 'advancedfilter' ? '?ibAll=true' : '')\n    rest.get(URL, '', true).then(res => {\n      const { regionList, segmentList, modalityList } = res\n      let dArea = [],\n        dSegmentList = [],\n        dmodality = []\n      regionList.map(item => {\n        let msg = {}\n        msg.name = item.province\n        msg.value = item.province\n        msg.key = 'province'\n        msg.children = []\n        item.citys &&\n          item.citys.map(child => {",
           "extra": [
             {
               "file": "src/containers/vip/common/HistoryName.js",
@@ -27094,7 +27094,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 1729,
           "total": 1729,
-          "code": "import React, { Component, useEffect, useState } from 'react'\nimport { connect } from 'react-redux'\nimport {\n  Button,\n  Card,\n  Col,\n  Form,\n  Input,\n  Row,\n  Table,\n  message,\n  DatePicker,\n  Alert,\n  Select,\n  Modal,\n  Divider,\n  InputNumber,\n  Checkbox,\n  Spin\n} from 'antd'\nimport { query, rest, urls, util } from '../../constants'\nimport { browserHistory as history } from 'react-router'\nimport { zkbTitle, fieldLabels, zkbPart, ghxx, zkbJson, ProbeGhxx } from './json'\nimport ZkbCard from './ZkbCard'\nimport ApplyCard from './ApplyCard'\nimport DefaultCard from './Card'\nimport './style.scss'\nconst { Option } = Select\nconst { TextArea } = Input\nimport moment from 'moment'\nconst dateFormat = 'YYYY/MM/DD HH:mm:ss'\nconst handleLetter = '/gateway/hcapmassetservice/api/sample/zkb/partOrder/handleLetter/'\nclass ZKB extends Component {\n  constructor(props) {\n    super(props)\n    this.state = {\n      valueMsg: '',\n      validMessage: '',\n      osscPartNo: '',\n      weekValidMessage: '',\n      applyNumValidMessage: '',\n      auditFlag: '',\n      zkbContract: '',\n      zkbPartOrderReturnList: '',\n      fieldLabels: fieldLabels,\n      data: {},\n      v2_blobObjectList: [],\n      zkbPartOrderCat: [],\n      dataSource: [],\n      haveTrainCourseFlag: '',\n      columns: '',\n      repairFlag: 't',\n      open: false,\n      feData: [],\n      checkboxValue: [],\n      feLoading: false,\n      val: true,\n      textValue: ''\n    }\n  }",
+          "code": "import React, { Component, useEffect, useState } from 'react'\nimport { connect } from 'react-redux'\nimport {\n  Button,\n  Card,\n  Col,\n  Form,\n  Input,\n  Row,\n  Table,\n  message,\n  DatePicker,\n  Alert,\n  Select,\n  Modal,\n  Divider,\n  InputNumber,\n  Checkbox,\n  Spin\n} from 'antd'\nimport { query, rest, urls, util } from '../../constants'\nimport { browserHistory as history } from 'react-router'\nimport { zkbTitle, fieldLabels, zkbPart, ghxx, zkbJson, ProbeGhxx } from './json'\nimport ZkbCard from './ZkbCard'\nimport ApplyCard from './ApplyCard'\nimport DefaultCard from './Card'\nimport './style.scss'\nconst { Option } = Select\nconst { TextArea } = Input\nimport moment from 'moment'\nconst dateFormat = 'YYYY/MM/DD HH:mm:ss'\nconst handleLetter = '/gateway/sampleassetservice/api/sample/zkb/partOrder/handleLetter/'\nclass ZKB extends Component {\n  constructor(props) {\n    super(props)\n    this.state = {\n      valueMsg: '',\n      validMessage: '',\n      osscPartNo: '',\n      weekValidMessage: '',\n      applyNumValidMessage: '',\n      auditFlag: '',\n      zkbContract: '',\n      zkbPartOrderReturnList: '',\n      fieldLabels: fieldLabels,\n      data: {},\n      v2_blobObjectList: [],\n      zkbPartOrderCat: [],\n      dataSource: [],\n      haveTrainCourseFlag: '',\n      columns: '',\n      repairFlag: 't',\n      open: false,\n      feData: [],\n      checkboxValue: [],\n      feLoading: false,\n      val: true,\n      textValue: ''\n    }\n  }",
           "extra": [
             {
               "file": "src/containers/zkb/zkbApply/ZkbApply.js",
@@ -27485,7 +27485,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 62,
           "total": 62,
-          "code": "import React, { useEffect, useState } from 'react'\nimport { rest, urls } from '@/constants'\nimport ibImages from '@/images/application/application'\nimport { GEDeviceType } from '@/containers/ib/common/AssetHeader'\nimport { useQuery } from '@/containers/ib/hooks'\nimport { Spin } from 'antd'\n\nexport default function DeviceGuide(props) {\n  const [guideList, setGuideList] = useState(false)\n  const [guideData, setGuideData] = useState(false)\n  const [loading, setLoading] = useState(false)\n  const [query, setQuery] = useQuery()\n  const getGuide = () => {\n    setLoading(true)\n    let url = '/gateway/hcapmassetservice/api/sample/usageGuide/getUsageGuide'\n    rest.get(url, { page: 0, pageSize: 100 }).then(res => {\n      let list = res.filter(item => item.deviceType === props.asset.geDeviceType)\n      if (list) setGuideList(list[0])\n      setGuideData(GEDeviceType.filter(child => child.key.includes(props.asset.geDeviceType))[0])\n      setLoading(false)\n    })\n  }\n  useEffect(() => {\n    getGuide()\n  }, [])\n  return (\n    <div>\n      {loading && (\n        <div style={{ width: '100%', marginTop: '100px', textAlign: 'center' }}>\n          <Spin />\n        </div>\n      )}\n      {guideList && !loading && (\n        <div\n          style={{ width: '25%', margin: '10px', textAlign: 'center' }}\n          onClick={() => {\n            const url = urls.objDownload + '/' + guideList.storageId\n            setQuery({ showIframe: `${urls.pdfViewer}?file=${url}` })\n          }}\n        >\n          <div style={{ position: 'relative', width: '46px', margin: 'auto' }}>\n            <img src={ibImages['reportDefault']} alt=\"\" style={{ height: '55px', width: '46px' }} />\n            <div\n              style={{\n                position: 'absolute',\n                left: '14px',\n                bottom: '10px',\n                zIndex: '9'\n              }}\n            >\n              {guideData.component && guideData.component}\n            </div>\n          </div>\n\n          <div className=\"report-title\">{`APM 远程守护`}</div>\n          <div className=\"report-title\">{`${guideData.value} 操作指南`}</div>\n        </div>\n      )}\n    </div>\n  )",
+          "code": "import React, { useEffect, useState } from 'react'\nimport { rest, urls } from '@/constants'\nimport ibImages from '@/images/application/application'\nimport { GEDeviceType } from '@/containers/ib/common/AssetHeader'\nimport { useQuery } from '@/containers/ib/hooks'\nimport { Spin } from 'antd'\n\nexport default function DeviceGuide(props) {\n  const [guideList, setGuideList] = useState(false)\n  const [guideData, setGuideData] = useState(false)\n  const [loading, setLoading] = useState(false)\n  const [query, setQuery] = useQuery()\n  const getGuide = () => {\n    setLoading(true)\n    let url = '/gateway/sampleassetservice/api/sample/usageGuide/getUsageGuide'\n    rest.get(url, { page: 0, pageSize: 100 }).then(res => {\n      let list = res.filter(item => item.deviceType === props.asset.geDeviceType)\n      if (list) setGuideList(list[0])\n      setGuideData(GEDeviceType.filter(child => child.key.includes(props.asset.geDeviceType))[0])\n      setLoading(false)\n    })\n  }\n  useEffect(() => {\n    getGuide()\n  }, [])\n  return (\n    <div>\n      {loading && (\n        <div style={{ width: '100%', marginTop: '100px', textAlign: 'center' }}>\n          <Spin />\n        </div>\n      )}\n      {guideList && !loading && (\n        <div\n          style={{ width: '25%', margin: '10px', textAlign: 'center' }}\n          onClick={() => {\n            const url = urls.objDownload + '/' + guideList.storageId\n            setQuery({ showIframe: `${urls.pdfViewer}?file=${url}` })\n          }}\n        >\n          <div style={{ position: 'relative', width: '46px', margin: 'auto' }}>\n            <img src={ibImages['reportDefault']} alt=\"\" style={{ height: '55px', width: '46px' }} />\n            <div\n              style={{\n                position: 'absolute',\n                left: '14px',\n                bottom: '10px',\n                zIndex: '9'\n              }}\n            >\n              {guideData.component && guideData.component}\n            </div>\n          </div>\n\n          <div className=\"report-title\">{`APM 远程守护`}</div>\n          <div className=\"report-title\">{`${guideData.value} 操作指南`}</div>\n        </div>\n      )}\n    </div>\n  )",
           "extra": [],
           "dirFiles": []
         }
@@ -27996,7 +27996,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 83,
           "total": 83,
-          "code": "import React, { useEffect, useState } from 'react'\nimport { browserHistory as history } from 'react-router'\nimport { Carousel, Icon } from 'antd'\nimport { util, urls, rest } from '@/constants'\nimport defaultBg from '@images/aiSlide.png'\nimport './Slides.less'\n\nfunction Slides({ type, name, closable = false, style = { width: '100%' }, parent: Parent, fallback }) {\n  if (!util.isIbSite() || !util.isAiUser()) {\n    return null\n  }\n  const [items, setItems] = useState([])\n  const [current, setCurrent] = useState(null)\n  const [isCarouselVisible, setCarouselVisible] = useState(false)\n\n  useEffect(() => {\n    const fetchData = async () => {\n      const data = await rest.get(`/gateway/hcapmreportservice/api/sample/report/slides/list?type=${type}`)\n      setItems(data)\n      if (Array.isArray(data) && data.length > 0) {\n        setCarouselVisible(true)\n      } else {\n        setCarouselVisible(false)\n        typeof fallback === 'function' && fallback()\n      }\n    }\n    fetchData()\n  }, [type])\n\n  const handleItemClick = item => {\n    const params = {\n      type: name,\n      target: item.link // 问题的内容\n    }\n    util.log(params)\n\n    if (item.link) {\n      history.push({ pathname: '/wx/chatbot', query: { question: item.link } })\n    } else {\n      console.warn('无可访问url', item)\n    }\n  }\n\n  const renderChildren = () => (\n    <div style={{ width: '100%', position: 'relative', ...style }}>\n      <Carousel autoplay infinite dots={true} beforeChange={(current, next) => setCurrent(current)}>\n        {items.map((item, index) => (\n          <div key={index} className=\"carousel-item\" onClick={() => handleItemClick(item)}>\n            <img\n              src={item.storageId ? `${urls.obj}${item.storageId}` : defaultBg}\n              alt=\"banner\"\n              onLoad={() => {\n                index === 0 && setCurrent(0) // 当第一个图片加载成功后再显示hint\n                window.dispatchEvent(new Event('resize'))\n              }}\n            />\n            <div>{item.title}</div>\n          </div>\n        ))}\n      </Carousel>",
+          "code": "import React, { useEffect, useState } from 'react'\nimport { browserHistory as history } from 'react-router'\nimport { Carousel, Icon } from 'antd'\nimport { util, urls, rest } from '@/constants'\nimport defaultBg from '@images/aiSlide.png'\nimport './Slides.less'\n\nfunction Slides({ type, name, closable = false, style = { width: '100%' }, parent: Parent, fallback }) {\n  if (!util.isIbSite() || !util.isAiUser()) {\n    return null\n  }\n  const [items, setItems] = useState([])\n  const [current, setCurrent] = useState(null)\n  const [isCarouselVisible, setCarouselVisible] = useState(false)\n\n  useEffect(() => {\n    const fetchData = async () => {\n      const data = await rest.get(`/gateway/samplereportservice/api/sample/report/slides/list?type=${type}`)\n      setItems(data)\n      if (Array.isArray(data) && data.length > 0) {\n        setCarouselVisible(true)\n      } else {\n        setCarouselVisible(false)\n        typeof fallback === 'function' && fallback()\n      }\n    }\n    fetchData()\n  }, [type])\n\n  const handleItemClick = item => {\n    const params = {\n      type: name,\n      target: item.link // 问题的内容\n    }\n    util.log(params)\n\n    if (item.link) {\n      history.push({ pathname: '/wx/chatbot', query: { question: item.link } })\n    } else {\n      console.warn('无可访问url', item)\n    }\n  }\n\n  const renderChildren = () => (\n    <div style={{ width: '100%', position: 'relative', ...style }}>\n      <Carousel autoplay infinite dots={true} beforeChange={(current, next) => setCurrent(current)}>\n        {items.map((item, index) => (\n          <div key={index} className=\"carousel-item\" onClick={() => handleItemClick(item)}>\n            <img\n              src={item.storageId ? `${urls.obj}${item.storageId}` : defaultBg}\n              alt=\"banner\"\n              onLoad={() => {\n                index === 0 && setCurrent(0) // 当第一个图片加载成功后再显示hint\n                window.dispatchEvent(new Event('resize'))\n              }}\n            />\n            <div>{item.title}</div>\n          </div>\n        ))}\n      </Carousel>",
           "extra": [],
           "dirFiles": []
         }
@@ -28850,13 +28850,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 1,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-mobile",
+    "sourcePath": "mobile",
     "host": "react",
     "fingerprint": "190-be1fb0cf"
   },
   {
-    "id": "hc-apm-monitor-web",
-    "name": "hc-apm-monitor-web",
+    "id": "sample-monitor-web",
+    "name": "sample-monitor-web",
     "pkgName": "sample-ec",
     "version": "0.0.0",
     "description": "示范医院数据监控平台",
@@ -29955,13 +29955,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 1,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-monitor-web",
+    "sourcePath": "sample-monitor-web",
     "host": "react",
     "fingerprint": "116-48584315"
   },
   {
-    "id": "hc-apm-news",
-    "name": "hc-apm-news",
+    "id": "sample-news",
+    "name": "sample-news",
     "pkgName": "sample-news",
     "version": "1.0.0",
     "description": "for sample news",
@@ -30177,13 +30177,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 11,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-news",
+    "sourcePath": "sample-news",
     "host": "react",
     "fingerprint": "42-468c9c92"
   },
   {
-    "id": "hc-apm-ole",
-    "name": "hc-apm-ole",
+    "id": "sample-ole",
+    "name": "sample-ole",
     "pkgName": "sample-ole",
     "version": "1.0.0",
     "description": "面向业务方",
@@ -30667,7 +30667,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 34,
           "total": 34,
-          "code": "import React from \"react\"\nimport { Modal, Carousel } from \"antd\"\n\nfunction Preview(props) {\n  const { previewSrc, previewVisible, setPreviewVisible, setPreviewSrc} = props\n  const url = `/gateway/hcapmobjecthubservice/api/sample/objectHub/objects`\n\n  return (\n    <Modal\n    visible={previewVisible}\n    footer={null}\n    onCancel={() => {setPreviewVisible(false), setPreviewSrc([])}}\n    className=\"auditList\"\n  >\n    <Carousel dotPosition='top'>\n      {previewSrc &&\n        previewSrc.map((v, i) => {\n          return (\n            <div key={i} className='previewImage'>\n              <img\n                alt=\"previewImage\"\n                style={{ width: \"100%\" }}\n                src={`${url}/${v.objectStorageId}`}\n              />\n            </div>\n          )\n        })}\n    </Carousel>\n  </Modal>\n  )\n}\n\nexport default Preview\n",
+          "code": "import React from \"react\"\nimport { Modal, Carousel } from \"antd\"\n\nfunction Preview(props) {\n  const { previewSrc, previewVisible, setPreviewVisible, setPreviewSrc} = props\n  const url = `/gateway/sampleobjecthubservice/api/sample/objectHub/objects`\n\n  return (\n    <Modal\n    visible={previewVisible}\n    footer={null}\n    onCancel={() => {setPreviewVisible(false), setPreviewSrc([])}}\n    className=\"auditList\"\n  >\n    <Carousel dotPosition='top'>\n      {previewSrc &&\n        previewSrc.map((v, i) => {\n          return (\n            <div key={i} className='previewImage'>\n              <img\n                alt=\"previewImage\"\n                style={{ width: \"100%\" }}\n                src={`${url}/${v.objectStorageId}`}\n              />\n            </div>\n          )\n        })}\n    </Carousel>\n  </Modal>\n  )\n}\n\nexport default Preview\n",
           "extra": [],
           "dirFiles": []
         }
@@ -30681,13 +30681,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 12,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-ole",
+    "sourcePath": "sample-ole",
     "host": "react",
     "fingerprint": "8a-68f580aa"
   },
   {
-    "id": "hc-apm-pad",
-    "name": "hc-apm-pad",
+    "id": "sample-pad",
+    "name": "sample-pad",
     "pkgName": "ant-design-pro",
     "version": "0.3.0",
     "description": "An out-of-box UI solution for enterprise applications",
@@ -31092,7 +31092,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 92,
           "total": 92,
-          "code": "import React, { Component } from 'react'\nimport Clipboard from 'react-clipboard.js'\nimport queryString from 'query-string'\nimport { Form, Input, Button } from 'antd'\nimport { download } from '../../services/gateway'\nimport { t } from '../../utils/i18n'\nimport request from \"../../utils/request\";\n\nclass DownloadFile extends Component {\n  state = { code: \"\", id: \"\" };\n  componentWillMount() {\n    const { search } = this.props.location;\n    if (search) {\n      const { code, id } = queryString.parse(search);\n      if (code) this.setState({ code });\n      if (id) this.setState({ id });\n    }\n  }\n  eventBind(e) {\n    if (e.target && e.target.name) {\n      this.state[e.target.name] = e.target.value;\n      this.setState(this.state);\n    }\n  }\n  useDownload(code, id) {\n    let url =\n      \"/gateway/hcapmreportservice/api/sample/report/captureData/download/\" +\n      id +\n      \"?extractCode=\" +\n      code;\n    request(url).then((res) => {\n      if (res) {\n        // location.href = `${objects}/download/${res}`;\n        const objects = `/gateway/zuul/hcapmobjecthubservice/api/sample/objectHub/objects`;\n        const downloadUrl = `${objects}/download/${res}`;\n        location.href = downloadUrl;\n      } else {\n        message.warning(t(\"failed.download\"));\n      }\n    });\n  }\n  render() {\n    return (\n      <Form layout=\"inline\">\n        <Form.Item>\n          <Input\n            placeholder={t(\"download.input\")}\n            value={this.state.code}\n            name=\"code\"\n            onChange={this.eventBind.bind(this)}\n          />\n        </Form.Item>\n        <Form.Item>\n          <Button\n            onClick={() =>\n              this.state.id\n                ? this.useDownload(this.state.code, this.state.id)\n                : download(this.state.code)\n            }\n            type=\"primary\"",
+          "code": "import React, { Component } from 'react'\nimport Clipboard from 'react-clipboard.js'\nimport queryString from 'query-string'\nimport { Form, Input, Button } from 'antd'\nimport { download } from '../../services/gateway'\nimport { t } from '../../utils/i18n'\nimport request from \"../../utils/request\";\n\nclass DownloadFile extends Component {\n  state = { code: \"\", id: \"\" };\n  componentWillMount() {\n    const { search } = this.props.location;\n    if (search) {\n      const { code, id } = queryString.parse(search);\n      if (code) this.setState({ code });\n      if (id) this.setState({ id });\n    }\n  }\n  eventBind(e) {\n    if (e.target && e.target.name) {\n      this.state[e.target.name] = e.target.value;\n      this.setState(this.state);\n    }\n  }\n  useDownload(code, id) {\n    let url =\n      \"/gateway/samplereportservice/api/sample/report/captureData/download/\" +\n      id +\n      \"?extractCode=\" +\n      code;\n    request(url).then((res) => {\n      if (res) {\n        // location.href = `${objects}/download/${res}`;\n        const objects = `/gateway/zuul/sampleobjecthubservice/api/sample/objectHub/objects`;\n        const downloadUrl = `${objects}/download/${res}`;\n        location.href = downloadUrl;\n      } else {\n        message.warning(t(\"failed.download\"));\n      }\n    });\n  }\n  render() {\n    return (\n      <Form layout=\"inline\">\n        <Form.Item>\n          <Input\n            placeholder={t(\"download.input\")}\n            value={this.state.code}\n            name=\"code\"\n            onChange={this.eventBind.bind(this)}\n          />\n        </Form.Item>\n        <Form.Item>\n          <Button\n            onClick={() =>\n              this.state.id\n                ? this.useDownload(this.state.code, this.state.id)\n                : download(this.state.code)\n            }\n            type=\"primary\"",
           "extra": [
             {
               "file": "src/routes/User/Login.js",
@@ -31671,7 +31671,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 176,
           "total": 176,
-          "code": "import React, { Component } from 'react'\nimport { connect } from 'dva';\nimport { Icon } from 'antd';\nimport { Title } from './CTInfo';\nimport { Colors } from '../../options/base';\nimport { t } from '../../utils/i18n';\nimport storage from '../../utils/storage';\nimport GEFadeInOut from '../../routes/V2/components/GEFadeInOut'\nimport { CacheImage } from '../../routes/V3/CacheImage'\nimport { CardV } from \"../../routes/V3/CardV3\";\nimport request from \"../../utils/request\";\n\nconst warningSytle = { fontSize: \"9vh\", float: \"right\", padding: \"1vw\" };\nconst fullStyle = { width: \"100%\", height: \"100%\", display: \"block\" };\nconst noIssueStyle = { padding: \"2vh\", color: Colors.green, fontSize: \"3vh\" };\nconst issueStyle = { padding: \"0.2vh 1vw\", color: Colors.red, fontSize: \"2vh\" };\nconst errMap = {\n  humiture: \"机柜温度湿度有潜在风险\",\n  calibration: \"3D校准到期, 请尽快校准\",\n  chiller: \"球管冷却液低报警, 后台正在处理\",\n  conditioner: \"探测器冷却液报警, 后台正在处理\",\n  collision: \"球管发生碰撞, 有潜在风险\",\n  others: \"有潜在风险发生\"\n};\n@connect()\nclass Messages extends Component {\n  constructor(props) {\n    super(props);\n    this.state = {\n      htmlData: []\n    };\n  }\n  componentDidMount() {\n    const { htmls } = this.props;\n    htmls && htmls.length !== 0 && this.getHtml(htmls);\n    // setInterval(() => {\n    //   if (this.slide) {\n    //     this.slide.slickNext()\n    //   }\n    // }, 10000)\n  }\n  getHtml = htmls => {\n    let _nL = [];\n    htmls.map(i => {\n      if (i.articleId) _nL.push(i.articleId);\n    });\n    if (_nL && _nL.length === 0) {\n    } else {\n      const getSearch =\n        \"/gateway/hcapmelsservice/api/sample/es/search/getSearch?ids=\";\n      request(getSearch + _nL.toString(), { method: \"POST\" }).then(res => {\n        if (res) {\n          let _data = [];\n          Object.values(res).map(i => {\n            if (\n              i.articleType === \"1\" ||\n              i.articleType === \"2\" ||\n              i.articleType === \"3\"\n            )\n              _data = [...i.searchData, ..._data];",
+          "code": "import React, { Component } from 'react'\nimport { connect } from 'dva';\nimport { Icon } from 'antd';\nimport { Title } from './CTInfo';\nimport { Colors } from '../../options/base';\nimport { t } from '../../utils/i18n';\nimport storage from '../../utils/storage';\nimport GEFadeInOut from '../../routes/V2/components/GEFadeInOut'\nimport { CacheImage } from '../../routes/V3/CacheImage'\nimport { CardV } from \"../../routes/V3/CardV3\";\nimport request from \"../../utils/request\";\n\nconst warningSytle = { fontSize: \"9vh\", float: \"right\", padding: \"1vw\" };\nconst fullStyle = { width: \"100%\", height: \"100%\", display: \"block\" };\nconst noIssueStyle = { padding: \"2vh\", color: Colors.green, fontSize: \"3vh\" };\nconst issueStyle = { padding: \"0.2vh 1vw\", color: Colors.red, fontSize: \"2vh\" };\nconst errMap = {\n  humiture: \"机柜温度湿度有潜在风险\",\n  calibration: \"3D校准到期, 请尽快校准\",\n  chiller: \"球管冷却液低报警, 后台正在处理\",\n  conditioner: \"探测器冷却液报警, 后台正在处理\",\n  collision: \"球管发生碰撞, 有潜在风险\",\n  others: \"有潜在风险发生\"\n};\n@connect()\nclass Messages extends Component {\n  constructor(props) {\n    super(props);\n    this.state = {\n      htmlData: []\n    };\n  }\n  componentDidMount() {\n    const { htmls } = this.props;\n    htmls && htmls.length !== 0 && this.getHtml(htmls);\n    // setInterval(() => {\n    //   if (this.slide) {\n    //     this.slide.slickNext()\n    //   }\n    // }, 10000)\n  }\n  getHtml = htmls => {\n    let _nL = [];\n    htmls.map(i => {\n      if (i.articleId) _nL.push(i.articleId);\n    });\n    if (_nL && _nL.length === 0) {\n    } else {\n      const getSearch =\n        \"/gateway/sampleelsservice/api/sample/es/search/getSearch?ids=\";\n      request(getSearch + _nL.toString(), { method: \"POST\" }).then(res => {\n        if (res) {\n          let _data = [];\n          Object.values(res).map(i => {\n            if (\n              i.articleType === \"1\" ||\n              i.articleType === \"2\" ||\n              i.articleType === \"3\"\n            )\n              _data = [...i.searchData, ..._data];",
           "extra": [],
           "dirFiles": []
         }
@@ -31701,7 +31701,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 178,
           "total": 178,
-          "code": "import React, { Component } from 'react';\nimport { Button, Table, Modal } from 'antd';\nimport moment from \"moment\";\nimport QRCode from \"qrcode.react\";\nimport { connect } from \"dva\";\nimport { shortKey, objects } from \"../../services/gateway\";\nimport { t } from \"../../utils/i18n\";\nimport request from \"../../utils/request\";\nimport \"./WoHistory.less\";\n\nconst eventType = {\n  3: t(\"asset.wo.type.3\"),\n  4: t(\"asset.wo.type.4\"),\n  5: t(\"asset.wo.type.5\"),\n  6: t(\"asset.wo.type.6\"),\n  9: t(\"asset.wo.type.9\")\n};\nconst externalStatus = {\n  Open: \"开单\",\n  Closed: \"关单\",\n  Assigned: \"派工\",\n  Cancelled: \"取消\",\n  \"Equipment Up\": \"完成\",\n  create: \"新建\",\n  allot: \"指派工单\",\n  accept: \"工程师接单\",\n  setOut: \"工程师出发\",\n  start: \"开始工作\",\n  finish: \"工作完成\"\n};\n@connect((state) => ({\n  active: state.asset.active,\n  saved: state.report.saved,\n}))\nclass WoHistory extends Component {\n  constructor(props) {\n    super(props);\n    this.state = {\n      dataSource: [],\n      total: 0,\n      // loading: true,\n      pagination: {\n        pageSize: 5,\n        showQuickJumper: true,\n        size: \"small\",\n      },\n    };\n  }\n\n  componentDidMount() {\n    this.getTable();\n  }\n  async getTable() {\n    const { uid } = this.props.active;\n    let url =\n      \"/gateway/hcapmworkflowservice/api/sample/assetLifecycleEvents/getExternalFixes/?assetUid=\" +\n      uid;\n    let msg = await request(url);\n    let _m = msg.map((item) => ({\n      ...item,",
+          "code": "import React, { Component } from 'react';\nimport { Button, Table, Modal } from 'antd';\nimport moment from \"moment\";\nimport QRCode from \"qrcode.react\";\nimport { connect } from \"dva\";\nimport { shortKey, objects } from \"../../services/gateway\";\nimport { t } from \"../../utils/i18n\";\nimport request from \"../../utils/request\";\nimport \"./WoHistory.less\";\n\nconst eventType = {\n  3: t(\"asset.wo.type.3\"),\n  4: t(\"asset.wo.type.4\"),\n  5: t(\"asset.wo.type.5\"),\n  6: t(\"asset.wo.type.6\"),\n  9: t(\"asset.wo.type.9\")\n};\nconst externalStatus = {\n  Open: \"开单\",\n  Closed: \"关单\",\n  Assigned: \"派工\",\n  Cancelled: \"取消\",\n  \"Equipment Up\": \"完成\",\n  create: \"新建\",\n  allot: \"指派工单\",\n  accept: \"工程师接单\",\n  setOut: \"工程师出发\",\n  start: \"开始工作\",\n  finish: \"工作完成\"\n};\n@connect((state) => ({\n  active: state.asset.active,\n  saved: state.report.saved,\n}))\nclass WoHistory extends Component {\n  constructor(props) {\n    super(props);\n    this.state = {\n      dataSource: [],\n      total: 0,\n      // loading: true,\n      pagination: {\n        pageSize: 5,\n        showQuickJumper: true,\n        size: \"small\",\n      },\n    };\n  }\n\n  componentDidMount() {\n    this.getTable();\n  }\n  async getTable() {\n    const { uid } = this.props.active;\n    let url =\n      \"/gateway/sampleworkflowservice/api/sample/assetLifecycleEvents/getExternalFixes/?assetUid=\" +\n      uid;\n    let msg = await request(url);\n    let _m = msg.map((item) => ({\n      ...item,",
           "extra": [],
           "dirFiles": []
         }
@@ -32000,13 +32000,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 12,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-pad",
+    "sourcePath": "sample-pad",
     "host": "react",
     "fingerprint": "190-7abb9417"
   },
   {
-    "id": "hc-apm-pad-ios",
-    "name": "hc-apm-pad-ios",
+    "id": "sample-pad-ios",
+    "name": "sample-pad-ios",
     "pkgName": null,
     "version": null,
     "description": "某医疗设备集团 资产管理平台 iOS 应用，通过 WebView 加载 https://sample.internal-cloud.cn/web，支持 iPad 单应用模式（ASAM）。",
@@ -32262,13 +32262,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 0,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-pad-ios",
+    "sourcePath": "sample-pad-ios",
     "host": "react",
     "fingerprint": "5c-a7fc2fcf"
   },
   {
-    "id": "hc-apm-pdf",
-    "name": "hc-apm-pdf",
+    "id": "sample-pdf",
+    "name": "sample-pdf",
     "pkgName": null,
     "version": null,
     "description": "Mozilla的开源PDF预览下载打印组件",
@@ -32338,13 +32338,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 0,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-pdf",
+    "sourcePath": "sample-pdf",
     "host": "react",
     "fingerprint": "175-327d65b3"
   },
   {
-    "id": "hc-apm-quora",
-    "name": "hc-apm-quora",
+    "id": "sample-quora",
+    "name": "sample-quora",
     "pkgName": "sample-quora",
     "version": "1.1.3",
     "description": null,
@@ -32583,13 +32583,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 3,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-quora",
+    "sourcePath": "sample-quora",
     "host": "react",
     "fingerprint": "59-cfcaad17"
   },
   {
-    "id": "hc-apm-room-front-monitor",
-    "name": "hc-apm-room-front-monitor",
+    "id": "sample-room-front-monitor",
+    "name": "sample-room-front-monitor",
     "pkgName": "sample-monitor",
     "version": "1.0.0",
     "description": "医院环境温湿度监测中央平台（前端）",
@@ -33101,13 +33101,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 2,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-room-front-monitor",
+    "sourcePath": "sample-room-front-monitor",
     "host": "react",
     "fingerprint": "59-3a3d393c"
   },
   {
-    "id": "hc-apm-training",
-    "name": "hc-apm-training",
+    "id": "sample-training",
+    "name": "sample-training",
     "pkgName": "sample-training",
     "version": "1.1.3",
     "description": null,
@@ -33175,7 +33175,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 130,
           "total": 130,
-          "code": "import React, { useState, useEffect } from 'react'\nimport { Table, Button, Upload, message } from 'antd'\nimport moment from 'moment'\nimport $axios from '@/utils/$axios'\n\nconst baseurl = `/hcapmtrainingservice/api/sample/trainingservice/registration`\nconst token = localStorage.get('sample-token')\nconst date = new Date().toJSON().slice(0, 10)\n\nconst ApplySum = () => {\n\tconst [list, setList] = useState([])\n\tconst pageSize = 10\n\tconst [pageCurrent, setPageCurrent] = useState(0)\n\tconst [total, setTotal] = useState(0)\n\n\tuseEffect(() => {\n\t\tgetCourseTable(pageCurrent)\n\t}, [pageCurrent])\n\n\tconst getCourseTable = async pageCurrent => {\n\t\tconst res = await $axios.get(`${baseurl}?page=${pageCurrent}&size=${pageSize}`)\n\t\tif (res.data.data) {\n\t\t\tsetTotal(res.data.data.totalElements || 0)\n\t\t\tsetList(res.data.data.content || [])\n\t\t}\n\t}\n\tconst columns = [\n\t\t{\n\t\t\ttitle: '课程ID',\n\t\t\tdataIndex: 'courseId',\n\t\t},\n\t\t{\n\t\t\ttitle: '课程主题',\n\t\t\tdataIndex: 'summary',\n\t\t},\n\t\t{\n\t\t\ttitle: '上课老师',\n\t\t\tdataIndex: 'trainerName',\n\t\t},\n\t\t{\n\t\t\ttitle: '学员姓名',\n\t\t\tdataIndex: 'name',\n\t\t},\n\t\t{\n\t\t\ttitle: '是否参与课程',\n\t\t\tdataIndex: 'participateCourse',\n\t\t},\n\t\t{\n\t\t\ttitle: '是否参与考试',\n\t\t\tdataIndex: 'takeExam',\n\t\t},\n\t\t{\n\t\t\ttitle: '是否通过',\n\t\t\tdataIndex: 'passed',\n\t\t},\n\t]\n\n\tconst uploadProps = {\n\t\tname: 'file',\n\t\taccept: \".xls,.xlsx\",",
+          "code": "import React, { useState, useEffect } from 'react'\nimport { Table, Button, Upload, message } from 'antd'\nimport moment from 'moment'\nimport $axios from '@/utils/$axios'\n\nconst baseurl = `/sampletrainingservice/api/sample/trainingservice/registration`\nconst token = localStorage.get('sample-token')\nconst date = new Date().toJSON().slice(0, 10)\n\nconst ApplySum = () => {\n\tconst [list, setList] = useState([])\n\tconst pageSize = 10\n\tconst [pageCurrent, setPageCurrent] = useState(0)\n\tconst [total, setTotal] = useState(0)\n\n\tuseEffect(() => {\n\t\tgetCourseTable(pageCurrent)\n\t}, [pageCurrent])\n\n\tconst getCourseTable = async pageCurrent => {\n\t\tconst res = await $axios.get(`${baseurl}?page=${pageCurrent}&size=${pageSize}`)\n\t\tif (res.data.data) {\n\t\t\tsetTotal(res.data.data.totalElements || 0)\n\t\t\tsetList(res.data.data.content || [])\n\t\t}\n\t}\n\tconst columns = [\n\t\t{\n\t\t\ttitle: '课程ID',\n\t\t\tdataIndex: 'courseId',\n\t\t},\n\t\t{\n\t\t\ttitle: '课程主题',\n\t\t\tdataIndex: 'summary',\n\t\t},\n\t\t{\n\t\t\ttitle: '上课老师',\n\t\t\tdataIndex: 'trainerName',\n\t\t},\n\t\t{\n\t\t\ttitle: '学员姓名',\n\t\t\tdataIndex: 'name',\n\t\t},\n\t\t{\n\t\t\ttitle: '是否参与课程',\n\t\t\tdataIndex: 'participateCourse',\n\t\t},\n\t\t{\n\t\t\ttitle: '是否参与考试',\n\t\t\tdataIndex: 'takeExam',\n\t\t},\n\t\t{\n\t\t\ttitle: '是否通过',\n\t\t\tdataIndex: 'passed',\n\t\t},\n\t]\n\n\tconst uploadProps = {\n\t\tname: 'file',\n\t\taccept: \".xls,.xlsx\",",
           "extra": [],
           "dirFiles": []
         }
@@ -33267,7 +33267,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 230,
           "total": 230,
-          "code": "import React, { useState, useEffect } from 'react';\nimport { Table, message, Button, Upload, Tabs } from 'antd';\nimport $axios from '@/utils/$axios';\nimport moment from 'moment';\nconst { TabPane } = Tabs;\nconst baseurl = `/hcapmtrainingservice/api/sample/trainingservice/course`\nconst token = localStorage.get('sample-token')\nconst date = new Date().toJSON().slice(0, 10)\n\n\nconst CourseImport = () => {\n\tconst pageSize = 10\n\tconst [list, setList] = useState([])\n\tconst [current, setCurrent] = useState(1)\n\tconst [total, setTotal] = useState(0)\n\tconst [activeKey, setActiveKey] = useState('courseImport')\n\tconst columnsImport = [\n\t\t{\n\t\t\ttitle: 'SR Number',\n\t\t\tdataIndex: 'srNumber',\n\t\t\twidth: '50px',\n\t\t},\n\t\t{\n\t\t\ttitle: '医院名称',\n\t\t\tdataIndex: 'hospitalName',\n\t\t\twidth: '80px',\n\t\t},\n\t\t{\n\t\t\ttitle: 'System ID',\n\t\t\tdataIndex: 'systemId',\n\t\t\twidth: '50px',\n\t\t},\n\t\t{\n\t\t\ttitle: '客户期望时间',\n\t\t\tdataIndex: 'customerExpectedTime',\n\t\t\twidth: '40px',\n\t\t\trender: time => time && moment(time).format('YYYY-MM-DD HH:mm:ss'),\n\t\t},\n\t\t{\n\t\t\ttitle: '负责人',\n\t\t\tdataIndex: 'principal',\n\t\t\twidth: '50px',\n\t\t},\n\t\t{\n\t\t\ttitle: '导入时间',\n\t\t\tdataIndex: 'createdTime',\n\t\t\twidth: '40px',\n\t\t\trender: time => time && moment(time).format('YYYY-MM-DD HH:mm:ss'),\n\t\t},\n\t]\n\n\tconst columnsContract = [\n\t\t{\n\t\t\ttitle: 'UniqueID',\n\t\t\tdataIndex: 'uniqueId',\n\t\t\twidth: '50px',\n\t\t},\n\t\t{\n\t\t\ttitle: '密钥',\n\t\t\tdataIndex: 'secretKey',",
+          "code": "import React, { useState, useEffect } from 'react';\nimport { Table, message, Button, Upload, Tabs } from 'antd';\nimport $axios from '@/utils/$axios';\nimport moment from 'moment';\nconst { TabPane } = Tabs;\nconst baseurl = `/sampletrainingservice/api/sample/trainingservice/course`\nconst token = localStorage.get('sample-token')\nconst date = new Date().toJSON().slice(0, 10)\n\n\nconst CourseImport = () => {\n\tconst pageSize = 10\n\tconst [list, setList] = useState([])\n\tconst [current, setCurrent] = useState(1)\n\tconst [total, setTotal] = useState(0)\n\tconst [activeKey, setActiveKey] = useState('courseImport')\n\tconst columnsImport = [\n\t\t{\n\t\t\ttitle: 'SR Number',\n\t\t\tdataIndex: 'srNumber',\n\t\t\twidth: '50px',\n\t\t},\n\t\t{\n\t\t\ttitle: '医院名称',\n\t\t\tdataIndex: 'hospitalName',\n\t\t\twidth: '80px',\n\t\t},\n\t\t{\n\t\t\ttitle: 'System ID',\n\t\t\tdataIndex: 'systemId',\n\t\t\twidth: '50px',\n\t\t},\n\t\t{\n\t\t\ttitle: '客户期望时间',\n\t\t\tdataIndex: 'customerExpectedTime',\n\t\t\twidth: '40px',\n\t\t\trender: time => time && moment(time).format('YYYY-MM-DD HH:mm:ss'),\n\t\t},\n\t\t{\n\t\t\ttitle: '负责人',\n\t\t\tdataIndex: 'principal',\n\t\t\twidth: '50px',\n\t\t},\n\t\t{\n\t\t\ttitle: '导入时间',\n\t\t\tdataIndex: 'createdTime',\n\t\t\twidth: '40px',\n\t\t\trender: time => time && moment(time).format('YYYY-MM-DD HH:mm:ss'),\n\t\t},\n\t]\n\n\tconst columnsContract = [\n\t\t{\n\t\t\ttitle: 'UniqueID',\n\t\t\tdataIndex: 'uniqueId',\n\t\t\twidth: '50px',\n\t\t},\n\t\t{\n\t\t\ttitle: '密钥',\n\t\t\tdataIndex: 'secretKey',",
           "extra": [],
           "dirFiles": [
             {
@@ -33380,7 +33380,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 113,
           "total": 113,
-          "code": "import React, { useState, useEffect } from 'react';\nimport { Table, message, Button } from 'antd';\nimport $axios from '@/utils/$axios';\nimport moment from 'moment';\nconst baseurl = `/hcapmtrainingservice/api/sample/trainingservice/feedback`\nconst date = new Date().toJSON().slice(0, 10)\n\nconst Feedback = () => {\n\tconst pageSize = 10\n\tconst [list, setList] = useState([])\n\tconst [current, setCurrent] = useState(1)\n\tconst [total, setTotal] = useState(0)\n\tuseEffect(() => {\n\t\tgetList()\n\t}, [current])\n\n\tconst getList = async () => {\n\t\tconst res = await $axios.get(`${baseurl}/getFeedbackByPage?page=${current - 1}&size=${pageSize}`)\n\t\tif (res && res.data && res.data.data) {\n\t\t\tsetList(res.data.data.content || [])\n\t\t\tsetTotal(res.data.data.totalElements)\n\t\t}\n\t}\n\n\tconst columns = [\n\t\t{\n\t\t\ttitle: 'SR Number',\n\t\t\tdataIndex: 'srNumber',\n\t\t\twidth: '70px',\n\t\t},\n\t\t{\n\t\t\ttitle: '医院名称',\n\t\t\tdataIndex: 'hospitalName',\n\t\t\twidth: '100px',\n\t\t},\n\t\t{\n\t\t\ttitle: 'System ID',\n\t\t\tdataIndex: 'systemId',\n\t\t\twidth: '60px',\n\t\t},\n\t\t{\n\t\t\ttitle: '客户期望时间',\n\t\t\tdataIndex: 'customerExpectedTime',\n\t\t\twidth: '60px',\n\t\t\trender: time => time && moment(time).format('YYYY-MM-DD HH:mm:ss'),\n\n\t\t},\n\t\t{\n\t\t\ttitle: '负责人',\n\t\t\tdataIndex: 'principal',\n\t\t\twidth: '50px',\n\t\t},\n\t\t{\n\t\t\ttitle: '评分',\n\t\t\tdataIndex: 'grade',\n\t\t\twidth: '20px',\n\t\t},\n\t\t{\n\t\t\ttitle: '建议',\n\t\t\tdataIndex: 'suggest',",
+          "code": "import React, { useState, useEffect } from 'react';\nimport { Table, message, Button } from 'antd';\nimport $axios from '@/utils/$axios';\nimport moment from 'moment';\nconst baseurl = `/sampletrainingservice/api/sample/trainingservice/feedback`\nconst date = new Date().toJSON().slice(0, 10)\n\nconst Feedback = () => {\n\tconst pageSize = 10\n\tconst [list, setList] = useState([])\n\tconst [current, setCurrent] = useState(1)\n\tconst [total, setTotal] = useState(0)\n\tuseEffect(() => {\n\t\tgetList()\n\t}, [current])\n\n\tconst getList = async () => {\n\t\tconst res = await $axios.get(`${baseurl}/getFeedbackByPage?page=${current - 1}&size=${pageSize}`)\n\t\tif (res && res.data && res.data.data) {\n\t\t\tsetList(res.data.data.content || [])\n\t\t\tsetTotal(res.data.data.totalElements)\n\t\t}\n\t}\n\n\tconst columns = [\n\t\t{\n\t\t\ttitle: 'SR Number',\n\t\t\tdataIndex: 'srNumber',\n\t\t\twidth: '70px',\n\t\t},\n\t\t{\n\t\t\ttitle: '医院名称',\n\t\t\tdataIndex: 'hospitalName',\n\t\t\twidth: '100px',\n\t\t},\n\t\t{\n\t\t\ttitle: 'System ID',\n\t\t\tdataIndex: 'systemId',\n\t\t\twidth: '60px',\n\t\t},\n\t\t{\n\t\t\ttitle: '客户期望时间',\n\t\t\tdataIndex: 'customerExpectedTime',\n\t\t\twidth: '60px',\n\t\t\trender: time => time && moment(time).format('YYYY-MM-DD HH:mm:ss'),\n\n\t\t},\n\t\t{\n\t\t\ttitle: '负责人',\n\t\t\tdataIndex: 'principal',\n\t\t\twidth: '50px',\n\t\t},\n\t\t{\n\t\t\ttitle: '评分',\n\t\t\tdataIndex: 'grade',\n\t\t\twidth: '20px',\n\t\t},\n\t\t{\n\t\t\ttitle: '建议',\n\t\t\tdataIndex: 'suggest',",
           "extra": [],
           "dirFiles": [
             {
@@ -33526,7 +33526,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 231,
           "total": 231,
-          "code": "import React, { useState, useEffect } from 'react';\nimport { Table, message, Button, Upload, DatePicker, Modal } from 'antd';\nimport $axios from '@/utils/$axios';\nimport moment from 'moment';\nconst { confirm } = Modal;\nconst { MonthPicker } = DatePicker;\nconst baseurl = `/hcapmtrainingservice/api/sample/trainingservice/trainer/calendar`\nconst token = localStorage.get('sample-token')\n\n\nconst TeacherCalendar = () => {\n\tconst pageSize = 10\n\tconst [list, setList] = useState([])\n\tconst [current, setCurrent] = useState(1)\n\tconst [total, setTotal] = useState(0)\n\tconst [date, setDate] = useState(moment(new Date()).format('YYYY-MM'))\n\n\tconst columns = [\n\t\t{\n\t\t\ttitle: '开放日期',\n\t\t\tdataIndex: 'openDate',\n\t\t\twidth: '50px',\n\t\t\trender: time => time && moment(time).format('YYYY-MM-DD'),\n\t\t},\n\t\t{\n\t\t\ttitle: 'SSO',\n\t\t\tdataIndex: 'sso',\n\t\t\twidth: '40px',\n\t\t},\n\t\t{\n\t\t\ttitle: 'Modality',\n\t\t\tdataIndex: 'modality',\n\t\t\twidth: '40px',\n\t\t},\n\t\t{\n\t\t\ttitle: '老师姓名',\n\t\t\tdataIndex: 'trainerName',\n\t\t\twidth: '40px',\n\t\t},\n\t\t{\n\t\t\ttitle: '授课类型',\n\t\t\tdataIndex: 'bigCourseName',\n\t\t\twidth: '40px',\n\t\t},\n\t\t{\n\t\t\ttitle: 'CatNo',\n\t\t\tdataIndex: 'catNo',\n\t\t\twidth: '40px',\n\t\t},\n\t\t{\n\t\t\ttitle: '时间段1',\n\t\t\tdataIndex: 'startTime1',\n\t\t\twidth: '40px',\n\t\t\trender: (cur, r) => cur && `${cur}-${r.endTime1}`\n\t\t},\n\t\t{\n\t\t\ttitle: '时间段2',\n\t\t\tdataIndex: 'startTime2',\n\t\t\twidth: '40px',\n\t\t\trender: (cur, r) => cur && `${cur}-${r.endTime2}`",
+          "code": "import React, { useState, useEffect } from 'react';\nimport { Table, message, Button, Upload, DatePicker, Modal } from 'antd';\nimport $axios from '@/utils/$axios';\nimport moment from 'moment';\nconst { confirm } = Modal;\nconst { MonthPicker } = DatePicker;\nconst baseurl = `/sampletrainingservice/api/sample/trainingservice/trainer/calendar`\nconst token = localStorage.get('sample-token')\n\n\nconst TeacherCalendar = () => {\n\tconst pageSize = 10\n\tconst [list, setList] = useState([])\n\tconst [current, setCurrent] = useState(1)\n\tconst [total, setTotal] = useState(0)\n\tconst [date, setDate] = useState(moment(new Date()).format('YYYY-MM'))\n\n\tconst columns = [\n\t\t{\n\t\t\ttitle: '开放日期',\n\t\t\tdataIndex: 'openDate',\n\t\t\twidth: '50px',\n\t\t\trender: time => time && moment(time).format('YYYY-MM-DD'),\n\t\t},\n\t\t{\n\t\t\ttitle: 'SSO',\n\t\t\tdataIndex: 'sso',\n\t\t\twidth: '40px',\n\t\t},\n\t\t{\n\t\t\ttitle: 'Modality',\n\t\t\tdataIndex: 'modality',\n\t\t\twidth: '40px',\n\t\t},\n\t\t{\n\t\t\ttitle: '老师姓名',\n\t\t\tdataIndex: 'trainerName',\n\t\t\twidth: '40px',\n\t\t},\n\t\t{\n\t\t\ttitle: '授课类型',\n\t\t\tdataIndex: 'bigCourseName',\n\t\t\twidth: '40px',\n\t\t},\n\t\t{\n\t\t\ttitle: 'CatNo',\n\t\t\tdataIndex: 'catNo',\n\t\t\twidth: '40px',\n\t\t},\n\t\t{\n\t\t\ttitle: '时间段1',\n\t\t\tdataIndex: 'startTime1',\n\t\t\twidth: '40px',\n\t\t\trender: (cur, r) => cur && `${cur}-${r.endTime1}`\n\t\t},\n\t\t{\n\t\t\ttitle: '时间段2',\n\t\t\tdataIndex: 'startTime2',\n\t\t\twidth: '40px',\n\t\t\trender: (cur, r) => cur && `${cur}-${r.endTime2}`",
           "extra": [],
           "dirFiles": [
             {
@@ -33666,13 +33666,13 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 3,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-training",
+    "sourcePath": "sample-training",
     "host": "react",
     "fingerprint": "89-7f7df4fd"
   },
   {
-    "id": "hc-apm-wechat-menu",
-    "name": "hc-apm-wechat-menu",
+    "id": "sample-wechat-menu",
+    "name": "sample-wechat-menu",
     "pkgName": "sample-wechat-menu",
     "version": "1.0.0",
     "description": "将创建微信公众号菜单的程序从sample-mobile移出来",
@@ -33713,7 +33713,7 @@ export const LEGACY_PROJECTS = [
           "lang": "js",
           "lines": 282,
           "total": 282,
-          "code": "\nconst apm_server = {\n  mdfy: \"https://geapm.nmgmzdxfsyy.com\",\n  app_demo: \"http://www.gehcmyasset.com\",\n  acct_sit: \"https://sample-acct-sit.internal-cloud.cn\",\n  hkb_prod: \"https://sample-hkb.internal-cloud.cn\",\n  acct_uat: \"https://sample-acct-uat.internal-cloud.cn\",\n  dev: \"http://sample-dev.hcdigital.com.cn\",\n  sit: \"http://sample.hcdigital.com.cn\",\n  uat: \"http://sample-uat.hcdigital.com.cn\",\n  stg: \"https://sample-acct-stg.internal-cloud.cn\",\n  stg_ib: \"https://sample-ib-stg.internal-cloud.cn\",\n  pre: \"https://sample-acct-preprd.gehcedison.cn\",\n  pre_ib: \"https://sample-ib-preprd.gehcedison.cn\",\n  prod: \"https://hcapm.internal-cloud.cn\",\n  prod_189: \"https://hcapm.indcloud189.com\",\n  prod_ib_interal: \"https://sample.internal-cloud.cn\",\n  prod_ib: \"https://sample.internal-cloud.cn\",\n  uni: \"https://am.unihealths.com\",\n  uni_test: \"https://amtest.universalmsm.com\",\n  india_sr: \"http://myassetindemo.apps.ge.com\",\n  yuannei_dev: \"https://sample-yuannei-dev.internal-cloud.cn\",\n}\n\nconst stg_buttons = [\n  { type: \"view\", name: \"扫一扫\", url: \"/wx/scanqrcode\" },\n  { type: \"view\", name: \"微工作台\", url: \"/wx\" },\n  {\n    name: \"学以致用\",\n    sub_button: [\n      { type: \"view\", name: \"智学堂\", url: apm_server.stg_ib + \"/wx/connectivity/study/studyIndex\" },\n      { type: \"view\", name: \"使用指南\", url: \"https://mp.weixin.qq.com/mp/appmsgalbum?__biz=MzUyNDAxMzM4Ng==&action=getalbum&album_id=2475873036978929666#wechat_redirect\" },\n      { type: \"view\", name: \"联系我们\", url: \"/wx/feedback\" },\n      { type: \"view\", name: \"微学园\", url: \"/wx/edu\" },\n      { type: \"view\", name: \"在线客服\", url: \"https://gehcsservice.gehealthcare.cn/#/pages/GEgzh/customernew\" },\n    ],\n  },\n]\n\nconst prod_buttons = [\n  { type: 'view', name: '扫一扫', url: '/wx/scanqrcode' },\n  { type: 'view', name: '微工作台', url: '/wx' },\n  {\n    name: '学以致用',\n    'sub_button': [\n      { type: \"view\", name: \"智学堂\", url: apm_server.prod_ib + \"/wx/connectivity/study/studyIndex\" },\n      { type: \"view\", name: \"使用指南\", url: \"https://mp.weixin.qq.com/mp/appmsgalbum?__biz=MzUyNDAxMzM4Ng==&action=getalbum&album_id=2475873036978929666#wechat_redirect\" },\n      { type: 'view', name: '联系我们', url: '/wx/feedback' },\n      { type: 'view', name: '微学园', url: '/wx/edu' },\n      { type: \"view\", name: \"在线客服\", url: \"https://gehcsservice.gehealthcare.cn/#/pages/GEgzh/customernew\" },\n    ]\n  }\n]\n\nconst pre_buttons = [\n  { type: 'view', name: '扫一扫', url: '/wx/scanqrcode' },\n  { type: 'view', name: '微工作台', url: '/wx' },\n  {\n    name: '学以致用',\n    'sub_button': [",
+          "code": "\nconst apm_server = {\n  mdfy: \"https://geapm.nmgmzdxfsyy.com\",\n  app_demo: \"http://www.gehcmyasset.com\",\n  acct_sit: \"https://sample-acct-sit.internal-cloud.cn\",\n  hkb_prod: \"https://sample-hkb.internal-cloud.cn\",\n  acct_uat: \"https://sample-acct-uat.internal-cloud.cn\",\n  dev: \"http://sample-dev.hcdigital.com.cn\",\n  sit: \"http://sample.hcdigital.com.cn\",\n  uat: \"http://sample-uat.hcdigital.com.cn\",\n  stg: \"https://sample-acct-stg.internal-cloud.cn\",\n  stg_ib: \"https://sample-ib-stg.internal-cloud.cn\",\n  pre: \"https://sample-acct-preprd.gehcedison.cn\",\n  pre_ib: \"https://sample-ib-preprd.gehcedison.cn\",\n  prod: \"https://sample.internal-cloud.cn\",\n  prod_189: \"https://sample.indcloud189.com\",\n  prod_ib_interal: \"https://sample.internal-cloud.cn\",\n  prod_ib: \"https://sample.internal-cloud.cn\",\n  uni: \"https://am.unihealths.com\",\n  uni_test: \"https://amtest.universalmsm.com\",\n  india_sr: \"http://myassetindemo.apps.ge.com\",\n  yuannei_dev: \"https://sample-yuannei-dev.internal-cloud.cn\",\n}\n\nconst stg_buttons = [\n  { type: \"view\", name: \"扫一扫\", url: \"/wx/scanqrcode\" },\n  { type: \"view\", name: \"微工作台\", url: \"/wx\" },\n  {\n    name: \"学以致用\",\n    sub_button: [\n      { type: \"view\", name: \"智学堂\", url: apm_server.stg_ib + \"/wx/connectivity/study/studyIndex\" },\n      { type: \"view\", name: \"使用指南\", url: \"https://mp.weixin.qq.com/mp/appmsgalbum?__biz=MzUyNDAxMzM4Ng==&action=getalbum&album_id=2475873036978929666#wechat_redirect\" },\n      { type: \"view\", name: \"联系我们\", url: \"/wx/feedback\" },\n      { type: \"view\", name: \"微学园\", url: \"/wx/edu\" },\n      { type: \"view\", name: \"在线客服\", url: \"https://gehcsservice.gehealthcare.cn/#/pages/GEgzh/customernew\" },\n    ],\n  },\n]\n\nconst prod_buttons = [\n  { type: 'view', name: '扫一扫', url: '/wx/scanqrcode' },\n  { type: 'view', name: '微工作台', url: '/wx' },\n  {\n    name: '学以致用',\n    'sub_button': [\n      { type: \"view\", name: \"智学堂\", url: apm_server.prod_ib + \"/wx/connectivity/study/studyIndex\" },\n      { type: \"view\", name: \"使用指南\", url: \"https://mp.weixin.qq.com/mp/appmsgalbum?__biz=MzUyNDAxMzM4Ng==&action=getalbum&album_id=2475873036978929666#wechat_redirect\" },\n      { type: 'view', name: '联系我们', url: '/wx/feedback' },\n      { type: 'view', name: '微学园', url: '/wx/edu' },\n      { type: \"view\", name: \"在线客服\", url: \"https://gehcsservice.gehealthcare.cn/#/pages/GEgzh/customernew\" },\n    ]\n  }\n]\n\nconst pre_buttons = [\n  { type: 'view', name: '扫一扫', url: '/wx/scanqrcode' },\n  { type: 'view', name: '微工作台', url: '/wx' },\n  {\n    name: '学以致用',\n    'sub_button': [",
           "extra": [],
           "dirFiles": []
         }
@@ -33740,7 +33740,7 @@ export const LEGACY_PROJECTS = [
     "routeFileCount": 0,
     "source": "front-end",
     "sourceLabel": "前端项目库",
-    "sourcePath": "hc-apm-wechat-menu",
+    "sourcePath": "sample-wechat-menu",
     "host": "react",
     "fingerprint": "8-baca44a8"
   },
@@ -56884,42 +56884,42 @@ export const LEGACY_SKIPPED = [
     "source": "front-end"
   },
   {
-    "name": "hc-apm-local-defend",
-    "reason": "内容与 hc-apm-local-admin 高度重合，去重后只保留后者",
+    "name": "sample-local-defend",
+    "reason": "内容与 sample-local-admin 高度重合，去重后只保留后者",
     "source": "front-end"
   },
   {
-    "name": "hc-apm-mobile-ib",
-    "reason": "内容与 hc-apm-mobile 高度重合，去重后只保留后者",
+    "name": "mobile-ib",
+    "reason": "内容与 mobile 高度重合，去重后只保留后者",
     "source": "front-end"
   },
   {
-    "name": "hc-apm-mobile-old",
-    "reason": "内容与 hc-apm-mobile 高度重合，去重后只保留后者",
+    "name": "mobile-old",
+    "reason": "内容与 mobile 高度重合，去重后只保留后者",
     "source": "front-end"
   },
   {
-    "name": "hc-apm-monitor",
-    "reason": "内容与 hc-apm-monitor-web 高度重合，去重后只保留后者",
+    "name": "sample-monitor",
+    "reason": "内容与 sample-monitor-web 高度重合，去重后只保留后者",
     "source": "front-end"
   },
   {
-    "name": "hc-apm-monitor-new",
-    "reason": "内容与 hc-apm-monitor-web 高度重合，去重后只保留后者",
+    "name": "sample-monitor-new",
+    "reason": "内容与 sample-monitor-web 高度重合，去重后只保留后者",
     "source": "front-end"
   },
   {
-    "name": "hc-apm-pad-inhouseteam",
-    "reason": "内容与 hc-apm-pad 高度重合，去重后只保留后者",
+    "name": "sample-pad-inhouseteam",
+    "reason": "内容与 sample-pad 高度重合，去重后只保留后者",
     "source": "front-end"
   },
   {
-    "name": "hc-apm-web-page",
+    "name": "sample-web-page",
     "reason": "内容与 hc-mvs-frontend-pc 高度重合，去重后只保留后者",
     "source": "front-end"
   },
   {
-    "name": "hc-apm-xinhe",
+    "name": "sample-xinhe",
     "reason": "内容与 iot-rcc-dashboard 高度重合，去重后只保留后者",
     "source": "front-end"
   },

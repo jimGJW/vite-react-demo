@@ -1,7 +1,7 @@
 /**
  * components/LegacyPortlets/AiOrb.jsx · 存量组件移植：AI 光球
  * ===============================================================
- * 来源：hc-apm-mobile-old/src/components/AiOrb.js（228 行，自研 SVG 光球）
+ * 来源：mobile-old/src/components/AiOrb.js（228 行，自研 SVG 光球）
  *
  * 为什么移植而不是截图 / iframe：
  *   源组件是纯 SVG + CSS 动画，没有外部依赖，天然可在本站渲染。

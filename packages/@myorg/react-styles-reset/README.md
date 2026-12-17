@@ -1,5 +1,8 @@
 # @myorg/react-styles-reset
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-08-28 ｜ 最后升级修改：2026-09-01
+
 > 👉 **Vue 3 版本**：[@myorg/vue-styles-reset](../vue-styles-reset/README.md) 功能一一对应，可在纯 Vue 项目直接 `import`。
 
 Indigo + Glassmorphism 设计系统的全局样式 Reset。包含：

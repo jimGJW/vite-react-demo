@@ -123,23 +123,39 @@ export function unwrapItems(value) {
 }
 
 /**
- * 判断单个对象是哪种负载。
- * 判别顺序不能换：先看 AG-UI 的 `type`（最不容易误判），再看 A2UI 信封键，
- * 最后才看 `text` / `intent` —— 因为 answer 的字段最通用，放前面会吃掉别人。
- *
- * @param {any} value 解析后的 JSON 值
- * @returns {{payload: string, hint: string}} 负载类型与判据
+ * 判别递归深度上限。后端极端畸形数据（深层嵌套数组 / 自引用）不能把整条流炸掉 ——
+ * 本文件的原则是「未知条目只计数，绝不抛错」。超限即当作 UNKNOWN 兜底。
+ * 32 层远大于任何合法协议信封的嵌套（事件数组包一层、answer.text 数组一层）。
  */
-export function detectPayload(value) {
+const PAYLOAD_MAX_DEPTH = 32
+
+/** 判别单条负载的内部实现，带深度与循环保护。公开入口 detectPayload 保持单参数签名。 */
+function detectPayloadInner(value, depth, seen) {
   if (typeof value === 'string') return { payload: PAYLOAD.MARKDOWN, hint: '字符串' }
   if (!value || typeof value !== 'object') return { payload: PAYLOAD.UNKNOWN, hint: '非对象' }
+  /* 深度超限或回到已访问过的容器（循环引用）→ 安全兜底，不递归、不抛错 */
+  if (depth >= PAYLOAD_MAX_DEPTH || seen.has(value)) {
+    return { payload: PAYLOAD.UNKNOWN, hint: '嵌套过深或循环引用' }
+  }
 
   const items = unwrapItems(value)
   if (items) {
     if (items.length === 0) return { payload: PAYLOAD.UNKNOWN, hint: '空数组' }
-    const first = detectPayload(items[0])
+    /* 把当前容器加入访问链，递归完再移除：只拦「祖先链上的循环」，
+       不影响同一层多个兄弟元素复用同一个对象引用（那是合法数据）。 */
+    seen.add(value)
+    /* 以首条为准，hint 也取自首条。单次遍历：首条只判别一次，其余逐条比对，
+       发现混型立即短路 —— 避免旧写法把 items[0] 递归两遍、且必须走完 some 回调。 */
+    const first = detectPayloadInner(items[0], depth + 1, seen)
+    let mixed = false
+    for (let i = 1; i < items.length; i += 1) {
+      if (detectPayloadInner(items[i], depth + 1, seen).payload !== first.payload) {
+        mixed = true
+        break
+      }
+    }
+    seen.delete(value)
     /* 数组里混了两种协议说明后端拼错了：以首条为准，但把话说明白 */
-    const mixed = items.some((it) => detectPayload(it).payload !== first.payload)
     return { payload: first.payload, hint: mixed ? `${first.hint}（数组内混型）` : `数组首项 ${first.hint}` }
   }
 
@@ -166,6 +182,18 @@ export function detectPayload(value) {
     return { payload: PAYLOAD.ANSWER, hint: 'OpenAI 兼容响应' }
   }
   return { payload: PAYLOAD.UNKNOWN, hint: '无已知特征键' }
+}
+
+/**
+ * 判断单个对象是哪种负载。
+ * 判别顺序不能换：先看 AG-UI 的 `type`（最不容易误判），再看 A2UI 信封键，
+ * 最后才看 `text` / `intent` —— 因为 answer 的字段最通用，放前面会吃掉别人。
+ *
+ * @param {any} value 解析后的 JSON 值
+ * @returns {{payload: string, hint: string}} 负载类型与判据
+ */
+export function detectPayload(value) {
+  return detectPayloadInner(value, 0, new Set())
 }
 
 /* ------------------------------------------------------------------ *

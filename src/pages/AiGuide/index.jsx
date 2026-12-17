@@ -20,6 +20,7 @@ import { useI18n } from '@i18n/index.js'
 import { useCatalog } from '@/features/agent-ui/frontend/hooks/useCatalog.js'
 import { countListItems, countTableRows, filterBlocks, splitBlocks, splitSections } from '@lib/markdownSections.js'
 import { buildDocLoaders, getDocLoader as lookupDocLoader } from './docLoaders.js'
+import { buildDocRefMap, remarkAiDocLinks } from './docRefLinks.js'
 import './index.scss'
 
 /**
@@ -55,7 +56,6 @@ const { Paragraph, Text } = Typography
 /* 插件数组是常量，提到模块级避免每次渲染都新建数组（会让 react-markdown 内部缓存失效）。
    rehype-raw 让归档文档里的 <mark> / <span> 等内联 HTML 真正渲染：
    文档用 <mark> 标注本次更新，页面直接高亮，不需要另做一份报告。 */
-const REMARK_PLUGINS = [remarkGfm]
 const REHYPE_PLUGINS = [rehypeRaw]
 
 /**
@@ -75,6 +75,12 @@ function AiGuide() {
 
   const groups = useMemo(() => catalog.groups || [], [catalog.groups])
   const allDocs = useMemo(() => groups.flatMap((g) => g.docs || []), [groups])
+  /* 正文交叉引用插件：按当次目录构建「文件名 → key」映射，引用自动变文档直达链接。
+     allDocs 稳定 → 插件数组稳定，不触发 react-markdown 缓存重建。 */
+  const remarkPlugins = useMemo(
+    () => [remarkGfm, remarkAiDocLinks(buildDocRefMap(allDocs))],
+    [allDocs],
+  )
   const docKey = useMemo(
     () => (allDocs.some((d) => d.key === requested) ? requested : 'guide'),
     [allDocs, requested],
@@ -139,7 +145,23 @@ function AiGuide() {
   )
   const docOptions = useMemo(
     () => (groups.find((g) => g.value === group)?.docs || [])
-      .map((d) => ({ value: d.key, label: d.nameKey ? t(d.nameKey) : (d.name || d.key) })),
+      .map((d) => ({
+        value: d.key,
+        /* 每个文档 tab 都带自己的生成/升级时间（与顶部、meta、正文时间块同源）。
+           title 也挂一份，窄屏隐藏小字时 hover 仍可见完整时间。 */
+        label: (
+          <span className="ai-guide__doc-tab">
+            <span className="ai-guide__doc-tab-name">{d.nameKey ? t(d.nameKey) : (d.name || d.key)}</span>
+            {(d.createdAt || d.updatedAt) ? (
+              <span className="ai-guide__doc-tab-time" title={`生成 ${d.createdAt || '—'} · 最后升级 ${d.updatedAt || '—'}`}>
+                {d.createdAt ? <span className="ai-guide__time-created">{`生成 ${d.createdAt}`}</span> : null}
+                {d.createdAt && d.updatedAt ? ' / ' : null}
+                {d.updatedAt ? <span className="ai-guide__time-updated">{`修改 ${d.updatedAt}`}</span> : null}
+              </span>
+            ) : null}
+          </span>
+        ),
+      })),
     [group, groups, t],
   )
 
@@ -155,7 +177,7 @@ function AiGuide() {
         <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('aiGuide.noHit')} />
       ) : (
         <div className="ai-guide__md">
-          <ReactMarkdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={REHYPE_PLUGINS}>{blocks.join('\n\n')}</ReactMarkdown>
+          <ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={REHYPE_PLUGINS}>{blocks.join('\n\n')}</ReactMarkdown>
         </div>
       ),
     }
@@ -172,6 +194,9 @@ function AiGuide() {
           <Tag color="cyan">{t('aiGuide.kpiSections')} · {kpis.sections}</Tag>
           <Tag color="geekblue">{t('aiGuide.kpiTables')} · {kpis.tables}</Tag>
           <Tag color="purple">{t('aiGuide.kpiLists')} · {kpis.lists}</Tag>
+          {/* 顶部醒目位置：当前文档生成时间 + 最后升级时间，两处并列直给（与正文时间块、目录数据同源） */}
+          {doc?.createdAt ? <Tag color="gold">生成 · {doc.createdAt}</Tag> : null}
+          {doc?.updatedAt ? <Tag color="red">最后升级 · {doc.updatedAt}</Tag> : null}
         </Space>
       )}
     >
@@ -187,10 +212,20 @@ function AiGuide() {
         />
       </Reveal>
 
-      {/* 二级：选具体文档，只有这一条吸顶 */}
+      {/* 二级：选具体文档，只有这一条吸顶；标签上同时挂当前文档生成 + 最后修改时间（tabbar 顶部可见） */}
       <Reveal type="fade-up">
         <PageNav
-          label={t('aiGuide.docSwitch')}
+          label={(
+            <span className="ai-guide__switch-label">
+              {t('aiGuide.docSwitch')}
+              {(doc?.createdAt || doc?.updatedAt) ? (
+                <span className="ai-guide__switch-time">
+                  {doc?.createdAt ? <> · <span className="ai-guide__time-created">生成 {doc.createdAt}</span></> : null}
+                  {doc?.updatedAt ? <> / <span className="ai-guide__time-updated">修改 {doc.updatedAt}</span></> : null}
+                </span>
+              ) : null}
+            </span>
+          )}
           options={docOptions}
           value={docKey}
           onChange={onDocChange}
@@ -214,7 +249,19 @@ function AiGuide() {
           <div className="ai-guide__meta">
             <Paragraph type="secondary" style={{ marginBottom: 4 }}>{t('aiGuide.sourceNote')}</Paragraph>
             <Space size={8} wrap>
-              <Tag>{t('aiGuide.docPath')} · {doc?.path}</Tag>
+              {/* 归档路径 = 文档直达链接：点一下复制/跳转到 /ai-guide?doc=<key> */}
+              <Tag>
+                {t('aiGuide.docPath')} · {' '}
+                <a
+                  className="ai-guide__doc-link"
+                  href={`/ai-guide?doc=${encodeURIComponent(doc?.key || '')}`}
+                  title="点击直达该文档"
+                >
+                  {doc?.path}
+                </a>
+              </Tag>
+              {doc?.createdAt ? <Tag color="gold">生成 · {doc.createdAt}</Tag> : null}
+              {doc?.updatedAt ? <Tag color="red">最后升级 · {doc.updatedAt}</Tag> : null}
               <Tag color="green">{t('aiGuide.cloudTag')}</Tag>
               <Button
                 size="small"

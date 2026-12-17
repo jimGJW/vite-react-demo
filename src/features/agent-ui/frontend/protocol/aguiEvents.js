@@ -27,32 +27,52 @@
  * 谁在用它：useAgUiRun（真机/回放）、AguiDemo 页面的对话区与共享状态面板。
  */
 
-/** 线上事件类型（wire format，全部大写） */
+/**
+ * 线上事件类型（wire format，全部大写）。
+ *
+ * 口径：AG-UI 1.0 冻结版共 **31 种事件 / 8 个家族**（官方 Event Model）。
+ * 本清单与之逐项对齐，缺一个就是「读不懂官方事件流」。
+ * 补齐历史：早期版本缺 REASONING_MESSAGE_CHUNK / REASONING_ENCRYPTED_VALUE
+ * 与整个 subagents 家族（SUBAGENT_STARTED / FINISHED / ERROR）。
+ */
 export const AGUI_EVENT = Object.freeze({
+  /* 家族 1 · 生命周期（5） */
   RUN_STARTED: 'RUN_STARTED',
   RUN_FINISHED: 'RUN_FINISHED',
   RUN_ERROR: 'RUN_ERROR',
   STEP_STARTED: 'STEP_STARTED',
   STEP_FINISHED: 'STEP_FINISHED',
+  /* 家族 2 · 文本消息（4） */
   TEXT_MESSAGE_START: 'TEXT_MESSAGE_START',
   TEXT_MESSAGE_CONTENT: 'TEXT_MESSAGE_CONTENT',
   TEXT_MESSAGE_END: 'TEXT_MESSAGE_END',
   TEXT_MESSAGE_CHUNK: 'TEXT_MESSAGE_CHUNK',
+  /* 家族 3 · 工具调用（5） */
   TOOL_CALL_START: 'TOOL_CALL_START',
   TOOL_CALL_ARGS: 'TOOL_CALL_ARGS',
   TOOL_CALL_END: 'TOOL_CALL_END',
-  TOOL_CALL_RESULT: 'TOOL_CALL_RESULT',
   TOOL_CALL_CHUNK: 'TOOL_CALL_CHUNK',
-  STATE_SNAPSHOT: 'STATE_SNAPSHOT',
-  STATE_DELTA: 'STATE_DELTA',
-  MESSAGES_SNAPSHOT: 'MESSAGES_SNAPSHOT',
-  ACTIVITY_SNAPSHOT: 'ACTIVITY_SNAPSHOT',
-  ACTIVITY_DELTA: 'ACTIVITY_DELTA',
+  TOOL_CALL_RESULT: 'TOOL_CALL_RESULT',
+  /* 家族 4 · 推理过程（7） */
   REASONING_START: 'REASONING_START',
+  REASONING_END: 'REASONING_END',
   REASONING_MESSAGE_START: 'REASONING_MESSAGE_START',
   REASONING_MESSAGE_CONTENT: 'REASONING_MESSAGE_CONTENT',
   REASONING_MESSAGE_END: 'REASONING_MESSAGE_END',
-  REASONING_END: 'REASONING_END',
+  REASONING_MESSAGE_CHUNK: 'REASONING_MESSAGE_CHUNK',
+  REASONING_ENCRYPTED_VALUE: 'REASONING_ENCRYPTED_VALUE',
+  /* 家族 5 · 共享状态（3） */
+  STATE_SNAPSHOT: 'STATE_SNAPSHOT',
+  STATE_DELTA: 'STATE_DELTA',
+  MESSAGES_SNAPSHOT: 'MESSAGES_SNAPSHOT',
+  /* 家族 6 · 活动进度（2） */
+  ACTIVITY_SNAPSHOT: 'ACTIVITY_SNAPSHOT',
+  ACTIVITY_DELTA: 'ACTIVITY_DELTA',
+  /* 家族 7 · 子代理（3） */
+  SUBAGENT_STARTED: 'SUBAGENT_STARTED',
+  SUBAGENT_FINISHED: 'SUBAGENT_FINISHED',
+  SUBAGENT_ERROR: 'SUBAGENT_ERROR',
+  /* 家族 8 · 透传（2） */
   RAW: 'RAW',
   CUSTOM: 'CUSTOM',
 })
@@ -60,7 +80,14 @@ export const AGUI_EVENT = Object.freeze({
 /** 全部事件类型（数组形式，供文档表 / 事件筛选使用） */
 export const AGUI_EVENT_TYPES = Object.freeze(Object.values(AGUI_EVENT))
 
-/** 七个事件分组（官方文档口径：生命周期 / 文本 / 工具 / 状态 / 活动 / 思考 / 特殊） */
+/**
+ * 八个事件分组（官方 1.0 口径：生命周期 / 文本 / 工具 / 推理 / 状态 / 活动 / 子代理 / 透传）。
+ *
+ * 顺序按官方 Event Model 的家族顺序排 —— 界面上「事件检查器」按这个顺序分组，
+ * 读起来与官方文档一致。
+ * 官方原表把「思考」叫 reasoning（1.0 起 THINKING_* 已退役并翻译成 REASONING_*），
+ * 这里沿用官方措辞。
+ */
 export const AGUI_EVENT_GROUPS = Object.freeze([
   {
     key: 'lifecycle',
@@ -75,7 +102,16 @@ export const AGUI_EVENT_GROUPS = Object.freeze([
   {
     key: 'tool',
     zh: '工具调用',
-    types: ['TOOL_CALL_START', 'TOOL_CALL_ARGS', 'TOOL_CALL_END', 'TOOL_CALL_RESULT', 'TOOL_CALL_CHUNK'],
+    types: ['TOOL_CALL_START', 'TOOL_CALL_ARGS', 'TOOL_CALL_END', 'TOOL_CALL_CHUNK', 'TOOL_CALL_RESULT'],
+  },
+  {
+    key: 'reasoning',
+    zh: '推理过程',
+    types: [
+      'REASONING_START', 'REASONING_END',
+      'REASONING_MESSAGE_START', 'REASONING_MESSAGE_CONTENT', 'REASONING_MESSAGE_END',
+      'REASONING_MESSAGE_CHUNK', 'REASONING_ENCRYPTED_VALUE',
+    ],
   },
   {
     key: 'state',
@@ -88,12 +124,9 @@ export const AGUI_EVENT_GROUPS = Object.freeze([
     types: ['ACTIVITY_SNAPSHOT', 'ACTIVITY_DELTA'],
   },
   {
-    key: 'reasoning',
-    zh: '思考过程',
-    types: [
-      'REASONING_START', 'REASONING_MESSAGE_START', 'REASONING_MESSAGE_CONTENT',
-      'REASONING_MESSAGE_END', 'REASONING_END',
-    ],
+    key: 'subagent',
+    zh: '子代理',
+    types: ['SUBAGENT_STARTED', 'SUBAGENT_FINISHED', 'SUBAGENT_ERROR'],
   },
   {
     key: 'special',
@@ -101,6 +134,109 @@ export const AGUI_EVENT_GROUPS = Object.freeze([
     types: ['RAW', 'CUSTOM'],
   },
 ])
+
+/**
+ * token 用量归一化：官方 1.0 形状 → 界面好用的内部形状。
+ *
+ * 【官方口径（1.0，规范原文）】
+ * `usage` 是**数组**，一个 provider + model 一条：
+ *   [{ model, inputTokens, outputTokens, cachedInputTokens, cacheWriteInputTokens,
+ *      reasoningTokens, totalTokens }]
+ * 其中 cachedInputTokens / cacheWriteInputTokens / reasoningTokens 是
+ * input/output 总数的**组成部分**，不是加法项 —— 重复相加就是双算。
+ * 缺失的计数表示「provider 没上报」，**不等于 0**；零表示「上报了就是 0」。
+ *
+ * 【为什么还要兼容旧对象】
+ * 本项目历史帧表用 { prompt, completion } 这套自造形状（那是 0.x 时代的中文口径，
+ * 不是官方字段）。升级不能一刀切砍掉 —— 存量回放帧、老案例、已录制的脚本都还是它。
+ * 所以这里两种都收，统一成内部形状；对外发出去的字节一律是官方数组。
+ *
+ * @param {any} usage 官方数组 / 旧对象 / 缺省
+ * @returns {object|null} 内部统一形状
+ */
+export function normalizeUsage(usage) {
+  if (!usage) return null
+
+  /* 官方形状：数组 */
+  if (Array.isArray(usage)) {
+    if (usage.length === 0) return null
+    let input = 0
+    let output = 0
+    let total = 0
+    let cached = 0
+    let cacheWrite = 0
+    let reasoning = 0
+    let hasCached = false
+    let hasCacheWrite = false
+    let hasReasoning = false
+    let hasTotal = false
+    const models = []
+    for (const entry of usage) {
+      if (!entry || typeof entry !== 'object') continue
+      const i = Number(entry.inputTokens)
+      const o = Number(entry.outputTokens)
+      if (Number.isFinite(i)) input += i
+      if (Number.isFinite(o)) output += o
+      /* totalTokens = inputTokens + outputTokens；条目自带就直接用，没有才自己算 */
+      const t = Number(entry.totalTokens)
+      if (Number.isFinite(t)) {
+        total += t
+        hasTotal = true
+      } else if (Number.isFinite(i) || Number.isFinite(o)) {
+        total += (Number.isFinite(i) ? i : 0) + (Number.isFinite(o) ? o : 0)
+      }
+      const c = Number(entry.cachedInputTokens)
+      if (Number.isFinite(c)) {
+        cached += c
+        hasCached = true
+      }
+      const cw = Number(entry.cacheWriteInputTokens)
+      if (Number.isFinite(cw)) {
+        cacheWrite += cw
+        hasCacheWrite = true
+      }
+      const r = Number(entry.reasoningTokens)
+      if (Number.isFinite(r)) {
+        reasoning += r
+        hasReasoning = true
+      }
+      if (typeof entry.model === 'string' && entry.model) models.push(entry.model)
+    }
+    return {
+      prompt: input,
+      completion: output,
+      total: hasTotal ? total : input + output,
+      cached: hasCached ? cached : null,
+      cacheWrite: hasCacheWrite ? cacheWrite : null,
+      reasoning: hasReasoning ? reasoning : null,
+      entries: usage,
+      models,
+      estimated: false,
+      partial: false,
+    }
+  }
+
+  /* 旧形状：{ prompt, completion, total?, partial?, estimated? } */
+  if (typeof usage === 'object') {
+    const prompt = Number(usage.prompt) || 0
+    const completion = Number(usage.completion) || 0
+    const total = Number.isFinite(usage.total) ? usage.total : prompt + completion
+    return {
+      prompt,
+      completion,
+      total,
+      cached: Number.isFinite(usage.cached) ? usage.cached : null,
+      cacheWrite: null,
+      reasoning: Number.isFinite(usage.reasoning) ? usage.reasoning : null,
+      entries: null,
+      models: [],
+      estimated: Boolean(usage.estimated),
+      partial: Boolean(usage.partial),
+    }
+  }
+
+  return null
+}
 
 /**
  * 新建一次运行的初始状态。
@@ -111,7 +247,7 @@ export function createRunState(threadId = 'thr_local') {
   return {
     threadId,
     runId: null,
-    status: 'idle',        // idle | running | done | error
+    status: 'idle',        // idle | running | done | error | cancelled | interrupted
     messages: [],          // 助手 / 用户消息（按到达顺序）
     toolCalls: [],         // 工具调用（含参数片段与结果）
     steps: [],             // 后端规划的步骤（STEP_STARTED / STEP_FINISHED）
@@ -119,6 +255,25 @@ export function createRunState(threadId = 'thr_local') {
     patches: [],           // 最近一次状态补丁（用于界面高亮）
     custom: [],            // CUSTOM 扩展事件
     reasoning: '',         // 思考过程（单独存放，绝不拼进正文）
+    /* 活动进度（ACTIVITY_SNAPSHOT / ACTIVITY_DELTA）：界面在正文之外渲染 */
+    activities: [],
+    /* 子代理（SUBAGENT_STARTED / FINISHED / ERROR）：按 subagentRunId 跟踪 */
+    subagents: [],
+    /* 加密推理产物（REASONING_ENCRYPTED_VALUE）：只存不读 —— 客户端不该解析密文 */
+    encryptedValues: [],
+    /* 生产者声明的协议版本（RUN_STARTED.protocolVersion，AG-UI 1.0 起） */
+    protocolVersion: null,
+    /* 运行结局（RUN_FINISHED.outcome）：success / interrupt / cancelled */
+    outcome: null,
+    /* 结局附带的说明（interrupt 时告诉前端在等什么） */
+    outcomeDetail: null,
+    /* 中断清单（outcome.type='interrupt' 时的 interrupts 数组） */
+    interrupts: [],
+    /* 未应答的前端工具调用（success outcome 可带 pendingToolCallIds） */
+    pendingToolCallIds: [],
+    /* 权威 token 用量：RUN_FINISHED / RUN_ERROR 下发官方数组（每 provider/model 一条），
+       随轮次上行；短路 / 中止轮没有收尾帧，这里保持 null，绝不猜数。 */
+    usage: null,
     error: null,
     count: 0,              // 已消费事件数
   }
@@ -231,11 +386,19 @@ export function applyAgUiEvent(state, event) {
         runId: e.runId || s.runId,
         threadId: e.threadId || s.threadId,
         error: null,
+        /* AG-UI 1.0：生产者必须声明自己说的协议版本（RUN_STARTED.protocolVersion）。
+           缺省表示「对方比协议更老」，不代表本端降级 —— 这里如实记下。 */
+        protocolVersion: typeof e.protocolVersion === 'string' ? e.protocolVersion : null,
         /* 新一轮运行先清空上一轮的步骤 / 工具，但保留共享状态（可续跑） */
         steps: [],
         toolCalls: [],
         patches: [],
         custom: [],
+        activities: [],
+        subagents: [],
+        outcome: null,
+        outcomeDetail: null,
+        pendingToolCallIds: [],
       }
 
     case AGUI_EVENT.STEP_STARTED:
@@ -299,13 +462,46 @@ export function applyAgUiEvent(state, event) {
         toolCalls: base.toolCalls.map((t) => (t.id === e.toolCallId ? { ...t, status: 'running' } : t)),
       }
 
-    case AGUI_EVENT.TOOL_CALL_RESULT:
+    /* TOOL_CALL_CHUNK（1.0 补齐）：一次性到达的参数分片，与 TOOL_CALL_ARGS 同义。
+       两种都能出现，按到达顺序拼接即可。 */
+    case AGUI_EVENT.TOOL_CALL_CHUNK:
       return {
         ...base,
         toolCalls: base.toolCalls.map((t) => (t.id === e.toolCallId
-          ? { ...t, status: 'done', result: e.content ?? null }
+          ? { ...t, args: t.args + (e.delta || '') }
           : t)),
       }
+
+    case AGUI_EVENT.TOOL_CALL_RESULT: {
+      /* AG-UI 1.0：content 可能是字符串，也可能是多模态内容段数组
+         （text / image / audio / video / document …）。
+         做法：**result 保持原值不动**（老界面直接 String(result) 也不炸），
+         多模态信息另存 resultParts，另有 resultText 给「只想看文字」的场景。 */
+      const parts = Array.isArray(e.content) ? e.content : null
+      const text = parts
+        ? parts
+          .filter((seg) => seg && seg.type === 'text' && typeof seg.text === 'string')
+          .map((seg) => seg.text)
+          .join('')
+        : (typeof e.content === 'string' ? e.content : null)
+      return {
+        ...base,
+        toolCalls: base.toolCalls.map((t) => (t.id === e.toolCallId
+          ? {
+            ...t,
+            status: typeof e.error === 'string' ? 'error' : 'done',
+            result: e.content ?? null,
+            resultText: text,
+            resultParts: parts,
+            /* AG-UI 1.1（草稿）：TOOL_CALL_RESULT 可带 error —— 工具失败在流里就说，
+               不用等下一轮 MESSAGES_SNAPSHOT 才知道。
+               规范原文：空串**也算失败**（只是没有原因），生产者不该发空串，
+               消费方收到空串仍按失败处理 —— 这里如实照办，不把空串当「没失败」。 */
+            error: typeof e.error === 'string' ? e.error : null,
+          }
+          : t)),
+      }
+    }
 
     case AGUI_EVENT.STATE_SNAPSHOT:
       return { ...base, shared: cloneJSON(e.snapshot ?? {}), patches: [] }
@@ -331,23 +527,197 @@ export function applyAgUiEvent(state, event) {
 
     case AGUI_EVENT.REASONING_START:
       return { ...base, reasoning: '' }
+    case AGUI_EVENT.REASONING_MESSAGE_START:
     case AGUI_EVENT.REASONING_MESSAGE_CONTENT:
+    /* REASONING_MESSAGE_CHUNK（1.0 补齐）：一次性到达的推理分片 */
+    case AGUI_EVENT.REASONING_MESSAGE_CHUNK:
       return { ...base, reasoning: base.reasoning + (e.delta || '') }
+    case AGUI_EVENT.REASONING_MESSAGE_END:
     case AGUI_EVENT.REASONING_END:
       return base
 
-    case AGUI_EVENT.ACTIVITY_SNAPSHOT:
-    case AGUI_EVENT.ACTIVITY_DELTA:
-      return base
+    /* REASONING_ENCRYPTED_VALUE（1.0 补齐）：生产者的加密推理产物。
+       官方必填：type / subtype / entityId / encryptedValue。
+       客户端**只存不读** —— 密文对界面没有可读内容，解析它是越界。
+       存下来是为了将来原样回传给生产方（回合续跑时 provider 需要它）。 */
+    case AGUI_EVENT.REASONING_ENCRYPTED_VALUE:
+      return {
+        ...base,
+        encryptedValues: [...base.encryptedValues, {
+          /* entityId 指向这条密文属于哪个实体（消息 / 工具调用） */
+          entityId: typeof e.entityId === 'string' ? e.entityId : null,
+          subtype: typeof e.subtype === 'string' ? e.subtype : null,
+          value: e.encryptedValue ?? null,
+          /* 1.1（草稿）：encryptedValueType —— 生产者自述这是什么产物
+             （Anthropic thinking signature / redacted_thinking …）。
+             客户端存回不读，只在回传时原样带回。 */
+          valueType: typeof e.encryptedValueType === 'string' ? e.encryptedValueType : null,
+        }],
+      }
+
+    /* ACTIVITY_SNAPSHOT（1.0 补齐）：建或替换一条「活动消息」。
+       content 是**对象**（结构化进度，不是文本）；activityType 是开放字符串。
+       replace:false 表示「别动已有那条」—— 内容与类型都不动。 */
+    case AGUI_EVENT.ACTIVITY_SNAPSHOT: {
+      const id = e.messageId || ''
+      if (!id) return base
+      const idx = base.activities.findIndex((a) => a.id === id)
+      const next = {
+        id,
+        activityType: typeof e.activityType === 'string' ? e.activityType : '',
+        content: e.content && typeof e.content === 'object' ? cloneJSON(e.content) : {},
+      }
+      if (idx === -1) return { ...base, activities: [...base.activities, next] }
+      /* 已存在且明确 replace:false —— 保持原样（官方：内容与类型都不动） */
+      if (e.replace === false) return base
+      const list = base.activities.slice()
+      list[idx] = { ...list[idx], ...next }
+      return { ...base, activities: list }
+    }
+
+    /* ACTIVITY_DELTA（1.0 补齐）：对某条活动消息的 content 打 RFC 6902 补丁。
+       官方字段名是 **patch**（不是 STATE_DELTA 的 delta —— 两个事件不共用一个名字）。
+       官方口径：找不到目标就跳过（warn and skip），**不得**因此让整轮失败；
+       补丁不适用同样跳过 —— 下一条快照会把它修复回来。 */
+    case AGUI_EVENT.ACTIVITY_DELTA: {
+      const id = e.messageId || ''
+      const idx = base.activities.findIndex((a) => a.id === id)
+      if (idx === -1) return base
+      const prev = base.activities[idx]
+      let content
+      try {
+        content = applyJsonPatch(prev.content, e.patch)
+      } catch {
+        return base
+      }
+      const list = base.activities.slice()
+      list[idx] = {
+        ...prev,
+        activityType: typeof e.activityType === 'string' ? e.activityType : prev.activityType,
+        content,
+      }
+      return { ...base, activities: list }
+    }
 
     case AGUI_EVENT.CUSTOM:
       return { ...base, custom: [...base.custom, { name: e.name, value: e.value }] }
 
-    case AGUI_EVENT.RUN_ERROR:
-      return { ...base, status: 'error', error: e.message || '运行失败' }
+    /* ── 子代理（SUBAGENT_*，1.0 补齐）─────────────────────────────
+       一个 subagentRunId 标识一次**调用**，不是子代理定义 ——
+       同一个子代理被调用两次，就是两个不同的 id。 */
+    case AGUI_EVENT.SUBAGENT_STARTED: {
+      const id = e.subagentRunId
+      if (!id) return base
+      const entry = {
+        id,
+        name: e.name || '',
+        description: typeof e.description === 'string' ? e.description : '',
+        /* parentSubagentRunId 缺省 = 父 Agent 直接委派的 */
+        parentId: typeof e.parentSubagentRunId === 'string' ? e.parentSubagentRunId : null,
+        parentToolCallId: typeof e.parentToolCallId === 'string' ? e.parentToolCallId : null,
+        status: 'running',
+        outcome: null,
+        result: null,
+        error: null,
+      }
+      const idx = base.subagents.findIndex((a) => a.id === id)
+      if (idx === -1) return { ...base, subagents: [...base.subagents, entry] }
+      const list = base.subagents.slice()
+      list[idx] = { ...list[idx], ...entry }
+      return { ...base, subagents: list }
+    }
 
-    case AGUI_EVENT.RUN_FINISHED:
-      return { ...base, status: 'done' }
+    case AGUI_EVENT.SUBAGENT_FINISHED: {
+      const id = e.subagentRunId
+      if (!id) return base
+      const idx = base.subagents.findIndex((a) => a.id === id)
+      if (idx === -1) return base
+      /* outcome: { type:'success' } | { type:'suspended', interruptIds:[...] } */
+      const outcome = e.outcome && typeof e.outcome === 'object' ? e.outcome : null
+      const list = base.subagents.slice()
+      list[idx] = {
+        ...list[idx],
+        status: outcome && outcome.type === 'suspended' ? 'suspended' : 'done',
+        outcome: outcome && typeof outcome.type === 'string' ? outcome.type : 'success',
+        result: e.result ?? null,
+      }
+      return { ...base, subagents: list }
+    }
+
+    case AGUI_EVENT.SUBAGENT_ERROR: {
+      const id = e.subagentRunId
+      if (!id) return base
+      const entry = {
+        status: 'error',
+        error: e.message || '子代理失败',
+        code: typeof e.code === 'string' ? e.code : null,
+      }
+      const idx = base.subagents.findIndex((a) => a.id === id)
+      if (idx === -1) {
+        return {
+          ...base,
+          subagents: [...base.subagents, {
+            id, name: '', description: '', parentId: null, parentToolCallId: null,
+            outcome: null, result: null, ...entry,
+          }],
+        }
+      }
+      const list = base.subagents.slice()
+      list[idx] = { ...list[idx], ...entry }
+      return { ...base, subagents: list }
+    }
+
+    case AGUI_EVENT.RUN_ERROR:
+      return {
+        ...base,
+        status: 'error',
+        error: e.message || '运行失败',
+        errorCode: typeof e.code === 'string' ? e.code : null,
+        /* RUN_ERROR 也可带 usage —— 失败之前已经花掉的 token 照样要报账 */
+        usage: normalizeUsage(e.usage) || base.usage,
+      }
+
+    case AGUI_EVENT.RUN_FINISHED: {
+      /* AG-UI 1.0：outcome 说明「这一轮为什么结束」。
+         官方是**对象**且带判别字段（不是字符串）：
+           { type: 'success', pendingToolCallIds?: string[] }
+           { type: 'interrupt', interrupts: Interrupt[] }   ← HITL 中断走这里
+           { type: 'cancelled' }                            ← 被主动停掉（非失败）
+         缺省即成功（官方原文：an absent outcome means success）。 */
+      const outcome = e.outcome && typeof e.outcome === 'object' ? e.outcome : null
+      const outcomeType = outcome && typeof outcome.type === 'string' ? outcome.type : 'success'
+      const interrupts = outcome && outcome.type === 'interrupt' && Array.isArray(outcome.interrupts)
+        ? outcome.interrupts
+          .filter((it) => it && typeof it === 'object')
+          .map((it) => ({
+            id: typeof it.id === 'string' ? it.id : '',
+            reason: typeof it.reason === 'string' ? it.reason : '',
+            message: typeof it.message === 'string' ? it.message : '',
+            toolCallId: typeof it.toolCallId === 'string' ? it.toolCallId : null,
+            /* responseSchema 是 JSON Schema，消费方可据此生成表单；原样带着，不解析 */
+            responseSchema: it.responseSchema && typeof it.responseSchema === 'object' ? it.responseSchema : null,
+            expiresAt: typeof it.expiresAt === 'string' ? it.expiresAt : null,
+            subagentRunId: typeof it.subagentRunId === 'string' ? it.subagentRunId : null,
+          }))
+        : []
+      const pendingToolCallIds = outcome && outcome.type === 'success' && Array.isArray(outcome.pendingToolCallIds)
+        ? outcome.pendingToolCallIds.filter((x) => typeof x === 'string')
+        : []
+      const status = outcomeType === 'cancelled'
+        ? 'cancelled'
+        : (outcomeType === 'interrupt' ? 'interrupted' : 'done')
+      return {
+        ...base,
+        status,
+        outcome: outcomeType,
+        interrupts,
+        outcomeDetail: interrupts.length ? interrupts : null,
+        pendingToolCallIds,
+        /* usage 官方是**数组**（每 provider + model 一条）；
+           旧帧表里的 { prompt, completion } 对象也收，归一成同一形状。 */
+        usage: normalizeUsage(e.usage) || base.usage,
+      }
+    }
 
     default:
       /* 未知事件：只计数，保证旧前端遇到新事件不会白屏 */

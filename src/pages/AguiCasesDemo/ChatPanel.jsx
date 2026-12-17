@@ -44,6 +44,8 @@ import { ChatHistoryTurn } from '@/features/agent-ui/frontend/views/chat/ChatHis
 import { pickRouteArtifact } from '@/features/agent-ui/frontend/views/chat/projectTurn.js'
 import { CopyableText } from '@/features/agent-ui/frontend/views/chat/CopyableText.jsx'
 import { ToolResultCard } from '@/features/agent-ui/frontend/views/chat/ToolResultCard.jsx'
+import FeatureDemoCard from '@/features/agent-ui/frontend/views/FeatureDemoCard.jsx'
+import TokenUsageTag from '@/features/agent-ui/frontend/views/TokenUsageTag.jsx'
 import { MessageActions } from '@/features/agent-ui/frontend/views/chat/MessageActions.jsx'
 import { ScenarioPresets } from '@/features/agent-ui/frontend/views/chat/ScenarioPresets.jsx'
 import { CommandPalette } from '@/features/agent-ui/frontend/views/chat/CommandPalette.jsx'
@@ -180,6 +182,9 @@ function TurnView({
               </>
             ) : null}
             {showSurface && turn.surfaceId ? <Tag color="cyan">{`surface · ${turn.surfaceId}`}</Tag> : null}
+            {/* token 用量：优先收尾帧归约出的权威用量，未播到时用 answer.usage 兜底；
+                普通提问是后端确定性估算，标「估算」如实区分。挂起轮没有用量就不渲染。 */}
+            <TokenUsageTag usage={turn.run?.usage || turn.answer?.usage} />
             <Text
               type={turn.status === 'error' || turn.error ? 'danger' : 'secondary'}
               className="agui-demo__hint"
@@ -197,6 +202,10 @@ function TurnView({
           </>
         )}
       >
+        {/* 版本功能演示卡：answer.demo 由后端 feature-demo 层下发；
+            普通轮次没有该字段，整块不渲染，零影响。 */}
+        <FeatureDemoCard demo={turn.answer?.demo} />
+
         {/* 关键数据：产物 / 人工确认 —— 始终显示（用户要拿结果、要点按钮） */}
         {resultBlocks.map((b) => {
           if (b.kind === 'hitl') {
@@ -360,7 +369,7 @@ export default function ChatPanel({ chatRequest }) {
   const streamRef = useRef(null)
   /* 用户是否离开了底部：离开才显示「回到底部」按钮 */
   const [atBottom, setAtBottom] = useState(true)
-  /* 智能吸底（useAutoScroll，移植自 hc-apm-mobile-old）：
+  /* 智能吸底（useAutoScroll，移植自 mobile-old）：
      内容变化时吸底跟随、用户上翻不拽回，外加容器高度变化（软键盘/窗口）按差值
      补偿滚动 —— 原来自制的「新事件到达滚到底」effect 与 stickRef 由本 hook 接管 */
   const { pinToBottom } = useAutoScroll(streamRef, turns)

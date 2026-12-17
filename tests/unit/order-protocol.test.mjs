@@ -72,9 +72,11 @@ const cases = [
     )
     const surface = Object.values(store.surfaces || store)[0]
     ok(Boolean(surface && surface.rendered), 'A2UI 没渲染出 surface')
-    /* 消息三件套：建 surface → 骨架，数据模型单独下发（A1 / A2 规则） */
+    /* 消息三件套：建 surface → 骨架，数据模型单独下发（A1 / A2 规则）
+       A2UI 1.0：建 surface 的消息是 createSurface（0.8 叫 beginRendering） */
     const first = ORDER_PROTOCOL.a2uiMessages[0]?.msg
-    ok(Boolean(first?.beginRendering), 'A2UI 第一条消息不是 beginRendering')
+    ok(Boolean(first?.createSurface), 'A2UI 第一条消息不是 createSurface')
+    ok(Boolean(first?.version), 'A2UI 消息缺 version 声明')
     ok(Boolean(surface.dataModel?.order && surface.dataModel?.form), 'A2UI 数据模型缺 order / form')
   }],
 

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/useAuth.js'
 import { useStyleMode } from '@/contexts/StyleModeContext.jsx'
 import { useI18n } from '@i18n/index.js'
+import { getRedirectHint, getRedirectTarget } from './redirectTarget.js'
 import './index.scss'
 
 /**
@@ -10,7 +11,7 @@ import './index.scss'
  * ===============================================================
  * 做什么：假登录表单——1.1s 身份核验写会话、2.2s 跃迁动画后跳回来源页。
  * 数据来源：无后端，useAuth().login 仅写本地会话；登录成功跳转目标取
- * location.state.from（路由守卫带过来的受限页路径）。
+ * location.state.from（路由守卫带过来的完整地址，含 ?doc= 等查询参数）。
  * 关键约定：submittingRef 做同步判重（state 异步，同 tick 连点会重复排定时器）；
  * 卸载时清理 timersRef 里未完成的定时器，避免离页后强制 navigate。
  * 依赖/插件：react-router-dom（useNavigate/useLocation）、
@@ -24,7 +25,10 @@ function Login() {
   const { t } = useI18n()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = location.state?.from?.pathname || '/'
+  const fromState = location.state?.from
+  // 回跳必须带上 ?doc= 等查询参数：文档中心报告、分享页深链全靠它定位
+  const from = getRedirectTarget(fromState)
+  const fromHint = getRedirectHint(fromState)
 
   const [form, setForm] = useState({ username: '', password: '', remember: true })
   // idle | loading(核验中) | warping(跃迁中)
@@ -117,9 +121,9 @@ function Login() {
           <p>{t('login.welcome')}</p>
           {/* 守卫跳转来源提示：未登录直接访问受保护页（如 /not-videos）会被带到这里，
               不说明的话用户会以为页面坏了——「什么反应都没有」就是这么来的 */}
-          {from && from !== '/' ? (
+          {fromHint && fromHint !== '/' ? (
             <p className="login-back">
-              {t('login.backHint', { path: from })}
+              {t('login.backHint', { path: fromHint })}
             </p>
           ) : null}
         </div>

@@ -1,4 +1,7 @@
 # AG-UI 与 A2UI 实战指南
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-11-19 ｜ 最后升级修改：2026-12-15
+
 > **页面分工（11/24）**：`/ag-ui`、`/a2ui` 只讲知识与协议流程；全部具体案例与「输入一句话」对话已独立到 `/ag-ui-cases`、`/a2ui-cases`。本文中出现「下方对话 / 底部案例库」的历史描述，均按此分工理解。
 
 
@@ -8,6 +11,7 @@
 > 文中命令与代码片段都能在本仓库直接找到对应实现（见文末文件索引）。
 > **分层学习（11/13 起，11/16 补至 22 条）**：前端 10 条 / 后端 8 条 / 契约 4 条注意点，编号可反查源码注释，见 `AG-UI-A2UI-LEARNING.md`。
 > **业务场景分类（11/24）**：知识库 / 问数 / 流程处置的判据与 24 个场景逐项归类，见 `AG-UI-A2UI-CASES.md` 第 0 章；本文讲协议与接入，不重复分类表。
+> **协议升级（12/15）**：AG-UI 升级到官方 **1.0**（31 种事件 / 8 家族），A2UI 升级到官方 **1.0**（`@` 命名空间 / `value` 必填 / catalog 必须声明 `protocolVersion`）。逐字段核对、本仓落点对照与迁移清单见 **`AG-UI-A2UI-PROTOCOL-1.0.md`**；本文 §2 / §5 已按 1.0 口径改写。
 > **架构更新（11/12）**：实现已按真实产品进程边界拆成 `frontend/`、`backend/`、`shared/` 三层，
 > 页面内容全部走接口。三层职责、调用链、守卫与旧名映射见 `AG-UI-A2UI-LAYERS.md`；
 > 本文部分章节仍用文件名简称，按该文档的映射表对照即可。
@@ -40,17 +44,24 @@ Agent 工程里最容易混的是「谁连谁」。四个协议各管一段，�
 
 ### 2.1 一次运行的事件结构
 
-官方把事件分成七组，当前规范约 30 个标准事件（wire format 用全大写字符串）：
+AG-UI **1.0**（2026-09-17 冻结）把事件分成**八组**，共 **31 个标准事件**（wire format 用全大写字符串）。下表与官方 <https://docs.ag-ui.com/concepts/events> 逐项对齐：
 
 | 分组 | 事件 | 前端动作 |
 | --- | --- | --- |
 | 生命周期 | `RUN_STARTED` `RUN_FINISHED` `RUN_ERROR` `STEP_STARTED` `STEP_FINISHED` | 重置本轮临时状态 / 收尾 / 展示错误 / 推进步骤条 |
 | 文本消息 | `TEXT_MESSAGE_START` `TEXT_MESSAGE_CONTENT` `TEXT_MESSAGE_END` `TEXT_MESSAGE_CHUNK` | 按 `messageId` 建消息、追加 `delta`、收尾 |
 | 工具调用 | `TOOL_CALL_START` `TOOL_CALL_ARGS` `TOOL_CALL_END` `TOOL_CALL_RESULT` `TOOL_CALL_CHUNK` | 按 `toolCallId` 建工具卡，参数分片拼接，结果回填 |
+| 推理过程 | `REASONING_START` `REASONING_END` `REASONING_MESSAGE_START` `REASONING_MESSAGE_CONTENT` `REASONING_MESSAGE_END` `REASONING_MESSAGE_CHUNK` `REASONING_ENCRYPTED_VALUE` | 单独折叠展示，**绝不拼进正文**；加密值只存不读 |
 | 共享状态 | `STATE_SNAPSHOT` `STATE_DELTA` `MESSAGES_SNAPSHOT` | 全量打底 + RFC 6902 补丁增量 |
-| 活动进度 | `ACTIVITY_SNAPSHOT` `ACTIVITY_DELTA` | 长任务进度 |
-| 思考过程 | `REASONING_*` 系列 | 单独折叠展示，**绝不拼进正文** |
+| 活动进度 | `ACTIVITY_SNAPSHOT` `ACTIVITY_DELTA` | 长任务进度（增量字段名是 **`patch`** 不是 `delta`） |
+| 子代理 | `SUBAGENT_STARTED` `SUBAGENT_FINISHED` `SUBAGENT_ERROR` | 跟踪子代理生命周期与归属 |
 | 特殊 | `RAW` `CUSTOM` | 厂商原始事件 / 自定义扩展（人工确认、A2UI 载荷都走这里） |
+
+**1.0 的三条硬约束**（这三条最容易写错，逐字段说明见 `docs/AG-UI-A2UI-PROTOCOL-1.0.md`）：
+
+1. **`RUN_STARTED` 必须带 `protocolVersion`** —— 生产者声明「这条流讲的是哪版协议」。字段可选是因为「缺失」正是识别 pre-1.0 生产者的方式。
+2. **`RUN_FINISHED` 必须带 `outcome`** —— 缺省即成功；`interrupt` 要带非空 `interrupts[]`；`cancelled` 表示「被主动停止」，**不许报成成功**。
+3. **`usage` 是数组** —— 每个 provider + model 一条；`cached`/`cacheWrite`/`reasoning` 是**总数里的组成部分不是加法项**；**缺失 ≠ 0**。
 
 ### 2.2 一个必须写对的归约器
 
@@ -194,36 +205,52 @@ async def run(request: Request):
 | `dataModel` | 与结构分离的数据。组件用 `{ path }` 绑定，改数据不用重发结构 |
 | `action` | 用户操作的唯一出口：按钮回传 `{ name, context }` |
 
-### 5.2 一条完整的流
+### 5.2 一条完整的流（A2UI 1.0 写法）
 
 ```json
-{"beginRendering":{"surfaceId":"order","root":"root"}}
+{"version":"1.0","createSurface":{"surfaceId":"order","root":"root","catalogId":"demo-catalog"}}
 
-{"surfaceUpdate":{"surfaceId":"order","components":[
-  {"id":"root","component":{"Column":{"children":{"explicitList":["title","name","submit"]}}}},
-  {"id":"title","component":{"Text":{"text":{"literalString":"确认下单"},"usageHint":"h2"}}},
-  {"id":"name","component":{"TextField":{"label":{"literalString":"取餐人"},"value":{"path":"/form/name"}}}},
-  {"id":"submit","component":{"Button":{"label":{"literalString":"提交"},"action":{"name":"submit_order"}}}}
+{"version":"1.0","updateComponents":{"surfaceId":"order","components":[
+  {"id":"root","component":"Column","children":["title","name","submit"]},
+  {"id":"title","component":"Text","text":"确认下单","usageHint":"h2"},
+  {"id":"name","component":"TextField","label":"取餐人","value":{"@path":"/form/name"}},
+  {"id":"submit","component":"Button","label":"提交","action":{"event":{"name":"submit_order"}}}
 ]}}
 
-{"dataModelUpdate":{"surfaceId":"order","contents":[
-  {"key":"form","valueMap":[{"key":"name","valueString":"凡人"}]}
-]}}
+{"version":"1.0","updateDataModel":{"surfaceId":"order","path":"/","value":{"form":{"name":"凡人"}}}}
 ```
 
 渲染顺序：先建 surface → 收组件（可分批）→ 收数据 → 渲染 → 后续只发增量。
 
+**1.0 的四个要点**：
+
+- 每条消息顶层**必须有 `version: "1.0"`**（schema 里是 `const`，写错不合法）。
+- 组件定义**扁平**：`{ id, component: "Text", ...props }`，不再是 `component: { Text: {...} }`。
+- 绑定用 **`@path`**，字面量**裸写**（1.0 去掉了 `literalString` 包装）。
+- **`updateDataModel.value` 必填**；要删键就写 `null`（0.9 是省略 `value`）。
+
 ### 5.3 版本差异（读官方文档前先看）
 
-| 能力 | v0.8（历史） | v0.9 / v1.0（现行为准） |
-| --- | --- | --- |
-| 建 surface | `beginRendering`（root 必填） | `createSurface`（catalogId 必填，根组件约定为 `root`） |
-| 下发组件 | `surfaceUpdate` | `updateComponents`（组件写法扁平化为 `"component":"Text"`） |
-| 写数据 | `dataModelUpdate`（`valueString` 等类型后缀） | `updateDataModel`（`path` + `value`） |
-| 双向函数 | 无 | v1.0 增加 `callRendererFunction` 等 RPC |
-| 绑定语法 | `{ path: "/x" }` | v1.0 起 `@path` / `@call` |
+| 能力 | v0.8（历史） | v0.9 | v1.0（现行为准） |
+| --- | --- | --- | --- |
+| 传输信封 | `server_to_client` | `server_to_client` | **`agent_to_renderer` / `renderer_to_agent`** |
+| 消息版本 | — | `version: "v0.9"` | **`version: "1.0"`**（必填） |
+| 建 surface | `beginRendering`（root 必填） | `createSurface` | `createSurface`（可单条消息带 `components` + `dataModel`） |
+| 下发组件 | `surfaceUpdate`（`component:{类型:{...}}` 嵌套） | `updateComponents`（扁平） | `updateComponents`（扁平） |
+| 写数据 | `dataModelUpdate`（`valueString` 等类型后缀） | `updateDataModel`（`path` + `value?`） | **`updateDataModel`（`path` + `value` 必填，`null`=删键）** |
+| 删除 | — | — | **`deleteSurface`** |
+| 双向函数 | 无 | 无 | **`callRendererFunction` / `callAgentFunction` + 两种 `*FunctionResponse`** |
+| 绑定语法 | `{ path }` / `{ literalString }` | `{ path }` / `{ literalString }` | **`{@path}` / `{@call}`，字面量裸写** |
+| 组件信封键 | — | — | **`@metadata` / `@catalogId` / `@accessibility` / `@checks`**（`id`/`component` 不加前缀） |
+| 动作 | `{ name, context }` | `{ name, context }` | **拆成 `action.event`（发 Agent）/ `action.function`（本地执行）** |
+| catalog 版本 | — | `protocolVersion`（**默认 `"0.9"`**） | **`protocolVersion: "1.0"`（必须显式写）** |
+| MIME | `application/json` | `application/json` | **`application/a2ui+json`** |
 
-本仓库渲染器把两代信封归一成同一种内部结构，所以接 v0.9 后端只需换消息名，页面代码不用动。
+> ⚠️ **两个静默失效点**（不报错，但行为是错的）：
+> 1. **catalog 的 `protocolVersion` 官方默认是 `"0.9"`** —— 不写就**静默**按 0.9 语义跑。必须显式写 `"1.0"`。
+> 2. **`updateDataModel.value` 在 1.0 是必填** —— 0.9 里「省略 value」表示删键，1.0 里省略是**非法消息**。删键要写 `"value": null`。
+
+本仓库渲染器把两代信封归一成同一种内部结构，所以接 0.9 后端只需换消息名，页面代码不用动。**新生成的界面一律走 1.0**。
 
 ### 5.4 为什么不让 Agent 直接写 HTML / JSX
 
@@ -237,16 +264,16 @@ async def run(request: Request):
 
 ### 5.5 模板重复
 
-列表不为每项单独发组件，用 template：
+列表不为每项单独发组件，用 template（1.0 写法：直接就是 `{componentId, path}`，**没有外层 `template` 包装**）：
 
 ```json
-{"id":"list","component":{"List":{"children":{
-  "template":{"dataBinding":"/services","componentId":"svcRow"}
-}}}}
+{"id":"list","component":"List","children":{"componentId":"svcRow","path":"/services"}}
 ```
 
 渲染器按数组长度重复渲染，子组件的相对路径自动落到当前项：
-`{ path: "name" }` → `/services/1/name`。
+`{ "@path": "name" }` → `/services/1/name`。
+
+> 0.8 的写法是 `{"children":{"template":{"dataBinding":"/services","componentId":"svcRow"}}}` —— 归约器仍认，但**新生成的一律用 1.0**。
 
 ---
 
@@ -256,7 +283,7 @@ async def run(request: Request):
 
 1. `applyA2uiMessage(store, msg)` 归约（纯函数，可单测）；
 2. 取根组件，按 `children` 递归，子节点按 id 从组件表取；
-3. 绑定求值：`{ literalString }` 直接用，`{ path }` 去 `dataModel` 取；
+3. 绑定求值：**裸字面量**直接用，**`{@path}`** 去 `dataModel` 取，**`{@call}`** 调目录函数（`@index` 取模板当前下标）；0.8 的 `{literalString}` / `{path}` 仍被兼容；
 4. **查白名单**：命中 `A2UI_CATALOG` 才渲染，未命中降级占位块。
 
 ### 6.2 组件目录就是许可表
@@ -313,7 +340,7 @@ case 'Sparkline': {
 
 | 方式 | 形态 | 适用 |
 | --- | --- | --- |
-| `CUSTOM` 事件 | `{type:"CUSTOM", name:"a2ui.message", value:{surfaceUpdate:{...}}}` | 最直观，一条事件一条 A2UI 消息 |
+| `CUSTOM` 事件 | `{type:"CUSTOM", name:"a2ui.message", value:{version:"1.0", updateComponents:{...}}}` | 最直观，一条事件一条 A2UI 消息 |
 | `TOOL_CALL_RESULT` | 把「渲染这张表」当成一次前端工具，结果就是 A2UI JSON | 界面生成要带工具卡状态 |
 | 独立 SSE 流 | 文本走 AG-UI，界面走另一条 a2ui 流，共用 threadId | 文本与界面互不阻塞 |
 
@@ -326,7 +353,7 @@ onEvent((event) => {
 })
 ```
 
-后端生成时的三条约束：只用 catalog 里的组件；文案与数据走 `literalString` / `path`；
+后端生成时的三条约束：只用 catalog 里的组件；**文案与数据走裸字面量 / `@path`**；
 一个 surface 只表达一个意图（换页面就新建 surfaceId）。
 
 ---
@@ -439,16 +466,15 @@ Angular 用 `*ngComponentOutlet` 或 `@switch` 写渲染器；Flutter 官方 a2u
 A2UI 侧只需要一个组件节点：
 
 ```json
-{"id":"view","component":{"DataView":{
-  "views":["chart","table"],
-  "chartType":"bar",
-  "title":{"path":"/report/viewTitle"},
-  "categories":{"path":"/report/categories"},
-  "series":{"path":"/report/series"},
-  "unit":{"literalString":"万元"},
-  "height":240,
-  "filename":{"literalString":"渠道营收.csv"}
-}}}
+{"id":"view","component":"DataView", 
+ "views":["chart","table"],
+ "chartType":"bar",
+ "title":{"@path":"/report/viewTitle"},
+ "categories":{"@path":"/report/categories"},
+ "series":{"@path":"/report/series"},
+ "unit":"万元",
+ "height":240,
+ "filename":"渠道营收.csv"}
 ```
 
 三件事由客户端自动完成，Agent 一行都不用管：
@@ -565,16 +591,18 @@ app.post('/api/agent/weekly-report', async (req, res) => {
     categories: data.days, series: [{ name: '本周', data: data.amounts }],
   } })
 
-  // ② 结构：整页版式走 A2UI 消息
+  // ② 结构：整页版式走 A2UI 消息（A2UI 1.0 信封）
   sse.send({ type: 'CUSTOM', name: 'a2ui.message', value: {
-    surfaceUpdate: { surfaceId: 'weekly', components: [/* 标题 / 结论 / view / 脚注 */] },
+    version: '1.0',
+    updateComponents: { surfaceId: 'weekly', components: [/* 标题 / 结论 / view / 脚注 */] },
   } })
 
   // ③ 结论：文本流
   sse.send({ type: 'TEXT_MESSAGE_START', messageId: 'm1', role: 'assistant' })
   sse.send({ type: 'TEXT_MESSAGE_CONTENT', messageId: 'm1', delta: '退款率 3.2%，环比 -0.4pp。' })
   sse.send({ type: 'TEXT_MESSAGE_END', messageId: 'm1' })
-  sse.send({ type: 'RUN_FINISHED', threadId: 'thr_w45', runId: 'run_1' })
+  /* 1.0：收尾必须带 outcome（缺省即成功，但显式写出来更清楚） */
+  sse.send({ type: 'RUN_FINISHED', threadId: 'thr_w45', runId: 'run_1', outcome: { type: 'success' } })
 })
 ```
 
@@ -597,7 +625,7 @@ onEvent((event) => {
 | --- | --- | --- |
 | 业务数据 | 后端工具 | `TOOL_CALL_RESULT` 或 `STATE_DELTA` |
 | 运行过程（步骤 / 工具 / 错误） | AG-UI 事件 | 事件归约，不落 A2UI |
-| 页面结构 | Agent 的 A2UI 消息 | `surfaceUpdate` + `dataModelUpdate` |
+| 页面结构 | Agent 的 A2UI 消息 | `updateComponents` + `updateDataModel` |
 | 用户输入的值 | 客户端 dataModel → 后端 | `action.context` 或 `sendDataModel` |
 | 视图偏好 / 展开状态 | 端侧 | 不回传 |
 | 导出文件 | 端侧生成 | 不上传服务器 |
@@ -661,7 +689,7 @@ input
   └→ toA2uiMessages(answer) 出口二：声明式消息 → applyA2uiMessage → 白名单渲染
 ```
 
-关键设计是**先有答案，再有协议**。`answer` 里没有 `TEXT_MESSAGE_CONTENT`，也没有 `surfaceUpdate`，
+关键设计是**先有答案，再有协议**。`answer` 里没有 `TEXT_MESSAGE_CONTENT`，也没有 `updateComponents`，
 只有「要说什么、查到了什么、得出什么结论、界面上要有哪几块」；协议差异全部收在两个 builder 里。
 这样同一份答案能同时喂给两种协议，也解释了第 10 章那句「AG-UI 管过程、A2UI 管结构」。
 
@@ -782,7 +810,7 @@ const ctx = analyzeUtterance('怎么带新人')
 // { shape: 'how', topics: ['带新人'], chars: 5, calc: null, truncated: false, ... }
 const answer = buildGeneralAnswer('怎么带新人')
 toAguiFrames(answer)    // 约 53 帧：工具卡 → 文本分片 → 产物 → STATE_DELTA → RUN_FINISHED
-toA2uiMessages(answer)  // 3 条消息：beginRendering + surfaceUpdate + dataModelUpdate
+toA2uiMessages(answer)  // 3 条消息：createSurface + updateComponents + updateDataModel（A2UI 1.0 信封）
 ```
 
 四条刻意的纪律：
@@ -810,7 +838,7 @@ toA2uiMessages(answer)  // 3 条消息：beginRendering + surfaceUpdate + dataMo
 | --- | --- | --- | --- |
 | 1 | 选「订单诊断」→ 点播放 | 文字逐块出现，中间夹一张工具卡 | 文本按 `messageId` 归并、工具参数分片拼接 |
 | 2 | 点「单步」慢慢推 | 一次只前进一个事件 | 事件是最小单位，不是一次性响应 |
-| 3 | 看右栏「事件检查器」 | 类型着色 + `+Nms` 时刻 + 七组占比 | 事件分组：生命周期 / 文本 / 工具 / 状态 / 活动 / 思考 / 特殊 |
+| 3 | 看右栏「事件检查器」 | 类型着色 + `+Nms` 时刻 + 八组占比 | 事件分组：生命周期 / 文本 / 工具 / 推理 / 状态 / 活动 / 子代理 / 特殊 |
 | 4 | 看下方「共享状态」 | JSON 从空到有，补丁标签高亮 | `STATE_SNAPSHOT` 全量 + `STATE_DELTA` 补丁 |
 | 5 | 切「人工确认」→ 播放 → 点批准 | 跑到一半挂起，批准后继续 | HITL：挂起不是假确认，要 resume 第二段流 |
 | 6 | 切「错误重试」 | `RUN_ERROR` 后已收到的内容仍在 | 失败要保留现场，不能白屏 |
@@ -827,9 +855,9 @@ toA2uiMessages(answer)  // 3 条消息：beginRendering + surfaceUpdate + dataMo
 
 | 步骤 | 操作 | 应该看到 | 对应概念 |
 | --- | --- | --- | --- |
-| 1 | 选「咖啡点单」→ 点播放 | 界面分 3~4 批长出来 | `beginRendering` → `surfaceUpdate` → `dataModelUpdate` |
+| 1 | 选「咖啡点单」→ 点播放 | 界面分 3~4 批长出来 | `createSurface` → `updateComponents` → `updateDataModel` |
 | 2 | 点「上一条」回到第 2 帧 | 只有骨架、没有值 | 结构先行、数据后到，空态自己兜底 |
-| 3 | 改「取餐人」、拖甜度 | 值只在本地 dataModel 变 | 组件不存值，值走 `{ path }` 绑定 |
+| 3 | 改「取餐人」、拖甜度 | 值只在本地 dataModel 变 | 组件不存值，值走 `{ "@path": ... }` 绑定 |
 | 4 | 点「提交订单」 | 下方出现「客户端 → Agent」动作日志 | 动作只回传 name + context，界面变化来自后端增量消息 |
 | 5 | 看右栏消息流 | 每行一条消息 + 教学注解，可点击跳转 | 界面 = 一串可回放的消息 |
 | 6 | 切「经营分析」 | 图表与表格可切换、可导出 CSV | 一份数据两种视图，切换不回传后端 |
@@ -898,7 +926,7 @@ X-Accel-Buffering: no
 - [ ] `RUN_ERROR` 后已有内容还在，且有重试入口
 - [ ] 人工确认会真的挂起，批准后才继续
 - [ ] A2UI 未登记组件渲染成占位块，而不是整页崩
-- [ ] 表单改一个字段，其它字段不丢（`dataModelUpdate` 是深合并）
+- [ ] 表单改一个字段，其它字段不丢（`updateDataModel` 按 `path` 合并，不是整模替换）
 - [ ] 图表切表格数据一致、导出 CSV 中文不乱码
 - [ ] 第二轮问答的界面不覆盖第一轮（`surfaceId` 递增了没）
 - [ ] Console 零报错（含 React key / 受控组件警告）
@@ -934,10 +962,10 @@ X-Accel-Buffering: no
 | 页面一直「运行中」 | 后端没有发 `RUN_FINISHED`；或连接被中间层断开 |
 | 文本串台 / 覆盖 | 按顺序归并没有按 `messageId` 归并 |
 | 工具参数 `JSON.parse` 失败 | 忘了把 `TOOL_CALL_ARGS` 的 `delta` 拼完再解析 |
-| A2UI 界面空白 | 没收到 `beginRendering` / `createSurface`；或根组件 id 对不上 |
+| A2UI 界面空白 | 没收到 `createSurface`；或根组件 id 对不上（1.0 要求组件列表里有 id 为 `root` 的组件） |
 | 某个组件消失 | 类型不在 catalog 里，被白名单拦了（页面会显示占位块） |
-| 表单改一个字段其它字段清空 | `dataModelUpdate` 写成了替换而不是深合并 |
-| 列表只渲染一条 | `template` 的 `dataBinding` 指向的不是数组 |
+| 表单改一个字段其它字段清空 | `updateDataModel` 的 `path` 指到了根（`/`），整模被替换 |
+| 列表只渲染一条 | template 的 `path` 指向的不是数组（1.0 写法 `{ componentId, path }`） |
 | 图表区域一片空白 | 容器高度为 0（`height` 没给 / flex 子项未撑开），或分类与系列都是空数组 |
 | 图表数值全 0 | 绑定的 `series[].data` 是字符串数组且带单位（`"12万"`），`Number()` 失败后兜成 0 |
 | 表格列错位 / 少一列 | 列的 `key` 与行对象字段不一致；`toTableModel` 用的是 `s0/s1…` 而不是系列名 |
@@ -1071,7 +1099,7 @@ RUN_FINISHED
 
 A2UI 那边同理：把 `surfaceId` 换成语义名（`expense` / `approval` / `stock`），
 组件 id 保持「用途_位置」的命名（`amountField` / `alertRow`），
-数据全部走 `dataModelUpdate`，别在组件 props 里写死文案 —— 否则换语言、换用户都得改脚本。
+数据全部走 `updateDataModel`，别在组件 props 里写死文案 —— 否则换语言、换用户都得改脚本。
 
 ### 16.4 案例里刻意做的几个选择
 

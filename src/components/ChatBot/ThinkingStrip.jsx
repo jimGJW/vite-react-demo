@@ -1,7 +1,7 @@
 /**
  * ThinkingStrip —— 「已完成思考 · 用时 X 秒」这条元信息 + 可展开的步骤流。
  *
- * 移植自 hc-apm-mobile-old 的思考态元信息条，去业务耦合、i18n 化：
+ * 移植自 mobile-old 的思考态元信息条，去业务耦合、i18n 化：
  *   · 文案前缀/单位由调用方用 t() 传入，组件本身不写死任何语言；
  *   · 颜色全部走 --c-* 主题变量，亮/暗主题自动跟随；
  *   · 只有 >1 步才给折叠箭头（生成腿没有结构化步骤时不画箭头，避免"点开没东西"）。
@@ -38,7 +38,7 @@ function Caret({ open }) {
  * @param {number} elapsedMs  端到端毫秒数（用户提交 → 答案落地）
  * @param {Array<{label:string, ms:number, state?:'done'|'fail'|'run'>}} [steps]  步骤流，>1 步才展开
  *   state 缺省视为 done；完成的步骤行尾加 ✓、失败加 ✗、进行中显示省略点
- *   （移植自 hc-apm-mobile-old：完成的步骤行尾统一加勾，失败行不加）。
+ *   （移植自 mobile-old：完成的步骤行尾统一加勾，失败行不加）。
  * @param {string} [prefixDone]  多步时的前缀，如 "已完成思考 · 用时 "
  * @param {string} [prefixPlain] 单步/无步时的前缀，如 "用时 "
  * @param {string} [unit]  时间单位，如 "秒"

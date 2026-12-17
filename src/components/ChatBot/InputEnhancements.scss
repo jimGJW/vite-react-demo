@@ -1,0 +1,99 @@
+/* ChatBot 输入栏增强条（opt-in）：彩色附件入口 + 意图提示，主题变量跟随亮/暗 */
+.cb-enhance {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 8px 2px 0;
+
+  &__tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  /* 附件入口：胶囊按钮 + 彩色图标，替代原来的灰色 antd 小按钮 */
+  &__attach {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px 3px 7px;
+    border: 1px solid var(--c-border, #d9d9d9);
+    border-radius: 14px;
+    background: var(--c-bg-soft, #fafafa);
+    color: var(--c-text-2, #000000a6);
+    font-size: 0.72rem;
+    line-height: 1.6;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s, transform 0.18s;
+
+    &:hover {
+      border-color: var(--c-primary, #1677ff);
+      background: var(--c-primary-softer, rgba(22, 119, 255, 0.03));
+      transform: translateY(-1px);
+    }
+    &:focus-visible { outline: 2px solid var(--c-primary-ring, rgba(22, 119, 255, 0.12)); outline-offset: 1px; }
+    &:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  }
+
+  &__attach-icon {
+    font-size: 0.9rem;
+
+    &--image { color: var(--c-success, #52c41a); }
+  }
+
+  &__attach-label { font-variant-numeric: tabular-nums; }
+
+  /* 已选附件 chip */
+  &__file {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 180px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+
+    .anticon { flex: none; }
+    &--image .anticon { color: var(--c-success, #52c41a); }
+    &--video .anticon { color: var(--c-info, #1677ff); }
+  }
+
+  &__file-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 关注意图提示：彩色状态点 */
+  &__intent {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+
+    &-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    &--follow {
+      color: var(--c-success, #52c41a);
+      background: var(--c-success-soft, #f6ffed);
+      border-color: var(--c-success, #52c41a);
+    }
+    &--declined {
+      color: var(--c-text-3, #00000073);
+      background: var(--c-bg, #f5f5f5);
+    }
+  }
+
+  &__hint {
+    font-size: 0.7rem;
+    color: var(--c-text-2, #000000a6);
+  }
+}

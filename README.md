@@ -1,5 +1,8 @@
 # Vite + React + Vue + Angular 三框架 Demo
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-08-28 ｜ 最后升级修改：2026-12-10
+
 ![version](https://img.shields.io/badge/version-3.1.0-6366f1) ![status](https://img.shields.io/badge/v3.1%20React%2BVue%2BAngular%20三框架-brightgreen) ![node](https://img.shields.io/badge/node-%E2%89%A521-339933)
 
 一个基于 **Vite 8 + React 19 + Vue 3 + Angular 22 + Ant Design 5 + Element Plus** 的前端能力演示项目。

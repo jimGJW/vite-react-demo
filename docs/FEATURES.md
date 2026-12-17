@@ -1,5 +1,8 @@
 # vite-react-demo 全功能说明
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-10-27 ｜ 最后升级修改：2026-12-15
+
 > 本文档是项目**全部功能的权威索引**，覆盖 <mark>15 大导航分组（96 条路由</mark>，含阵法 / 智学馆 / AI Agent 实验场 / Agent 框架）、可复用模块、四块数据看板、微前端、独立 npm 包、i18n、动效系统与五层验证体系。各模块的深入文档见对应目录下的 `README.md`（本文末尾有清单）。
 >
 > 更新基准：changelog r19（2026-12-04）；12/04 聊天体验升级移植（推荐问三池 / 思考步骤标记 / Markdown 稳定映射 / 滚动高度补偿 / 点踩原因 / Agent 上下文恢复）+ 功能文档接入 /ai-guide 与各页面模块；11/04 工作更新——阵法档案卡 + 配置规范化（zhenList 单一真源）+ 总览页单一数据源 + 清理构建缓存；11/05 洪荒战场升级为「双空间拖拽」（同空间融合 / 跨空间对比）+ 法宝适配三档（共鸣×1.5 / 适配×1 / 不合×0.4）+ 合阵战力保证 ≥ 最强单体；11/05（二）压阵之物扩充至 39 件并按先天至宝 / 极品·上品·中品·下品先天灵宝 / 先天灵根 / 先天生灵分级 + 全量标注战力数值 + 对比区透明展示「自身战力 → 推演加权」，并补入可成阵灵宝（定海神珠 / 葫芦藤 / 芭蕉扇等）；11/05（三）阵法增至 21 座（新增洪荒名阵十座，战场专用）、压阵之物增至 70 件、合成契十式（含开天三宝＋十二都天大阵合成盘古斧）、互斥共融按传统洪荒规则判定、每件素材全局只用一次（跨空间为移动）、素材库改为上方全宽可收起；11/05（四）压阵之物增至 88 件、合成契 22 式、本源归元三系（盘古 / 青莲 / 开天一源）——十二品造化青莲一分为三成三清证道三宝（太乙拂尘 / 三宝玉如意 / 青萍剑）、弑神枪为青莲花径、混沌青莲须四莲（花）＋五方旗（叶）方成、开天诸宝本出一源开天后碎裂化生无数灵宝故跨阵营不作互斥，新增 `zhen-war.test.mjs` 钉住归元阶梯与豁免边界；11/05（五）全体系配置审计与页面逻辑优化——**功德量天尺 / 天地玄黄玲珑宝塔正名为「后天功德至宝」**（原量天尺误列上品灵宝·战 11）、中央戊己杏黄旗定为五旗之首；21 阵补齐五行与阵营（六座数术阵原缺 `element` 致生克失效）、「全」五行改为与任一单五行相合；补「开天定衡量」功德双器契、开天一源扩至 29 件、合成契 24 式 / 预设 18 局；素材库类目下沉降到数据层 `MATERIAL_GROUPS`（11 组，修好「海外仙岛配齐却在页面上看不到」）、新增搜索与「可成阵 / 参与合成契」角标、双空间状态合并为单一原子 state、合成契净修正改为整笔计入最终实体（不再按阵数摊薄）。单测 601/601；11/06（三）引入 `realm.js` 境界位阶真源与位阶压制（天道 ＞ 十二都天＋完整盘古斧 ＞ 都天阵基 ＞ 周天星斗 ＞ 其余），并**移除「先天生灵」整个类目**：素材库收敛为 **68 件 / 10 组**（只收法宝 / 灵根 / 洞天），删「道祖」档、25 件生灵素材及其在合成契 / 18 局预设 / 归元体系 / 共融规则中的引用，单测钉住「不含生灵」。
@@ -238,7 +241,7 @@
 流式 AI 对话的**完整可复用实现**：
 
 - **流式协议**：逐行 JSON（兼容 SSE）。帧类型 `status` / `content` / `steps` / `error`，`stop` 帧权威收口。协议解析在 `chatStream.js`，`classifyFrame` 纯函数可单测。
-- **思考态条 ThinkingStrip**（<span style="color:#e64545">r8 · 10/27 新增</span>，移植自 hc-apm-mobile）：回答收口后显示「已完成思考 · 用时 X 秒」，可展开结构化步骤流（每步带耗时）；纯 UI、走 `--c-*` 主题变量、尊重 `prefers-reduced-motion`。计时由 `useMessage.js` 的 `startedAt/finishedAt/elapsedMs/steps` 驱动。
+- **思考态条 ThinkingStrip**（<span style="color:#e64545">r8 · 10/27 新增</span>，移植自 mobile）：回答收口后显示「已完成思考 · 用时 X 秒」，可展开结构化步骤流（每步带耗时）；纯 UI、走 `--c-*` 主题变量、尊重 `prefers-reduced-motion`。计时由 `useMessage.js` 的 `startedAt/finishedAt/elapsedMs/steps` 驱动。
 - **四类富卡片**：列表 / 数据表 / 任务表 / 折线图，按 `contentType` 自动分发；表格可切图表、导出 CSV。
 - **输入体验**：<span style="color:#e64545">4 行高度上限（r8 收紧）</span>、IME 合成守卫（中文输入回车不误发）。
 - **推荐问题**：<span style="color:#e64545">带序号的裸行分隔列表（r8 改版）</span>（窄屏不溢出，整行可点）；<span style="color:#e64545">12/04 新增「三池轮换 + 换一批」</span>——`recommendPools` 按查数 / 操作 / 知识三类各取一条，三池独立轮换、按 id 去重，走完一轮才重开（`recommendPool.js`）；AG-UI / A2UI 案例页的 `ChatSuggestions rotate` 复用同一套抽签函数。
@@ -260,7 +263,7 @@
 
 ### 3.4 AI Agent 控制台（`/agent` → `src/pages/Agent/`）与全局 Agent
 
-自然语言驱动页面 DOM 操作（NLP 规则 + DOM 执行层）；`src/components/GlobalAgent/` 提供全局浮动入口，`src/components/Assistants/` 是助手中心 Provider（任意页面 `useAssistants()` 唤起弹窗，含 `/assistant-demo` 演示）。<span style="color:#e64545">12/04 新增会话延续（`lib/sessionPersistence.js`）</span>：sessionStorage 落盘执行历史 / 模式 / 输入内容，跳走再回来原样恢复；Agent 执行 `navigate` 动作时记一次跳页标记、回到本页即消费并提示「上下文已恢复」，用户自己进入不会误弹。
+自然语言驱动页面 DOM 操作（NLP 规则 + DOM 执行层）；`src/components/GlobalAgent/` 提供全局浮动入口，`src/components/Assistants/` 是助手中心 Provider（任意页面 `useAssistants()` 唤起弹窗，含 `/assistant-demo` 演示）。<span style="color:#e64545">12/04 新增会话延续（`lib/sessionPersistence.js`）</span>：sessionStorage 落盘执行历史 / 模式 / 输入内容，跳走再回来原样恢复；Agent 执行 `navigate` 动作时记一次跳页标记、回到本页即消费并提示「上下文已恢复」，用户自己进入不会误弹。<span style="color:#e64545">12/14 新增指令宏 / 工作流（`lib/workflow.js` + `lib/workflowPersistence.js` + `components/AgentWorkflows.jsx`）</span>：把多步指令存成有名字的宏，一键重放 / 同名覆盖 / 删除 / 导出导入 JSON；localStorage 长期持久化（区别于历史的 sessionStorage），拆步直接复用 `nlp.parseToActions` 保证重放与手动执行同口径；脚本清洗保留换行作步骤分隔符，空列表默认折叠不占布局，主站与全局浮层共用同一份组件。
 
 ### 3.5 <span style="color:#e64545">AI Agent 实验室（`/agent-lab` → `src/pages/AgentLab/`，r8 · 10/27 新增）</span>
 
@@ -279,7 +282,7 @@
 把仓库 docs/ 归档文档变成**可分类检索的活页面**——文档是唯一真源，页面自动跟随，改文档不用改代码：
 
 - **文档切换器（r10 新增，r13–r19 持续扩容）**：顶部两级切换——一级 3 个分类（通用 AI / AG-UI 与 A2UI / 乐享知识库），二级按分类列文档；当前 <mark>**18 份本地归档文档**（`GENERAL_DOCS` 9 份 + `AGENT_DOCS` 9 份</mark>，另有乐享知识库外链组）：
-  - **通用 AI 9 份**：🧭 AI 开发指南（`FRONTEND-AI-GUIDE.md`）/ 📘 全功能说明（`FEATURES.md`）/ 🏥 知识点手册（`AI-KNOWLEDGE-BASE.md`）/ 📋 易错点档案（`AI-PITFALLS.md`）/ 🚑 问题分诊手册（`AI-FAQ-TRIAGE.md`）/ 🔄 A2UI 前端数据处理与渲染逻辑（`A2UI-FRONTEND-DATA-FLOW.md`）/ 🏥 hc-apm-mobile-old 知识库问答知识点（`KB-QA-KNOWLEDGE-FROM-OLD-REPO.md`）/ 💬 聊天能力移植说明与复用指南（`CHATBOT-FEATURES-REUSE.md`）/ <mark>🧩 前端 AI 六范式全景对照（`AI-FRONTEND-PATTERNS-FULL-COMPARE.md`）</mark>
+  - **通用 AI 9 份**：🧭 AI 开发指南（`FRONTEND-AI-GUIDE.md`）/ 📘 全功能说明（`FEATURES.md`）/ 🏥 知识点手册（`AI-KNOWLEDGE-BASE.md`）/ 📋 易错点档案（`AI-PITFALLS.md`）/ 🚑 问题分诊手册（`AI-FAQ-TRIAGE.md`）/ 🔄 A2UI 前端数据处理与渲染逻辑（`A2UI-FRONTEND-DATA-FLOW.md`）/ 🏥 mobile-old 知识库问答知识点（`KB-QA-KNOWLEDGE-FROM-OLD-REPO.md`）/ 💬 聊天能力移植说明与复用指南（`CHATBOT-FEATURES-REUSE.md`）/ <mark>🧩 前端 AI 六范式全景对照（`AI-FRONTEND-PATTERNS-FULL-COMPARE.md`）</mark>
   - **AG-UI / A2UI 9 份**：📋 三张清单速查（`AGUI-A2UI-THREE-LISTS.md`）/ 🔌 AG-UI 与 A2UI 指南（`AG-UI-A2UI-GUIDE.md`）/ 案例（`AG-UI-A2UI-CASES.md`）/ 分层（`AG-UI-A2UI-LAYERS.md`）/ 学习（`AG-UI-A2UI-LEARNING.md`）/ 流水线（`A2UI-AGUI-PIPELINE.md`）/ 会话案例（`AG-UI-A2UI-SESSION-CASE.md`）/ 与存量对比（`AGUI-A2UI-VS-LEGACY-COMPARE.md`）/ 🗺️ 三页面文件地图（`AGUI-A2UI-AGENTLAB-FILE-MAP.md`）
   - KPI 与章节随文档联动，切换时自动清空搜索词；侧栏「AI Agent 实验场」下的文档子菜单按 key 直达 `?doc=<key>`
 - **真源直读**：Vite `?raw` 导入归档 Markdown（`@root/docs/*.md?raw`），`react-markdown` + `remark-gfm` 渲染（GFM 表格、代码块、引用块全支持，样式走 `--c-*` 主题变量）
@@ -301,7 +304,7 @@
 
 - **五段预录事件流**（`aguiScenarios.js`，离线可跑，也可切真实端点）：订单诊断（文本流 + 工具调用 + STATE_DELTA）、多步计划（STEP_* + 两个工具）、人工确认（跑到一半 `CUSTOM hitl.interrupt` 挂起，批准 / 取消后按第二段事件流 resume）、错误重试（`RUN_ERROR` 保留已完成内容并可重跑）、富内容周报（工具取数后连发 3 条 `CUSTOM artifact.render`：折线图 / 封面图 / Markdown 结论）
 - **左栏「运行控制台」**：播放 / 暂停 / 单步 / 重置 / 0.5–2× 倍速；对话区按**事件真实时序**交错渲染消息、工具卡（参数分片拼接 + 结果回填）、步骤胶囊、人工确认卡与产物到达标记；可一键复制整段事件流 JSONL
-- **右栏「事件检查器 + 共享状态」**：七组事件占比条、运行指标（状态 / 事件数 / 工具 / 步骤）、逐条事件表（类型着色 + `+Nms` 时刻）、`STATE_SNAPSHOT`/`STATE_DELTA` 归约后的共享状态与本次补丁标签
+- **右栏「事件检查器 + 共享状态」**：八组事件占比条（AG-UI 1.0 口径，共 31 种）、运行指标（状态 / 事件数 / 工具 / 步骤）、逐条事件表（类型着色 + `+Nms` 时刻）、`STATE_SNAPSHOT`/`STATE_DELTA` 归约后的共享状态与本次补丁标签
 - **产物渲染区**：事件里的 `artifact.render` 描述交给 `ArtifactView` 分发——`chart` 走 `DataView`（图表 ⇄ 表格可切换、可导出 CSV）、`image` 过协议校验后渲染、`markdown` 走 `MarkdownText`（禁裸 HTML），与 A2UI 的富内容组件是同一套实现
 - **真机接入**：`createFetchTransport`（POST + `response.body.getReader()` 增量 SSE 解码，处理跨块截断 / 心跳注释 / 取消）与回放共用同一个 `applyAgUiEvent` 归约器；页面输入框填端点即连
 - **对话式问答（输入 → 事件流）**：案例对话页 `/ag-ui-cases` 承接原控制台下方的问答面板，三排 chips（5 个精准示例 + 8 个实战案例 + 6 个「随便问」）+ 自由输入；服务端 Agent（`backend/agent/`）做关键词意图路由（渠道营收 / 用户趋势 / 协议概念 / 点单 / 周报），未命中交给 `backend/agent/generalAnswer.js` 基础应答；服务端生成帧表后前端逐帧播放（文本打字机 + 工具卡 + 产物卡）；支持多轮追问（同一段会话贯穿多轮）、暂停 / 继续 / 清空，播放中禁发；默认路径是 `POST /api/agent/run`，切到具体端点则走真 SSE 流式
@@ -334,7 +337,7 @@
   `answer` 里没放正文 → **远程轮次**（真后端直接回 answer，没有事件流可归约）、
   **历史回填**（history 的 `answerText` 来自 `answer.text`）、任何按 `answer.text` 取正文的地方
   全部拿到**空气泡**。修：新增 `extractCaseText` / `extractCaseTextFromMessages`
-  （A2UI 的正文在 `dataModelUpdate.contents[].valueMap[].valueString` 里，也要认），在
+  （A2UI 的正文在 `updateDataModel.value` 里，0.8 则是 `dataModelUpdate.contents[].valueMap[].valueString`，两种都要认），在
   `buildAguiCaseTurn` / `buildA2uiCaseTurn` 里把正文聚合进 `answer.text`；
   ② **工具调用结果被误当成「过程」收起来了**（11/26 修正 11/25 的判断）：工具返回的是
   Agent 查到的**真实数据**（如「杭州 · 6 张票据 · 合计 ¥2,860」），藏起来等于用户看不到
@@ -362,7 +365,7 @@ Agent 只发 JSON、客户端用**白名单组件**渲染，是本仓库对 **A2
 - **标识符由后端下发（11/16 补，两页共用）**：`threadId`（一段会话）/ `runId`（一次运行）/ `surfaceId`（一个界面单元）三个 id 全部由服务端分配并回传（详见 3.7 同名条目）。A2UI 侧尤其关键：`surfaceId` 决定一个界面实例是谁，续跑的增量消息必须**沿用同一个**（服务端认得就复用，认不出才换新的并回传）；前端此前自造 `chat_${n}`，会让增量消息打到不存在的 surface 上被静默丢弃。
 - **组件目录即许可表**：`a2uiCatalog.js` 登记 20 个组件（`Tag` / `Progress` / `Chart` / `DataView` / `DataTable` / `Markdown` 六个自定义），渲染器三条硬规则——未登记类型降级占位、`isSafeUrl` 只放 http/https/data:image、递归深度上限 24
 - **富内容渲染**：`chartSpec.js` 把一份 `categories + series` 同时转成 ECharts option 与表格列 / 行（分类截 24、系列截 6、非数值兜 0），`DataView` 在图表 / 表格间切换并导出带 BOM 的 CSV（Excel 直接打开），`MarkdownText` 用 react-markdown 禁裸 HTML + `useDeferredValue` 降解析优先级
-- **两代信封统一**：`a2uiMessages.js` 把 v0.8（`beginRendering` / `surfaceUpdate` / `dataModelUpdate`）与 v0.9（`createSurface` / `updateComponents` / `updateDataModel`）归约成同一内部结构，换版本不改渲染器；`dataModelUpdate` 按**深合并**处理（写成替换会让表单其它字段消失）
+- **三代信封统一（12/15 补 1.0）**：`a2uiMessages.js` 把 v0.8（`beginRendering` / `surfaceUpdate` / `dataModelUpdate`）、v0.9 与 **v1.0**（`createSurface` / `updateComponents` / `updateDataModel` + `version: "1.0"`）归约成同一内部结构，换版本不改渲染器；`updateDataModel` 按 `path` 合并（写成替换会让表单其它字段消失），**`value` 为 `null` 表示删键**（1.0 语义）；**后端实时生成路径一律发 1.0**（`@path` 绑定、扁平组件、`action.event`）
 - **公司业务场景（11/24 补）：同页知识库 + 问数**：案例对话页 `/a2ui-cases` 新增与 AG-UI 对齐的「业务场景演示」卡组；`backend/data/businessCases.js` 下发两套 A2UI 消息脚本——知识库卡用 Markdown 结论 + 引用列表 + 「展开条款」动作（增量只补数据与新组件），问数看板用 `DataView` 一份数据同时出图表 / 表格，「只看上周」动作只回数据更新、不重发组件树；`surfaceId` 由服务端分配，续跑动作随 `output:'resume'` 回到同一 surface。前端仅复用 `BusinessDemos.jsx` 与既有 `A2uiSurface`，零业务数据、零组件白名单改动；守卫 `tests/unit/agent-business-demo.test.mjs` 钉死首条建 surface、零悬空引用、动作有回复与身份重绑
 - **业务场景分类口径（11/24）**：两套业务场景分别归入知识库与问数；看板类案例（OKR / 库存健康 / 风控预警）按「数据为主、界面为呈现层」归问数，表单审批类归流程处置，完整分类表见 `docs/AG-UI-A2UI-CASES.md` 第 0 章
 - **11/24 页面拆分：知识流程页 ↔ 案例对话页**：`/a2ui` 只保留官网详解、七页签文档与消息流逐帧回放；对话面板物理迁到 `src/pages/A2uiCasesDemo/ChatPanel.jsx`，业务场景卡、实战案例库与 20+3 份原语图谱迁到 `/a2ui-cases`。案例卡「回放协议过程」带 `?case=<id>` 回流程页，由 `useSearchParams` 载入对应脚本；原语图谱是零件教学脚本，案例页不给「在对话中提问」以免误命中业务意图。两页继续共用 `A2uiSurface` 与后端下发的 `surfaceId`，守卫 `tests/unit/cases-page-split.test.mjs` 钉死拆分边界
@@ -379,7 +382,7 @@ Agent 只发 JSON、客户端用**白名单组件**渲染，是本仓库对 **A2
 - **历史脏数据收口 + 例句也走接口（11/16 收尾）**：`intents.js` 导出 `analyzePair()`，`backend/data/content.js`、`scenarios/a2uiScenarios.js`、`catalog.js` 的文档示例统一从 `REVENUE_DATASET` / `REFUND_DATASET` 派生，清掉「41.2 万 / +3.5% / 5200 / +8.4%」这类互相矛盾的旧副本；点单表单的商品、杯型、默认值与提交文案改为 `answer.ui` 下发，`shared/encoder.js` 只读 `ui.*`；五个 client 共用 `frontend/client/mockUrl.js` 的 `isMockUrl()`（FE-10），不再各写一份 mock 判定；两页输入框例句改为 `catalog.inputPlaceholder`（由后端意图表派生，页面只拼「试着问 / 试着说」这个 UI 前缀）；`docs/A2UI-FRONTEND-DATA-FLOW.md` 的报文示例同步为「先申请会话 → `runId` / `surfaceId` 留空 → 服务端回传权威 id」。守卫 `tests/unit/agent-boundary.test.mjs` 增至 17 条，后又增至 20 条（新增输入框例句来源、mock 判定唯一、shared 无业务事实、三 id 不自造四组），学习手册与分层说明的计数同步；全量 763/763
 
 
-- **六处 AI 页面统一内容层 + 乐享知识库集成（11/16 收尾）**：新增 `backend/data/aiContent/`（`agentLabData.js` / `agentAnswerRules.js` / `kbQaData.js` / `kbMockContent.js` / `chatBotContent.js` / `aiGuide.js` / `lexiang.js`），把 AgentLab / KbQaLab / ChatBot / AI 指南的内容统一挂到 `GET /api/catalog`，与 AG-UI / A2UI 原有两份目录合并为一份响应；页面删除 `agentData.js` / `agentAnswers.js` / `kbData.js` / `chatbotConsts.js` 四个本地数据文件，改用 `useCatalog('agent-lab' | 'kb-qa' | 'chatbot' | 'ai-guide')` 投影到子组件。乐享个人知识库 5 份文档（前端 AI 板块导航 / 开发指南 / Agent 实验室维护手册 / ChatBot 底座说明 / 总导航与双向备份索引）以摘要副本 + 原文链接下发，`/ai-guide` 新增第三组「乐享知识库」；`KnowledgeQA` 改为内容注入式模拟后端，`frontend/client/catalogAnswer.js` 只做通用规则匹配。守卫 `agent-boundary.test.mjs` 20 条（新增六页统一取数 / 前端无业务规则 / 乐享内容随目录下发），全量 802/802。**旧仓库知识专项**：新增 `docs/KB-QA-KNOWLEDGE-FROM-OLD-REPO.md`，把 hc-apm-mobile-old（基线 `5e1bd4ba`）的知识库问答经验整理为 32 条（首批 22 条 + 二次梳理新增 10 条：超时不重试、追问等待态、抽屉双模式、三级回退、引用二次过滤、locator 去重键、产出即终局、表格 node prop、done 三形状、真实帧序），全部落到 `kbQaData.js` 并由 `/kb-qa` 展示；同时澄清 `src/containers/zkb/` 实为智康保备件、与知识库问答无关。
+- **六处 AI 页面统一内容层 + 乐享知识库集成（11/16 收尾）**：新增 `backend/data/aiContent/`（`agentLabData.js` / `agentAnswerRules.js` / `kbQaData.js` / `kbMockContent.js` / `chatBotContent.js` / `aiGuide.js` / `lexiang.js`），把 AgentLab / KbQaLab / ChatBot / AI 指南的内容统一挂到 `GET /api/catalog`，与 AG-UI / A2UI 原有两份目录合并为一份响应；页面删除 `agentData.js` / `agentAnswers.js` / `kbData.js` / `chatbotConsts.js` 四个本地数据文件，改用 `useCatalog('agent-lab' | 'kb-qa' | 'chatbot' | 'ai-guide')` 投影到子组件。乐享个人知识库 5 份文档（前端 AI 板块导航 / 开发指南 / Agent 实验室维护手册 / ChatBot 底座说明 / 总导航与双向备份索引）以摘要副本 + 原文链接下发，`/ai-guide` 新增第三组「乐享知识库」；`KnowledgeQA` 改为内容注入式模拟后端，`frontend/client/catalogAnswer.js` 只做通用规则匹配。守卫 `agent-boundary.test.mjs` 20 条（新增六页统一取数 / 前端无业务规则 / 乐享内容随目录下发），全量 802/802。**旧仓库知识专项**：新增 `docs/KB-QA-KNOWLEDGE-FROM-OLD-REPO.md`，把 mobile-old（基线 `5e1bd4ba`）的知识库问答经验整理为 32 条（首批 22 条 + 二次梳理新增 10 条：超时不重试、追问等待态、抽屉双模式、三级回退、引用二次过滤、locator 去重键、产出即终局、表格 node prop、done 三形状、真实帧序），全部落到 `kbQaData.js` 并由 `/kb-qa` 展示；同时澄清 `src/containers/zkb/` 实为智康保备件、与知识库问答无关。
 ---
 
 ### 3.9 <span style="color:#e64545">AgentScope 接入演示（`/agent-scope` → `src/pages/AgentScopeDemo/`，11/19 新增）</span>
@@ -702,9 +705,9 @@ cd screen-app && npm run dev   # 等价：在子项目目录内直接启动
 - **逐域公共区块**：`DomainSpecSummary` / `DomainProfile` / `DomainModules` / 源码入口原先在 485 个域里逐个重复；从 `LegacyDomainView` 与 Vue 生成页模板移除，两共享组件的辅助函数与样式一并清理。项目级总览仍保留完整档案，信息没丢只是不再逐域重复。
 - **原型重复表**：`OtherProto` 的「内容列表」与 `AccountProto` 的订单表同源（`deriveItems` 前 N 条）且列结构重叠，删除前者与 Vue 对应表，两端只保留各自独有内容（指标 / 动作 / 账户资料 / 购物车）。
 - **全空项目**：`ai-agent-day03`、`python_knowledge` 所有模块都是 0 字节空文件 → 扫描器新增 `isVacantProject()` 判定（所有模块 `snippet.empty` 且无 code / extra / dirFiles 才剔除），留痕到 `skipped`。
-- **相似项目**：扫描器新增 `SIMILAR_DROP` 表（按 sourcePath 排除），按模块名集合覆盖率每簇只留一个，共删 9 个：`hc-apm-mobile-ib` / `hc-apm-mobile-old` → `hc-apm-mobile`；`hc-apm-monitor-new` / `hc-apm-monitor` → `hc-apm-monitor-web`；`hc-apm-pad-inhouseteam` → `hc-apm-pad`；`rcc-dashboar`（指纹相同）/ `hc-apm-xinhe` → `iot-rcc-dashboard`；`hc-apm-local-defend` → `hc-apm-local-admin`；`hc-apm-web-page` → `hc-mvs-frontend-pc`。随 old 项目删除的 3 个移植组件元数据也清空（用户明确授权「模块也可清理」）。
+- **相似项目**：扫描器新增 `SIMILAR_DROP` 表（按 sourcePath 排除），按模块名集合覆盖率每簇只留一个，共删 9 个：`mobile-ib` / `mobile-old` → `mobile`；`sample-monitor-new` / `sample-monitor` → `sample-monitor-web`；`sample-pad-inhouseteam` → `sample-pad`；`rcc-dashboar`（指纹相同）/ `sample-xinhe` → `iot-rcc-dashboard`；`sample-local-defend` → `sample-local-admin`；`sample-web-page` → `hc-mvs-frontend-pc`。随 old 项目删除的 3 个移植组件元数据也清空（用户明确授权「模块也可清理」）。
 
-去重后口径：**63 个项目（React 47 / Vue 16）/ 1703 模块 / 424 业务域 / 1203 页面**；扫描器留痕 12 条 `skipped`、`duplicates` 1。守卫 `legacy-ui-adaptation.test.mjs` 新增两条钉死「全空项目 / 相似项目不得复活 + 保留项仍在」，数量守卫 58→56→47、模块下限 1800→1600、域下限 460→400、SSR 目标改到仍在的 `HcApmBiDavinci`。闭环：单测 **1588/1588**、SSR 全绿、主站 + Vue 构建通过、ESLint 干净、页面探针 **364/364 非空 0 报错**。未启动浏览器；未新增 i18n 键；所有改动本地未提交、未推送。
+去重后口径：**63 个项目（React 47 / Vue 16）/ 1703 模块 / 424 业务域 / 1203 页面**；扫描器留痕 12 条 `skipped`、`duplicates` 1。守卫 `legacy-ui-adaptation.test.mjs` 新增两条钉死「全空项目 / 相似项目不得复活 + 保留项仍在」，数量守卫 58→56→47、模块下限 1800→1600、域下限 460→400、SSR 目标改到仍在的 `SampleBiDavinci`。闭环：单测 **1588/1588**、SSR 全绿、主站 + Vue 构建通过、ESLint 干净、页面探针 **364/364 非空 0 报错**。未启动浏览器；未新增 i18n 键；所有改动本地未提交、未推送。
 
 ---
 
@@ -1016,7 +1019,7 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 | r5 | 10/10 | 数据看板大扩容（天/地/海）+ Agent 拆分 + 案例体系 | 7 |
 | r6 | 10/22 | 海洋看板接入中央气象台台风（CMA 分级对照） | 2 |
 | <span style="color:#e64545">r7</span> | <span style="color:#e64545">10/23</span> | <span style="color:#e64545">时空档案大更新（经纬度检查 + 6.3 万城城市词典）+ 洪荒三阵/周天星辰 + PageShell 全站外壳（同日两批合并）</span> | <span style="color:#e64545">6</span> |
-| <span style="color:#e64545">r8</span> | <span style="color:#e64545">10/27</span> | <span style="color:#e64545">ChatBot 思考态条 + 输入 4 行 + 裸行推荐（移植自 hc-apm-mobile）+ i18n 按需装载 + ECharts 按需注册 + AI Agent 实验室新页面（同日合并批）</span> | <span style="color:#e64545">6</span> |
+| <span style="color:#e64545">r8</span> | <span style="color:#e64545">10/27</span> | <span style="color:#e64545">ChatBot 思考态条 + 输入 4 行 + 裸行推荐（移植自 mobile）+ i18n 按需装载 + ECharts 按需注册 + AI Agent 实验室新页面（同日合并批）</span> | <span style="color:#e64545">6</span> |
 | <span style="color:#e64545">r9</span> | <span style="color:#e64545">10/28</span> | <span style="color:#e64545">前端 AI 开发指南归档 + 页面指南入口弹窗 + /ai-guide 分类展示页</span> | <span style="color:#e64545">3</span> |
 | <span style="color:#e64545">r10</span> | <span style="color:#e64545">10/30</span> | <span style="color:#e64545">AI 开发文档中心（/ai-guide 升级，5 份 docs 一站式）+ 三份新归档文档（知识点手册/易错点档案/问题分诊手册）+ 函数图谱页 /functions（2274 个函数可检索）+ 全项目函数注释补齐（2197 个函数 100% 覆盖，同日合并批）</span> | <span style="color:#e64545">4</span> |
 | <span style="color:#e64545">r11</span> | <span style="color:#e64545">10/31</span> | <span style="color:#e64545">函数图谱完整方法体（抽屉带真实行号源码块 + 复制，索引 2290 条零节选）+ 列表行直贴方法体 + 注释覆盖率 98.3%→100%（补 38 个裸函数）+ App.jsx 51 条懒加载注释改为具体内容</span> | <span style="color:#e64545">4</span> |
@@ -1051,7 +1054,7 @@ Vue 3 与 Angular 22 为两个独立工程（`micro-apps/`），主应用不再�
 | <mark>本次新增</mark> [docs/AGUI-A2UI-THREE-LISTS.md](AGUI-A2UI-THREE-LISTS.md) | 三张清单速查（13 能力 / 26 事件 / 20 原语） |
 | <mark>本次新增</mark> [docs/AI-FRONTEND-PATTERNS-FULL-COMPARE.md](AI-FRONTEND-PATTERNS-FULL-COMPARE.md) | 前端 AI 六范式全景对照（Drill / BFF / RSC / Event Sourcing / CRDT / SDUI） |
 | [docs/A2UI-FRONTEND-DATA-FLOW.md](A2UI-FRONTEND-DATA-FLOW.md) | A2UI 前端数据处理与渲染逻辑（接口返回 → 前端存储 → 界面渲染全链路） |
-| [docs/KB-QA-KNOWLEDGE-FROM-OLD-REPO.md](KB-QA-KNOWLEDGE-FROM-OLD-REPO.md) | hc-apm-mobile-old 知识库问答知识点整理（32 条知识点 + 引用链路） |
+| [docs/KB-QA-KNOWLEDGE-FROM-OLD-REPO.md](KB-QA-KNOWLEDGE-FROM-OLD-REPO.md) | mobile-old 知识库问答知识点整理（32 条知识点 + 引用链路） |
 | <span style="color:#e64545">[docs/CHATBOT-FEATURES-REUSE.md](CHATBOT-FEATURES-REUSE.md)</span> | <span style="color:#e64545">聊天能力移植说明（8 项能力落点 / AG-UI·A2UI 适配评估 / 接入步骤 / 验证基线），已接入 /ai-guide</span> |
 | [src/components/ChatBot/README.md](../src/components/ChatBot/README.md) | 流式协议 / 卡片格式 / 全部 API |
 | [src/components/ChatBot/sharing/README.md](../src/components/ChatBot/sharing/README.md) | 分享协议 / 接口契约 / 迁移清单 |

@@ -33,6 +33,8 @@
 
 import { buildAnswer, classifyIntent } from './intents.js'
 import { buildTurn } from './turn.js'
+import { toAgUiUsageEntries } from '@/features/agent-ui/shared/encoder.js'
+import { normalizeComponentDef, isFlatComponent } from '@/features/agent-ui/shared/a2uiComponent.js'
 import { isGeneralRequest } from './generalAnswer.js'
 import { matchAguiCase, matchA2uiCase, buildAguiCaseTurn, buildA2uiCaseTurn, continueAguiCaseTurn, continueA2uiCase } from './workCaseChat.js'
 import {
@@ -42,6 +44,8 @@ import {
 import { detectFollowUp, applyContext } from './context.js'
 import { classifyAction, buildClosureA2ui, buildClosureAgui, buildFollowups, buildLockPatch, findRootComponent } from './closure.js'
 import { DATASETS } from '../data/datasets.js'
+import { matchFeatureDemo, buildFeatureDemoAnswer } from '../data/aiContent/featureDemo.js'
+import { estimateUsage, varyUsage } from './tokenUsage.js'
 import { traceLine } from '@/features/agent-ui/shared/trace.js'
 
 /**
@@ -181,6 +185,48 @@ export function runAgent(input, options = {}) {
     { const _t = traceLine('B', `   ⑤⓫ 上下文继承：判定为指代式追问 → 沿用上一轮意图「${context.carryIntentId}」（上一轮问的是：${context.prevQuestion}）`); if (_t) console.log(..._t) }
   }
 
+  /* ⓪ 功能演示层：版本迭代卡点选后发的是「演示：<功能标题>」专属问句，
+     这里命中即产出该项能力卡（用量 / 引用 / 步骤 / 表单 / 视频 / 水印 /
+     工具 / 表格对照 / 结构化要点）。放在案例层之前，避免被案例关键词抢走；
+     answer.demo 随 output=turn 整体下发，前端两个案例页据此渲染能力卡。 */
+  const featureDemo = matchFeatureDemo(text)
+  if (featureDemo) {
+    { const _t = traceLine('B', `   ⑤-⓪ 命中「功能演示」层：featureId=${featureDemo.featureId} kind=${featureDemo.kind}`); if (_t) console.log(..._t) }
+    const demoAnswer = buildFeatureDemoAnswer(featureDemo)
+    const demoBuilt = buildTurn(text, { ...ids, datasets, answer: demoAnswer })
+    /* token 演示：用量以 runId 为盐每轮波动（真机每轮生成长度都不同），
+       随收尾帧下发，与 case-sql 同一条时间线口径；同轮重放数字稳定可测。 */
+    const demoUsage = demoAnswer.demo?.usage
+      ? varyUsage(demoAnswer.demo.usage, ids.runId)
+      : null
+    if (demoUsage) {
+      demoAnswer.usage = demoUsage
+      demoAnswer.demo = { ...demoAnswer.demo, usage: demoUsage }
+    }
+    const frames = demoUsage
+      ? demoBuilt.frames.map((f) => (f.event?.type === 'RUN_FINISHED'
+        ? { ...f, event: { ...f.event, usage: toAgUiUsageEntries(demoUsage) } }
+        : f))
+      : demoBuilt.frames
+    const result = {
+      ...demoBuilt, frames,
+      answer: demoAnswer, caseId: null, featureId: featureDemo.featureId,
+      layer: 'feature-demo', threadId: ids.threadId, runId: ids.runId,
+      surfaceId: ids.surfaceId, scope,
+      followups: [],
+    }
+    recordTurnContext({
+      surfaceId: ids.surfaceId, threadId: ids.threadId, caseId: null, layer: 'feature-demo', scope,
+      answer: demoAnswer, messages: demoBuilt.messages || [], frames,
+      rootComponent: findRootComponent(demoBuilt.messages),
+    })
+    recordHistory(ids.threadId, text, demoAnswer, 'feature-demo', null, demoAnswer.intent?.id, {
+      surface: scope === 'a2ui' ? summarizeSurface(demoBuilt.messages, ids.surfaceId) : null,
+    })
+    { const _t = traceLine('B', '      ↳ 后端真实产出（功能演示层）：', result); if (_t) console.log(..._t) }
+    return result
+  }
+
   /* ① 实战案例：命中岗位句子就播那份预录过程（/general 前缀可跳过）
      项目导览例外：案例层只有预录文本、没有 routes artifact；真后端对这类问句
      走的是 intent 层（带可点击产物）。两端必须同层同结构，否则历史回填时
@@ -218,8 +264,17 @@ export function runAgent(input, options = {}) {
   const built = buildTurn(text, { ...ids, datasets, answer })
   const layer = answer.intent?.id === 'general' ? 'general' : 'intent'
   { const _t = traceLine('B', `   ⑤-②/③ 命中「${layer}」层（用服务端 datasets 算文案）：intent=${answer.intent?.id || '-'}`); if (_t) console.log(..._t) }
+  /* 普通提问也带 token 用量：服务端按本轮真实输入 + 答复估算，以 runId 为盐
+     每轮波动（同问句不会是个固定数），answer.usage 供回答对象消费，
+     RUN_FINISHED.usage 供 AG-UI 时间线归约。只有走到完整收尾的轮次才补。 */
+  const usage = estimateUsage(text, answer, ids.runId)
+  answer.usage = usage
+  const frames = built.frames.map((f) => (f.event?.type === 'RUN_FINISHED'
+    ? { ...f, event: { ...f.event, usage: toAgUiUsageEntries(usage) } }
+    : f))
   const result = {
     ...built,
+    frames,
     answer,
     caseId: null,
     layer,
@@ -255,6 +310,22 @@ export function runAgent(input, options = {}) {
  * @param {Array<object>} messages A2UI 界面消息
  * @returns {string} 摘要（可能为空）
  */
+/**
+ * 递归收集一段 JSON 里的字符串值（用于把回执数据模型转成一句人话摘要）。
+ * @param {any} value 数据
+ * @param {number} [depth] 递归深度上限
+ * @returns {string[]} 字符串列表
+ */
+function collectStrings(value, depth = 0) {
+  if (depth > 4) return []
+  if (typeof value === 'string') return value.trim() ? [value.trim()] : []
+  if (Array.isArray(value)) return value.flatMap((v) => collectStrings(v, depth + 1))
+  if (value && typeof value === 'object') {
+    return Object.values(value).flatMap((v) => collectStrings(v, depth + 1))
+  }
+  return []
+}
+
 function summarizeResume(frames, messages) {
   const parts = []
   for (const frame of Array.isArray(frames) ? frames : []) {
@@ -263,7 +334,12 @@ function summarizeResume(frames, messages) {
   }
   for (const item of Array.isArray(messages) ? messages : []) {
     const msg = item?.msg || item || {}
-    /* A2UI 的回执把文字放在 dataModelUpdate.contents 里（key/valueMap/valueString） */
+    /* A2UI 1.0：回执把文字放在 updateDataModel.value 里（普通 JSON） */
+    const value = msg?.updateDataModel?.value
+    if (value && typeof value === 'object') {
+      for (const text of collectStrings(value)) parts.push(text)
+    }
+    /* A2UI 0.8：回执把文字放在 dataModelUpdate.contents 里（key/valueMap/valueString） */
     const contents = msg?.dataModelUpdate?.contents
     if (Array.isArray(contents)) {
       for (const entry of contents) {
@@ -357,21 +433,24 @@ function resumeAgentInner(caseId, decision, options = {}) {
       /* 预录剧本同样要收口：终态动作后按钮置灰、表单只读（否则案例里的提交按钮还能再点） */
       const lock = buildLockPatch(turnCtx, action, decision)
       const out = lock.length
-        ? [...recorded, { note: '终态锁定：按钮置灰并改成完成态文案，表单控件只读', msg: { surfaceUpdate: { surfaceId, components: lock } } }]
+        ? [...recorded, { note: '终态锁定：按钮置灰并改成完成态文案，表单控件只读', msg: { updateComponents: { surfaceId, components: lock } } }]
         : recorded
       { const _t = traceLine('B', `   ⑤b↩① A2UI 案例预录增量 +${out.length} 条`); if (_t) console.log(..._t) }
       return { frames: [], messages: out, threadId: thread.threadId, runId, surfaceId, scope, source: 'case' }
     }
     /* ② 通用闭环兜底：意图层下单表单 / 没配回复的案例按钮，也能得到贴题回执 */
     const messages = buildClosureA2ui({ kind: action, context, turnCtx, surfaceId, actionName: decision })
-    /* 回执卡挂上后更新登记：同一轮再点其它动作只发 dataModelUpdate，不会重复挂卡 */
-    const su = messages.find((m) => m.msg?.surfaceUpdate)?.msg?.surfaceUpdate
-    const mountedRoot = su?.components?.find((c) => c.id === 'root')
+    /* 回执卡挂上后更新登记：同一轮再点其它动作只发数据更新，不会重复挂卡。
+       键名认两种：1.0 的 updateComponents 与历史遗留的 surfaceUpdate。 */
+    const su = messages.find((m) => m.msg?.updateComponents || m.msg?.surfaceUpdate)
+    const mountedRoot = (su?.msg?.updateComponents || su?.msg?.surfaceUpdate)?.components?.find((c) => c.id === 'root')
     if (mountedRoot) {
       recordTurnContext({
         ...turnCtx, surfaceId, threadId: thread.threadId, caseId, layer: turnCtx.layer || 'case', scope,
         answer: turnCtx.answer, messages: turnCtx.messages, frames: turnCtx.frames,
-        rootComponent: mountedRoot.component,
+        /* 登记的是**归一化**后的 root（{ type, props, flat }）——
+           closure 重挂时按同一形状写回，不会把 1.0 扁平组件当成 0.8 嵌套组件。 */
+        rootComponent: { ...normalizeComponentDef(mountedRoot), flat: isFlatComponent(mountedRoot) },
       })
     }
     { const _t = traceLine('B', `   ⑤b↩② A2UI 通用闭环 +${messages.length} 条（动作类别=${action}）`); if (_t) console.log(..._t) }

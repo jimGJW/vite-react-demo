@@ -57,6 +57,10 @@ const loadA2uiCasesDemo = () => import('./pages/A2uiCasesDemo/index.jsx')
 const loadAiWorkspace = () => import('./pages/AiWorkspace/index.jsx')
 // AI 开发文档中心（/ai-guide）：docs/ 下 10 份归档文档经 ?raw 导入后按二级标题分页签阅读，支持块级检索
 const loadAiGuide = () => import('./pages/AiGuide/index.jsx')
+// mobile-old AG-UI 全链路（/agui-mobile-old）：文档为唯一真源，逐步骤代码 + 与本项目对比
+const loadAguiMobileOld = () => import('./pages/AguiMobileOld/index.jsx')
+// apm-agent 双分支解析（/apm-agent-branches）：agui / master 功能作用与使用方式 + 两分支对照
+const loadApmAgentBranches = () => import('./pages/ApmAgentBranches/index.jsx')
 // AI 时代前后端分离模式对照（/backend-patterns）：六范式全景 + 优缺点并排 + 决策速查，集中比较页
 const loadBackendPatterns = () => import('./pages/BackendPatterns/index.jsx')
 // 六个范式独立页：每页一台真功能工作台（契约校验 / BFF 并发缓存 / 流式水合 / 事件回放 / CRDT 合并 / SDUI 白名单）
@@ -117,6 +121,8 @@ const loadTestCenterDemo = () => import('./pages/TestCenterDemo/index.jsx')
 const loadAssistantDemo = () => import('./pages/AssistantDemo/index.jsx')
 // 创意实验室（React 主应用版）：与两个子应用创意页对称的同一批 demo，含 canvas 自绘粒子星轨（rAF 驱动 + 指针引力场）
 const loadCreativeLab = () => import('./pages/CreativeLab/index.jsx')
+// 全球市场实时分析（/market/:key）：五大市场各一页，板块 tabbar + 今日行情 + 历史一周 ECharts，数据走 /api/market/* 代理
+const loadMarketBoard = () => import('./pages/MarketBoard/index.jsx')
 // 可视化实验室（/data-viz）：力导向关系图 / 螺旋词云 / 热力矩阵三张 canvas 手绘图，不引图表库，只讲布局算法与逐帧渲染
 const loadDataVizLab = () => import('./pages/DataVizLab/index.jsx')
 // 星际轨道实验室（/orbit）：Canvas 2D 太阳系模拟，轨道点由 scripts/orbit-data.py 按 JPL J2000 要素预采样，前端只做投影与动画
@@ -170,6 +176,8 @@ const loadLegacySource = () => import('./pages/LegacySource/index.jsx')
 const loadStars = () => import('./pages/Stars/index.jsx')
 // 本地媒体中心（/not-videos）：目录由用户自己选（showDirectoryPicker 客户端直读，受安全限制仅支持视频轮播），不绑定固定路径
 const loadNotVideos = () => import('./pages/NotVideos/index.jsx')
+// 小说阅读（/reader）：侧边栏底部低调入口，内置公版书库 + 导入本地 TXT，书架/书签/进度全离线持久化
+const loadReader = () => import('./pages/Reader/index.jsx')
 // 登录页（/login，独立渲染不走 Layout）：假登录表单 —— 1.1s 身份核验写会话 + 2.2s 跃迁动画后跳回来源页
 const loadLogin = () => import('./pages/Login/index.jsx')
 // 404 兜底页（/404）：浮动 404 数字 + 返回首页按钮
@@ -211,6 +219,8 @@ const A2uiDemo = lazy(loadA2uiDemo)
 const A2uiCasesDemo = lazy(loadA2uiCasesDemo)
 const AiWorkspace = lazy(loadAiWorkspace)
 const AiGuide = lazy(loadAiGuide)
+const AguiMobileOld = lazy(loadAguiMobileOld)
+const ApmAgentBranches = lazy(loadApmAgentBranches)
 const BackendPatterns = lazy(loadBackendPatterns)
 const PatternTypedContract = lazy(loadPatternTypedContract)
 const PatternBff = lazy(loadPatternBff)
@@ -244,6 +254,7 @@ const DataTableDemo = lazy(loadDataTableDemo)
 const TestCenterDemo = lazy(loadTestCenterDemo)
 const AssistantDemo = lazy(loadAssistantDemo)
 const CreativeLab = lazy(loadCreativeLab)
+const MarketBoard = lazy(loadMarketBoard)
 const DataVizLab = lazy(loadDataVizLab)
 const OrbitLab = lazy(loadOrbitLab)
 const Playground = lazy(loadPlayground)
@@ -277,6 +288,7 @@ const LegacyEntry = lazy(loadLegacyEntry)
 const LegacySource = lazy(loadLegacySource)
 const Stars = lazy(loadStars)
 const NotVideos = lazy(loadNotVideos)
+const Reader = lazy(loadReader)
 const AstroBoard = lazy(() => import('./pages/AstroBoard/index.jsx'))
 // 地球数据看板（/geo）：EMSC / USGS 地震 + NASA EPIC 整圆盘地球照片等，全部免密钥，经 vite-geo-proxy.mjs 服务端转发
 const loadGeo = () => import('./pages/GeoBoard/index.jsx')
@@ -305,7 +317,7 @@ const allLoaders = [
   loadHome, loadAbout, loadDashboard, loadScanDemo, loadEmbed, loadAgent,
   loadAgentScopeDemo, loadHaenessAgentDemo, loadReActAgentDemo, loadMsiqDemo,
   loadAgentLab, loadKbQaLab, loadAguiDemo, loadAguiCasesDemo, loadA2uiDemo, loadA2uiCasesDemo,
-  loadAiWorkspace, loadAiGuide,
+  loadAiWorkspace, loadAiGuide, loadAguiMobileOld, loadApmAgentBranches,
   loadBackendPatterns,
   loadPatternTypedContract, loadPatternBff, loadPatternRsc,
   loadPatternEventSourcing, loadPatternCrdt, loadPatternSdui,
@@ -317,8 +329,8 @@ const allLoaders = [
   loadErrorBoundaryDemo, loadStateMachineDemo, loadWebApiDemo,
   loadCommandPaletteDemo, loadNotifyDemo,
   loadDataTableDemo, loadTestCenterDemo, loadAssistantDemo, loadLogin,
-  loadCreativeLab, loadDataVizLab, loadOrbitLab, loadPlayground,
-  loadHonghuang, loadStars,
+  loadCreativeLab, loadMarketBoard, loadDataVizLab, loadOrbitLab, loadPlayground,
+  loadHonghuang, loadStars, loadReader,
   loadZhenXingdou, loadZhenDutian, loadZhenYiyuan, loadZhenLiangyi,
   loadZhenSancai, loadZhenSixiang, loadZhenWuxing, loadZhenLiudao,
   loadZhenQixing, loadZhenBagua, loadZhenJiugong, loadZhenWar, loadTrilogy,
@@ -399,6 +411,8 @@ function App() {
           <Route path="a2ui-cases" element={<A2uiCasesDemo />} />
           <Route path="ai-workspace" element={<AiWorkspace />} />
           <Route path="ai-guide" element={<AiGuide />} />
+          <Route path="agui-mobile-old" element={<AguiMobileOld />} />
+          <Route path="apm-agent-branches" element={<ApmAgentBranches />} />
           <Route path="backend-patterns" element={<BackendPatterns />} />
           <Route path="pattern-typed-contract" element={<PatternTypedContract />} />
           <Route path="pattern-bff" element={<PatternBff />} />
@@ -443,6 +457,8 @@ function App() {
           <Route path="assistant-demo" element={<AssistantDemo />} />
           {/* 创意实验室：与两个子应用的「创意」分组一一对应，便于横向对照三端写法 */}
           <Route path="creative" element={<CreativeLab />} />
+          {/* 全球市场实时分析：单页，五大市场在页内 tabbar 切换，板块清单由 lib/market/config.js 驱动 */}
+          <Route path="market" element={<MarketBoard />} />
           <Route path="data-viz" element={<DataVizLab />} />
           <Route path="orbit" element={<OrbitLab />} />
           <Route path="playground" element={<Playground />} />
@@ -485,6 +501,8 @@ function App() {
           <Route path="timeline" element={<TimelineBoard />} />
           {/* 隐藏页：不进侧边栏，手动访问 /not-videos */}
           <Route path="not-videos" element={<NotVideos />} />
+          {/* 小说阅读：侧边栏底部低调入口，同 /not-videos 的呈现位置 */}
+          <Route path="reader" element={<Reader />} />
           <Route path="404" element={<NotFound />} />
           <Route path="*" element={<Navigate to="/404" replace />} />
           </Route>

@@ -123,6 +123,16 @@ export const PAGE_META = {
     description: 'AI 开发文档中心：AI 指南、全功能说明、知识点手册、易错点档案与问题分诊手册一站检索。',
     keywords: 'AI指南,开发文档,知识点,易错点,问题分诊',
   },
+  '/agui-mobile-old': {
+    title: 'AGUI 生产链路全解',
+    description: 'mobile-old 的 AG-UI 从接入接口到返回前端页面的逐步骤代码全解，并与本项目分层实现逐维度对比。',
+    keywords: 'AGUI,生产链路,mobile-old,apm-agent,page-action,前后端对比',
+  },
+  '/apm-agent-branches': {
+    title: 'APM Agent 双分支解析',
+    description: 'apm-agent 仓库 agui 与 master 两分支的功能作用、使用方式与差异逐文件取证：13 域问答后端、AG-UI 通道、路由与知识检索。',
+    keywords: 'apm-agent,agui,master,分支解析,AgentScope,使用方式',
+  },
   '/backend-patterns': {
     title: '后端模式总览',
     description: '后端架构模式总览：类型化契约、BFF、RSC、事件溯源、CRDT 与 SDUI 七种范式的对照入口。',
@@ -333,6 +343,11 @@ export const PAGE_META = {
     description: '创意实验室：程序化视觉特效与交互实验的集中展示。',
     keywords: '创意实验室,视觉特效,交互实验',
   },
+  '/market': {
+    title: '全球市场实时分析',
+    description: '全球市场实时分析：美股、大A、韩国、日本、港股五大市场在页内 tabbar 切换，展示各板块今日行情与近一周 ECharts 走势，数据来自东方财富公开行情接口。',
+    keywords: '全球市场,美股,A股,韩国,日本,港股,实时行情,ECharts',
+  },
   '/data-viz': {
     title: '数据可视化实验室',
     description: '数据可视化实验室：图表组合、配色与布局的实验场。',
@@ -483,6 +498,11 @@ export const PAGE_META = {
     description: '不进侧边栏的隐藏演示页，用于特定场景的手动验证。',
     keywords: '隐藏页,演示,手动验证',
   },
+  '/reader': {
+    title: '小说阅读',
+    description: '免费小说阅读：内置公版名著书库与本地 TXT 导入，支持搜索、书架、书签、阅读进度与多种阅读主题。',
+    keywords: '小说,阅读,书城,书架,免费小说,TXT',
+  },
   '/404': {
     title: '页面未找到',
     description: '访问的页面不存在或已被移动，可返回首页或命令面板重新导航。',
@@ -493,7 +513,7 @@ export const PAGE_META = {
 /**
  * 动态路由模式表：path 含 ':param' 段的登记项。
  * PAGE_META 里已登记 '/legacy/:slug' 这类模式，
- * 运行时按段数 + 静态段比对匹配真实路径（如 /legacy/hc-apm-room-front-monitor）。
+ * 运行时按段数 + 静态段比对匹配真实路径（如 /legacy/sample-room-front-monitor）。
  */
 function matchPattern(normalized) {
   const segs = normalized.split('/').filter(Boolean)

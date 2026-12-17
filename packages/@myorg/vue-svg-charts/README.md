@@ -1,5 +1,8 @@
 # @myorg/vue-svg-charts
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-09-01 ｜ 最后升级修改：2026-09-01
+
 零依赖纯 SVG 图表组件库（Vue 3 版本）。13 个组件独立单文件 + 通用容器 + 图标切换组合组件。
 样式全部消费 CSS 变量且带 fallback，**其他项目 `npm install` 后无需定义任何 CSS 变量即可正常显示 Indigo 玻璃态风格**。
 

@@ -1,0 +1,136 @@
+/* ===============================================================
+   AI 能力全景（/chatbot 页尾）—— 主题变量（--c-*）跟随亮/暗
+   =============================================================== */
+
+.ai-atlas {
+  --atlas-line: var(--c-border-soft, #f0f0f0);
+  --atlas-surface: var(--c-bg-soft, #fafafa);
+
+  &__intro {
+    margin-top: 0 !important;
+    margin-bottom: 2px !important;
+    line-height: 1.7;
+  }
+
+  /* 域筛选：独占一行、可横向滚动（9 个域不挤压换行）。
+     flex 子项显式 min-width:0；滚动条保留可见的细轨，不 display:none。 */
+  &__filters {
+    min-width: 0;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 4px;
+
+    .ant-segmented {
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    &::-webkit-scrollbar { height: 6px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb {
+      background: var(--c-border, #d9d9d9);
+      border-radius: 3px;
+    }
+  }
+
+  /* 搜索行：搜索框为主占据剩余宽度，命中计数收敛到右侧同一基线 */
+  &__searchrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  &__search {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 420px;
+  }
+
+  &__count {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  &__group-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    width: 100%;
+  }
+
+  &__group-desc {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.75rem;
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+    padding-top: 4px;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--atlas-line);
+    border-radius: 10px;
+    background: var(--atlas-surface);
+  }
+
+  &__item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    font-size: 0.9rem;
+  }
+
+  &__detail {
+    flex: 1 1 auto;
+    margin: 8px 0 !important;
+    font-size: 0.78rem !important;
+    line-height: 1.6;
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    padding-top: 8px;
+    border-top: 1px dashed var(--atlas-line);
+  }
+
+  &__meta-item {
+    font-size: 0.72rem !important;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    code {
+      font-size: 0.7rem;
+    }
+  }
+}
+
+@media (max-width: 720px) {
+  .ai-atlas {
+    &__searchrow { flex-wrap: wrap; }
+    &__search { max-width: none; }
+    &__group-desc { white-space: normal; }
+    &__items { grid-template-columns: 1fr; }
+  }
+}

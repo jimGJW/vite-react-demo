@@ -97,6 +97,8 @@
   /* —— 聚焦环（键盘可达性单一真源） —— */
   --focus-ring: 0 0 0 2px var(--c-card, #fff), 0 0 0 4px var(--c-primary-ring, rgba(22, 119, 255, 0.4));
   --c-overlay: rgba(0, 0, 0, 0.45);       /* antd colorBgMask */
+  --scroll-thumb: rgba(0, 0, 0, 0.15);    /* 滚动条滑块：暗色主题在 ThemeProvider.scss 提亮 */
+  --scroll-thumb-hover: rgba(0, 0, 0, 0.25);
 
   /* —— 强调渐变（页头 / 高亮边框用，随主题切换） —— */
   --grad-accent: linear-gradient(120deg, var(--c-primary) 0%, var(--c-accent) 55%, var(--c-accent-2) 100%);
@@ -182,13 +184,13 @@ pre {
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
+  background: var(--scroll-thumb);
   border-radius: var(--r-pill);
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--scroll-thumb-hover);
   background-clip: padding-box;
 }
 

@@ -1,6 +1,6 @@
 {
   "title": "Knowledge Base Q&A Lab",
-  "desc": "The knowledge-base Q&A chain of hc-apm-mobile-old refactored into the reusable KnowledgeQA component: SSE streaming answers, citation-marker tracing, session cache — with source-level knowledge points and an interactive marker playground.",
+  "desc": "The knowledge-base Q&A chain of mobile-old refactored into the reusable KnowledgeQA component: SSE streaming answers, citation-marker tracing, session cache — with source-level knowledge points and an interactive marker playground.",
   "kpiKnowledge": "Knowledge points",
   "kpiDocs": "Manual docs",
   "kpiChunks": "KB chunks",

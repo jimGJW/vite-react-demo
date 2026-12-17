@@ -1,6 +1,6 @@
 {
   "title": "지식베이스 Q&A 랩",
-  "desc": "hc-apm-mobile-old의 지식베이스 Q&A 체인을 재사용 가능한 KnowledgeQA 컴포넌트로 정리: SSE 스트리밍 답변, 인용 마커 출처 추적, 세션 캐시. 소스 수준 지식 포인트와 대화형 마커 실험대 포함.",
+  "desc": "mobile-old의 지식베이스 Q&A 체인을 재사용 가능한 KnowledgeQA 컴포넌트로 정리: SSE 스트리밍 답변, 인용 마커 출처 추적, 세션 캐시. 소스 수준 지식 포인트와 대화형 마커 실험대 포함.",
   "kpiKnowledge": "지식 포인트",
   "kpiDocs": "매뉴얼 문서",
   "kpiChunks": "지식 청크",

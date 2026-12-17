@@ -17,7 +17,7 @@
     "dev:all": "concurrently -n main,vue,angular -c blue,green,red \"CODEBUDDY_SAFE_DELETE_ENABLED=0 vite\" \"npm:dev:vue\" \"npm:dev:angular\"",
     "build": "vite build",
     "build:screen": "vite build --config screen-app/vite.config.js",
-    "lint": "eslint .",
+    "lint": "eslint . --cache --cache-strategy content",
     "test": "node scripts/run-tests.mjs",
     "test:ssr": "node scripts/ssr-smoke.mjs",
     "test:browser": "node scripts/browser-smoke.mjs",
@@ -50,6 +50,8 @@
     "pkg:all:build-vue": "npm run pkg:vue-styles:build && npm run pkg:vue-core:build && npm run pkg:vue-ui:build && npm run pkg:vue-media:build && npm run pkg:vue-charts:build && npm run pkg:vue-shell:build",
     "pkg:all:pack": "mkdir -p dist-local && for PKG in react-styles-reset react-core-hooks react-ui-basic react-media-tools react-admin-shell react-svg-charts vue-styles-reset vue-core-composables vue-ui-basic vue-media-tools vue-admin-shell vue-svg-charts; do (cd packages/@myorg/$PKG && npm pack --pack-destination ../../../dist-local); done",
     "scan:legacy": "node scripts/legacy-scan.mjs",
+    "gen:changelog-summary": "node scripts/changelog-summary-gen.mjs",
+    "regen:legacy": "node scripts/legacy-scan.mjs && node scripts/legacy-modules.mjs && node scripts/legacy-pages.mjs && node scripts/legacy-domain-families.mjs && node scripts/legacy-handmade.mjs && node scripts/legacy-archives.mjs && node scripts/legacy-sources.mjs && node scripts/legacy-page-content.mjs && node scripts/legacy-port-react.mjs && node scripts/legacy-port-vue.mjs && node scripts/legacy-kit-sources.mjs && node scripts/legacy-react-subset.mjs",
     "test:legacy:fn": "node scripts/legacy-function-smoke.mjs",
     "test:legacy:pages": "node scripts/legacy-page-probe.mjs"
   },

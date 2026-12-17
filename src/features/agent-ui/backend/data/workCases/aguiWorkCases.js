@@ -35,6 +35,7 @@
 /* 新增两个运营案例的业务数字来自 data/datasets.js，与精准回答、
    GET /api/ops 的响应共用一份（见 BE-01）。 */
 import { REFUND_DATASET, RELEASE_DATASET } from '../datasets.js'
+import { AGUI_PROTOCOL_VERSION } from '@/features/agent-ui/shared/protocolVersions.js'
 
 /** 把一条长句切成小片，模拟 LLM 的 token 流 */
 function slice(text, size = 16) {
@@ -100,6 +101,13 @@ function tool(toolCallId, toolCallName, argsObj, result) {
   ]
 }
 
+/**
+ * 二期「token 用量带上会话时间线」：权威 usage 挂在轮对象上随 RUN_FINISHED 下发。
+ * 这里只给取数案例配一份（它是 token 能力的映射案例）；其余案例没有收尾用量，
+ * 前端归约器保持 null —— 短路轮 / 未配置轮不编数字。
+ */
+const SQL_USAGE = Object.freeze({ prompt: 118, completion: 172 })
+
 /** 全量状态（首次下发） */
 const snap = (snapshot) => ({ type: 'STATE_SNAPSHOT', snapshot })
 /** 补丁（之后都走增量） */
@@ -108,27 +116,64 @@ const patch = (delta) => ({ type: 'STATE_DELTA', delta })
 const custom = (name, value) => ({ type: 'CUSTOM', name, value })
 /** 富内容产物：只发描述，渲染交给宿主 */
 const art = (value) => custom('artifact.render', value)
-/** 人工确认挂起点（本条之后不再发事件，等用户点按钮） */
-const hitl = (value) => custom('hitl.interrupt', value)
+/**
+ * 人工确认挂起点。
+ *
+ * 【AG-UI 1.0 口径（本次升级的重点）】
+ * 被挂起的 run 是**已关闭的 run** —— 官方原文：An interrupted run is a closed run。
+ * 所以它必须以 RUN_FINISHED 收尾，且 outcome 声明为 interrupt：
+ *   { type: 'interrupt', interrupts: [{ id, reason, message, metadata }] }
+ * 早期实现「发完 CUSTOM 就不再发 RUN_FINISHED」是 0.x 时代的做法，
+ * 1.0 明确不认 —— 没有收尾帧的流在对接方眼里是「流被掐断了」，
+ * 而不是「Agent 在等一个批准」。
+ *
+ * 这里发两条，各司其职：
+ *   ① CUSTOM hitl.interrupt —— 本项目的 UI 载荷（按钮文案等），官方没这概念
+ *   ② RUN_FINISHED outcome=interrupt —— 官方收尾帧，声明「在等什么」
+ * 前端以 ② 为挂起判据，① 只提供按钮文案。
+ *
+ * @param {object} value UI 载荷（prompt / approveLabel / rejectLabel …）
+ * @returns {Array<object>} 两个事件（摊进帧表时会被展平）
+ */
+const hitl = (value) => [
+  custom('hitl.interrupt', value),
+  {
+    type: 'RUN_FINISHED',
+    outcome: {
+      type: 'interrupt',
+      interrupts: [{
+        id: value.id || 'hitl_interrupt_1',
+        reason: value.reason || 'approval_required',
+        message: value.prompt || '',
+        /* metadata 是官方的开放通道：本项目的按钮文案挂这里，
+           这样「官方收尾帧」自身就是自洽的，不依赖那条 CUSTOM 才能读懂。 */
+        metadata: { ...value },
+      }],
+    },
+  },
+]
 
 /**
  * 把事件序列摊成帧表：RUN_STARTED 打头、RUN_FINISHED 收尾，时间轴按事件类型自动递增。
  * @param {string} threadId 会话 id
  * @param {string} runId 本轮 run id
  * @param {Array} items 事件（可嵌套数组）
- * @param {boolean} [close] 是否补 RUN_FINISHED（人工确认挂起的流不补，这是关键区别）
+ * @param {boolean} [close] 是否补**成功**收尾的 RUN_FINISHED。
+ *   人工确认挂起的流传 false —— 它自带一条 outcome=interrupt 的 RUN_FINISHED
+ *   （挂起也是「关闭」，1.0 口径），不能再补一条成功收尾，否则就成了「既成功又挂起」。
  * @returns {Array<{at: number, event: object}>} 帧表
  */
 function timeline(threadId, runId, items, close = true) {
   let at = 0
-  const frames = [{ at, event: { type: 'RUN_STARTED', threadId, runId } }]
+  /* AG-UI 1.0：生产者声明自己说的协议版本 */
+  const frames = [{ at, event: { type: 'RUN_STARTED', threadId, runId, protocolVersion: AGUI_PROTOCOL_VERSION } }]
   for (const event of items.flat(3)) {
     at += event.type === 'TEXT_MESSAGE_CONTENT' ? 48 : event.type === 'TOOL_CALL_ARGS' ? 60 : 96
     frames.push({ at, event })
   }
   if (close) {
     at += 96
-    frames.push({ at, event: { type: 'RUN_FINISHED', threadId, runId } })
+    frames.push({ at, event: { type: 'RUN_FINISHED', threadId, runId, outcome: { type: 'success' } } })
   }
   return frames
 }
@@ -326,6 +371,8 @@ const SQLCASE = {
   userText: '看下 10 月各城市新客首单金额，按城市取前 6。',
   endpoint: '/api/agent/nl2sql',
   threadId: 'thr_case_sql',
+  /* 二期能力：token 权威用量随收尾帧上行（不是文案，是轮次元数据） */
+  usage: SQL_USAGE,
   frames: timeline('thr_case_sql', 'run_case_sql_01', [
     step('读表结构',
       tool('call_q1', 'describe_table', { tables: ['orders', 'users', 'cities'] },

@@ -23,6 +23,7 @@ import { useProductionCases } from '@/features/agent-ui/frontend/hooks/useProduc
 import { BusinessDemos } from '@/features/agent-ui/frontend/views/BusinessDemos.jsx'
 import ProductionCaseGallery from '@/features/agent-ui/frontend/views/ProductionCaseGallery.jsx'
 import { WorkCaseGallery } from '@/features/agent-ui/frontend/views/WorkCaseGallery.jsx'
+import { ReleaseTimeline } from '@/features/agent-ui/frontend/views/ReleaseTimeline.jsx'
 import { Reveal } from '@/motion/index.jsx'
 import ChatPanel from './ChatPanel.jsx'
 import '../AguiDemo/index.scss'
@@ -40,6 +41,8 @@ export default function AguiCasesDemo() {
   const businessCases = catalog.businessCases || []
   const workCases = catalog.workCases || []
   const projectCases = catalog.projectCases || []
+  /* 二期版本迭代：目录下发，本页只负责渲染与投递问句 */
+  const releaseNotes = catalog.releaseNotes || null
   /* 生产案例：真后端工具目录派生，离线时如实提示（不碰 10 个静态案例的守卫） */
   const production = useProductionCases()
   /* 案例卡「在对话中提问」的投递口：id 递增保证同一条请求只被消费一次 */
@@ -62,6 +65,11 @@ export default function AguiCasesDemo() {
   /** 回协议流程页看这条脚本逐帧怎么长出来 */
   const handleReplay = (item) => {
     navigate(`/ag-ui?case=${encodeURIComponent(item.id)}`)
+  }
+
+  /** 版本迭代卡「进案例提问」：能力项自带案例问句（后端从案例真源取的） */
+  const handleReleaseAsk = (item) => {
+    if (item?.ask) handleAsk({ userText: item.ask })
   }
 
   return (
@@ -117,6 +125,13 @@ export default function AguiCasesDemo() {
       <Reveal type="fade-up" delay={0.03}>
         <Card size="small" className="agui-demo__card">
           <WorkCaseGallery cases={workCases} onAsk={handleAsk} onPick={handleReplay} />
+        </Card>
+      </Reveal>
+
+      {/* 二期版本迭代：有选择性接入本页案例的协议能力，点能力项直接提问 */}
+      <Reveal type="fade-up" delay={0.04}>
+        <Card size="small" className="agui-demo__card">
+          <ReleaseTimeline notes={releaseNotes} scope="agui" onAsk={handleReleaseAsk} />
         </Card>
       </Reveal>
 

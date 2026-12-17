@@ -1,5 +1,8 @@
 # micro-apps/angular-app —— Angular 22 子应用（qiankun 微前端）
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-09-30 ｜ 最后升级修改：2026-09-30
+
 被主应用（`vite-react-demo`，React + Vite）通过 qiankun 运行时融合的独立 Angular 工程。
 使用 Angular 官方新范式：**standalone component + signals + 函数式守卫/解析器 + 官方 Router**，
 不含 NgModule，也没有 RxJS 之外的状态库。

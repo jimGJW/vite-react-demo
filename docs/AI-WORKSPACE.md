@@ -1,5 +1,8 @@
 # AI 工作台学习手册
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-12-10 ｜ 最后升级修改：2026-12-15
+
 > 页面：`/ai-workspace` · 文档 key：`aiworkspace` · 直达：`/ai-guide?doc=aiworkspace`
 > 守卫：`tests/unit/agent-workspace.test.mjs`
 >
@@ -27,7 +30,7 @@
 
 1. **菜单位置**：`/ai-workspace` 放在「AI Agent 实验场」分组里，与 `/ag-ui`、`/ag-ui-cases` 同一层（图标用本地 `ColorIcon`，中文直给不新增 i18n 键）。它和 AG-UI 案例共享 `ask` 问句闭环，所以跟案例入口摆在一起，不放进「AI 助手」对话组。
 2. **版本筛选**：顶栏选了某个批次后，菜单走 `filterByRelease(navItems, selected, ROUTE_RELEASES)` 过滤。`ROUTE_RELEASES` 从 `RELEASES[].changes[].route` 派生，**没登记批次的新路由会被直接抹掉**——路由其实在，菜单却没了。本页已在 r20（2026-12-10）正式登记进 `RELEASES`，因此 `UNDATED_ROUTES` 已清空；新增页面还没排期时才临时登记到那个数组，正式进 changelog 后必须移除。
-3. **学习文档**：侧边栏「AI Agent 实验场 → 协议文档 → AI 工作台学习手册」直达本文；工作台页头「学习文档」按钮跳到同一地址。文档中心的清单真源是 `src/features/agent-ui/backend/data/aiContent/aiGuide.js`，页面不维护数组、正文按 `path` 从 `docs/*.md` 静态读取。
+3. **学习文档**：侧边栏「AI 文档 → 协议文档 → AI 工作台学习手册」直达本文（12/15 起全站文档统一收在「AI 文档」菜单下）；工作台页头「学习文档」按钮跳到同一地址。文档中心的清单真源是 `src/features/agent-ui/backend/data/aiContent/aiGuide.js`，页面不维护数组、正文按 `path` 从 `docs/*.md` 静态读取。
 
 ---
 

@@ -31,7 +31,7 @@ import { CONTENT_TYPE } from './config.js'
 const REMARK_PLUGINS = [remarkGfm]
 
 /**
- * Markdown 组件映射 —— 模块级常量，引用永远稳定（移植自 hc-apm-mobile-old 的防抖实践）：
+ * Markdown 组件映射 —— 模块级常量，引用永远稳定（移植自 mobile-old 的防抖实践）：
  * react-markdown 把 components 里传入的函数引用当作元素类型使用，映射若在渲染期重建，
  * 流式打字时图片/表格子树会被整体卸载重挂，表现为图片闪烁、表格抖动。
  * 这里 img/table/a 全部固定引用，正文高频更新时这些子树只做 props 级更新。

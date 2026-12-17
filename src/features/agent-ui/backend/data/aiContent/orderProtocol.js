@@ -137,7 +137,12 @@ export const ORDER_PROTOCOL = Object.freeze({
   stats: Object.freeze({
     aguiFrames: AGUI_FRAMES.length,
     a2uiMessages: A2UI_MESSAGES.length,
-    a2uiComponents: A2UI_MESSAGES.reduce((n, m) => n + (m.msg.surfaceUpdate?.components?.length || 0), 0),
+    /* A2UI 1.0：组件在 updateComponents 里，0.8 是 surfaceUpdate —— 两种都认，
+       统计口径才不会被协议版本切换悄悄清零 */
+    a2uiComponents: A2UI_MESSAGES.reduce(
+      (n, m) => n + (m.msg.updateComponents?.components?.length || m.msg.surfaceUpdate?.components?.length || 0),
+      0,
+    ),
     legacyBytes: JSON.stringify(LEGACY_ANSWER).length,
     aguiBytes: JSON.stringify(AGUI_FRAMES).length,
     a2uiBytes: JSON.stringify(A2UI_MESSAGES).length,

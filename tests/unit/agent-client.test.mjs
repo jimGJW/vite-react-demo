@@ -416,4 +416,22 @@ export default [
     ok(/^thr_local_/.test(localThreadId()), '本地占位 id 应带 thr_local_ 前缀')
     notEq(localThreadId(), localThreadId(), '每次造的占位 id 都应不同')
   }],
+
+  ['负载判别：深层嵌套 / 循环引用不抛错，兜底为 unknown（健壮性守卫）', () => {
+    /* 后端极端畸形数据不能把整条流炸掉 —— 与「未知条目只计数、绝不抛错」同一原则。
+       修复前这里会 RangeError: Maximum call stack size exceeded。 */
+    let deep = { text: 'x' }
+    for (let i = 0; i < 20000; i += 1) deep = [deep]
+    eq(detectPayload(deep).payload, PAYLOAD.UNKNOWN, '深嵌套数组应安全兜底')
+
+    const cyc = []
+    cyc.push(cyc)
+    eq(detectPayload(cyc).payload, PAYLOAD.UNKNOWN, '自引用数组应安全兜底')
+
+    /* 正常深度不受影响：合法的事件数组仍判得出来 */
+    eq(detectPayload([{ type: 'RUN_STARTED' }, { type: 'RUN_FINISHED' }]).payload, PAYLOAD.AGUI, '正常事件数组不变')
+    /* 同一层兄弟元素复用同一引用是合法数据，不该被当成循环 */
+    const shared = { type: 'RUN_STARTED' }
+    eq(detectPayload([shared, shared]).payload, PAYLOAD.AGUI, '兄弟复用引用不算循环')
+  }],
 ]

@@ -43,10 +43,10 @@ export const SUPPORT_STREAM = Object.freeze({
   events: eventsOfCase('case-support'),
 })
 
-/** 挂起型：发到人工确认就停，刻意不发 RUN_FINISHED（这是「真挂起」的标志） */
+/** 挂起型：发到人工确认就停，收尾帧声明 outcome=interrupt（AG-UI 1.0 口径） */
 export const HITL_STREAM = Object.freeze({
   zh: '财务 · 差旅报销（人工确认）',
-  note: '末帧是 CUSTOM hitl.interrupt，没有 RUN_FINISHED —— 等前端回传决策才续跑',
+  note: '末帧是 RUN_FINISHED outcome=interrupt（挂起也是「关闭的 run」）+ CUSTOM hitl.interrupt 载荷 —— 等前端回传决策才续跑',
   events: eventsOfCase('case-expense'),
 })
 

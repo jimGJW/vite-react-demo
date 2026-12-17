@@ -1,4 +1,7 @@
 # A2UI / AG-UI 处理逻辑与流程规则
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-11-19 ｜ 最后升级修改：2026-12-15
+
 > **页面分工（11/24）**：`/ag-ui`、`/a2ui` 只讲知识与协议流程；全部具体案例与「输入一句话」对话已独立到 `/ag-ui-cases`、`/a2ui-cases`。本文中出现「下方对话 / 底部案例库」的历史描述，均按此分工理解。
 
 
@@ -92,7 +95,7 @@
 三条实现要点（改闭环前必看）：
 
 - **回执数据有来源**：杯型 / 甜度来自用户回传的 `context`（前端只传界面上填的值，不做判断）；商品 / 价格来自首轮登记的 `answer.ui`（`session.js` 的 `recordTurnContext`）。任一层缺失，通用文案仍能拼出，不会因缺数据卡死。
-- **A2UI 增量不重建界面**：首次追加 `flowCard` 并重挂 `root.children`，之后同一轮再点其它动作只发 `dataModelUpdate`（幂等）。surfaceId 沿用本轮那个，重绑不对就会被归约器静默丢弃 —— 这正是历史上「点了没反应」的头号原因。
+- **A2UI 增量不重建界面**：首次追加 `flowCard` 并重挂 `root.children`，之后同一轮再点其它动作只发 `updateDataModel`（幂等）。surfaceId 沿用本轮那个，重绑不对就会被归约器静默丢弃 —— 这正是历史上「点了没反应」的头号原因。
 - **后续动作由后端随每轮下发**：`followups`（确认 / 暂存 / 换一版 / 查看详情 / 取消）让表单、看板、图文任何界面都有统一入口。前端只画 label、回传 name，标签在表单场景读 `answer.ui.labels.submit`。
 
 **规则 R4｜前端不许有业务判断。**
@@ -109,7 +112,7 @@ A2UI 每次提问一个 `surfaceId`（`chat_1`、`chat_2`…）；AG-UI 每次�
 |---|---|---|---|---|
 | **`threadId`** | 一段会话 | **后端**（`openSession` / `ensureThread`） | `X-Agent-Thread` 响应头、响应体 `threadId`、AG-UI 的 `RUN_STARTED.threadId` | 每轮请求原样带回 |
 | **`runId`** | 一次运行 | **后端**（`nextRunId`） | 响应体 `runId`、AG-UI 的 `RUN_STARTED.runId` / `RUN_FINISHED.runId` | 只读不写（续跑时服务端重新分配） |
-| **`surfaceId`** | 一个界面单元 | **后端**（`nextSurfaceId`） | 响应体 `surfaceId`、A2UI 的 `beginRendering.surfaceId` | 从渲染出来的 surface 读回，续跑时沿用 |
+| **`surfaceId`** | 一个界面单元 | **后端**（`nextSurfaceId`） | 响应体 `surfaceId`、A2UI 的 `createSurface.surfaceId` | 从渲染出来的 surface 读回，续跑时沿用 |
 
 **三种下发方式，本仓库同时实现：**
 
@@ -117,7 +120,7 @@ A2UI 每次提问一个 `surfaceId`（`chat_1`、`chat_2`…）；AG-UI 每次�
 |---|---|---|---|
 | ① 申请式 | 前端主动要一段会话 | `POST mock://agent/session` → `openSession()` | `POST /api/agent/session` |
 | ② 隐式式 | 请求不带 id，服务端当场分配 | `ensureThread()` → 响应带 `X-Agent-Thread` | 首次 run 响应里的 `session` 字段 |
-| ③ 事件式 | 协议自带 | `RUN_STARTED.threadId` / `.runId`、`beginRendering.surfaceId` | AG-UI / A2UI 规范里本来就有这些字段 |
+| ③ 事件式 | 协议自带 | `RUN_STARTED.threadId` / `.runId`、`createSurface.surfaceId` | AG-UI / A2UI 规范里本来就有这些字段 |
 
 **完整链路（前端一侧）：**
 
@@ -176,8 +179,8 @@ useAgentThread（frontend/hooks/useAgentThread.js）
 | 层 | 内容 | 本仓数量 | 存在哪 | 业务变了要改吗 |
 |---|---|---|---|---|
 | **第 1 层 · 原语实现** | `Text / Button / Card / Chart / TextField…` | **20 种** | `A2uiSurface.jsx` 的 switch 分支 + `a2uiCatalog.js` 的白名单 | **不改** |
-| **第 2 层 · 结构** | 哪些原语、怎么嵌套、绑哪条数据 | 每业务一棵组件树 | `messages` 里的 `surfaceUpdate`（纯 JSON） | 改 JSON，**不发版** |
-| **第 3 层 · 数据** | 具体业务数值与文案 | 每业务一份 | `messages`里的 `dataModelUpdate`（纯 JSON） | 改 JSON，**不发版** |
+| **第 2 层 · 结构** | 哪些原语、怎么嵌套、绑哪条数据 | 每业务一棵组件树 | `messages` 里的 `updateComponents`（纯 JSON） | 改 JSON，**不发版** |
+| **第 3 层 · 数据** | 具体业务数值与文案 | 每业务一份 | `messages`里的 `updateDataModel`（纯 JSON） | 改 JSON，**不发版** |
 
 **规则 B1｜「前端只维护组件白名单」= 前端维护的是第 1 层，不是业务。**
 白名单是**运行时安全底座**，必须存在：没有它，Agent 就能下发任意组件名，等于把模型输出当代码执行。
@@ -261,18 +264,20 @@ AG-UI 没有组件白名单，因为它的产物不是组件树而是**事件流
 ### 4.1 三种消息的固定时序
 
 ```
-beginRendering     建 surface、指定根组件
+createSurface      建 surface、指定根组件（A2UI 1.0）
       ↓
-surfaceUpdate      下发组件树（邻接表），文字写成 { path } 绑定
+updateComponents   下发组件树（邻接表），文字写成 { "@path": ... } 绑定
       ↓
-dataModelUpdate    灌真实数据（文案 / 表格行 / 图表数组）
+updateDataModel    灌真实数据（文案 / 表格行 / 图表数组）
 ```
 
 **规则 A1｜先结构、后数据，顺序不可颠倒。**
-`surfaceUpdate` 里的 `{ "path": "/req/title" }` 只有在 `dataModelUpdate` 落地后才有值；反过来发，界面先渲染一轮空白再跳变。`encoder.js` 就是按这个顺序产出三条消息的。
+`updateComponents` 里的 `{ "@path": "/req/title" }` 只有在 `updateDataModel` 落地后才有值；反过来发，界面先渲染一轮空白再跳变。`encoder.js` 就是按这个顺序产出三条消息的。
 
 **规则 A2｜结构消息里不写业务文案。**
-文案一律走 `dataModelUpdate`。好处是数据变化只需补发数据消息，组件树完全不用重发。
+文案一律走 `updateDataModel`。好处是数据变化只需补发数据消息，组件树完全不用重发。
+
+> **A2UI 1.0（12/15 起）**：三条消息的顶层都要带 `"version": "1.0"`；组件定义改扁平、绑定改 `@path`、字面量裸写；`updateDataModel.value` **必填**（删键写 `null`）。逐字段核对见 `docs/AG-UI-A2UI-PROTOCOL-1.0.md`。
 
 ### 4.2 归约：messages → surface store
 
@@ -285,7 +290,7 @@ const base = active.messages.reduce(
 )
 ```
 
-四种消息语义（两代信封统一归一，v0.8 / v0.9 都吃）：
+四种消息语义（两代信封统一归一，v0.8 / v0.9 / v1.0 都吃）：
 
 | 消息 | 作用 | 落到 store |
 |---|---|---|
@@ -321,7 +326,7 @@ const base = active.messages.reduce(
 `A2uiSurface.jsx:128` 的 `const p = filterProps(node.type, node.props)` 会裁掉白名单外的顶层键 —— Agent 幻觉出的 `onClick` / `dangerouslySetInnerHTML` 之类字段进不了渲染分支（只裁顶层，嵌套结构由各自的解析函数负责）。
 
 **规则 A6｜取值只走 `resolveValue`。**
-支持四种值：字面量（`literalString`）、路径绑定（`{ path }`）、数组、普通值。渲染器不许直接读 `dataModel` 字面 key，否则 template 内部子组件的相对路径会失效。
+支持四种值：**裸字面量**（A2UI 1.0）、**路径绑定**（`{ "@path": "/x" }`）、**函数调用**（`{ "@call": "fn" }`）、数组 / 普通值。0.8 的 `{literalString}` / `{path}` 仍被兼容（`@` 前缀优先）。渲染器不许直接读 `dataModel` 字面 key，否则 template 内部子组件的相对路径会失效。
 
 ### 4.4 表单：受控组件必须写回
 
@@ -349,7 +354,7 @@ const handleFieldChange = (path, value) => {
 
 // store 的 useMemo 里，归约完 messages 后把覆盖值再写一遍
 for (const [path, value] of Object.entries(formValuesByTurn[active.id] || {})) {
-  next = applyA2uiMessage(next, { dataModelUpdate: { surfaceId: sid, path, value } })
+  next = applyA2uiMessage(next, { version: '1.0', updateDataModel: { surfaceId: sid, path, value } })
 }
 ```
 
@@ -391,16 +396,17 @@ frames = [ { at: 0, event: { type: 'RUN_STARTED', threadId, runId } }, { at: 24,
 
 ### 5.2 归约：事件 → run state
 
-`applyAgUiEvent(state, event)`（`aguiEvents.js:221`），七组事件见 `AGUI_EVENT_GROUPS`：
+`applyAgUiEvent(state, event)`（`aguiEvents.js`），**八组**事件见 `AGUI_EVENT_GROUPS`（AG-UI 1.0 口径，共 31 种）：
 
 | 组 | 代表事件 | 落到 run |
 |---|---|---|
-| 生命周期 | `RUN_STARTED` / `STEP_STARTED` / `STEP_FINISHED` / `RUN_FINISHED` / `RUN_ERROR` | `status`、`steps` |
+| 生命周期 | `RUN_STARTED` / `STEP_STARTED` / `STEP_FINISHED` / `RUN_FINISHED` / `RUN_ERROR` | `status`、`steps`、`outcome`、`interrupts` |
 | 文本 | `TEXT_MESSAGE_START` / `_CONTENT` / `_END` / `_CHUNK` | `messages`（按 `messageId` 归并、`content` 累加） |
-| 工具 | `TOOL_CALL_START` / `_ARGS` / `_END` / `_RESULT` | `toolCalls`（`args` 拼接、`status` 迁移） |
+| 工具 | `TOOL_CALL_START` / `_ARGS` / `_END` / `_RESULT` / `_CHUNK` | `toolCalls`（`args` 拼接、`status` 迁移） |
+| 推理 | `REASONING_*`（含 `REASONING_ENCRYPTED_VALUE`） | `reasoning`（单独存放，绝不拼进正文）、`encryptedValues` |
 | 共享状态 | `STATE_SNAPSHOT` / `STATE_DELTA` / `MESSAGES_SNAPSHOT` | `shared`、`patches` |
-| 活动 | `ACTIVITY_SNAPSHOT` / `ACTIVITY_DELTA` | 计数即可（当前不落状态） |
-| 思考 | `REASONING_*` | `reasoning`（单独存放，绝不拼进正文） |
+| 活动 | `ACTIVITY_SNAPSHOT` / `ACTIVITY_DELTA`（增量字段名是 `patch`） | `activities` |
+| 子代理 | `SUBAGENT_STARTED` / `_FINISHED` / `_ERROR` | `subagents` |
 | 特殊 | `RAW` / `CUSTOM` | `custom` 追加 |
 
 四条归约铁律：
@@ -451,11 +457,11 @@ POST /resume { caseId, decision, offset: frames[last].at, runId: `${turnId}_${de
 | 传输形态 | 4 条完整消息（一次性） | N 帧事件流（带 `at` 相对时间） |
 | 结构与数据 | **分离**（组件树绑 `{path}`，数据单独灌） | **合一**（事件按 id 归并出消息/工具/状态） |
 | 时序要求 | 强序：建 surface → 结构 → 数据 | 弱序：只需按 id 归并，允许交错 |
-| 增量方式 | append 新的 `dataModelUpdate` / `surfaceUpdate` | append 新帧，`cursor` 单调前进 |
+| 增量方式 | append 新的 `updateDataModel` / `updateComponents` | append 新帧，`cursor` 单调前进 |
 | 渲染输入 | surface store（邻接表 + dataModel） | `log`（出块）+ `run`（取详情） |
 | 第 1 层原语 | 20 种组件（`a2uiCatalog` 白名单 + `A2uiSurface` switch） | 2 种 CUSTOM（`artifact.render` / `hitl.interrupt`） |
-| 第 2 层结构 | 组件树 JSON（`surfaceUpdate`） | 事件序列（帧） |
-| 第 3 层数据 | 数据模型 JSON（`dataModelUpdate`） | delta 文本 / `STATE_DELTA` 补丁 |
+| 第 2 层结构 | 组件树 JSON（`updateComponents`） | 事件序列（帧） |
+| 第 3 层数据 | 数据模型 JSON（`updateDataModel`） | delta 文本 / `STATE_DELTA` 补丁 |
 | 交互回传 | `onAction({name, context, surfaceId})` | `resolve(turnId, decision)` |
 | 安全底线 | 组件白名单 + props 白名单 + 深度上限 + URL 校验 | 未知事件不抛错 + 补丁失败降级 |
 | 历史保留 | 每轮一个 surface，冻结可切回 | 每轮一个 run，`log`/`run` 各自保留 |
@@ -478,7 +484,7 @@ POST /resume { caseId, decision, offset: frames[last].at, runId: `${turnId}_${de
 - [ ] **B2 先问一句「这能用现有原语拼出来吗」** —— 能就别动前端（见第三章发版判据）
 
 **A2UI**
-- [ ] A1 消息顺序：`beginRendering` → `surfaceUpdate` → `dataModelUpdate`
+- [ ] A1 消息顺序：`createSurface` → `updateComponents` → `updateDataModel`
 - [ ] A2 结构消息不写业务文案，文案一律走 dataModel
 - [ ] A5 新组件同时改白名单 + 映射表 + 后端骨架（三处缺一不可）
 - [ ] A7 表单改动必须写回 dataModel（覆盖表按轮次隔离）
@@ -501,7 +507,7 @@ POST /resume { caseId, decision, offset: frames[last].at, runId: `${turnId}_${de
 | A2UI 界面全是占位灰块 | 组件 `type` 不在白名单 | `a2uiCatalog.isCatalogComponent` + 后端骨架 |
 | A2UI 某块界面**凭空消失**（无占位块） | catalog 登记了但渲染分支缺失（旧版 `default: null`） | `A2uiSurface.jsx` 的 `default` 分支（B3） |
 | A2UI 某个 prop 不生效（如 `align` 失效） | 该 prop 没登记进 props 白名单，被 `filterProps` 裁掉 | `a2uiCatalog.js` 对应条目的 props（B3） |
-| A2UI 文字空白 / 显示 `{path}` 原文 | `dataModelUpdate` 没下发，或 path 与 dataModel key 不一致 | 控制台 `④` 的 `messages[2].msg` |
+| A2UI 文字空白 / 显示 `{ "@path": ... }` 原文 | `updateDataModel` 没下发，或 path 与 dataModel key 不一致 | 控制台 `④` 的 `messages[2].msg` |
 | A2UI 表单输不进去 | `onFieldChange` 没写回 dataModel | `ChatPanel.jsx` 的覆盖表合并段（A7） |
 | A2UI 点按钮没反应 | 没带 `surfaceId`（增量被静默丢弃），或没发 `/resume` | `/resume` 请求体 + `resumeAgent` 的预录/兜底两条分支（R7） |
 | 意图层 / 基础应答界面点按钮只弹提示 | 旧版「没 caseId 就短路」还没拆 | `closure.js` 兜底 + 前端 `handleAction` 总是发 resume（R7） |

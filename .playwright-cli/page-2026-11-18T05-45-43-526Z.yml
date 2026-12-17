@@ -169,7 +169,7 @@
                 - generic [ref=f59e383]: 07 · 知识库问答 32 条经验
               - generic [ref=f59e384]:
                 - text: 从旧仓库（
-                - generic [ref=f59e385]: hc-apm-mobile-old@5e1bd4ba1
+                - generic [ref=f59e385]: mobile-old@5e1bd4ba1
                 - text: ）梳理的 32 条实操经验，分 protocol / frontend / engineering 三类。重点：SSE 三漂移点、thinking 追加 vs content 覆盖、引用角标三处同源、抽屉两模式、缓存四件套、超时抛 AbortError 防重试、Console 运行追踪（实测 27 步印证帧序）。
               - generic [ref=f59e387]:
                 - generic [ref=f59e388]:

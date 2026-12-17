@@ -2,16 +2,29 @@
  * UniversalPageAgent.jsx · 通用页面 Agent 控制台（组装与状态编排）
  * ===============================================================
  * 自然语言指令 → 解析为 action 列表 → 经桥接层执行并回显历史/统计。
+ *
  * 四类实现各自独立：lib/nlp.js（解析）、lib/dom.js（DOM 原语）、
  * lib/directBridge.js（直接操作当前页）、lib/iframeBridge.js（postMessage 跨 iframe）。
- * 数据来源：用户输入文本 + useWhisperRecorder 语音识别结果（本地 Whisper 推理）。
- * 关键约定：桥接层在执行时才构建（避免渲染期读 ref）；语音/键盘回调经 ref 收编保稳定；
- * iframe 模式消息带 5s 超时与 AGENT_PROTOCOL 协议头过滤。
+ * 升级新增：lib/commandPalette.js（斜杠命令）、lib/historyTools.js（历史筛选/导出/统计纯函数）、
+ * components/AgentResultDetail.jsx（执行结果直接展示）。
+ * 注：本地执行不展示 AG-UI 事件流——结果由 AgentResultDetail 呈现；协议能力仅在远端对话面板使用。
+ *
+ * React 19 编排：useEffectEvent 收编「在异步回调里读最新状态」的回调，
+ * 取代旧的 xxxRef.current 补丁；useDeferredValue 让历史搜索输入不阻塞渲染；
+ * useTransition 把「模式切换 / 历史移除」这类更新标记为非紧急。
+ *
+ * 关键约定：桥接层在执行时才构建（避免渲染期读 ref）；iframe 模式消息带 5s 超时与协议头过滤；
+ * 每次执行的结果直接挂到历史项并由结果卡片呈现；HITL 预览经确认后才真正执行。
+ * 数据来源：用户输入文本 + 语音识别（本地 Whisper） + 会话恢复（sessionStorage）。
  * 改坏影响：Agent 页核心功能失效；语音助手 pendingTask 消费联动失效。
  * 依赖/插件：@huggingface/transformers（经 useWhisperRecorder 间接引入，本地 ONNX 推理）。
  */
-import { useState, useCallback, useRef, useEffect, useMemo } from 'react'
+import {
+  useState, useCallback, useEffect, useMemo, useRef,
+  useEffectEvent, useDeferredValue, useTransition,
+} from 'react'
 import useWhisperRecorder from '@/hooks/useWhisperRecorder'
+import ColorIcon from '@components/ColorIcon/index.jsx'
 import { useI18n } from '@i18n/index.js'
 import { AGENT_PROTOCOL, executeActions, normalizeVoiceText, parseToActions } from './lib/nlp.js'
 import { createDirectBridge } from './lib/directBridge.js'
@@ -24,27 +37,28 @@ import {
   markAgentNavigated,
   saveAgentSession,
 } from './lib/sessionPersistence.js'
+import { failedActionIndexes } from './lib/aguiBridge.js'
+import { filterCommands, commandQuery, isCommandMode } from './lib/commandPalette.js'
+import { exportHistoryJson, filterHistory, summarizeHistory } from './lib/historyTools.js'
+import {
+  createWorkflow, exportWorkflows, importWorkflows, removeWorkflow, saveWorkflow, validateWorkflowInput,
+} from './lib/workflow.js'
+import { loadWorkflows, saveWorkflows } from './lib/workflowPersistence.js'
 import AgentHeader from './components/AgentHeader.jsx'
 import AgentStatsBar from './components/AgentStatsBar.jsx'
 import AgentHistory from './components/AgentHistory.jsx'
+import AgentHistoryToolbar from './components/AgentHistoryToolbar.jsx'
 import AgentVoiceStatus from './components/AgentVoiceStatus.jsx'
 import AgentInputRow from './components/AgentInputRow.jsx'
 import AgentShortcuts from './components/AgentShortcuts.jsx'
+import AgentPlanPreview from './components/AgentPlanPreview.jsx'
+import AgentRemoteChannel from './components/AgentRemoteChannel.jsx'
+import AgentWorkflows from './components/AgentWorkflows.jsx'
 import './index.scss'
 
 /**
- * 通用页面 Agent 控制台。
- *
- * 本文件只做「组装与状态编排」，四类实现各自独立：
- *   · lib/nlp.js          自然语言 → action 列表
- *   · lib/dom.js          浏览器 DOM 操作原语
- *   · lib/directBridge.js 直接模式（操作当前页）
- *   · lib/iframeBridge.js iframe 模式（postMessage）
- * 两种模式暴露同名动作表，因此执行逻辑无需分支。
- */
-/**
  * 通用页面 Agent 控制台组件。
- * @param {{onExecute?: Function, onAgentExecute?: Function, className?: string, iframeRef?: React.RefObject, mode?: 'direct'|'iframe', router?: object, pendingTask?: string, onPendingTaskConsumed?: Function}} props 执行回调、模式、外部 iframe ref 与待消费任务
+ * @param {{onExecute?: Function, onAgentExecute?: Function, className?: string, iframeRef?: React.RefObject, mode?: 'direct'|'iframe', router?: object, pendingTask?: string, onPendingTaskConsumed?: Function}} props
  * @returns {JSX.Element} Agent 控制台
  */
 const UniversalPageAgent = ({
@@ -56,11 +70,11 @@ const UniversalPageAgent = ({
     router,
     pendingTask,
     onPendingTaskConsumed,
+    compact = false,
 }) => {
     const { t } = useI18n()
-    // 重挂上下文恢复（移植自 hc-apm-mobile-old）：路由跳走再回来时恢复历史/模式/输入。
-    // 只在首次挂载读一次 sessionStorage（惰性 useState 初始化），后续渲染不碰外部存储。
-    // 命中「Agent 跳页标记」时额外提示一次，其余情况静默恢复。
+
+    // —— 会话恢复：只在首次挂载读一次 sessionStorage（惰性初始化）——
     const [savedSession] = useState(() => loadAgentSession())
     const [returnedFromJump] = useState(() => consumeAgentNavigated())
     const [inputValue, setInputValue] = useState(savedSession?.inputValue ?? '')
@@ -74,28 +88,60 @@ const UniversalPageAgent = ({
             ? t('agent.status.directMode')
             : t('agent.status.iframeWaiting')
     })
+
+    // —— 升级态：HITL 计划预览 / 历史筛选 / 命令面板 / 远端通道 ——
+    const [plan, setPlan] = useState(null)            // { task, actions, source }
+    const [historyQuery, setHistoryQuery] = useState('')
+    const [historyStatus, setHistoryStatus] = useState('all')
+    const [activeCommand, setActiveCommand] = useState(-1)
+    const [remoteOpen, setRemoteOpen] = useState(false)
+    // 指令宏：长期记忆（localStorage），惰性读取一次；无宏时默认收起保持布局紧凑
+    const [workflows, setWorkflows] = useState(() => loadWorkflows())
+    const [workflowCollapsed, setWorkflowCollapsed] = useState(() => loadWorkflows().length === 0)
+    const [, startTransition] = useTransition()
+    const runSeqRef = useRef(0)
+
     const internalIframeRef = useRef(null)
     const agentIdRef = useRef(0)
     const pendingHandlersRef = useRef(new Map())
+    const activeIframeRef = externalIframeRef || internalIframeRef
 
     // 会话变化即落盘（sessionStorage 同一标签页跨路由存活，关标签即清）
     useEffect(() => {
         saveAgentSession({ history, mode, inputValue })
     }, [history, mode, inputValue])
 
-    const activeIframeRef = externalIframeRef || internalIframeRef
+    // 宏变化即落盘（localStorage 跨会话长期保留）
+    useEffect(() => {
+        saveWorkflows(workflows)
+    }, [workflows])
 
-    // 外部注入的待执行任务（如语音助手送来的文本）：回填输入框并通知消费
-    const consumeTaskRef = useRef(onPendingTaskConsumed)
-    useEffect(() => { consumeTaskRef.current = onPendingTaskConsumed })
-    // 消费外部注入的待执行任务：回填输入框并通知已消费
+    // 搜索框输入走 deferred，长历史下不阻塞渲染（React 19 useDeferredValue）
+    const deferredQuery = useDeferredValue(historyQuery)
+    const visibleHistory = useMemo(
+        () => filterHistory(history, { status: historyStatus, query: deferredQuery }),
+        [history, historyStatus, deferredQuery],
+    )
+    const stats = useMemo(() => summarizeHistory(history), [history])
+
+    // —— 命令面板候选：输入以 / 开头才派生 ——
+    const commands = useMemo(
+        () => (isCommandMode(inputValue) ? filterCommands(commandQuery(inputValue)) : []),
+        [inputValue],
+    )
+
+    // 外部注入的待执行任务（如语音助手送来的文本）：回填输入框并通知消费。
+    // useEffectEvent：回调读最新的 onPendingTaskConsumed，但不必让 effect 依赖它而反复订阅。
+    const notifyPendingConsumed = useEffectEvent(() => {
+        onPendingTaskConsumed?.()
+    })
     useEffect(() => {
         if (!pendingTask) return
         const task = pendingTask
-        // 延后到微任务再回填，避免在 effect 同步 setState 触发级联渲染
+        // 延后到微任务再回填，避免在 effect 同步阶段 setState 触发级联渲染
         queueMicrotask(() => {
             setInputValue(task)
-            consumeTaskRef.current?.()
+            notifyPendingConsumed()
         })
     }, [pendingTask])
 
@@ -120,9 +166,8 @@ const UniversalPageAgent = ({
         })
     }, [activeIframeRef, t])
 
-    // 监听 iframe 回传消息，按 AGENT_PROTOCOL / id 匹配并 resolve 对应 pending 请求
+    // 监听 iframe 回传消息，按协议头 / id 匹配并 resolve 对应 pending 请求
     useEffect(() => {
-        // iframe 回传消息处理：协议不匹配直接忽略，ready 只更新状态，其余按 id 找到 pending 请求并 resolve
         const handler = (ev) => {
             if (!ev.data || ev.data.protocol !== AGENT_PROTOCOL) return
             if (ev.data.type === 'ready') {
@@ -136,34 +181,42 @@ const UniversalPageAgent = ({
         return () => window.removeEventListener('message', handler)
     }, [t])
 
-    /** 核心执行逻辑：解析并执行一段指令文本 */
-    const runTask = useCallback(async (taskText, source = 'input') => {
-        const task = (taskText || '').trim()
-        if (!task) return
-        // 在执行时才构建桥接层，避免在渲染期把「会读 ref.current 的回调」传入工厂
+    /**
+     * 真正执行一批已解析的动作（HITL 确认后 / 直接模式都走这里）。
+     * @param {string} task 原始指令文本
+     * @param {Array} actions 已解析动作
+     * @param {string} source 来源：input/voice/redo/retry/preview
+     */
+    const executePlan = useCallback(async (task, actions, source = 'input') => {
+        if (!actions?.length) return
         const bridge = mode === 'direct' ? createDirectBridge(router) : createIframeBridge(sendBridgeMessage)
         setIsLoading(true)
         setInputValue('')
+        setPlan(null)
         setStatusMsg(t('agent.status.parsing', { task: task.length > 20 ? `${task.slice(0, 20)}…` : task }))
 
-        // 构造并追加一条执行历史记录
+        const startedAt = Date.now()
+        runSeqRef.current += 1
         const appendHistory = (item) =>
             setHistory((prev) => [
-                { ...item, timestamp: new Date().toLocaleTimeString(), fromVoice: source === 'voice', id: `${Date.now()}-${Math.random()}` },
+                {
+                    ...item,
+                    timestamp: new Date().toLocaleTimeString(),
+                    fromVoice: source === 'voice',
+                    // 唯一 id：递增序号 + 时间戳，避免同毫秒重做/重试撞 key
+                    id: `${startedAt}-${runSeqRef.current}`,
+                },
                 ...prev,
             ])
 
         try {
-            const actions = parseToActions(task)
             const { results } = await executeActions(actions, bridge)
-            // Agent 发起的跳页记标记（只记一次、消费即清）：用户办完事回到 /agent 时提示上下文已恢复。
-            // 用户自己点进其它页面不会经过这里，标记为空、不会误弹提示。
             if (hasNavigateAction(actions)) markAgentNavigated()
             const successCount = results.filter((r) => r.result.ok).length
             const failCount = results.length - successCount
 
             const summary =
-                failCount === 0 && actions.length > 0
+                failCount === 0
                     ? t('agent.summary.allSuccess', { count: actions.length })
                     : failCount > 0 && successCount === 0
                       ? t('agent.summary.allFail', { count: actions.length })
@@ -173,33 +226,51 @@ const UniversalPageAgent = ({
             onExecute?.(task, { actions, results, successCount, failCount })
             onAgentExecute?.(task, { actions, results, successCount, failCount })
             setStatusMsg(
-                failCount === 0 && successCount > 0
+                failCount === 0
                     ? t('agent.status.done', { summary })
-                    : successCount === 0 && failCount > 0
+                    : successCount === 0
                       ? t('agent.status.failed', { summary })
                       : t('agent.status.partialDone', { summary }),
             )
         } catch (error) {
             console.error('执行错误:', error)
-            appendHistory({ task, error: error.message })
+            appendHistory({ task, actions, results: [], summary: '', error: error.message })
             setStatusMsg(t('agent.status.error', { message: error.message }))
         } finally {
             setIsLoading(false)
         }
-    }, [onExecute, onAgentExecute, mode, router, sendBridgeMessage, t])
+    }, [mode, router, sendBridgeMessage, t, onExecute, onAgentExecute])
 
-    // 执行当前输入框中的指令文本
-    const executeTask = useCallback(async () => {
-        if (!inputValue.trim()) return
-        await runTask(inputValue)
+    /**
+     * 解析一段指令并决定直接执行还是进入 HITL 预览。
+     * previewOnly=true 时只解析并展示计划，不执行。
+     */
+    const runTask = useCallback(async (taskText, source = 'input', previewOnly = false) => {
+        const task = (taskText || '').trim()
+        if (!task) return
+        const actions = parseToActions(task)
+        if (!actions.length) return
+        if (previewOnly) {
+            setPlan({ task, actions, source })
+            setStatusMsg(`已解析 ${actions.length} 个动作，请确认执行计划`)
+            return
+        }
+        await executePlan(task, actions, source)
+    }, [executePlan])
+
+    // 事件处理器用 useCallback 写全依赖（React v7 禁止把 useEffectEvent 传给子组件 / 赋值）。
+    // runTask / executePlan 本身是稳定的 useCallback，依赖链清晰，不需要 xxxRef 补丁。
+    const runTaskEvent = useCallback((taskText, source) => {
+        runTask(taskText, source)
+    }, [runTask])
+    const executeCurrentEvent = useCallback(() => {
+        if (inputValue.trim()) runTask(inputValue)
     }, [inputValue, runTask])
+    const confirmPlanEvent = useCallback(() => {
+        if (plan) executePlan(plan.task, plan.actions, plan.source === 'voice' ? 'voice' : 'preview')
+    }, [plan, executePlan])
 
-    // runTask 每次重建（依赖 bridge / 回调）都会让下面的 whisper 回调失效，
-    // 用 ref 收编最新引用，保证 onResult 里拿到的永远是最新的那一份。
-    const runTaskRef = useRef(runTask)
-    useEffect(() => { runTaskRef.current = runTask }, [runTask])
-
-    /** 语音识别：结果填入输入框并自动执行 */
+    // 语音识别：结果填入输入框并自动执行
     const whisper = useWhisperRecorder({
         onResult: (text) => {
             const normalized = normalizeVoiceText(text)
@@ -208,64 +279,68 @@ const UniversalPageAgent = ({
                 t('agent.status.recognized', { text: normalized }) +
                     (normalized !== text ? t('agent.status.corrected', { text }) : ''),
             )
-            // 识别完成后自动执行（标记来源为 voice）
-            setTimeout(() => runTaskRef.current(normalized, 'voice'), 120)
+            setTimeout(() => runTask(normalized, 'voice'), 120)
         },
         onError: (e) => {
             setStatusMsg(t('agent.status.voiceFailed', { message: e?.message || e }))
         },
     })
 
-    // executeTask 随输入变化重建，用 ref 让键盘回调保持稳定引用
-    const executeTaskRef = useRef(executeTask)
-    useEffect(() => { executeTaskRef.current = executeTask }, [executeTask])
-
-    // 回车提交指令（Shift+Enter 保留换行）
+    /** 键盘：命令面板打开时 ↑↓ 选择 / Tab·Enter 采纳 / Esc 关闭；否则 Enter 执行 */
     const handleKeyDown = useCallback((e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault()
-            executeTaskRef.current()
-        }
-    }, [])
-
-    // 切换 direct / iframe 执行模式并重置历史与状态
-    const toggleMode = useCallback(() => {
-        const next = mode === 'direct' ? 'iframe' : 'direct'
-        setMode(next)
-        setHistory([])
-        clearAgentSession()
-        setStatusMsg(
-            next === 'direct' ? t('agent.status.directMode') : t('agent.status.iframeWaiting'),
-        )
-    }, [mode, t])
-
-    // —— 统计（成功率、语音次数等）—— //
-    const stats = useMemo(() => {
-        let totalActions = 0
-        let successActions = 0
-        let failActions = 0
-        let voiceCount = 0
-        for (const item of history) {
-            if (item.fromVoice) voiceCount += 1
-            if (item.results) {
-                for (const r of item.results) {
-                    totalActions += 1
-                    if (r.result?.ok) successActions += 1
-                    else failActions += 1
+        if (commands.length > 0) {
+            if (e.key === 'ArrowDown') {
+                e.preventDefault()
+                setActiveCommand((i) => (i + 1) % commands.length)
+                return
+            }
+            if (e.key === 'ArrowUp') {
+                e.preventDefault()
+                setActiveCommand((i) => (i <= 0 ? commands.length - 1 : i - 1))
+                return
+            }
+            if (e.key === 'Tab' || (e.key === 'Enter' && !e.shiftKey && activeCommand >= 0)) {
+                e.preventDefault()
+                const cmd = commands[activeCommand >= 0 ? activeCommand : 0]
+                if (cmd) {
+                    setInputValue(cmd.prompt)
+                    setActiveCommand(-1)
                 }
+                return
+            }
+            if (e.key === 'Escape') {
+                e.preventDefault()
+                setInputValue('')
+                setActiveCommand(-1)
+                return
             }
         }
-        const successRate = totalActions > 0 ? Math.round((successActions / totalActions) * 100) : null
-        return { total: history.length, totalActions, successActions, failActions, voiceCount, successRate }
-    }, [history])
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault()
+            executeCurrentEvent()
+        }
+    }, [commands, activeCommand, executeCurrentEvent])
 
-    // 清空执行历史（同时清掉持久化的会话）
+    // 切换 direct / iframe 执行模式（非紧急更新走 transition）
+    const toggleMode = useCallback(() => {
+        const next = mode === 'direct' ? 'iframe' : 'direct'
+        startTransition(() => {
+            setMode(next)
+            setHistory([])
+            setPlan(null)
+        })
+        clearAgentSession()
+        setStatusMsg(next === 'direct' ? t('agent.status.directMode') : t('agent.status.iframeWaiting'))
+    }, [mode, t])
+
     const handleClearHistory = useCallback(() => {
-        setHistory([])
+        startTransition(() => {
+            setHistory([])
+            setPlan(null)
+        })
         clearAgentSession()
     }, [])
 
-    // 复制某条任务文本到剪贴板并提示结果
     const handleCopy = useCallback((task) => {
         navigator.clipboard?.writeText(task).then(
             () => setStatusMsg(t('agent.status.copied', { task })),
@@ -273,29 +348,163 @@ const UniversalPageAgent = ({
         )
     }, [t])
 
-    // 重跑历史中的某条任务
     const handleRedo = useCallback((task) => {
-        runTaskRef.current(task, 'redo')
+        runTaskEvent(task, 'redo')
+    }, [runTaskEvent])
+
+    /** 仅重试失败的动作：从该项 results 里挑失败下标，重跑这些动作 */
+    const handleRetryFailed = useCallback((item) => {
+        const indexes = failedActionIndexes(item.actions, item.results)
+        if (!indexes.length) return
+        const retryActions = indexes.map((i) => item.actions[i])
+        const retryTask = `重试：${retryActions.map((a) => a.type).join('、')}`
+        executePlan(retryTask, retryActions, 'retry')
+    }, [executePlan])
+
+    const handleDismiss = useCallback((item) => {
+        startTransition(() => {
+            setHistory((prev) => prev.filter((h) => (h.id || h.timestamp) !== (item.id || item.timestamp)))
+        })
     }, [])
 
-    // 运行一条快捷指令
+    const handleExport = useCallback(() => {
+        const json = exportHistoryJson(history)
+        const blob = new Blob([json], { type: 'application/json;charset=utf-8' })
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `agent-history-${new Date().toISOString().slice(0, 10)}.json`
+        document.body.appendChild(a)
+        a.click()
+        a.remove()
+        URL.revokeObjectURL(url)
+        setStatusMsg(`已导出 ${history.length} 条执行历史`)
+    }, [history])
+
     const handleRunShortcut = useCallback((label) => {
-        runTaskRef.current(label)
+        runTaskEvent(label)
+    }, [runTaskEvent])
+
+    const handleInputChange = useCallback((e) => {
+        setInputValue(e.target.value)
+        setActiveCommand(-1)
     }, [])
 
-    // 同步输入框内容
-    const handleInputChange = useCallback((e) => setInputValue(e.target.value), [])
+    const handlePickCommand = useCallback((cmd) => {
+        setInputValue(cmd.prompt)
+        setActiveCommand(-1)
+    }, [])
+
+    const handlePreview = useCallback(() => {
+        if (inputValue.trim()) runTask(inputValue, 'input', true)
+    }, [inputValue, runTask])
+
+    const handleConfirmPlan = useCallback(() => {
+        confirmPlanEvent()
+    }, [confirmPlanEvent])
+
+    const handleCancelPlan = useCallback(() => {
+        setPlan(null)
+        setStatusMsg('已取消执行计划')
+    }, [])
+
+    const toggleRemote = useCallback(() => {
+        setRemoteOpen((v) => !v)
+    }, [])
+
+    /** 把当前输入框的指令存成宏；同名覆盖，id/时间在此事件里生成（不在渲染期读 Date.now） */
+    const handleSaveWorkflow = useCallback((rawName) => {
+        const check = validateWorkflowInput(rawName, inputValue)
+        if (!check.ok) {
+            setStatusMsg(check.error)
+            return
+        }
+        const wf = createWorkflow({
+            name: check.name,
+            script: check.script,
+            id: `wf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            createdAt: new Date().toLocaleTimeString(),
+        })
+        setWorkflows((prev) => saveWorkflow(prev, wf))
+        setWorkflowCollapsed(false)
+        setStatusMsg(`已保存指令宏「${wf.name}」（${check.actions.length} 步）`)
+    }, [inputValue])
+
+    /** 一键重放宏：把整段脚本送回同一条解析→执行链，与手动执行完全同口径 */
+    const handleRunWorkflow = useCallback((wf) => {
+        if (isLoading) return
+        runTaskEvent(wf.script, 'workflow')
+    }, [isLoading, runTaskEvent])
+
+    const handleRemoveWorkflow = useCallback((id) => {
+        setWorkflows((prev) => removeWorkflow(prev, id))
+        setStatusMsg('已删除指令宏')
+    }, [])
+
+    const handleExportWorkflows = useCallback(() => {
+        const json = exportWorkflows(workflows)
+        const blob = new Blob([json], { type: 'application/json;charset=utf-8' })
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `agent-workflows-${new Date().toISOString().slice(0, 10)}.json`
+        document.body.appendChild(a)
+        a.click()
+        a.remove()
+        URL.revokeObjectURL(url)
+        setStatusMsg(`已导出 ${workflows.length} 个指令宏`)
+    }, [workflows])
+
+    const handleImportWorkflows = useCallback((json) => {
+        const imported = importWorkflows(json)
+        if (!imported.length) {
+            setStatusMsg('导入失败：JSON 中没有可执行的宏')
+            return
+        }
+        setWorkflows((prev) => {
+            let next = prev
+            for (const wf of imported) next = saveWorkflow(next, wf)
+            return next
+        })
+        setWorkflowCollapsed(false)
+        setStatusMsg(`已导入 ${imported.length} 个指令宏`)
+    }, [])
+
+    const handleToggleWorkflowCollapsed = useCallback(() => {
+        setWorkflowCollapsed((v) => !v)
+    }, [])
+
+    const statusCls = statusMsg.startsWith('✅') ? 'is-success' : statusMsg.startsWith('❌') ? 'is-error' : ''
 
     return (
-        <div className={`universal-page-agent ${className}`}>
-            <AgentHeader mode={mode} onToggleMode={toggleMode} />
-            <AgentStatsBar stats={stats} onClear={handleClearHistory} />
+        <div className={`universal-page-agent ${compact ? 'is-compact' : ''} ${className}`}>
+            {/* 浮层已有自身 header，compact 时不再重复渲染控制台 header */}
+            {!compact && (
+                <AgentHeader
+                    mode={mode}
+                    onToggleMode={toggleMode}
+                    remoteOpen={remoteOpen}
+                    onToggleRemote={toggleRemote}
+                    compact={compact}
+                />
+            )}
+            {!compact && <AgentStatsBar stats={stats} onClear={handleClearHistory} />}
 
-            <div
-                className={`agent-status-msg ${statusMsg.startsWith('✅') ? 'is-success' : statusMsg.startsWith('❌') ? 'is-error' : ''}`}
-            >
-                {statusMsg}
-            </div>
+            {remoteOpen && <AgentRemoteChannel />}
+
+            <AgentWorkflows
+                workflows={workflows}
+                currentScript={inputValue}
+                collapsed={workflowCollapsed}
+                onToggleCollapsed={handleToggleWorkflowCollapsed}
+                onSave={handleSaveWorkflow}
+                onRun={handleRunWorkflow}
+                onRemove={handleRemoveWorkflow}
+                onExport={handleExportWorkflows}
+                onImport={handleImportWorkflows}
+            />
+
+            <div className={`agent-status-msg ${statusCls}`}>{statusMsg}</div>
 
             {mode === 'iframe' && (
                 <div className="agent-iframe-config">
@@ -304,7 +513,37 @@ const UniversalPageAgent = ({
                 </div>
             )}
 
-            <AgentHistory items={history} onCopy={handleCopy} onRedo={handleRedo} />
+            {plan && (
+                <AgentPlanPreview task={plan.task} actions={plan.actions} onConfirm={handleConfirmPlan} onCancel={handleCancelPlan} />
+            )}
+
+            {/* 执行历史：独立面板，检索工具栏作为面板头，与输入区明确分离 */}
+            <section className="agent-history-panel">
+                <div className="agent-history-panel-head">
+                    <ColorIcon name="History" size={15} />
+                    <strong>执行历史</strong>
+                    <span className="agent-history-panel-count">{history.length}</span>
+                </div>
+                {history.length > 0 && (
+                    <AgentHistoryToolbar
+                        query={historyQuery}
+                        onQueryChange={setHistoryQuery}
+                        status={historyStatus}
+                        onStatusChange={setHistoryStatus}
+                        onExport={handleExport}
+                        total={history.length}
+                        visible={visibleHistory.length}
+                    />
+                )}
+                <AgentHistory
+                    items={visibleHistory}
+                    onCopy={handleCopy}
+                    onRedo={handleRedo}
+                    onRetryFailed={handleRetryFailed}
+                    onDismiss={handleDismiss}
+                    emptyLabel={history.length > 0 && visibleHistory.length === 0 ? '没有匹配的历史记录' : undefined}
+                />
+            </section>
 
             {(whisper.modelState === 'loading' || whisper.recording || whisper.recognizing) && (
                 <AgentVoiceStatus
@@ -318,13 +557,19 @@ const UniversalPageAgent = ({
             <AgentInputRow
                 value={inputValue}
                 onChange={handleInputChange}
-                onExecute={executeTask}
+                onExecute={executeCurrentEvent}
                 onKeyDown={handleKeyDown}
                 isLoading={isLoading}
                 whisper={whisper}
+                commands={commands}
+                activeCommand={activeCommand}
+                onPickCommand={handlePickCommand}
+                onHoverCommand={setActiveCommand}
+                onPreview={handlePreview}
+                compact={compact}
             />
 
-            <AgentShortcuts onRun={handleRunShortcut} />
+            {!compact && <AgentShortcuts onRun={handleRunShortcut} />}
         </div>
     )
 }

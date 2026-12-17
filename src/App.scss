@@ -146,7 +146,7 @@
   }
 
   &.secondary {
-    background: #fff;
+    background: var(--c-card, #fff);
     color: var(--c-text-1, #000000e0);
     border: 1px solid var(--c-border, #d9d9d9);
     box-shadow: 0 2px 0 rgba(0, 0, 0, 0.02);

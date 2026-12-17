@@ -28,6 +28,7 @@ import { NewMark } from '@components/Changelog/NewMark.jsx'
 import OfficialGuide from '@components/OfficialGuide/index.jsx'
 import { CodeBlock } from '@/features/agent-ui/frontend/views/CodeBlock.jsx'
 import { ArtifactView } from '@/features/agent-ui/frontend/views/ArtifactView.jsx'
+import { ReleaseTimeline } from '@/features/agent-ui/frontend/views/ReleaseTimeline.jsx'
 import { AGUI_EVENT_GROUPS, summarizeEvent } from '@/features/agent-ui/frontend/protocol/aguiEvents.js'
 import { buildTimelineBlocks } from '@/features/agent-ui/frontend/protocol/aguiTimeline.js'
 import { framesToJsonl } from '@/features/agent-ui/shared/encoder.js'
@@ -103,8 +104,15 @@ export default function AguiDemo() {
     return acc
   }, [live.log])
 
+  /* HITL 挂起：官方口径是 RUN_FINISHED.outcome = 'interrupt'，清单在 run.interrupts。
+     升级前本项目用 CUSTOM hitl.interrupt 当挂起信号，且刻意不发 RUN_FINISHED ——
+     那是 0.x 时代的做法，1.0 明确「挂起的 run 也是已关闭的 run」。
+     现在以官方 interrupts 为准，CUSTOM 只当 UI 载荷的兜底通道。 */
+  const officialInterrupt = live.run.interrupts?.[0] || null
   const hitl = live.run.custom.find((c) => c.name === 'hitl.interrupt')
-  const pending = hitl && live.run.status !== 'done'
+  const hitlValue = officialInterrupt?.metadata || hitl?.value || null
+  const pending = live.run.status === 'interrupted'
+    || Boolean(hitl && live.run.status !== 'done')
 
   /* 富内容产物：事件里只带描述，渲染交给宿主（与 A2UI 的组件共用同一套渲染器） */
   const artifacts = useMemo(
@@ -201,6 +209,13 @@ export default function AguiDemo() {
             </Text>
             <Link to="/ag-ui-cases">进入 AG-UI 案例对话 <ArrowRightOutlined /></Link>
           </Space>
+        </Card>
+      </Reveal>
+
+      {/* 二期版本迭代：有选择性接入本页案例的协议能力（流程页只给案例页入口） */}
+      <Reveal type="fade-up" delay={0.03}>
+        <Card size="small" className="agui-demo__card">
+          <ReleaseTimeline notes={catalog.releaseNotes || null} scope="agui" />
         </Card>
       </Reveal>
 
@@ -313,7 +328,7 @@ export default function AguiDemo() {
                         return (
                           <div key={b.id} className="agui-hitl">
                             <div className="agui-hitl__title">{t('agentUi.agui.hitlTitle')}</div>
-                            <div className="agui-hitl__prompt">{hitl?.value?.prompt}</div>
+                            <div className="agui-hitl__prompt">{hitlValue?.prompt}</div>
                             {pending ? (
                               <Space size={8}>
                                 <Button
@@ -321,10 +336,10 @@ export default function AguiDemo() {
                                   size="small"
                                   onClick={() => resume(scenario.resume || [])}
                                 >
-                                  {hitl?.value?.approveLabel || t('agentUi.agui.approve')}
+                                  {hitlValue?.approveLabel || t('agentUi.agui.approve')}
                                 </Button>
                                 <Button size="small" onClick={() => resume(scenario.reject || [])}>
-                                  {hitl?.value?.rejectLabel || t('agentUi.agui.reject')}
+                                  {hitlValue?.rejectLabel || t('agentUi.agui.reject')}
                                 </Button>
                               </Space>
                             ) : (

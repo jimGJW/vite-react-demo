@@ -556,19 +556,24 @@ export default [
       const answer = buildAnswer(it.examples[0])
       const messages = toA2uiMessages(answer, { surfaceId: `chat_${it.id}` })
       ok(messages.length >= 3, `${it.id} 消息过少`)
-      eq(messages[0].msg.beginRendering.surfaceId, `chat_${it.id}`, `${it.id} 首条应建 surface`)
+      /* A2UI 1.0：后端实时生成的界面用 1.0 信封 */
+      eq(messages[0].msg.version, '1.0', `${it.id} 消息应带 1.0 版本声明`)
+      eq(messages[0].msg.createSurface.surfaceId, `chat_${it.id}`, `${it.id} 首条应建 surface`)
       const store = foldA2ui(messages.map((m) => m.msg))
       const surface = pickSurface(store)
       ok(Boolean(surface && surface.rendered), `${it.id} surface 应标记为可渲染`)
       ok(Boolean(surface.components[surface.root]), `${it.id} 根组件缺失：${surface.root}`)
 
-      /* 悬空引用检查：children / template / child 指向的 id 必须存在 */
+      /* 悬空引用检查：children / template / child 指向的 id 必须存在
+         （A2UI 1.0 的 children 是数组，template 直接就是 { componentId, path }） */
       const ids = new Set(Object.keys(surface.components))
       for (const c of Object.values(surface.components)) {
         const refs = []
         const children = c.props.children
+        if (Array.isArray(children)) refs.push(...children)
         if (children?.explicitList) refs.push(...children.explicitList)
         if (children?.template?.componentId) refs.push(children.template.componentId)
+        if (typeof children?.componentId === 'string') refs.push(children.componentId)
         if (typeof c.props.child === 'string') refs.push(c.props.child)
         for (const ref of refs) ok(ids.has(ref), `${it.id}：${c.id} 引用了不存在的组件 ${ref}`)
       }
@@ -606,7 +611,8 @@ export default [
     eq(turn.answer.intent.id, 'revenue', '第一轮应是营收意图')
     eq(second.answer.intent.id, 'trend', '第二轮应是趋势意图')
     notEq(turn.frames[0].event.runId, second.frames[0].event.runId, '不同轮次 runId 应不同')
-    notEq(turn.messages[0].msg.beginRendering.surfaceId, second.messages[0].msg.beginRendering.surfaceId, '不同轮次 surfaceId 应不同')
+    /* A2UI 1.0：建 surface 的消息是 createSurface（0.8 叫 beginRendering） */
+    notEq(turn.messages[0].msg.createSurface.surfaceId, second.messages[0].msg.createSurface.surfaceId, '不同轮次 surfaceId 应不同')
   }],
 
   ['实战案例（AG-UI）：十份脚本元信息完整、id 唯一、覆盖人工确认', () => {
@@ -633,20 +639,33 @@ export default [
 
   ['实战案例（AG-UI）：帧表首尾闭合、时间轴单调、工具参数可拼成 JSON', () => {
     for (const c of AGUI_WORK_CASES) {
-      /* 挂起的案例主帧表刻意不补 RUN_FINISHED —— 这正是「真挂起」与「假确认」的区别 */
+      /* AG-UI 1.0：挂起也是「关闭的 run」—— 主帧表同样以 RUN_FINISHED 收尾，
+         只是那条帧的 outcome 声明为 interrupt。
+         （0.x 那种「发完 CUSTOM hitl.interrupt 就不再收尾」的做法 1.0 不认：
+           没有收尾帧的流在对接方眼里是「被掐断」，不是「在等批准」。） */
       const pendingMain = c.frames.some((f) => f.event.type === 'CUSTOM' && f.event.name === 'hitl.interrupt')
       for (const [label, frames] of [['main', c.frames], ['resume', c.resume], ['reject', c.reject]]) {
         if (!Array.isArray(frames) || frames.length === 0) continue
         eq(frames[0].event.type, 'RUN_STARTED', `${c.id}.${label} 首帧应为 RUN_STARTED`)
-        if (!(label === 'main' && pendingMain)) {
-          eq(frames[frames.length - 1].event.type, 'RUN_FINISHED', `${c.id}.${label} 末帧应为 RUN_FINISHED`)
-        }
+        eq(frames[frames.length - 1].event.type, 'RUN_FINISHED', `${c.id}.${label} 末帧应为 RUN_FINISHED`)
         let last = -1
         for (const f of frames) {
           ok(f.at >= last, `${c.id}.${label} 时间轴倒退（${f.at} < ${last}）`)
           last = f.at
           ok(AGUI_EVENT_TYPES.includes(f.event.type), `${c.id}.${label} 未知事件类型 ${f.event.type}`)
         }
+      }
+      /* 挂起的主帧表：收尾帧必须声明 outcome=interrupt，且带 interrupts 清单 */
+      if (pendingMain) {
+        const close = c.frames[c.frames.length - 1].event
+        eq(close.type, 'RUN_FINISHED', `${c.id} 挂起轮仍应以 RUN_FINISHED 收尾`)
+        eq(close.outcome?.type, 'interrupt', `${c.id} 挂起轮的 outcome 应为 interrupt`)
+        ok(Array.isArray(close.outcome?.interrupts) && close.outcome.interrupts.length > 0,
+          `${c.id} 挂起轮应带 interrupts 清单（至少一条）`)
+        ok(typeof close.outcome.interrupts[0].id === 'string' && close.outcome.interrupts[0].id,
+          `${c.id} interrupt 必须有 id（续跑靠它对账）`)
+        ok(typeof close.outcome.interrupts[0].reason === 'string' && close.outcome.interrupts[0].reason,
+          `${c.id} interrupt 必须有 reason`)
       }
 
       /* 每个工具调用的参数分片都要能拼回合法 JSON —— 真机联调第一坑 */
@@ -665,11 +684,11 @@ export default [
           `${c.id} 工具 ${id} 没有结果`)
       }
 
-      /* 折叠：没有挂起的案例必须收尾为 done；挂起的应停在 running 且无 error */
+      /* 折叠：没有挂起的案例必须收尾为 done；挂起的应停在 interrupted 且无 error */
       const state = fold(c.frames.map((f) => f.event))
       notEq(state.status, 'error', `${c.id} 不应以错误收尾`)
       const pending = c.frames.some((f) => f.event.type === 'CUSTOM' && f.event.name === 'hitl.interrupt')
-      eq(state.status, pending ? 'running' : 'done', `${c.id} 折叠后的状态不对（${state.status}）`)
+      eq(state.status, pending ? 'interrupted' : 'done', `${c.id} 折叠后的状态不对（${state.status}）`)
       if (c.resume) eq(fold(c.resume.map((f) => f.event)).status, 'done', `${c.id}.resume 折叠后应为完成态`)
     }
   }],
@@ -765,8 +784,10 @@ export default [
       eq(turn.hitl, hasHitl, `${c.id} 的挂起标记与帧表不符`)
       if (!hasHitl) continue
 
-      /* 挂起型：不补 RUN_FINISHED、两条续跑流各自独立且都能收尾 */
-      notEq(turn.frames[turn.frames.length - 1].event.type, 'RUN_FINISHED', `${c.id} 挂起后不该补 RUN_FINISHED`)
+      /* 挂起型：以 RUN_FINISHED 收尾且 outcome=interrupt（1.0 口径），两条续跑流各自独立且都能收尾 */
+      const close = turn.frames[turn.frames.length - 1].event
+      eq(close.type, 'RUN_FINISHED', `${c.id} 挂起轮应补一条 RUN_FINISHED 收尾`)
+      eq(close.outcome?.type, 'interrupt', `${c.id} 挂起轮的收尾帧应声明 outcome=interrupt`)
       for (const decision of ['approve', 'reject']) {
         /* 传案例 id（页面 Hook 就是这么调的）与传对象必须等价 —— 只认对象会静默装死 */
         const byId = continueAguiCaseTurn(c.id, decision, { threadId: 'thr_test', runId: 'run_resume', offset: 999 })
@@ -891,8 +912,11 @@ export default [
       const ids = new Set(Object.keys(surface.components))
       for (const c of Object.values(surface.components)) {
         const refs = []
-        if (c.props.children?.explicitList) refs.push(...c.props.children.explicitList)
-        if (c.props.children?.template?.componentId) refs.push(c.props.children.template.componentId)
+        const kids = c.props.children
+        if (Array.isArray(kids)) refs.push(...kids)
+        if (kids?.explicitList) refs.push(...kids.explicitList)
+        if (kids?.template?.componentId) refs.push(kids.template.componentId)
+        if (typeof kids?.componentId === 'string') refs.push(kids.componentId)
         if (typeof c.props.child === 'string') refs.push(c.props.child)
         for (const ref of refs) ok(ids.has(ref), `${c.id} 引用了不存在的组件 ${ref}`)
       }

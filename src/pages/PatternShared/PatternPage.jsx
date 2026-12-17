@@ -9,6 +9,7 @@ import { Card, Empty, Space, Tag, Typography } from 'antd'
 import { Link } from 'react-router-dom'
 import { useMemo } from 'react'
 import { Page, Section } from '@components/PageShell/index.jsx'
+import DocTimeStamp from '@components/DocTimeStamp/index.jsx'
 import { NewMark } from '@components/Changelog/NewMark.jsx'
 import { useI18n, pickText } from '@i18n/index.js'
 import { useCatalog } from '@/features/agent-ui/frontend/hooks/useCatalog.js'
@@ -61,6 +62,7 @@ export default function PatternPage({ patternId }) {
       )}
       subtitle={pickText(pattern.deliver, lang)}
       accent="cyan"
+      actions={<DocTimeStamp route={`/${pattern.route}`} standalone />}
     >
       <Section title={t('backendPatterns.wbWorkbench')} desc={t('backendPatterns.wbWorkbenchDesc')}>
         <Card size="small" className="pw-workbench-card">

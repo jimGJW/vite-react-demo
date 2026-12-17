@@ -50,6 +50,8 @@ import { ChatHistoryTurn } from '@/features/agent-ui/frontend/views/chat/ChatHis
 import QuickToolsPanel from '@/features/agent-ui/frontend/views/chat/QuickToolsPanel.jsx'
 import DigestButton from '@/features/agent-ui/frontend/views/chat/DigestButton.jsx'
 import { ToolResultCard } from '@/features/agent-ui/frontend/views/chat/ToolResultCard.jsx'
+import FeatureDemoCard from '@/features/agent-ui/frontend/views/FeatureDemoCard.jsx'
+import TokenUsageTag from '@/features/agent-ui/frontend/views/TokenUsageTag.jsx'
 import { MessageActions } from '@/features/agent-ui/frontend/views/chat/MessageActions.jsx'
 import { ScenarioPresets } from '@/features/agent-ui/frontend/views/chat/ScenarioPresets.jsx'
 import { CommandPalette } from '@/features/agent-ui/frontend/views/chat/CommandPalette.jsx'
@@ -207,7 +209,7 @@ export default function ChatPanel({ chatRequest }) {
   const [historyTurns, setHistoryTurns] = useState([])
   /* 用户是否离开了底部：离开才显示「回到底部」按钮 */
   const [atBottom, setAtBottom] = useState(true)
-  /* 智能吸底（useAutoScroll，移植自 hc-apm-mobile-old）：
+  /* 智能吸底（useAutoScroll，移植自 mobile-old）：
      新一轮/流式内容到达时吸底跟随（原来没有自动跟随，只有手动「回到底部」按钮），
      用户上翻不拽回，容器高度变化（软键盘/窗口）按差值补偿滚动 */
   const { pinToBottom } = useAutoScroll(streamRef, turns)
@@ -965,6 +967,8 @@ export default function ChatPanel({ chatRequest }) {
                             ) : null}
                           </>
                         ) : null}
+                        {/* token 用量：普通提问也有（后端估算，标「估算」）；挂起轮无用量不渲染 */}
+                        <TokenUsageTag usage={turn.answer?.usage} />
                         <Text type="secondary" className="a2ui-demo__hint">
                           {turn.status === 'stopped'
                             ? '已停止'
@@ -979,6 +983,10 @@ export default function ChatPanel({ chatRequest }) {
                       </>
                     )}
                   >
+                    {/* 版本功能演示卡：answer.demo 由后端 feature-demo 层下发；
+                        与 AG-UI 案例页共用同一张卡，普通轮次不渲染。 */}
+                    <FeatureDemoCard demo={turn.answer?.demo} />
+
                     {/* 上下文继承：解释性提示，收在「显示选项」后 —— 真实产品默认不解释内部路由 */}
                     {showExplanations && turn.answer?.context?.followUp ? (
                       <div className="agui-chat__context">

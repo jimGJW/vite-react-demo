@@ -1,5 +1,8 @@
 # @myorg/react-svg-charts
 
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-08-28 ｜ 最后升级修改：2026-09-01
+
 > 👉 **Vue 3 版本**：[@myorg/vue-svg-charts](../vue-svg-charts/README.md) 功能一一对应，可在纯 Vue 项目直接 `import`。
 
 零依赖纯 React + 原生 SVG 图表组件库。12 个组件独立单文件 + 通用容器 + 图标切换组合组件。

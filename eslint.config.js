@@ -11,7 +11,18 @@ export default defineConfig([
   //   legacy-demo 是**旧项目导出的已脱敏资源**（里面有旧项目自带的 eslint.config.js，
   //   若参与 lint，eslint 会把它当自己的配置加载并直接报错）；
   //   data-viz-gallery 等是历史大屏产物残留，同样不该被 lint 扫。
-  globalIgnores(['dist', 'dist-screen', 'dist-local', 'packages/**/dist', 'packages/**/dist-local', '**/*.vue', 'micro-apps', 'micro-apps/**', 'public', 'public/**']),
+  globalIgnores([
+    'dist', 'dist-screen', 'dist-local', 'packages/**/dist', 'packages/**/dist-local', '**/*.vue', 'micro-apps', 'micro-apps/**', 'public', 'public/**',
+    // legacy 扫描器生成的纯数据文件（合计 ~21MB，勿手改）：ESLint 每次都要全量解析，
+    // 实测 lint 194s 里大半耗在它们身上，且 babel 会报 "exceeds 500KB" deoptimise。
+    // 只列这 6 个超大生成物，lib/legacy/ 下手写的工具模块（hub/pageKind/sanitize 等）仍参与 lint。
+    'src/lib/legacy/projects.js',
+    'src/lib/legacy/projectsExtra.js',
+    'src/lib/legacy/modules.js',
+    'src/lib/legacy/subset/projects.js',
+    'src/lib/legacy/subset/projectsExtra.js',
+    'src/data/legacy/e-commerce-wap.js',
+  ]),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

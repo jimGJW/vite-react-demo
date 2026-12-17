@@ -18,9 +18,9 @@ const { Title, Paragraph, Text } = Typography
 
 /* —— 协议模型 + 上手顺序（第一次进来按这个顺序点，每步都对应一个协议概念） —— */
 const START_ROWS = [
-  { key: '1', n: '1', act: '选「咖啡点单」→ 点播放', see: '界面分 3~4 批长出来', why: 'beginRendering → surfaceUpdate → dataModelUpdate' },
+  { key: '1', n: '1', act: '选「咖啡点单」→ 点播放', see: '界面分 3~4 批长出来', why: 'createSurface → updateComponents → updateDataModel（A2UI 1.0）' },
   { key: '2', n: '2', act: '点「上一条」回到第 2 帧', see: '只有骨架、没有值', why: '结构先行、数据后到，空态自己兜底' },
-  { key: '3', n: '3', act: '改「取餐人」、拖甜度', see: '值只在本地 dataModel 变', why: '组件不存值，值走 { path } 绑定' },
+  { key: '3', n: '3', act: '改「取餐人」、拖甜度', see: '值只在本地 dataModel 变', why: '组件不存值，值走 { "@path": ... } 绑定' },
   { key: '4', n: '4', act: '点「提交订单」', see: '下方出现「客户端 → Agent」动作日志', why: '动作只回传 name + context，界面变化来自增量消息' },
   { key: '5', n: '5', act: '看右栏消息流', see: '每行一条消息 + 注解，可点击跳转', why: '界面 = 一串可回放的消息' },
   { key: '6', n: '6', act: '切「经营分析」', see: '图表与表格可切换、可导出 CSV', why: '一份数据两种视图，切换不回传后端' },
@@ -86,8 +86,8 @@ function ProtocolTab({ catalog }) {
         dataSource={[
           { key: 's', k: 'surface', v: '一块可渲染区域。一个页面可以有多块，用 surfaceId 隔离（点单表单 / 审批表互不影响）' },
           { key: 'c', k: 'components', v: '组件清单，是**扁平邻接表**：每个组件一个 id，父组件只用 id 引用子组件，不做深嵌套' },
-          { key: 'd', k: 'dataModel', v: '与结构分离的数据。组件用 { path } 绑定，改数据不用重发结构' },
-          { key: 'a', k: 'action', v: '用户操作的唯一出口：按钮回传 { name, context }，Agent 据此回下一条消息' },
+          { key: 'd', k: 'dataModel', v: '与结构分离的数据。组件用 { "@path": ... } 绑定，改数据不用重发结构' },
+          { key: 'a', k: 'action', v: '用户操作的唯一出口：按钮回传 { event: { name, context } }（1.0 口径），Agent 据此回下一条消息' },
         ]}
       />
 
@@ -151,7 +151,7 @@ function ConfigTab() {
       <ol className="a2ui-doc__steps">
         <li>收到 JSON → <Text code>applyA2uiMessage(store, msg)</Text> 归约成 surface（纯函数，可单测）；</li>
         <li>取根组件 → 按 <Text code>children</Text> 递归，子节点按 id 从组件表里取；</li>
-        <li>绑定求值 → <Text code>{'{ literalString }'}</Text> 直接用，<Text code>{'{ path }'}</Text> 去 dataModel 取；</li>
+        <li>绑定求值 → <Text code>裸字面量</Text> 直接用，<Text code>{'{ "@path": ... }'}</Text> 去 dataModel 取，<Text code>{'{ "@call": ... }'}</Text> 调目录函数；</li>
         <li>查白名单 → 命中 <Text code>A2UI_CATALOG</Text> 才渲染，未命中降级占位块。</li>
       </ol>
 
@@ -416,17 +416,17 @@ function RichTab({ catalog, domains }) {
       <CodeBlock
         title="insight.a2ui.jsonl"
         maxHeight={230}
-        code={`{"surfaceUpdate":{"surfaceId":"insight","components":[
-  {"id":"view","component":{"DataView":{
+        code={`{"version":"1.0","updateComponents":{"surfaceId":"insight","components":[
+  {"id":"view","component":"DataView",
     "views":["chart","table"],
     "chartType":"bar",
-    "title":{"path":"/report/viewTitle"},
-    "categories":{"path":"/report/categories"},
-    "series":{"path":"/report/series"},
-    "unit":{"literalString":"万元"},
+    "title":{"@path":"/report/viewTitle"},
+    "categories":{"@path":"/report/categories"},
+    "series":{"@path":"/report/series"},
+    "unit":"万元",
     "height":240,
-    "filename":{"literalString":"渠道营收.csv"}
-  }}}
+    "filename":"渠道营收.csv"
+  }
 ]}}`}
       />
 
@@ -530,38 +530,37 @@ function CasesTab({ catalog }) {
       <CodeBlock
         title="patterns.jsonl"
         maxHeight={280}
-        code={`// ① 表单：控件只写 { path }，默认值全部来自 dataModel
-{"id":"amountField","component":{"TextField":{
-  "label":{"literalString":"金额（元）"},
-  "value":{"path":"/form/amount"},
-  "variant":"number"}}}
+        code={`// ① 表单：控件只写 { "@path": ... }，默认值全部来自 dataModel
+{"id":"amountField","component":"TextField",
+  "label":"金额（元）",
+  "value":{"@path":"/form/amount"},
+  "variant":"number"}
 
 // ② 列表：组件写一次，条目数由数组决定（template + 当前项作用域）
-{"id":"krList","component":{"List":{"children":{"template":{
-  "dataBinding":"/okr/items","componentId":"krRow"}}}}}
-{"id":"krName","component":{"Text":{"text":{"path":"name"}}}}   // 相对路径 → 指向当前项
+{"id":"krList","component":"List","children":{"componentId":"krRow","path":"/okr/items"}}
+{"id":"krName","component":"Text","text":{"@path":"name"}}   // 相对路径 → 指向当前项
 
 // ③ 图表 / 表格：一份数据两个视图，切换在客户端完成
-{"id":"view","component":{"DataView":{
+{"id":"view","component":"DataView",
   "views":["chart","table"],
-  "categories":{"path":"/stock/categories"},
-  "series":{"path":"/stock/series"},
-  "unit":{"literalString":"千件"},
-  "filename":{"literalString":"库存健康度.csv"}}}}`}
+  "categories":{"@path":"/stock/categories"},
+  "series":{"@path":"/stock/series"},
+  "unit":"千件",
+  "filename":"库存健康度.csv"}`}
       />
 
       <Title level={5}>抄之前先对三件事</Title>
       <ul className="a2ui-doc__steps">
         <li><b>默认值从哪来</b>：案例里把「上一张单 / 用户偏好 / 系统带出」都放进 <Text code>dataModel</Text>，组件不写默认值 —— 这样同一条脚本能给不同用户渲染出不同内容。</li>
         <li><b>谁能改</b>：<Text code>TextField</Text> / <Text code>CheckBox</Text> / <Text code>MultipleChoice</Text> 绑定到的路径才会被用户改；只读内容一律用 <Text code>Text</Text> / <Text code>Markdown</Text>，别用禁用的输入框冒充。</li>
-        <li><b>动作带什么</b>：<Text code>action.context</Text> 只放「后端需要再校验一遍」的关键字段（id / 金额 / 选中项），别把整棵树塞回去。</li>
+        <li><b>动作带什么</b>：<Text code>action.event.context</Text> 只放「后端需要再校验一遍」的关键字段（id / 金额 / 选中项），别把整棵树塞回去。</li>
       </ul>
 
       <Alert
         type="info"
         showIcon
         message="状态类组件的 tone 也可以绑定"
-        description="Tag / Progress 的 tone 支持 { path } 绑定（template 里每行的颜色常常不同：正常 / 落后 / 风险）。这是本渲染器的扩展，官方 catalog 里这两个组件没有 tone —— 换成别的实现时记得自己在渲染器里补上。"
+        description="Tag / Progress 的 tone 支持 { '@path': ... } 绑定（template 里每行的颜色常常不同：正常 / 落后 / 风险）。这是本渲染器的扩展，官方 catalog 里这两个组件没有 tone —— 换成别的实现时记得自己在渲染器里补上。"
       />
     </div>
   )

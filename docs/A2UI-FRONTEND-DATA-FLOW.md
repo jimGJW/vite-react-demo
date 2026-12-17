@@ -1,4 +1,7 @@
 # A2UI 前端数据处理与渲染逻辑（对照接口返回）
+<!-- doc-time-meta -->
+> 🕐 生成时间：2026-11-19 ｜ 最后升级修改：2026-12-15
+
 > **页面分工（11/24）**：`/ag-ui`、`/a2ui` 只讲知识与协议流程；全部具体案例与「输入一句话」对话已独立到 `/ag-ui-cases`、`/a2ui-cases`。本文中出现「下方对话 / 底部案例库」的历史描述，均按此分工理解。
 
 
@@ -47,13 +50,20 @@
     "artifacts": [ { "kind": "table", "title": "订单明细", "rows": [ ... ] } ],
     "ui":    { "kind": "form", "title": "☕ 确认你的订单", "priceText": "合计 ¥38", "...": "..." }
   },
-  "messages": [               // 【A2UI 协议消息】界面渲染只认这一份
-    { "note": "建 surface",              "msg": { "beginRendering":     { "surfaceId": "surf_4d8", "root": "root" } } },
-    { "note": "下骨架（组件树，文字用 {path} 绑定）", "msg": { "surfaceUpdate":   { "surfaceId": "surf_4d8", "components": [ ... ] } } },
-    { "note": "灌数据（真实文案/表格）",      "msg": { "dataModelUpdate": { "surfaceId": "surf_4d8", "contents": [ ... ] } } }
+  "messages": [               // 【A2UI 协议消息】界面渲染只认这一份（A2UI 1.0 信封）
+    { "note": "建 surface",     "msg": { "version": "1.0", "createSurface":  { "surfaceId": "surf_4d8", "root": "root", "catalogId": "demo-catalog" } } },
+    { "note": "下骨架（组件树，文字用 @path 绑定）", "msg": { "version": "1.0", "updateComponents": { "surfaceId": "surf_4d8", "components": [ ... ] } } },
+    { "note": "灌数据（真实文案/表格）",  "msg": { "version": "1.0", "updateDataModel":   { "surfaceId": "surf_4d8", "path": "/", "value": { ... } } } }
   ]
 }
 ```
+
+> **A2UI 1.0 的三个必记点**（12/15 起后端实时生成路径已全部改 1.0）：
+> 1. 每条消息顶层**必须有 `version: "1.0"`**（schema 里是 `const`）。
+> 2. 组件定义**扁平**：`{ id, component: "Text", ...props }`；绑定用 **`@path`**，字面量**裸写**。
+> 3. **`updateDataModel.value` 必填**；要删键写 `null`（0.9 是省略 `value`）。
+>
+> 归约器**同时认 0.8 与 1.0**，所以存量案例数据（0.8 形状）继续可读；但**新生成的界面一律 1.0**。逐字段核对见 `docs/AG-UI-A2UI-PROTOCOL-1.0.md`。
 
 ### 关键点
 
@@ -136,24 +146,33 @@ const base = active.messages.reduce(
 | `dataModelUpdate` / `updateDataModel` | 写数据模型（路径合并，非替换） | `dataModel[path]` |
 | `deleteSurface` | 删 surface | 移除 |
 
+> **1.0 归约器的三条特殊处理**（`frontend/protocol/a2uiMessages.js`）：
+> 1. **组件信封键摘出**：`@metadata` / `@catalogId` / `@accessibility` / `@checks` 会被摘到组件的 `envelope` 字段，不参与 props 渲染。
+> 2. **`null` = 删键**：`updateDataModel` 的 `value` 为 `null` 时**删除该键**（1.0 语义）。归约器用 `hasValue` 区分「没传 value」与「传了 null」——这两种在 0.9 / 1.0 里语义相反，混淆会静默删错数据。
+> 3. **四类函数调用消息**：`callRendererFunction` / `rendererFunctionResponse` / `callAgentFunction` / `agentFunctionResponse` 归一到 `store.functionCalls` / `store.functionResponses`，不参与渲染。
+
 ### 3.2 dataModel 是什么：结构 / 数据分离
 
 A2UI 把「界面长什么样」和「里面填什么」彻底分开：
 
-- **结构消息**（`surfaceUpdate`）只发组件树，文字写成绑定：
+- **结构消息**（`updateComponents`）只发组件树，文字写成绑定：
   ```json
-  { "id": "title", "component": { "Text": { "text": { "path": "/req/title" }, "usageHint": "h2" } } }
+  { "id": "title", "component": "Text", "text": { "@path": "/req/title" }, "usageHint": "h2" }
   ```
-- **数据消息**（`dataModelUpdate`）才发真实文案：
+- **数据消息**（`updateDataModel`）才发真实文案：
   ```json
-  { "dataModelUpdate": { "surfaceId": "surf_4d8",
-    "contents": [ { "key": "req", "valueMap": [
-      { "key": "title", "valueString": "研发部 12 台显示器采购" },
-      { "key": "quotes", "valueList": [ /* A/B/C 供应商行 */ ] }
-    ]}]}}
+  { "version": "1.0", "updateDataModel": { "surfaceId": "surf_4d8", "path": "/",
+    "value": {
+      "req": {
+        "title": "研发部 12 台显示器采购",
+        "quotes": [ /* A/B/C 供应商行 */ ]
+      }
+    }}}
   ```
 
-渲染时 `resolveValue({ path: '/req/title' }, ctx)` 去 `dataModel` 取值，于是 `p('/req/title')` 变成你看到的「研发部 12 台显示器采购」。**数据变了只需发 `dataModelUpdate`，组件树完全不用重发。**
+渲染时 `resolveValue({ '@path': '/req/title' }, ctx)` 去 `dataModel` 取值，于是 `p('/req/title')` 变成你看到的「研发部 12 台显示器采购」。**数据变了只需发 `updateDataModel`，组件树完全不用重发。**
+
+> 0.8 的写法是 `contents[].valueMap[].valueString`（带类型后缀），归约器仍认；但**新生成的一律 1.0**：普通 JSON + `@path`。
 
 ### 3.3 表单「能输入」的关键（本次修复点）
 
@@ -181,10 +200,10 @@ const handleFieldChange = (path, value) => {
   }))
 }
 
-// store 的 useMemo 里：把覆盖表合并进 dataModel
+// store 的 useMemo 里：把覆盖表合并进 dataModel（A2UI 1.0 信封）
 const overrides = formValuesByTurn[active.id] || {}
 for (const [path, value] of Object.entries(overrides)) {
-  next = applyA2uiMessage(next, { dataModelUpdate: { surfaceId: sid, path, value } })
+  next = applyA2uiMessage(next, { version: '1.0', updateDataModel: { surfaceId: sid, path, value } })
 }
 ```
 
@@ -212,7 +231,7 @@ for (const [path, value] of Object.entries(overrides)) {
    | `TextField` | `Input` | `value=resolveValue(p.value)`，`onFieldChange(bindPath(p.value), v)` |
    | `CheckBox`/`Slider`/`MultipleChoice` | 对应 antd 控件 | 同上 |
 
-4. **数据绑定**：`resolveValue` 支持四种值——字面量（`literalString`）、路径绑定（`{ path }`）、数组、普通值；`bindPath` 把组件里的相对路径拼成绝对路径（template 内部子组件用相对路径，靠作用域前缀下沉）。
+4. **数据绑定**：`resolveValue` 支持四种值——**裸字面量**（1.0）、**路径绑定**（`{ '@path': '/x' }`）、**函数调用**（`{ '@call': 'fn' }`）、数组 / 普通值；0.8 的 `{literalString}` / `{path}` 仍被兼容（`@` 前缀优先）。`bindPath` 把组件里的相对路径拼成绝对路径（template 内部子组件用相对路径，靠作用域前缀下沉）。
 5. **动作只回传名字**：点按钮时组件 `onClick` 只抛 `onAction({ name: 'approve', context: {...}, surfaceId })`，**前端不决定「点了通过要改哪张表」，由后端 `resumeAgent` 决定补发哪段剧本**。
 
 ---
@@ -236,7 +255,7 @@ for (const [path, value] of Object.entries(overrides)) {
    │  （案例 → 意图 → 基础应答，全在 backend/，数字/文案用 DATASETS 算）
    ▼
 ③ [后端] 分配 runId / surfaceId，encoder.js 把 answer 编码成 messages
-   │  （beginRendering → surfaceUpdate → dataModelUpdate，id 全用服务端回传值）
+   │  （createSurface → updateComponents → updateDataModel，A2UI 1.0 信封，id 全用服务端回传值）
    ▼
 ④ [前端] 收到返回：res.data = { answer, messages, caseId, layer, threadId, runId, surfaceId, scope }
    │  turnClient.js 解析 → ChatPanel finish() 写进 turns state
@@ -255,6 +274,6 @@ for (const [path, value] of Object.entries(overrides)) {
 ## 6. 常见排查
 
 - **表单输不进去**：检查 `onFieldChange` 是否真的把值写回了 `dataModel`（见 3.3）。本次修复前就是漏了这一步。
-- **界面文字是空白/占位**：多半 `dataModelUpdate` 没下发，或组件里的 `{ path }` 与 `dataModel` 的实际 key 对不上。展开控制台 `④` 打印的 `messages[2].msg`（dataModelUpdate）对照即可。
+- **界面文字是空白/占位**：多半 `updateDataModel` 没下发，或组件里的 `{ "@path": ... }` 与 `dataModel` 的实际 key 对不上。展开控制台 `④` 打印的 `messages[2].msg`（updateDataModel）对照即可。
 - **想看原始协议消息**：页面底部「surface · xxx」折叠里有 `answer.jsonl`，是 `messages` 的逐条 JSON。
 - **想看每一步调用顺序**：右上角 `Console 前端/后端` 两个开关；后端默认关，打开后能看到 `④ 后端收到 → ⑤ runAgent → 编码协议 → ④↩ 返回`。

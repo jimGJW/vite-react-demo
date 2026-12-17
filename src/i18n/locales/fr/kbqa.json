@@ -1,6 +1,6 @@
 {
   "title": "Labo Q&R base de connaissances",
-  "desc": "La chaîne Q&R base de connaissances de hc-apm-mobile-old refactorisée en composant réutilisable KnowledgeQA : réponses SSE en streaming, marqueurs de citation avec traçabilité, cache de session — avec points de connaissance au niveau du code et banc d'essai interactif.",
+  "desc": "La chaîne Q&R base de connaissances de mobile-old refactorisée en composant réutilisable KnowledgeQA : réponses SSE en streaming, marqueurs de citation avec traçabilité, cache de session — avec points de connaissance au niveau du code et banc d'essai interactif.",
   "kpiKnowledge": "Points de connaissance",
   "kpiDocs": "Documents manuel",
   "kpiChunks": "Chunks KB",

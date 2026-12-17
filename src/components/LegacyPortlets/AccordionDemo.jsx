@@ -1,7 +1,7 @@
 /**
  * components/LegacyPortlets/AccordionDemo.jsx · 存量组件移植：手风琴
  * ===============================================================
- * 来源：hc-apm-mobile-old/src/components/Accordion.js（43 行，class 组件）
+ * 来源：mobile-old/src/components/Accordion.js（43 行，class 组件）
  *
  * 源实现依赖 react-transition-group 的 CSSTransitionGroup 做展开动画。
  * 本站不装这个包（老依赖、React 19 下也不稳），移植时换成纯 CSS 的

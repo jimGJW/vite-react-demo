@@ -144,6 +144,17 @@
     color: var(--c-primary, #1677ff);
     font-weight: 600;
   }
+
+  // AI Agent 主入口：渐变底 + 白字，和语音项拉开层级
+  &.is-primary {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 3px 10px rgba(99, 102, 241, 0.32);
+    &:hover { filter: brightness(1.08); background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); }
+    &.on { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: #fff; }
+    .qa-menu-state { color: rgba(255, 255, 255, 0.82); }
+  }
 }
 
 .qa-menu-icon {
