@@ -3,14 +3,14 @@
  * 把"新功能"按上线批次（时间段）归类，每个 release 对应一次集中改动。
  * changes 列出该批次改动的具体页面与说明，changedAt 为改动日期。
  *
- * 字段 schema（19 批已统一，新增批次必须齐备，单测钉死）：
+ * 字段 schema（21 批已统一，新增批次必须齐备，单测钉死）：
  *   id / short('M/D') / label('YYYY-MM-DD') / date / color / title / commit / changes[]
  *   · 同一天的多批改动合并为一个 release（date 唯一，配色才一一对应）
  *   · color 手工编排（antd 调色板），导出前经 withDistinctColors 筛选：
  *     全序列无重复、上下相邻两批 RGB 距离 ≥ 100（明显区分），撞色自动从备选池替补
  *   · r9/r10 等历史 id 已按日期重排
  *   · commit 为该批次的 git 短 hash（跨多提交用 ' + ' 连接）；每个版本已打同名
- *     annotated tag（r1~r20），多提交批次取 git 拓扑最新的提交为 tag 锚点，
+ *     annotated tag（r1~r21），多提交批次取 git 拓扑最新的提交为 tag 锚点，
  *     由 scripts/release-tags.mjs 统一派生
  *
  * 数据以仓库真实 git 提交批次为依据：
@@ -34,6 +34,7 @@
  *   r17 2026-12-03  5d6388e             存量整合 63 项目 + Vue 协议页 + 彩色图标 + Galaxy 专题（同日合并）
  *   r19 2026-12-04  872fbe8             聊天体验升级移植（6 项）+ 页面文档补全 + 存量缺陷修复（与 r20 同一提交）
  *   r20 2026-12-10  872fbe8             AI 工作台 + 文档整合 + 全项目脱敏防抓取 + 全站导航展开
+ *   r21 2026-12-17  cd69810             聊天能力工具箱化 + 生产项目文档深度解析 + 新页面 + 全量改名脱敏
  *
  * 注：r13 原被误标为虚构的「11/12」（git 历史里 11/12 无任何提交）；AGUI/A2UI、三框架页面与
  * 三张清单速查文档实际均由 8716f11 / 2f89fd5 于 11-19 提交，按「同日合并、date 唯一」归为一批。
@@ -596,6 +597,113 @@ const RAW_RELEASES = [
         title: { 'zh-CN': '展开面板 portal 修复层叠遮挡', en: 'Portal-based panel fixes stacking overlap' },
         desc: { 'zh-CN': '面板原来留在 Reveal / page-transition 建出的层叠上下文里，被后续正文盖住；改为 portal/teleport 到 body 用 fixed 定位，坐标与 --pg-accent 实时同步，滚动用 document capture 跟随。', en: 'The panel used to stay inside stacking contexts created by Reveal and page-transition so later content covered it. It now portals or teleports to body with fixed positioning, live coordinates and accent color, following scroll via document capture.' },
         changedAt: '2026-12-10',
+      },
+    ],
+  },
+  {
+    id: 'r21',
+    short: '12/17',
+    label: '2026-12-17',
+    date: '2026-12-17',
+    color: '#237804',
+    title: { 'zh-CN': '聊天能力工具箱化 · 生产项目文档深解 · 新页面与全量改名脱敏', en: 'Chat Capabilities as a Toolbox, Production Project Deep Dives, New Pages & Full Renaming' },
+    commit: 'cd69810',
+    changes: [
+      {
+        route: '/chatbot',
+        title: { 'zh-CN': '助手头部「工具箱」收纳全部历史能力', en: 'Toolbox in the assistant header collects every historic capability' },
+        desc: { 'zh-CN': '新增 CapabilityToolbox：把 mobile-old 的全部功能按版本收进一个面板，顶部「全部 / v1 / v2 / AI 体系 / 对话增强」筛选带项数徽标，搜索框在当前分组内按标题/说明/来源/落点实时过滤；每条标版本徽标、更新时间与分类标签，点一下把预设问题送进对话。非演示项由助手回一张带来源/落点/引用/用量的说明卡，演示项走原有增强链路。面板 portal 到 body + fixed 定位避开 .cb-root 的 overflow 裁切，关闭态不渲染 DOM。唯一真源 lib/mobileOld/toolbox.js，中文直给不新增 i18n 键。', en: 'A new CapabilityToolbox gathers every mobile-old feature in one panel: a version filter (all / v1 / v2 / AI system / chat enhancements) with count badges, and live search over title, description, source and landing point within the active group. Each item carries a version badge, update time and category tag; clicking it sends a preset question into chat. Non-demo items get a card with source, landing point, citations and usage while demo items keep the existing enhancement path. The panel portals to body with fixed positioning to escape the .cb-root overflow clip and renders nothing when closed. The single source of truth is lib/mobileOld/toolbox.js with direct Chinese copy and no new i18n keys.' },
+        changedAt: '2026-12-17',
+      },
+      {
+        route: '/chatbot',
+        title: { 'zh-CN': '回答增强层：水印 / 引用 / 工具卡 / 表单 / 视频 / token', en: 'Answer enrichment layer: watermark, citations, tool cards, forms, video and tokens' },
+        desc: { 'zh-CN': '新增 AnswerEnrichments，把 mobile-old 六项「答案不只是纯文本」能力接进对话气泡：合规水印淡显（visibility/opacity 切换不重挂子树）、正文 [n] 角标与最多三项来源面板、关注/不关注工具执行卡、可编辑字段且确认回填的表单卡（代填不代交）、视频附件卡、本次 prompt/completion token 用量条。组件全部 React.memo，流式期间正文每帧变化但增强字段只在 stop 帧落地一次，数据缺失时对应块返回 null，普通业务页零影响。', en: 'A new AnswerEnrichments layer brings six mobile-old capabilities into chat bubbles: a faint compliance watermark toggled by visibility and opacity without remounting, inline [n] citation markers with a panel of up to three sources, a tool card for follow or unfollow actions, an editable form card that confirms a fill-in but never submits, a video attachment card and a prompt/completion token meter. Every piece is memoized so the streaming body can change each frame while the enrichment fields land once at the stop frame; missing data returns null so ordinary business pages are unaffected.' },
+        changedAt: '2026-12-17',
+      },
+      {
+        route: '/chatbot',
+        title: { 'zh-CN': '输入栏 v2 增强：附件池与关注卡文字判定', en: 'Input bar v2 enhancements: attachment pool and text-based follow detection' },
+        desc: { 'zh-CN': '新增 InputEnhancements，以受控组件 opt-in 接入：附件面板可选图片或视频（accept image/*,video/*），附件池非空时即便文字为空也允许发送；关注卡支持直接输入「关注 / 不关注」，走与点击按钮同一个 decideFollowByText 判定，避免两条路径结论分叉。不传 inputEnhancements 时 ChatBot 不渲染，其他复用页面零影响；中文直给不新增 i18n 键。', en: 'A new opt-in InputEnhancements component plugs into the input bar as a controlled component: the attachment panel accepts images and videos, and a non-empty pool permits sending even with empty text. Text such as follow or unfollow runs through the same decideFollowByText path as the buttons so the two routes cannot disagree. ChatBot renders nothing without the inputEnhancements prop, leaving other consumers untouched; copy stays in Chinese with no new i18n keys.' },
+        changedAt: '2026-12-17',
+      },
+      {
+        route: '/chatbot',
+        title: { 'zh-CN': '演示页按能力分区并接入历史更新清单', en: 'Demo page split by capability and wired to the historic update list' },
+        desc: { 'zh-CN': 'ChatBot 演示页拆成 AguiDemos / AiAtlas / BusinessDemos / FeatureList / RenderDemos / MobileOldUpdatesPanel 六块，共同复用 common.jsx；历史更新面板读取 lib/mobileOld/updates.js 的 v1 八项与 v2 二十项，共 28 条，按版本、分类与搜索过滤，单测钉死条数与 id/提交号唯一。页面不再把所有示例堆在一个文件里。', en: 'The ChatBot demo splits into six parts — AguiDemos, AiAtlas, BusinessDemos, FeatureList, RenderDemos and MobileOldUpdatesPanel — sharing common.jsx. The historic update panel reads eight v1 and twenty v2 entries from lib/mobileOld/updates.js (28 total), filterable by version, category and search, with tests pinning the count and unique ids and commits. Examples are no longer piled into one file.' },
+        changedAt: '2026-12-17',
+      },
+      {
+        route: '/agent',
+        title: { 'zh-CN': 'Agent 控制台补齐命令面板、工作流与会话工具', en: 'Agent console gains a command palette, workflows and session tools' },
+        desc: { 'zh-CN': 'Agent 页新增 AgentCommandPalette（Ctrl/Cmd+Shift+K）、AgentWorkflows、AgentHistoryToolbar、AgentPlanPreview、AgentResultDetail 与 AgentRemoteChannel 六个组件；lib 层补 commandPalette / historyTools / workflow / workflowPersistence / aguiBridge，把命令、历史置顶导出、工作流编排与持久化、AG-UI 桥接从页面里抽出成单一真源，页面只做编排。', en: 'The Agent page adds six components: a command palette on Ctrl/Cmd+Shift+K, workflows, a history toolbar, a plan preview, a result detail view and a remote channel panel. The lib layer gains commandPalette, historyTools, workflow, workflowPersistence and an aguiBridge, extracting commands, pinned and exported history, workflow orchestration with persistence and the AG-UI bridge into single sources; the page only orchestrates.' },
+        changedAt: '2026-12-17',
+      },
+      {
+        route: '/ai-guide',
+        title: { 'zh-CN': '文档中心分组重组与侧栏 AI 区定稿', en: 'Docs hub regrouped and sidebar AI area finalized' },
+        desc: { 'zh-CN': 'aiGuide.js 的分组顺序定稿为 general / agent / prod-updates / lexiang / project / report，新增「生产项目更新」「项目工程文档」「测试报告」三组；侧栏 AI 区按 12/16 定稿重排：group-aidocs 六个分类深链对应页面一级 tabbar（无裸 /ai-guide 总入口），group-agentlab、group-agentscope、group-ai（标签改中文「智能交互」）依次排布，chatbot 全局唯一。三处单测把深链数钉死为 6，图标下限提到 103。', en: 'The aiGuide.js group order is finalized as general, agent, prod-updates, lexiang, project and report, adding production updates, project engineering docs and test reports as new groups. The sidebar AI area is reordered per the 12/16 decision: group-aidocs holds six category deep links matching the page level tabbar (no bare /ai-guide entry), followed by group-agentlab, group-agentscope and group-ai relabeled in Chinese as smart interaction; chatbot stays globally unique. Three tests pin the deep-link count at six and raise the icon floor to 103.' },
+        changedAt: '2026-12-17',
+      },
+      {
+        route: '/ai-guide',
+        title: { 'zh-CN': '生产项目完整解析与更新清单深度补充', en: 'Production projects fully analyzed and update lists deepened' },
+        desc: { 'zh-CN': '新增四份 PROD 文档：设备资产 BI 前端与大屏看板桌面端的完整解析 + 近期批量更新清单。解析文档基于本机真实仓库逐行取证（GeApm.jsx / axios.js / Login.jsx / app-update-check.js / merge.js / locality.js / AutoLogin 等），在原十章之上补功能清单、关键 function 逐解、底层原理与复用性四章；更新清单各加一条回看引导。顺带用真实代码纠正旧文档 401/403 分流描述：geapm 分支实际跳 /reports/login。全部按去敏口径处理。', en: 'Four PROD documents are added: full analyses and recent update lists for the BI frontend and the desktop dashboard. The analyses are evidence-based, read line by line from local repositories (GeApm.jsx, axios.js, Login.jsx, app-update-check.js, merge.js, locality.js, AutoLogin and more), and extend the original ten chapters with a feature inventory, function-by-function walkthroughs, deep mechanics and reusability. Both update lists link back to the analyses. Real code also corrected an old description of the 401/403 branch: geapm actually redirects to /reports/login. All content follows the sanitization rules.' },
+        changedAt: '2026-12-17',
+      },
+      {
+        route: '/ai-guide',
+        title: { 'zh-CN': '文档页统一「生成 / 最后升级」时间徽标', en: 'Document pages get unified created and updated time badges' },
+        desc: { 'zh-CN': '新增 DocTimeStamp 组件与 lib/pageDocTimes.js，以 git 口径取时间，与正文时间块和 AiGuide 页面三处同源；页面有 actions 时直接塞入，没有时传 standalone 自包 Space，route 未登记则返回 null 不留空白。配套 gen-doc-time-meta / gen-page-doc-times / stamp-doc-time 三个脚本可重跑，配色走 --c-* 主题变量，中文直给不新增 i18n 键。', en: 'A new DocTimeStamp component and lib/pageDocTimes.js take timestamps from git and share one source with the inline time blocks and the AiGuide page. Pages with an actions slot drop the component in; others pass standalone to wrap their own Space, and unregistered routes render nothing. Three repeatable scripts (gen-doc-time-meta, gen-page-doc-times and stamp-doc-time) back the data; colors use theme tokens and copy stays in Chinese without new i18n keys.' },
+        changedAt: '2026-12-17',
+      },
+      {
+        route: '/ag-ui',
+        title: { 'zh-CN': '协议 1.0 文档、版本契约与 token 用量估算', en: 'Protocol 1.0 docs, version contract and token usage estimates' },
+        desc: { 'zh-CN': '新增 docs/AG-UI-A2UI-PROTOCOL-1.0.md 与 shared/protocolVersions.js 固定版本契约；后端 tokenUsage.js 给普通提问补上 token 用量——按服务端真实输入/答复长度估算，以每轮 runId 为盐做确定性扰动，不同轮必变、同一轮重放一致，标 estimated=true 如实提示，HITL 挂起轮保持 null；前端 TokenUsageTag 只渲染不算数。ReleaseTimeline 与 FeatureDemoCard 把版本与能力演示接进页面。', en: 'A new protocol 1.0 document and shared/protocolVersions.js fix the version contract. On the backend, tokenUsage.js gives ordinary questions a token count: it estimates from real server-side input and reply lengths, applies a deterministic perturbation salted with each runId so rounds differ while replays stay stable, marks estimated=true honestly and leaves HITL-suspended rounds null. The frontend TokenUsageTag only renders and never computes. ReleaseTimeline and FeatureDemoCard wire versions and capability demos into the page.' },
+        changedAt: '2026-12-17',
+      },
+      {
+        route: '/a2ui',
+        title: { 'zh-CN': 'A2UI 组件契约与消息绑定同步', en: 'A2UI component contract and message bindings synced' },
+        desc: { 'zh-CN': '新增 shared/a2uiComponent.js 收敛组件白名单契约，frontend/protocol 的 a2uiBindings / a2uiCatalog / a2uiMessages 与 A2uiSurface 渲染器同步更新，MarkdownText 调整富文本渲染；配合协议版本契约，服务端下发的组件树与前端白名单保持一一对应，动作仍只回传「动作名 + 上下文」。', en: 'A new shared/a2uiComponent.js consolidates the component allowlist contract. The frontend a2uiBindings, a2uiCatalog and a2uiMessages modules plus the A2uiSurface renderer are updated together, and MarkdownText adjusts rich-text rendering. With the shared version contract, server-issued component trees map one to one onto the client allowlist while actions still send only a name and context.' },
+        changedAt: '2026-12-17',
+      },
+      {
+        route: '/agui-mobile-old',
+        title: { 'zh-CN': 'AG-UI 老移动端全链路取证页', en: 'AG-UI legacy mobile full-pipeline evidence page' },
+        desc: { 'zh-CN': '新增 /agui-mobile-old 页面与 docs/AGUI-MOBILE-OLD-FULLCHAIN.md，把老移动端从入口到答案的整条链路落成可对照的取证页；lib/mobileOld 抽出 aiAtlas / assistantCaps / text / toolbox / updates 五个模块，把能力图谱、助手能力、文字判定、工具箱与更新清单统一成唯一真源，供 ChatBot 工具箱与演示页共用。', en: 'A new /agui-mobile-old page and docs/AGUI-MOBILE-OLD-FULLCHAIN.md turn the legacy mobile path from entry to answer into a side-by-side evidence page. lib/mobileOld extracts aiAtlas, assistantCaps, text, toolbox and updates as single sources for the capability atlas, assistant features, text detection, toolbox and update list, all shared with the ChatBot toolbox and demo page.' },
+        changedAt: '2026-12-17',
+      },
+      {
+        route: '/apm-agent-branches',
+        title: { 'zh-CN': 'APM Agent 分支谱系取证页与三份对照文档', en: 'APM Agent branch lineage page and three comparison documents' },
+        desc: { 'zh-CN': '新增 /apm-agent-branches 页面与 APM-AGENT-MASTER-BRANCH、APM-AGENT-AGUI-BRANCH、APM-AGENT-BRANCHES-COMPARE 三份文档，分别讲主分支、AG-UI 分支与两者对照；与 aiGuide 的取证页分组对齐，回答「同一套业务为什么会有两条实现路径」。', en: 'A new /apm-agent-branches page arrives with three documents: the master branch, the AG-UI branch and a comparison of the two. They align with the evidence-page group in aiGuide and answer why one business domain ends up with two implementation paths.' },
+        changedAt: '2026-12-17',
+      },
+      {
+        route: '/market',
+        title: { 'zh-CN': '行情看板新页面', en: 'New market board page' },
+        desc: { 'zh-CN': '新增 /market 页面、MarketCharts 图表组件与 src/lib/market 的 config / useMarketData 数据层，配置与取数分离，页面只消费 hook 返回的序列与状态；沿用项目既有的看板同构模式与主题变量，不引入新的图表注册点。', en: 'A new /market page, the MarketCharts component and a src/lib/market data layer with config and a useMarketData hook keep configuration and fetching separate so the page only consumes series and status. It follows the existing board pattern and theme tokens without adding another chart registration point.' },
+        changedAt: '2026-12-17',
+      },
+      {
+        route: '/reader',
+        title: { 'zh-CN': '阅读器页面与来源管理', en: 'Reader page and source management' },
+        desc: { 'zh-CN': '新增 /reader 页面：ReaderCanvas 负责阅读画布，SourceManager 管理内容来源，data 层拆成 api / sources / storage 三个文件，把远端取数、来源清单与本地持久化分开；页面以同构方式接入路由与菜单，不涉及任何新 i18n 键。', en: 'A new /reader page uses ReaderCanvas for the reading surface and SourceManager for source management. Its data layer splits into api, sources and storage so remote fetching, the source list and local persistence stay separate. The page joins routing and menus in the established pattern and adds no i18n keys.' },
+        changedAt: '2026-12-17',
+      },
+      {
+        route: '__infra__',
+        title: { 'zh-CN': '47 个存量项目批量改名与可回滚脚本', en: '47 legacy projects renamed in bulk with reversible scripts' },
+        desc: { 'zh-CN': 'scripts/rename-hcapm.mjs 把项目 id 与数据文件里的旧前缀统一换成中性 sample-*，覆盖 47 个 React 项目、src/data/legacy 下的映射文件、micro-apps 与 packages 副本；restore-hcapm.mjs 可幂等回滚。扫描器链与守卫同步改口径，展示层零敏感字面残留；去敏时保留工程源根路径以便定位代码。', en: 'scripts/rename-hcapm.mjs replaces the old prefix in project ids and data files with a neutral sample-* form across 47 React projects, the src/data/legacy mappings, micro-apps and packages copies; restore-hcapm.mjs rolls back idempotently. The scanner chain and guards follow the new naming with no sensitive literals left in display layers, while the engineering source root is kept so code remains locatable.' },
+        changedAt: '2026-12-17',
+      },
+      {
+        route: '__infra__',
+        title: { 'zh-CN': '时间轴首屏瘦身：轻量摘要与完整数据分离', en: 'Timeline first paint slimmed by splitting light summary from full data' },
+        desc: { 'zh-CN': '新增 releases-summary.js 与 scripts/changelog-summary-gen.mjs：首屏壳层只拿 id/short/label/date/color/title/commit 与每条 change 的 route，正文双语 desc 只在抽屉按需打开时从完整 releases.js 拉取，避免首屏 preload 背负 121KB 数据；摘要是生成物，改 releases.js 后重跑生成脚本即可同步，单测钉死两边一致。', en: 'A new releases-summary.js generated by scripts/changelog-summary-gen.mjs gives the shell only ids, short and label dates, colors, titles, commits and change routes. Bilingual descriptions load from the full releases.js only when the drawer opens, so first-paint preload no longer carries 121KB. The summary is generated: edit releases.js and rerun the script, with a test pinning both sides in sync.' },
+        changedAt: '2026-12-17',
       },
     ],
   },

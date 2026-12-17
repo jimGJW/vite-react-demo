@@ -3,8 +3,8 @@
  * ===============================================================
  * 为什么需要这一层：
  *   Layout / ChangelogMenu / PeriodTag / NewMark 四个首屏壳层组件静态 import
- *   releases.js，把 121KB 的完整数据（20 批次 / 148 条 changes 的中英双语 desc）
- *   带进首屏 preload。但壳层只读 id/short/label/date/color/title + changes.length，
+ *   releases.js，把完整数据（全批次的中英双语 desc）带进首屏 preload。
+ *   但壳层只读 id/short/label/date/color/title + changes.length，
  *   真正的 changes[] 详情只有 ChangelogDrawer（抽屉，按需打开）才用。
  *
  * 本脚本只做「投影 + 保留结构」，不改任何业务事实：
@@ -62,7 +62,7 @@ const out = `/**
  * 由 scripts/changelog-summary-gen.mjs 从 releases.js 派生。
  * 只含壳层需要的字段：id/short/label/date/color/title/commit + changes 的 route。
  * changes[] 的 desc/title/changedAt 详情只在 ChangelogDrawer（抽屉按需打开）里，
- * 由 releases.js 提供 —— 切走后首屏 preload 不再背负 121KB 完整数据。
+ * 由 releases.js 提供 —— 切走后首屏 preload 不再背负完整数据集。
  *
  * ⚠ 改数据请改 releases.js 后重跑：node scripts/changelog-summary-gen.mjs
  * 纯数据文件（无 React），可被单测直接 import。

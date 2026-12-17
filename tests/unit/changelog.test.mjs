@@ -15,7 +15,7 @@ const HAS_CJK = /[一-鿿]/
 
 export default [
   ['批次数量与顺序正确', () => {
-    length(RELEASES, 20)
+    length(RELEASES, 21)
     eq(RELEASES[0].id, 'r1')
     eq(RELEASES[7].id, 'r8')
     eq(RELEASES[8].id, 'r9')
@@ -31,6 +31,7 @@ export default [
     eq(RELEASES[17].id, 'r17')
     eq(RELEASES[18].id, 'r19')
     eq(RELEASES[19].id, 'r20')
+    eq(RELEASES[20].id, 'r21')
     /* AGUI/A2UI + 三框架 + 文档更新都是 11/19 同日提交，合并为单一 r13（无虚构的 11-12）。
        r14 是 11/20 新增的 Microsoft IQ 案例，真实存在，与早先移除的虚构 r14/11-12 无关；
        r15 是 11/23 结合培训幻灯片的知识点丰满批次 */
@@ -41,6 +42,7 @@ export default [
     eq(getRelease('r17').date, '2026-12-03')
     eq(getRelease('r19').date, '2026-12-04')
     eq(getRelease('r20').date, '2026-12-10')
+    eq(getRelease('r21').date, '2026-12-17')
   }],
   ['getRelease 按 id 查找 / 缺失返回 null', () => {
     eq(pickText(getRelease('r2').title, 'zh-CN'), '核心 API 演示 + 验证体系')
@@ -119,8 +121,8 @@ export default [
     /* r5 数据看板批次 */
     eq(ROUTE_LATEST['/astro'], 'r5')
     eq(ROUTE_LATEST['/geo'], 'r5')
-    /* 12/4 的 r19 又一次改了 /agent（会话恢复），最新批次升级为 r19 */
-    eq(ROUTE_LATEST['/agent'], 'r19')
+    /* 12/4 的 r19 改了 /agent（会话恢复）；12/17 的 r21 补命令面板 / 工作流，升级为 r21 */
+    eq(ROUTE_LATEST['/agent'], 'r21')
     /* r6 新增台风页签，/ocean 最新批次升级为 r6 */
     eq(ROUTE_LATEST['/ocean'], 'r6')
     /* r7（10/23 合并批：经纬度检查 + 城市词典 + 洪荒三阵 + 全站外壳） */
@@ -134,19 +136,19 @@ export default [
       eq(ROUTE_LATEST[z], 'r12', `${z} 未登记到 r12`)
     }
     /* r8（10/27 合并批）ChatBot 思考态体验 + 全项目性能优化 + AI Agent 实验室 */
-    /* 12/10 的 r20 又接入语音、工具卡片、消息操作等，最新批次升级为 r20 */
-    eq(ROUTE_LATEST['/chatbot'], 'r20')
+    /* 12/10 的 r20 接入语音、工具卡片、消息操作；12/17 的 r21 再补工具箱 / 回答增强，升级为 r21 */
+    eq(ROUTE_LATEST['/chatbot'], 'r21')
     /* r10（10/30 批）AI 开发文档中心 + 三份归档文档；11/19 又有三张清单速查等文档接入，
        /ai-guide 最新批次按实际提交日升级为 r13；12/4 又接入聊天能力移植说明，升级为 r19 */
     eq(ROUTE_LATEST['/agent-lab'], 'r9')
-    eq(ROUTE_LATEST['/ai-guide'], 'r20')
+    eq(ROUTE_LATEST['/ai-guide'], 'r21')
     /* r10（10/30 批）函数图谱页 /functions 与文档中心同日，合并进 r10；r11（10/31）又改了它 */
     eq(ROUTE_LATEST['/functions'], 'r11')
     /* r13（11/19 真实提交批，原误标 11/12 的虚构 r13 与 r14 已合并）：
        AI 文档中心归这一批；AGUI/A2UI 11/24、三框架页 11/23 又改，见 r15/r16 */
     eq(getRelease('r13').date, '2026-11-19')
     eq(getRelease('r13').short, '11/19')
-    eq(ROUTE_LATEST['/ai-guide'], 'r20', '/ai-guide 应归属 12/10 的 r20 批次')
+    eq(ROUTE_LATEST['/ai-guide'], 'r21', '/ai-guide 应归属 12/17 的 r21 批次')
     /* r20 起工作台正式进批次，UNDATED_ROUTES 兜底清空 */
     eq(ROUTE_LATEST['/ai-workspace'], 'r20', '工作台应归属 12/10 的 r20 批次')
     /* r14（11/20 真实新增）：Microsoft IQ 案例按实际日期单列 */
@@ -161,9 +163,13 @@ export default [
     ]) {
       eq(ROUTE_LATEST[route], 'r16', `${route} 应归属 11/24 的 r16 批次`)
     }
-    /* r19（12/4）：两个协议页的文档区新增「体验升级」页签 */
+    /* r19（12/4）两个协议页加「体验升级」页签；r21（12/17）补协议 1.0 / token 用量，升级为 r21 */
     for (const route of ['/ag-ui', '/a2ui']) {
-      eq(ROUTE_LATEST[route], 'r19', `${route} 应归属 12/4 的 r19 批次`)
+      eq(ROUTE_LATEST[route], 'r21', `${route} 应归属 12/17 的 r21 批次`)
+    }
+    /* r21 新增页面必须能在时间轴里被索引，否则「做了但看不到」 */
+    for (const route of ['/agui-mobile-old', '/apm-agent-branches', '/market', '/reader']) {
+      eq(ROUTE_LATEST[route], 'r21', `${route} 应归属 12/17 的 r21 批次`)
     }
     /* r17（12/3）：Galaxy 两页必须能在功能时间轴里被索引，否则新功能「做了但看不到」 */
     eq(getRelease('r17').short, '12/3')
@@ -207,15 +213,21 @@ export default [
     for (const kw of ['AI 工作台', 'Canary', '文档', '语音', '脱敏', '爬虫', 'tabbar', 'portal']) {
       ok(r20Titles.includes(kw), `r20 缺少 ${kw} 主题改动`)
     }
+    const r21Titles = getRelease('r21').changes.map((c) => pickText(c.title, 'zh-CN')).join('|')
+    for (const kw of ['工具箱', '回答增强层', '输入栏', '命令面板', '分组重组', '生产项目',
+      '时间徽标', '协议 1.0', '组件契约', '老移动端', '分支谱系', '行情看板', '阅读器',
+      '批量改名', '首屏瘦身']) {
+      ok(r21Titles.includes(kw), `r21 缺少 ${kw} 主题改动`)
+    }
     const r13Titles = getRelease('r13').changes.map((c) => pickText(c.title, 'zh-CN')).join('|')
     for (const kw of ['后端架构模式', '类型化契约', 'BFF', 'RSC', '事件溯源', 'CRDT', 'SDUI']) {
       ok(r13Titles.includes(kw), `r13 缺少 ${kw} 主题改动`)
     }
   }],
-  ['TOTAL_CHANGES 等于各批次之和（6+2+5+8+7+2+6+11+3+4+5+13+1+15+7+5+14+10+12+12=148）', () => {
+  ['TOTAL_CHANGES 等于各批次之和（148 + r21 的 16 条 = 164）', () => {
     const sum = RELEASES.reduce((n, r) => n + r.changes.length, 0)
     eq(sum, TOTAL_CHANGES)
-    eq(TOTAL_CHANGES, 148)
+    eq(TOTAL_CHANGES, 164)
   }],
   ['每条改动都有必填字段', () => {
     for (const r of RELEASES) {

@@ -1,5 +1,5 @@
 /**
- * 时间轴版本 tag 守卫：钉死 r1~r20 每个版本都有同名 annotated tag，
+ * 时间轴版本 tag 守卫：钉死 r1~r21 每个版本都有同名 annotated tag，
  * 且 tag 指向与 releases.js 的 commit 字段派生锚点一致。
  *
  * 纯 Node + git 命令，零第三方依赖。锚点规则与 scripts/release-tags.mjs 一致：
@@ -38,8 +38,8 @@ function anchorOf(release) {
 const TAGS = new Set(git(['tag', '-l']).split('\n').filter(Boolean))
 
 export default [
-  ['版本 tag：20 个版本 commit 字段无占位符，全部是真实 hash', () => {
-    eq(RELEASES.length, 20)
+  ['版本 tag：21 个版本 commit 字段无占位符，全部是真实 hash', () => {
+    eq(RELEASES.length, 21)
     for (const r of RELEASES) {
       const commits = String(r.commit).split('+').map((s) => s.trim())
       for (const c of commits) {
@@ -74,7 +74,7 @@ export default [
   ['版本 tag：打 tag 脚本幂等，dry-run 识别为全部已存在', () => {
     const script = path.join(ROOT, 'scripts/release-tags.mjs')
     const dry = execFileSync('node', [script, '--dry-run'], { cwd: ROOT, encoding: 'utf8' })
-    ok(/已存在且一致 20 个/.test(dry), 'tag 已打齐后脚本应识别为全部一致')
+    ok(/已存在且一致 21 个/.test(dry), 'tag 已打齐后脚本应识别为全部一致')
     ok(/待打 tag 0 个/.test(dry), 'tag 已打齐后不应有待打项')
   }],
 ]

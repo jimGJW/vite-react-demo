@@ -4,7 +4,7 @@
  * 由 scripts/changelog-summary-gen.mjs 从 releases.js 派生。
  * 只含壳层需要的字段：id/short/label/date/color/title/commit + changes 的 route。
  * changes[] 的 desc/title/changedAt 详情只在 ChangelogDrawer（抽屉按需打开）里，
- * 由 releases.js 提供 —— 切走后首屏 preload 不再背负 121KB 完整数据。
+ * 由 releases.js 提供 —— 切走后首屏 preload 不再背负完整数据集。
  *
  * ⚠ 改数据请改 releases.js 后重跑：node scripts/changelog-summary-gen.mjs
  * 纯数据文件（无 React），可被单测直接 import。
@@ -735,6 +735,68 @@ export const RELEASES = [
         "route": "__infra__"
       }
     ]
+  },
+  {
+    "id": "r21",
+    "short": "12/17",
+    "label": "2026-12-17",
+    "date": "2026-12-17",
+    "color": "#237804",
+    "title": {
+      "zh-CN": "聊天能力工具箱化 · 生产项目文档深解 · 新页面与全量改名脱敏",
+      "en": "Chat Capabilities as a Toolbox, Production Project Deep Dives, New Pages & Full Renaming"
+    },
+    "commit": "cd69810",
+    "changes": [
+      {
+        "route": "/chatbot"
+      },
+      {
+        "route": "/chatbot"
+      },
+      {
+        "route": "/chatbot"
+      },
+      {
+        "route": "/chatbot"
+      },
+      {
+        "route": "/agent"
+      },
+      {
+        "route": "/ai-guide"
+      },
+      {
+        "route": "/ai-guide"
+      },
+      {
+        "route": "/ai-guide"
+      },
+      {
+        "route": "/ag-ui"
+      },
+      {
+        "route": "/a2ui"
+      },
+      {
+        "route": "/agui-mobile-old"
+      },
+      {
+        "route": "/apm-agent-branches"
+      },
+      {
+        "route": "/market"
+      },
+      {
+        "route": "/reader"
+      },
+      {
+        "route": "__infra__"
+      },
+      {
+        "route": "__infra__"
+      }
+    ]
   }
 ]
 
@@ -759,7 +821,7 @@ export const ROUTE_LATEST = {
   "/studio": "r1",
   "/templates": "r1",
   "/utils": "r3",
-  "/chatbot": "r20",
+  "/chatbot": "r21",
   "/share": "r1",
   "/react-hooks": "r2",
   "/perf-lab": "r3",
@@ -776,14 +838,14 @@ export const ROUTE_LATEST = {
   "/astro": "r5",
   "/geo": "r5",
   "/ocean": "r6",
-  "/agent": "r19",
+  "/agent": "r21",
   "/cases": "r5",
   "/dict": "r5",
   "/timeline": "r7",
   "/honghuang": "r12",
   "/stars": "r7",
   "/agent-lab": "r9",
-  "/ai-guide": "r20",
+  "/ai-guide": "r21",
   "/functions": "r11",
   "/zhen-yiyuan": "r12",
   "/zhen-liangyi": "r12",
@@ -797,8 +859,8 @@ export const ROUTE_LATEST = {
   "/zhen-xingdou": "r12",
   "/zhen-dutian": "r12",
   "/trilogy": "r18",
-  "/ag-ui": "r19",
-  "/a2ui": "r19",
+  "/ag-ui": "r21",
+  "/a2ui": "r21",
   "/agent-scope": "r16",
   "/haeness-agent": "r16",
   "/react-agent": "r16",
@@ -821,7 +883,11 @@ export const ROUTE_LATEST = {
   "/legacy/methods": "r17",
   "/galaxy": "r17",
   "/galaxy-demo": "r19",
-  "/ai-workspace": "r20"
+  "/ai-workspace": "r20",
+  "/agui-mobile-old": "r21",
+  "/apm-agent-branches": "r21",
+  "/market": "r21",
+  "/reader": "r21"
 }
 
 /** 路由 → 所有包含它的批次 id 数组 */
@@ -851,7 +917,11 @@ export const ROUTE_RELEASES = {
     "r19",
     "r20",
     "r20",
-    "r20"
+    "r20",
+    "r21",
+    "r21",
+    "r21",
+    "r21"
   ],
   "/share": [
     "r1"
@@ -904,7 +974,8 @@ export const ROUTE_RELEASES = {
   ],
   "/agent": [
     "r5",
-    "r19"
+    "r19",
+    "r21"
   ],
   "/cases": [
     "r5"
@@ -941,7 +1012,10 @@ export const ROUTE_RELEASES = {
     "r13",
     "r19",
     "r20",
-    "r20"
+    "r20",
+    "r21",
+    "r21",
+    "r21"
   ],
   "/functions": [
     "r10",
@@ -992,14 +1066,16 @@ export const ROUTE_RELEASES = {
     "r16",
     "r16",
     "r16",
-    "r19"
+    "r19",
+    "r21"
   ],
   "/a2ui": [
     "r13",
     "r16",
     "r16",
     "r16",
-    "r19"
+    "r19",
+    "r21"
   ],
   "/agent-scope": [
     "r13",
@@ -1080,8 +1156,20 @@ export const ROUTE_RELEASES = {
     "r20",
     "r20",
     "r20"
+  ],
+  "/agui-mobile-old": [
+    "r21"
+  ],
+  "/apm-agent-branches": [
+    "r21"
+  ],
+  "/market": [
+    "r21"
+  ],
+  "/reader": [
+    "r21"
   ]
 }
 
 /** 全部改动条目数（与 releases.js 一致） */
-export const TOTAL_CHANGES = 148
+export const TOTAL_CHANGES = 164

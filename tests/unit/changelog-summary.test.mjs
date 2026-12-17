@@ -2,8 +2,8 @@
  * changelog-summary.test.mjs · 首屏 changelog 瘦身守卫
  * ===============================================================
  * 背景：首屏 4 个壳层组件（Layout / ChangelogMenu / PeriodTag / NewMark）只需批次摘要，
- *   却静态 import 了完整 releases.js（118KB，含 148 条 changes 的中英双语 desc），
- *   让整份数据进首屏 preload。现改为消费派生摘要（19KB），完整数据由抽屉按需加载。
+ *   却静态 import 了完整 releases.js（含全部 changes 的中英双语 desc），
+ *   让整份数据进首屏 preload。现改为消费派生摘要（只留 route），完整数据由抽屉按需加载。
  *
  * 钉死：
  *   1. 摘要与真源逐字段一致（壳层读到的 id/title/color/date/changes.length/ROUTE_* 不能漂移）；

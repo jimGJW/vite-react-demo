@@ -1,5 +1,5 @@
 /**
- * 给时间轴每个版本打对应 git tag（r1 ~ r20），附注写入完整改动清单。
+ * 给时间轴每个版本打对应 git tag（r1 ~ r21），附注写入完整改动清单。
  *
  * 用法：
  *   node scripts/release-tags.mjs --dry-run     # 只预览，不打 tag
@@ -7,7 +7,7 @@
  *   node scripts/release-tags.mjs --refresh     # 重打全部 tag 以更新附注（先删后建）
  *
  * 规则（与 releases.js 的版本数据单一真源对齐）：
- *   - tag 名 = 版本 id（r1 / r2 / ... / r20），与时间轴一一对应；
+ *   - tag 名 = 版本 id（r1 / r2 / ... / r21），与时间轴一一对应；
  *   - commit 字段单个 hash → 直接作为锚点；
  *   - commit 字段「a + b + c」多提交 → 用 git 拓扑顺序取最新那个提交为锚点
  *     （批次完成时的最后一次提交，不能按字符串顺序猜）；
